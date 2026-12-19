@@ -1,0 +1,2440 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Node.js学習ガイド：入門から実践まで</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; font-family:Consolas,"MS Gothic",monospace; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; font-family:inherit; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; list-style:none; padding-left:6px; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  .lv { display:inline-block; font-size:0.62em; font-weight:700; padding:1px 9px; border-radius:10px; margin-left:8px; vertical-align:middle; color:#fff; }
+  .lv1 { background:#1a7f37; } .lv2 { background:#c77700; } .lv3 { background:#0b5cad; }
+  .legend { color:var(--muted); font-size:0.93em; }
+  .fig { margin:14px 0 20px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .fig svg { width:100%; height:auto; display:block; font-family:"Yu Gothic UI","Meiryo",sans-serif; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre, .fig { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+  ul:has(> li > input) { list-style:none; padding-left:8px; }
+  @media print { p:has(+ pre), p:has(+ .fig) { break-after:avoid; } pre.long { break-inside:auto; } }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>Node.js学習ガイド：入門から実践まで</h1>
+<p class="date">作成日：2026-12-19（2026年12月時点の情報）　対象：入門〜実務　関連資料：<a href="docker.html">Docker学習ガイド</a>（Node.js のアプリをコンテナにして配る）</p>
+<p class="legend">各章のタイトルにレベルを付けています。<strong><span class="lv lv1">入門</span></strong> 全体像をつかむ／<strong><span class="lv lv2">基礎</span></strong> 仕組みを理解する／<strong><span class="lv lv3">実務</span></strong> 開発で使う。入門だけ読む場合は1〜5章と17章で全体像がつかめます。手を動かして覚えたい場合は、3章で環境を作り、4〜8章のコードを試してから、14章のハンズオンに進んでください。</p>
+<div class="note">注：ファイル名が付いている JavaScript／TypeScript のコードは、Windows 11 と Node.js 26.15.1 で<strong>実際に実行して確認しました</strong>。Docker と GitHub Actions の設定（16章）、インストール手順（3章）は、実行して確認していません。</div>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">1. 結論（3行まとめ）</a></li>
+<li><a href="#s2">2. Node.jsとは：特徴とバージョン<span class="lv lv1">入門</span></a></li>
+<li><a href="#s3">3. インストールと開発環境（Windows）<span class="lv lv1">入門</span></a></li>
+<li><a href="#s4">4. JavaScriptの基本文法<span class="lv lv1">入門</span></a></li>
+<li><a href="#s5">5. 関数・配列・オブジェクト<span class="lv lv1">入門</span></a></li>
+<li><a href="#s6">6. モジュールとnpm<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s7">7. 非同期処理とイベントループ<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s8">8. ファイル操作・ストリーム・エラー処理<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s9">9. TypeScript入門<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s10">10. HTTPサーバーとWeb API<span class="lv lv3">実務</span></a></li>
+<li><a href="#s11">11. データベース連携：SQLite<span class="lv lv3">実務</span></a></li>
+<li><a href="#s12">12. テスト：node:test<span class="lv lv3">実務</span></a></li>
+<li><a href="#s13">13. デバッグと品質管理<span class="lv lv3">実務</span></a></li>
+<li><a href="#s14">14. 実践：タスク管理APIを設計からテストまで作る<span class="lv lv3">実務</span></a></li>
+<li><a href="#s15">15. 認証とセキュリティ<span class="lv lv3">実務</span></a></li>
+<li><a href="#s16">16. 公開と運用：Docker・CI<span class="lv lv3">実務</span></a></li>
+<li><a href="#s17">17. 学習ロードマップ</a></li>
+<li><a href="#s18">付録A コマンド早見表</a></li>
+<li><a href="#s19">付録B よくあるエラーと対処</a></li>
+<li><a href="#s20">付録C 用語集</a></li>
+<li><a href="#s21">付録D 出典</a></li>
+</ol>
+</nav>
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary">
+<ul>
+<li>Node.js は、<strong>JavaScript をブラウザの外（PC やサーバー）で動かすための実行環境</strong>です。Web API、コマンドツール、自動化が得意です。2026年12月時点では、<strong>LTS（長期サポート版）の 26 系（最新は 26.15.1）</strong> を選びます。</li>
+<li>学習の山場は<strong>非同期処理</strong>（待ち時間に別の仕事を進める書き方）です。文法を一通り覚えたら、7章の <code>async</code>／<code>await</code> に一番時間をかけてください。</li>
+<li>実務では、<strong>TypeScript で型を付ける、入力を必ず検証する、自動テストを書く、npm の部品を慎重に入れる、サポート中の版に更新し続ける</strong>、の5点を習慣にします。</li>
+</ul>
+</div>
+<h2 id="s2">2. Node.jsとは：特徴とバージョン<span class="lv lv1">入門</span></h2>
+<h3>2.1 ブラウザのJavaScriptとの違い</h3>
+<p>JavaScript は、もともと Web ページに動きを付けるための言語です。Node.js は、Chrome と同じ <strong>V8（JavaScript を高速に実行するエンジン）</strong> を使い、そこにファイル操作や通信の機能を足したものです。</p>
+<table>
+<thead>
+<tr>
+<th>比べる点</th>
+<th>ブラウザ</th>
+<th>Node.js</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>主な用途</td>
+<td>画面の表示と操作</td>
+<td>サーバー、コマンドツール、自動化</td>
+</tr>
+<tr>
+<td>画面の操作（<code>document</code>）</td>
+<td>できる</td>
+<td>できない（画面がない）</td>
+</tr>
+<tr>
+<td>ファイルの読み書き</td>
+<td>原則できない</td>
+<td>できる</td>
+</tr>
+<tr>
+<td>文法</td>
+<td>同じ JavaScript</td>
+<td>同じ JavaScript</td>
+</tr>
+<tr>
+<td>共通で使える機能</td>
+<td><code>fetch</code>、<code>URL</code>、<code>setTimeout</code> など</td>
+<td>同じものが使える</td>
+</tr>
+</tbody></table>
+<p><strong>図1 Node.jsの構成</strong></p>
+<div class="fig"><svg viewBox="0 0 900 330" role="img" aria-label="Node.jsの構成"><defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b5cad"/></marker></defs><rect x="250" y="10" width="400" height="56" rx="8" fill="#dbeafe" stroke="#59636e"/><text x="450" y="34" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2328">あなたのコード</text><text x="450" y="56" font-size="13" text-anchor="middle" fill="#59636e">app.js</text><path d="M450 66V88" fill="none" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#a1)"/><rect x="250" y="92" width="400" height="56" rx="8" fill="#fef3c7" stroke="#59636e"/><text x="450" y="116" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2328">Node.js の標準機能</text><text x="450" y="138" font-size="13" text-anchor="middle" fill="#59636e">node:fs、node:http など</text><path d="M350 148V172" fill="none" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#a1)"/><path d="M550 148V172" fill="none" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#a1)"/><rect x="150" y="176" width="280" height="60" rx="8" fill="#dcfce7" stroke="#59636e"/><text x="290" y="202" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2328">V8</text><text x="290" y="224" font-size="13" text-anchor="middle" fill="#59636e">JavaScript を実行する</text><rect x="470" y="176" width="280" height="60" rx="8" fill="#dcfce7" stroke="#59636e"/><text x="610" y="202" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2328">libuv</text><text x="610" y="224" font-size="13" text-anchor="middle" fill="#59636e">ファイルや通信の待ち時間を管理する</text><path d="M610 236V262" fill="none" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#a1)"/><rect x="150" y="266" width="600" height="50" rx="8" fill="#f3f6fa" stroke="#59636e"/><text x="450" y="296" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2328">OS（Windows・Linux・macOS）</text></svg></div><h3>2.2 特徴</h3>
+<table>
+<thead>
+<tr>
+<th>特徴</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>同時にたくさん待てる</td>
+<td>通信やファイルの待ち時間に別の仕事を進めるため、多数の接続をさばける</td>
+</tr>
+<tr>
+<td>画面とサーバーを同じ言語で書ける</td>
+<td>学ぶ言語が1つで済み、型や検証のコードも共有できる</td>
+</tr>
+<tr>
+<td>部品が豊富</td>
+<td>npm（エヌピーエム：部品の置き場と管理ツール）に大量の部品がある</td>
+</tr>
+<tr>
+<td>TypeScript をそのまま実行できる</td>
+<td>型を付けた <code>.ts</code> ファイルを、変換作業なしで動かせる</td>
+</tr>
+<tr>
+<td>弱点</td>
+<td>1つの計算に長くかかる処理は苦手。計算中はほかの仕事が止まる（7.5 で対策を説明）</td>
+</tr>
+</tbody></table>
+<h3>2.3 何に使えるか</h3>
+<table>
+<thead>
+<tr>
+<th>分野</th>
+<th>代表的な道具</th>
+<th>例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Web API・サーバー</td>
+<td>Express、Fastify、Hono</td>
+<td>業務システムの裏側</td>
+</tr>
+<tr>
+<td>Web サイト</td>
+<td>Next.js、Astro</td>
+<td>会社サイト、EC サイト</td>
+</tr>
+<tr>
+<td>コマンドツール・自動化</td>
+<td>標準機能だけでも可</td>
+<td>ファイル整理、定期処理</td>
+</tr>
+<tr>
+<td>デスクトップアプリ</td>
+<td>Electron</td>
+<td>VS Code はこの仕組みで作られている</td>
+</tr>
+<tr>
+<td>画面開発の土台</td>
+<td>Vite</td>
+<td>React や Vue の開発環境</td>
+</tr>
+</tbody></table>
+<p>数値計算やAIの学習が中心なら、Python のほうが道具がそろっています。</p>
+<h3>2.4 どのバージョンを使うか</h3>
+<p>2026年12月19日時点の状況は次のとおりです。</p>
+<table>
+<thead>
+<tr>
+<th>バージョン</th>
+<th>状態</th>
+<th>最新版</th>
+<th>サポート終了</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>27</td>
+<td>アルファ版（お試し用。本番では使わない）</td>
+<td>27.0.0-alpha.0.4.0</td>
+<td>2030年4月（予定）</td>
+</tr>
+<tr>
+<td><strong>26</strong></td>
+<td><strong>LTS（現在の主力）</strong></td>
+<td><strong>26.15.1</strong>（2026-12-17）</td>
+<td>2029年4月</td>
+</tr>
+<tr>
+<td>24</td>
+<td>LTS（保守期間。重要な修正が中心）</td>
+<td>24.24.0（2026-12-07）</td>
+<td>2028年4月</td>
+</tr>
+<tr>
+<td>22</td>
+<td>LTS（保守期間。終了が近い）</td>
+<td>22.24.0（2026-12-07）</td>
+<td>2027年4月</td>
+</tr>
+<tr>
+<td>20 以前</td>
+<td><strong>サポート終了</strong></td>
+<td>20.20.2</td>
+<td>2026年4月（20）</td>
+</tr>
+</tbody></table>
+<p><strong>選び方</strong>：新しく始めるなら <strong>26</strong> です。22 で動いているシステムは、2027年4月までに 26 への移行を計画してください。</p>
+<div class="note">注：古い入門書には「偶数の版だけが LTS になる」とあります。これは 26 までの話です。<strong>27 からは年1回の公開になり、すべての版が LTS になります</strong>（4月に公開、10月に LTS へ昇格）。</div>
+<p><strong>最近の主な変化</strong></p>
+<table>
+<thead>
+<tr>
+<th>版</th>
+<th>変化</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>26</td>
+<td>新しい日付機能 <code>Temporal</code> が標準で使える</td>
+</tr>
+<tr>
+<td>24</td>
+<td>npm 11 を同梱。安全用の権限制限の指定が <code>--permission</code> になった</td>
+</tr>
+<tr>
+<td>22.18／24 以降</td>
+<td>TypeScript ファイルを特別な指定なしで実行できる</td>
+</tr>
+</tbody></table>
+<h2 id="s3">3. インストールと開発環境（Windows）<span class="lv lv1">入門</span></h2>
+<h3>3.1 インストール</h3>
+<p>PowerShell（Windows の命令入力画面）で次を実行します。</p>
+<pre><code class="language-powershell"># Node.js の LTS を入れる
+winget install OpenJS.NodeJS.LTS
+
+# PowerShell を開き直してから確認
+node -v
+npm -v
+</code></pre>
+<p><code>v26.15.1</code> のような番号が出れば成功です。公式サイト（<a href="https://nodejs.org/">https://nodejs.org/</a>）から <code>.msi</code> をダウンロードして入れても同じです。npm は Node.js と一緒に入ります。</p>
+<h3>3.2 「スクリプトの実行が無効」と出るとき</h3>
+<p><code>npm</code> と打つと、<code>このシステムではスクリプトの実行が無効になっているため…</code> と表示されることがあります。PowerShell が安全のためにスクリプトを止めている状態です。対処は2つあります。</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>内容</th>
+<th>影響</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>npm.cmd -v</code> と打つ</td>
+<td><code>.cmd</code> 版を直接使う</td>
+<td>設定は変わらない（まずはこちら）</td>
+</tr>
+<tr>
+<td><code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code></td>
+<td>自分のユーザーだけ実行を許可する</td>
+<td>PowerShell の設定が変わる。会社の PC では管理者に確認する</td>
+</tr>
+</tbody></table>
+<h3>3.3 複数の版を使い分けたいとき</h3>
+<p>案件ごとに版が違う場合は、<strong>バージョン管理ツール</strong>を使います。Windows では <code>nvm-windows</code> や <code>fnm</code> が候補です。3.1 の方法と混ぜると混乱するので、どちらか一方に決めてください。</p>
+<h3>3.4 最初のプログラム</h3>
+<p>作業用フォルダを作り、VS Code（無料の編集ソフト）で開きます。</p>
+<pre><code class="language-powershell">mkdir C:\Work\node-basics
+cd C:\Work\node-basics
+npm init -y
+npm pkg set type=module
+code .
+</code></pre>
+<p><code>npm init -y</code> は、プロジェクトの設定ファイル <code>package.json</code> を作るコマンドです。<code>type=module</code> は、新しい書き方（ES Modules。6章で説明）を使うための設定です。<strong>以降のコードはこの設定が前提</strong>です。</p>
+<p><strong><code>basics/hello.js</code></strong></p>
+<pre><code class="language-js">const name = process.argv[2] ?? &#39;世界&#39;;
+console.log(`こんにちは、${name}！`);
+</code></pre>
+<p>このガイドでは、練習用のコードを <code>basics</code> フォルダに置く形で書いています。実行は次のとおりです。</p>
+<pre><code class="language-powershell">node basics/hello.js
+node basics/hello.js 田中
+</code></pre>
+<p>実行結果（1つ目）：</p>
+<pre><code class="language-text">こんにちは、世界！
+</code></pre>
+<p><code>process.argv</code> は、コマンドに付けた言葉が入る一覧です。先頭の2つは Node.js 自身とファイルの場所なので、3つ目（<code>[2]</code>）から使います。</p>
+<h3>3.5 覚えておくと便利な起動方法</h3>
+<table>
+<thead>
+<tr>
+<th>コマンド</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>node</code></td>
+<td>1行ずつ試せる対話モード。終了は <code>.exit</code></td>
+</tr>
+<tr>
+<td><code>node app.js</code></td>
+<td>ファイルを実行する</td>
+</tr>
+<tr>
+<td><code>node --watch app.js</code></td>
+<td>保存するたびに自動で再実行する</td>
+</tr>
+<tr>
+<td><code>node --env-file=.env app.js</code></td>
+<td>設定ファイル <code>.env</code> を読み込んで実行する</td>
+</tr>
+</tbody></table>
+<p>止まらないプログラムは <code>Ctrl + C</code> で止めます。</p>
+<h2 id="s4">4. JavaScriptの基本文法<span class="lv lv1">入門</span></h2>
+<h3>4.1 変数と値</h3>
+<p><strong><code>basics/values.js</code></strong></p>
+<pre><code class="language-js">const price = 1200;        // 変えない値は const（基本はこれ）
+let count = 2;             // 後で変える値だけ let
+count = count + 1;
+
+const item = &#39;ノート&#39;;      // 文字列
+const inStock = true;      // 真偽値（true / false）
+const memo = null;         // 「空である」と明示する値
+let later;                 // 何も入れないと undefined
+
+console.log(`${item}を${count}冊で${price * count}円`);
+console.log(typeof price, typeof item, typeof inStock, typeof later);
+console.log(memo);
+</code></pre>
+<p>実行結果：</p>
+<pre><code class="language-text">ノートを3冊で3600円
+number string boolean undefined
+null
+</code></pre>
+<ul>
+<li>古いコードにある <code>var</code> は使いません。有効範囲が分かりにくく、不具合の原因になります。</li>
+<li>文字の中に値を入れるときは、<strong>バッククォート</strong>（<code>`</code>）で囲み、<code>${ }</code> を使います。</li>
+</ul>
+<h3>4.2 比較は <code>===</code> を使う</h3>
+<p><strong><code>basics/compare.js</code></strong></p>
+<pre><code class="language-js">console.log(1 === &#39;1&#39;); // 型も比べる（推奨）
+console.log(1 == &#39;1&#39;);  // 型を勝手に変換して比べる（使わない）
+
+const quantity = 0;
+console.log(quantity || 10); // 0 も「ない」とみなされてしまう
+console.log(quantity ?? 10); // null と undefined のときだけ 10 になる
+
+console.log(0.1 + 0.2);      // 小数は誤差が出る
+</code></pre>
+<p>実行結果：</p>
+<pre><code class="language-text">false
+true
+10
+0
+0.30000000000000004
+</code></pre>
+<p><strong>つまずきやすい点</strong>：初期値を決めるときは <code>||</code> ではなく <code>??</code> を使います。<code>||</code> だと、正しい値の <code>0</code> や空文字まで置き換わります。また、お金は小数で計算せず、円などの整数で扱ってください。</p>
+<h3>4.3 条件分岐と繰り返し</h3>
+<p><strong><code>basics/flow.js</code></strong></p>
+<pre><code class="language-js">const scores = [82, 45, 67];
+
+for (const score of scores) {
+  if (score &gt;= 80) {
+    console.log(score, &#39;優&#39;);
+  } else if (score &gt;= 60) {
+    console.log(score, &#39;可&#39;);
+  } else {
+    console.log(score, &#39;不可&#39;);
+  }
+}
+
+for (let i = 1; i &lt;= 3; i++) {
+  console.log(`${i}回目`);
+}
+
+// 短い二択は三項演算子
+const label = scores.length &gt; 0 ? &#39;データあり&#39; : &#39;データなし&#39;;
+console.log(label);
+</code></pre>
+<p>実行結果：</p>
+<pre><code class="language-text">82 優
+45 不可
+67 可
+1回目
+2回目
+3回目
+データあり
+</code></pre>
+<p>一覧を順に処理するときは <code>for...of</code> が基本です。</p>
+<h3>4.4 「偽」とみなされる値</h3>
+<p><code>if (値)</code> と書いたとき、次の値は偽になります。これ以外は真です。<strong>空の配列 <code>[]</code> と空のオブジェクト <code>{}</code> は真</strong>なので注意してください。</p>
+<p><code>false</code>、<code>0</code>、<code>-0</code>、<code>0n</code>、<code>&#39;&#39;</code>（空文字）、<code>null</code>、<code>undefined</code>、<code>NaN</code>（数値でない）</p>
+<h2 id="s5">5. 関数・配列・オブジェクト<span class="lv lv1">入門</span></h2>
+<h3>5.1 関数</h3>
+<p><strong><code>basics/functions.js</code></strong></p>
+<pre><code class="language-js">// 基本の形
+function tax(price, rate = 0.1) { // rate を省略すると 0.1
+  return Math.floor(price * rate);
+}
+
+// アロー関数（短い処理や、ほかの関数に渡すときに使う）
+const double = (n) =&gt; n * 2;
+
+console.log(tax(1980));
+console.log(tax(1980, 0.08));
+console.log(double(21));
+</code></pre>
+<p>実行結果：</p>
+<pre><code class="language-text">198
+158
+42
+</code></pre>
+<h3>5.2 配列：一覧を扱う</h3>
+<p><strong><code>basics/arrays.js</code></strong></p>
+<pre><code class="language-js">const prices = [300, 1200, 800];
+
+console.log(prices.map((p) =&gt; p * 2));            // 全部を変換する
+console.log(prices.filter((p) =&gt; p &gt;= 500));      // 条件に合うものだけ残す
+console.log(prices.find((p) =&gt; p &gt;= 500));        // 最初の1つを探す
+console.log(prices.reduce((sum, p) =&gt; sum + p, 0)); // 1つの値にまとめる
+
+console.log(prices.toSorted((a, b) =&gt; a - b));    // 元を変えずに並べ替える
+console.log(prices);                              // 元のまま
+console.log([10, 9, 1].toSorted());               // 数値でも文字として並ぶ！
+</code></pre>
+<p>実行結果：</p>
+<pre><code class="language-text">[ 600, 2400, 1600 ]
+[ 1200, 800 ]
+1200
+2300
+[ 300, 800, 1200 ]
+[ 300, 1200, 800 ]
+[ 1, 10, 9 ]
+</code></pre>
+<p><strong>つまずきやすい点</strong>：数値を並べ替えるときは、必ず <code>(a, b) =&gt; a - b</code> を渡します。<code>sort()</code> は元の配列を書き換えるので、<code>toSorted()</code> のほうが安全です。</p>
+<h3>5.3 オブジェクト：名前付きでまとめる</h3>
+<p><strong><code>basics/objects.js</code></strong></p>
+<pre><code class="language-js">const user = { name: &#39;佐藤&#39;, age: 30, address: { city: &#39;名古屋&#39; } };
+
+// 取り出す（分割代入）
+const { name, age } = user;
+console.log(name, age);
+
+// 写しを作って一部だけ変える（元は変わらない）
+const older = { ...user, age: 31 };
+console.log(user.age, older.age);
+
+// 途中がなくてもエラーにしない
+console.log(user.address?.city, user.company?.name);
+
+// 文字列（JSON）との変換
+const json = JSON.stringify({ name, age });
+console.log(json, JSON.parse(json).age);
+
+// 項目を順に処理する
+for (const [key, value] of Object.entries({ a: 1, b: 2 })) {
+  console.log(key, value);
+}
+</code></pre>
+<p>実行結果：</p>
+<pre><code class="language-text">佐藤 30
+30 31
+名古屋 undefined
+{&quot;name&quot;:&quot;佐藤&quot;,&quot;age&quot;:30} 30
+a 1
+b 2
+</code></pre>
+<p><strong>JSON（ジェイソン）</strong> は、データを文字で表す共通の形式です。API のやり取りや設定ファイルで使います。</p>
+<p><strong>つまずきやすい点</strong>：<code>{ ...user }</code> の写しは<strong>1段目だけ</strong>です。中にある <code>address</code> は元と共有されます。全部を写すときは <code>structuredClone(user)</code> を使います。</p>
+<h3>5.4 クラス：データと処理をまとめる</h3>
+<p><strong><code>basics/class.js</code></strong></p>
+<pre><code class="language-js">class Counter {
+  #value = 0; // # を付けると外から触れない
+
+  increment() {
+    this.#value++;
+    return this;
+  }
+
+  get value() {
+    return this.#value;
+  }
+}
+
+const counter = new Counter();
+counter.increment().increment();
+console.log(counter.value);
+</code></pre>
+<p>実行結果：</p>
+<pre><code class="language-text">2
+</code></pre>
+<p>状態を持つものにはクラスが向きます。計算するだけなら関数で十分です。</p>
+<h3>5.5 日付：Temporal</h3>
+<p>Node.js 26 からは、使いにくかった <code>Date</code> の代わりに <code>Temporal</code> を使えます。</p>
+<p><strong><code>basics/date.js</code></strong></p>
+<pre><code class="language-js">const start = Temporal.PlainDate.from(&#39;2026-12-19&#39;);
+const due = start.add({ days: 14 });
+console.log(due.toString());
+console.log(start.until(&#39;2027-04-30&#39;).days, &#39;日後&#39;);
+
+const now = Temporal.Now.zonedDateTimeISO(&#39;Asia/Tokyo&#39;); // 今の日本時間
+console.log(now.timeZoneId);
+</code></pre>
+<p>実行結果：</p>
+<pre><code class="language-text">2027-01-02
+132 日後
+Asia/Tokyo
+</code></pre>
+<p><code>Date</code> は月を0から数えるため、<code>new Date(2026, 12, 1)</code> は2027年1月になります。24 以前で動かすコードでは <code>Temporal</code> を使えないので、<code>Date</code> の月の数え方に注意してください。</p>
+<h2 id="s6">6. モジュールとnpm<span class="lv lv2">基礎</span></h2>
+<h3>6.1 コードをファイルに分ける</h3>
+<p><strong>モジュール</strong>は、コードを分けたファイルのことです。<code>export</code> で公開し、<code>import</code> で読み込みます。</p>
+<p><strong><code>basics/price.js</code></strong></p>
+<pre><code class="language-js">export const TAX_RATE = 0.1;
+
+export function withTax(price) {
+  if (!Number.isInteger(price) || price &lt; 0) {
+    throw new RangeError(&#39;価格は0以上の整数にしてください&#39;);
+  }
+  return price + Math.floor(price * TAX_RATE);
+}
+</code></pre>
+<p><strong><code>basics/use-price.js</code></strong></p>
+<pre><code class="language-js">import os from &#39;node:os&#39;;                // 標準機能は node: を付ける
+import { withTax } from &#39;./price.js&#39;;    // 自分のファイルは ./ と拡張子が必要
+
+console.log(withTax(1980));
+console.log(typeof os.cpus().length);
+</code></pre>
+<p>実行結果：</p>
+<pre><code class="language-text">2178
+number
+</code></pre>
+<h3>6.2 2つの方式がある</h3>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>書き方</th>
+<th>使いどころ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>ES Modules（ESM）</strong></td>
+<td><code>import</code>／<code>export</code></td>
+<td>今の標準。新しく書くならこちら</td>
+</tr>
+<tr>
+<td>CommonJS（CJS）</td>
+<td><code>require()</code>／<code>module.exports</code></td>
+<td>古いコードや記事に多い</td>
+</tr>
+</tbody></table>
+<p><code>package.json</code> に <code>&quot;type&quot;: &quot;module&quot;</code> があれば、<code>.js</code> は ESM として扱われます。<code>require is not defined</code> というエラーは、ESM のファイルに CJS の書き方をしたときに出ます。</p>
+<h3>6.3 npmの基本</h3>
+<pre><code class="language-powershell">npm install express          # 部品を入れる
+npm install -D typescript    # 開発中だけ使う部品を入れる
+npm uninstall express        # 取り除く
+npm outdated                 # 古くなった部品を調べる
+npm audit                    # 既知の弱点がないか調べる
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>ファイル・フォルダ</th>
+<th>役割</th>
+<th>Git に入れるか</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>package.json</code></td>
+<td>使う部品とコマンドの一覧</td>
+<td>入れる</td>
+</tr>
+<tr>
+<td><code>package-lock.json</code></td>
+<td>実際に入れた版の正確な記録</td>
+<td><strong>入れる</strong></td>
+</tr>
+<tr>
+<td><code>node_modules/</code></td>
+<td>部品の本体</td>
+<td><strong>入れない</strong>（<code>.gitignore</code> に書く）</td>
+</tr>
+</tbody></table>
+<p>チームや CI（自動点検）では、<code>npm install</code> ではなく <strong><code>npm ci</code></strong> を使います。<code>package-lock.json</code> のとおりに入れ直すので、全員が同じ状態になります。</p>
+<h3>6.4 版番号の読み方</h3>
+<p><code>5.3.0</code> は「大きな変更.機能追加.修正」の順です。</p>
+<table>
+<thead>
+<tr>
+<th>書き方</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>^5.3.0</code></td>
+<td>5.3.0 以上、6.0.0 未満（標準の書き方）</td>
+</tr>
+<tr>
+<td><code>~5.3.0</code></td>
+<td>5.3.0 以上、5.4.0 未満</td>
+</tr>
+<tr>
+<td><code>5.3.0</code></td>
+<td>この版だけ</td>
+</tr>
+</tbody></table>
+<p>先頭の数字が上がる更新は、動かなくなる可能性があります。変更点を読んでから上げてください。</p>
+<h3>6.5 コマンドを登録する</h3>
+<p><code>package.json</code> の <code>scripts</code> に、よく使うコマンドを登録できます。</p>
+<pre><code class="language-json">{
+  &quot;scripts&quot;: {
+    &quot;dev&quot;: &quot;node --watch src/server.ts&quot;,
+    &quot;test&quot;: &quot;node --test&quot;
+  }
+}
+</code></pre>
+<p><code>npm run dev</code>、<code>npm test</code> で実行します。<code>npx コマンド名</code> は、部品に入っているコマンドを直接動かす方法です。入っていない部品はその場で取得して実行するため、<strong>名前の打ち間違いに注意</strong>してください。</p>
+<h3>6.6 部品を安全に入れる</h3>
+<p>npm では、人気の部品が乗っ取られ、悪意のあるコードが配られる事件が続いています。次の順で対策します。</p>
+<ol>
+<li><strong>標準機能で済まないか考える</strong>。<code>fetch</code>、テスト、<code>.env</code> の読み込み、SQLite は、もう部品なしで使えます。</li>
+<li><strong>公開直後の版を避ける</strong>。プロジェクトの <code>.npmrc</code> に次を書くと、公開から7日たっていない版を選びません（npm 11.10 以降）。</li>
+<li><strong>インストール時の自動実行を止める</strong>。部品の中には、入れた瞬間にスクリプトを動かすものがあります。</li>
+</ol>
+<pre><code class="language-ini">min-release-age=7
+ignore-scripts=true
+</code></pre>
+<div class="note">注：npm 12 では、部品のインストール時スクリプトが標準で止まるようになりました。ただし <strong>Node.js 26 に付いてくるのは npm 11 系</strong>なので、上の設定を自分で入れる必要があります。<code>ignore-scripts=true</code> にすると、準備処理が必要な一部の部品が動かなくなることがあります。また、この設定だけで乗っ取りをすべて防げるわけではありません。</div>
+<h2 id="s7">7. 非同期処理とイベントループ<span class="lv lv2">基礎</span></h2>
+<h3>7.1 なぜ必要か</h3>
+<p>ファイルの読み込みや通信は、計算に比べてとても時間がかかります。Node.js は、その<strong>待ち時間に別の仕事を進めます</strong>。レストランで、1人の店員が注文を厨房に渡し、料理を待つ間に別の席へ行くのと同じです。</p>
+<p>この「次にやる仕事を順番に取り出す仕組み」を<strong>イベントループ</strong>と呼びます。</p>
+<p><strong>図2 イベントループの流れ</strong></p>
+<div class="fig"><svg viewBox="0 0 900 200" role="img" aria-label="イベントループの流れ"><defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b5cad"/></marker></defs><rect x="15" y="40" width="250" height="76" rx="8" fill="#dbeafe" stroke="#59636e"/><text x="140" y="74" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2328">1. 今のコード</text><text x="140" y="96" font-size="13" text-anchor="middle" fill="#59636e">最後まで実行する</text><path d="M265 78H313" fill="none" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#a2)"/><rect x="317" y="40" width="250" height="76" rx="8" fill="#fef3c7" stroke="#59636e"/><text x="442" y="74" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2328">2. Promise の続き</text><text x="442" y="96" font-size="13" text-anchor="middle" fill="#59636e">終わったものを全部実行する</text><path d="M567 78H615" fill="none" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#a2)"/><rect x="619" y="40" width="266" height="76" rx="8" fill="#dcfce7" stroke="#59636e"/><text x="752" y="74" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2328">3. タイマー・通信・ファイル</text><text x="752" y="96" font-size="13" text-anchor="middle" fill="#59636e">終わったものを1つ実行する</text><path d="M752 116V158H442V120" fill="none" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#a2)"/><text x="597" y="182" font-size="13" text-anchor="middle" fill="#0b5cad">2 に戻る（仕事がなくなったら終了）</text></svg></div><p><strong><code>basics/order.js</code></strong></p>
+<pre><code class="language-js">console.log(&#39;1 開始&#39;);
+
+setTimeout(() =&gt; console.log(&#39;4 タイマー&#39;), 0);
+
+Promise.resolve().then(() =&gt; console.log(&#39;3 Promise の続き&#39;));
+
+console.log(&#39;2 終了&#39;);
+</code></pre>
+<p>実行結果：</p>
+<pre><code class="language-text">1 開始
+2 終了
+3 Promise の続き
+4 タイマー
+</code></pre>
+<p>タイマーを0ミリ秒にしても、今のコードが終わるまで動きません。</p>
+<h3>7.2 Promiseとasync／await</h3>
+<p><strong>Promise（プロミス）</strong> は、「後で結果が届く」ことを表す引換券です。<code>await</code> を付けると、結果が届くまでその関数の続きを待ちます。</p>
+<p><strong><code>basics/await.js</code></strong></p>
+<pre><code class="language-js">import { setTimeout as sleep } from &#39;node:timers/promises&#39;;
+
+async function fetchPrice(name, ms, price) { // async を付けた関数は Promise を返す
+  await sleep(ms);                           // 通信の代わりに待つ
+  return `${name}:${price}`;
+}
+
+// 1つずつ待つ（合計 約400ミリ秒）
+let start = performance.now();
+await fetchPrice(&#39;A&#39;, 200, 100);
+await fetchPrice(&#39;B&#39;, 200, 200);
+console.log(&#39;順番&#39;, performance.now() - start &gt;= 390);
+
+// まとめて待つ（約200ミリ秒）
+start = performance.now();
+const results = await Promise.all([
+  fetchPrice(&#39;A&#39;, 200, 100),
+  fetchPrice(&#39;B&#39;, 200, 200),
+]);
+console.log(results, performance.now() - start &lt; 390);
+</code></pre>
+<p>実行結果：</p>
+<pre><code class="language-text">順番 true
+[ &#39;A:100&#39;, &#39;B:200&#39; ] true
+</code></pre>
+<p><strong>互いに関係ない処理は <code>Promise.all</code> でまとめて待つ</strong>のが、速くする基本です。</p>
+<h3>7.3 まとめて待つ方法の使い分け</h3>
+<table>
+<thead>
+<tr>
+<th>書き方</th>
+<th>動き</th>
+<th>使いどころ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Promise.all</code></td>
+<td>1つでも失敗したら、すぐ失敗になる</td>
+<td>全部そろわないと意味がないとき</td>
+</tr>
+<tr>
+<td><code>Promise.allSettled</code></td>
+<td>成功も失敗も、全部の結果を受け取る</td>
+<td>一部が失敗しても続けたいとき</td>
+</tr>
+<tr>
+<td><code>Promise.race</code></td>
+<td>最初に終わったものを採用する（失敗も含む）</td>
+<td>早い者勝ちにしたいとき</td>
+</tr>
+<tr>
+<td><code>Promise.any</code></td>
+<td>最初に成功したものを採用する</td>
+<td>複数の取得先から1つ成功すればよいとき</td>
+</tr>
+</tbody></table>
+<h3>7.4 よくある間違い</h3>
+<p><strong><code>basics/mistakes.js</code></strong></p>
+<pre><code class="language-js">import { setTimeout as sleep } from &#39;node:timers/promises&#39;;
+
+const getUser = async () =&gt; {
+  await sleep(10);
+  return { name: &#39;鈴木&#39; };
+};
+
+// 間違い1：await を忘れると、中身ではなく Promise（引換券）が入る
+const wrong = getUser();
+console.log(wrong.name);
+const right = await getUser();
+console.log(right.name);
+
+// 間違い2：forEach は await を待たない
+[1, 2].forEach(async (n) =&gt; {
+  await sleep(10);
+  console.log(&#39;forEach&#39;, n);
+});
+console.log(&#39;forEach の直後&#39;);
+await sleep(50);
+
+// 正しくは for...of
+for (const n of [1, 2]) {
+  await sleep(10);
+  console.log(&#39;for...of&#39;, n);
+}
+console.log(&#39;for...of の直後&#39;);
+</code></pre>
+<p>実行結果：</p>
+<pre><code class="language-text">undefined
+鈴木
+forEach の直後
+forEach 1
+forEach 2
+for...of 1
+for...of 2
+for...of の直後
+</code></pre>
+<h3>7.5 重い計算は別の担当に任せる</h3>
+<p>Node.js のコードは、基本的に<strong>1人の担当者（メインスレッド）</strong> が動かします。長い計算をさせると、その間はほかの利用者への応答も止まります。重い計算は <strong>worker_threads（別の担当者に計算を任せる機能）</strong> に分けます。</p>
+<p><strong><code>basics/heavy-worker.js</code></strong></p>
+<pre><code class="language-js">import { parentPort, workerData } from &#39;node:worker_threads&#39;;
+
+let total = 0;
+for (let i = 1; i &lt;= workerData; i++) total += i;
+parentPort.postMessage(total);
+</code></pre>
+<p><strong><code>basics/heavy.js</code></strong></p>
+<pre><code class="language-js">import { once } from &#39;node:events&#39;;
+import { Worker } from &#39;node:worker_threads&#39;;
+
+const worker = new Worker(new URL(&#39;./heavy-worker.js&#39;, import.meta.url), {
+  workerData: 100_000_000,
+});
+console.log(&#39;計算中も、ほかの仕事ができます&#39;);
+
+const [total] = await once(worker, &#39;message&#39;);
+console.log(total);
+</code></pre>
+<p>実行結果：</p>
+<pre><code class="language-text">計算中も、ほかの仕事ができます
+5000000050000000
+</code></pre>
+<p>通信やデータベースの待ちには不要です。<strong>待つ仕事は <code>await</code>、計算する仕事は worker_threads</strong> と覚えてください。</p>
+<h2 id="s8">8. ファイル操作・ストリーム・エラー処理<span class="lv lv2">基礎</span></h2>
+<h3>8.1 ファイルの読み書き</h3>
+<p><strong><code>basics/files.js</code></strong></p>
+<pre><code class="language-js">import { mkdir, readdir, readFile, writeFile } from &#39;node:fs/promises&#39;;
+import path from &#39;node:path&#39;;
+
+const dir = path.join(import.meta.dirname, &#39;data&#39;); // このファイルの隣の data
+await mkdir(dir, { recursive: true });              // あってもエラーにしない
+
+const file = path.join(dir, &#39;tasks.json&#39;);
+const tasks = [{ id: 1, title: &#39;牛乳を買う&#39; }];
+await writeFile(file, JSON.stringify(tasks, null, 2), &#39;utf8&#39;); // 上書きされる
+
+const loaded = JSON.parse(await readFile(file, &#39;utf8&#39;));
+console.log(loaded[0].title);
+console.log(await readdir(dir));
+</code></pre>
+<p>実行結果：</p>
+<pre><code class="language-text">牛乳を買う
+[ &#39;tasks.json&#39; ]
+</code></pre>
+<ul>
+<li><strong><code>import.meta.dirname</code></strong> は、そのファイルがあるフォルダです。<code>./data</code> とだけ書くと「コマンドを実行した場所」が基準になり、場所によって動いたり動かなかったりします。</li>
+<li><code>readFileSync</code> のような <strong>Sync 付きの関数は、終わるまで全体を止めます</strong>。起動時の設定読み込みや小さなツール以外では使いません。</li>
+</ul>
+<h3>8.2 ストリーム：大きなデータを少しずつ流す</h3>
+<p><code>readFile</code> は、ファイル全体をメモリに載せます。数GBのファイルではメモリが足りなくなるので、<strong>ストリーム（少しずつ流す仕組み）</strong> を使います。</p>
+<p><strong><code>basics/streams.js</code></strong></p>
+<pre><code class="language-js">import { createReadStream, createWriteStream } from &#39;node:fs&#39;;
+import { stat, writeFile } from &#39;node:fs/promises&#39;;
+import path from &#39;node:path&#39;;
+import { createInterface } from &#39;node:readline&#39;;
+import { pipeline } from &#39;node:stream/promises&#39;;
+import { createGzip } from &#39;node:zlib&#39;;
+
+const file = path.join(import.meta.dirname, &#39;access.log&#39;);
+const lines = Array.from({ length: 10_000 }, (_, i) =&gt;
+  i % 100 === 0 ? `ERROR ${i}` : `INFO ${i}`,
+);
+await writeFile(file, lines.join(&#39;\n&#39;));
+
+// 1行ずつ読む
+let errors = 0;
+for await (const line of createInterface({ input: createReadStream(file) })) {
+  if (line.startsWith(&#39;ERROR&#39;)) errors++;
+}
+console.log(&#39;エラー件数&#39;, errors);
+
+// 読む → 圧縮する → 書く をつなぐ
+await pipeline(
+  createReadStream(file),
+  createGzip(),
+  createWriteStream(`${file}.gz`),
+);
+console.log((await stat(`${file}.gz`)).size &lt; (await stat(file)).size);
+</code></pre>
+<p>実行結果：</p>
+<pre><code class="language-text">エラー件数 100
+true
+</code></pre>
+<p>つなぐときは <code>pipe()</code> ではなく <strong><code>pipeline()</code></strong> を使います。途中で失敗したときに、後片付けとエラーの通知をしてくれます。</p>
+<h3>8.3 エラー処理</h3>
+<p><strong><code>basics/errors.js</code></strong></p>
+<pre><code class="language-js">import { readFile } from &#39;node:fs/promises&#39;;
+
+async function loadConfig(file) {
+  let text;
+  try {
+    text = await readFile(file, &#39;utf8&#39;);
+  } catch (error) {
+    if (error.code === &#39;ENOENT&#39;) return { theme: &#39;light&#39; }; // ないときは初期値
+    throw error; // 想定外のエラーは握りつぶさない
+  }
+
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    throw new Error(`設定ファイルの形式が正しくありません: ${file}`, {
+      cause: error, // 元の原因を残す
+    });
+  }
+}
+
+console.log(await loadConfig(&#39;存在しない.json&#39;));
+
+try {
+  await loadConfig(import.meta.filename); // JSON ではないファイルを渡してみる
+} catch (error) {
+  console.log(error.message.startsWith(&#39;設定ファイルの形式&#39;));
+  console.log(error.cause.name);
+}
+</code></pre>
+<p>実行結果：</p>
+<pre><code class="language-text">{ theme: &#39;light&#39; }
+true
+SyntaxError
+</code></pre>
+<p><strong>3つの原則</strong></p>
+<ol>
+<li>対処できるエラーだけを受け止める。できないものは <code>throw</code> で上に渡す。</li>
+<li>空の <code>catch {}</code> を書かない。原因が分からなくなります。</li>
+<li><code>return 関数()</code> を <code>try</code> の中で使うときは、<strong><code>return await 関数()</code></strong> と書く。<code>await</code> がないと、失敗しても <code>catch</code> に入りません。</li>
+</ol>
+<h3>8.4 外部APIを呼ぶ</h3>
+<p><code>fetch</code> は標準で使えます。実務では、<strong>時間切れの設定</strong>と<strong>応答コードの確認</strong>を必ず入れます。</p>
+<pre><code class="language-js">async function getJson(url) {
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(5_000), // 5秒で打ち切る
+  });
+  if (!response.ok) { // 404 や 500 では、fetch は失敗扱いにならない
+    throw new Error(`HTTP ${response.status}: ${url}`);
+  }
+  return response.json();
+}
+</code></pre>
+<h2 id="s9">9. TypeScript入門<span class="lv lv2">基礎</span></h2>
+<h3>9.1 なぜ使うか</h3>
+<p><strong>TypeScript</strong> は、JavaScript に<strong>型（値の種類の約束）</strong> を足した言語です。書いている最中に間違いが分かり、編集ソフトの入力候補も正確になります。仕事で使うコードなら、最初から TypeScript をおすすめします。</p>
+<h3>9.2 基本の書き方</h3>
+<p><strong><code>basics/types.ts</code></strong></p>
+<pre><code class="language-ts">type Status = &#39;todo&#39; | &#39;done&#39;; // この2つの文字だけを許す
+
+interface Task {
+  id: number;
+  title: string;
+  status: Status;
+  due?: string; // ? は「なくてもよい」
+}
+
+function summarize(tasks: Task[]): string {
+  const done = tasks.filter((task) =&gt; task.status === &#39;done&#39;).length;
+  return `${tasks.length}件中${done}件が完了`;
+}
+
+// どんな型の配列でも使える関数（ジェネリクス）
+function last&lt;T&gt;(items: T[]): T | undefined {
+  return items.at(-1);
+}
+
+const tasks: Task[] = [
+  { id: 1, title: &#39;設計&#39;, status: &#39;done&#39; },
+  { id: 2, title: &#39;実装&#39;, status: &#39;todo&#39;, due: &#39;2027-01-15&#39; },
+];
+
+console.log(summarize(tasks));
+console.log(last(tasks)?.title);
+</code></pre>
+<p>実行結果：</p>
+<pre><code class="language-text">2件中1件が完了
+実装
+</code></pre>
+<p>実行は <code>node basics/types.ts</code> だけです。変換の作業はいりません。</p>
+<h3>9.3 実行と型の点検は別の作業</h3>
+<p><strong>Node.js は型を消して実行するだけで、型が正しいかは調べません。</strong> 点検には <code>tsc</code>（TypeScript の点検ツール）を使います。</p>
+<pre><code class="language-powershell">npm install -D typescript @types/node
+npx tsc        # 型を点検する
+</code></pre>
+<p>設定ファイルは次のとおりです。</p>
+<p><strong><code>task-api/tsconfig.json</code></strong></p>
+<pre><code class="language-json">{
+  &quot;compilerOptions&quot;: {
+    &quot;target&quot;: &quot;esnext&quot;,
+    &quot;module&quot;: &quot;nodenext&quot;,
+    &quot;types&quot;: [&quot;node&quot;],
+    &quot;strict&quot;: true,
+    &quot;noUncheckedIndexedAccess&quot;: true,
+    &quot;noEmit&quot;: true,
+    &quot;allowImportingTsExtensions&quot;: true,
+    &quot;erasableSyntaxOnly&quot;: true,
+    &quot;verbatimModuleSyntax&quot;: true,
+    &quot;skipLibCheck&quot;: true
+  },
+  &quot;include&quot;: [&quot;src&quot;, &quot;test&quot;]
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>設定</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>strict</code></td>
+<td>厳しく点検する（必ず有効にする）</td>
+</tr>
+<tr>
+<td><code>noEmit</code></td>
+<td>点検だけして、<code>.js</code> は作らない</td>
+</tr>
+<tr>
+<td><code>erasableSyntaxOnly</code></td>
+<td>Node.js が直接実行できない書き方をエラーにする</td>
+</tr>
+<tr>
+<td><code>allowImportingTsExtensions</code></td>
+<td><code>import &#39;./app.ts&#39;</code> と書けるようにする</td>
+</tr>
+</tbody></table>
+<h3>9.4 Node.jsで直接動かすときの制限</h3>
+<table>
+<thead>
+<tr>
+<th>使えないもの</th>
+<th>代わりの書き方</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>enum</code>（列挙型）</td>
+<td><code>type Status = &#39;todo&#39; | &#39;done&#39;</code></td>
+</tr>
+<tr>
+<td><code>constructor(private name: string)</code></td>
+<td>項目を宣言し、コンストラクターの中で代入する</td>
+</tr>
+<tr>
+<td><code>import { Task }</code>（型だけの読み込み）</td>
+<td><code>import type { Task }</code></td>
+</tr>
+<tr>
+<td><code>tsconfig.json</code> の <code>paths</code>（場所の別名）</td>
+<td>相対パスで書く</td>
+</tr>
+<tr>
+<td><code>.tsx</code> ファイル</td>
+<td>Vite などの道具を使う</td>
+</tr>
+</tbody></table>
+<p><code>node_modules</code> の中にある <code>.ts</code> も直接は動きません。そのため、npm に公開する部品は <code>.js</code> に変換してから配ります。</p>
+<h2 id="s10">10. HTTPサーバーとWeb API<span class="lv lv3">実務</span></h2>
+<h3>10.1 HTTPの基本</h3>
+<p><strong>Web API</strong> は、プログラム同士が通信でデータをやり取りする窓口です。「何を（URL）」「どうする（メソッド）」の組み合わせで頼み、結果は番号（ステータスコード）で返ります。</p>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>意味</th>
+<th>例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td>取得する</td>
+<td><code>GET /tasks</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td>新しく作る</td>
+<td><code>POST /tasks</code></td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td>一部を変える</td>
+<td><code>PATCH /tasks/1</code></td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td>消す</td>
+<td><code>DELETE /tasks/1</code></td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>番号</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>200／201／204</td>
+<td>成功／作成した／成功（返す中身なし）</td>
+</tr>
+<tr>
+<td>400</td>
+<td>送られた内容が正しくない</td>
+</tr>
+<tr>
+<td>401／403</td>
+<td>本人確認ができない／権限がない</td>
+</tr>
+<tr>
+<td>404</td>
+<td>見つからない</td>
+</tr>
+<tr>
+<td>429</td>
+<td>回数が多すぎる</td>
+</tr>
+<tr>
+<td>500</td>
+<td>サーバー側の不具合</td>
+</tr>
+</tbody></table>
+<h3>10.2 標準機能だけで作る</h3>
+<p><strong><code>basics/server.js</code></strong></p>
+<pre><code class="language-js">import { createServer } from &#39;node:http&#39;;
+
+const server = createServer((req, res) =&gt; {
+  const { pathname } = new URL(req.url, &#39;http://localhost&#39;);
+
+  if (req.method === &#39;GET&#39; &amp;&amp; pathname === &#39;/hello&#39;) {
+    res.writeHead(200, { &#39;Content-Type&#39;: &#39;application/json; charset=utf-8&#39; });
+    res.end(JSON.stringify({ message: &#39;こんにちは&#39; }));
+    return;
+  }
+  res.writeHead(404).end();
+});
+
+server.listen(3000, &#39;127.0.0.1&#39;, () =&gt; {
+  console.log(&#39;http://localhost:3000/hello を開いてください&#39;);
+});
+</code></pre>
+<p>仕組みを知るにはよい練習です。実務では、URL の振り分けや入力の読み取りを助ける<strong>フレームワーク（土台になる部品）</strong> を使います。</p>
+<h3>10.3 フレームワークの選び方</h3>
+<table>
+<thead>
+<tr>
+<th>名前</th>
+<th>特徴</th>
+<th>向いている場面</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Express 5</strong></td>
+<td>情報量が多く、仕組みが単純</td>
+<td>学習、既存システムの保守</td>
+</tr>
+<tr>
+<td>Fastify</td>
+<td>入力の検証や記録の機能がそろい、速い</td>
+<td>新しい API サーバー</td>
+</tr>
+<tr>
+<td>Hono</td>
+<td>軽く、Node.js 以外の環境でも動く</td>
+<td>クラウドの小さな API</td>
+</tr>
+<tr>
+<td>NestJS</td>
+<td>大人数向けに構成が決まっている</td>
+<td>大規模な業務システム</td>
+</tr>
+</tbody></table>
+<p>このガイドでは、調べたときに情報が見つかりやすい <strong>Express 5</strong> を使います。考え方はほかでも共通です。</p>
+<h3>10.4 Expressの要点</h3>
+<pre><code class="language-js">import express from &#39;express&#39;;
+
+const app = express();
+app.use(express.json()); // JSON の本文を読み取る
+
+app.get(&#39;/tasks/:id&#39;, async (req, res) =&gt; {
+  const task = await findTask(req.params.id); // 失敗は自動でエラー処理に渡る
+  if (!task) return res.status(404).json({ error: &#39;見つかりません&#39; });
+  res.json(task);
+});
+
+// エラー処理は、引数を4つにして最後に置く
+app.use((error, req, res, next) =&gt; {
+  console.error(error);
+  res.status(500).json({ error: &#39;サーバーでエラーが起きました&#39; });
+});
+</code></pre>
+<p><strong>ミドルウェア</strong>は、依頼を受けてから返すまでの間に挟む処理です。<code>app.use</code> で登録し、<strong>書いた順に動きます</strong>。</p>
+<div class="note">注：Express 4 では、<code>async</code> の中のエラーを自分で <code>next(error)</code> に渡す必要がありました。Express 5 では自動です。古い記事にある <code>express-async-errors</code> は不要です。</div>
+<h2 id="s11">11. データベース連携：SQLite<span class="lv lv3">実務</span></h2>
+<h3>11.1 どれを使うか</h3>
+<table>
+<thead>
+<tr>
+<th>種類</th>
+<th>特徴</th>
+<th>向いている場面</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>SQLite</strong></td>
+<td>1つのファイルで動く。サーバー不要</td>
+<td>学習、小さなツール、社内の小規模 API</td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td>同時に大勢が使っても強い</td>
+<td>本格的な業務システム</td>
+</tr>
+</tbody></table>
+<p>Node.js には SQLite を使う <code>node:sqlite</code> が入っています。</p>
+<div class="note">注：<code>node:sqlite</code> は、Node.js 26 の時点で安定度が「<strong>リリース候補</strong>（正式版の一歩手前）」です。学習や小さなツールには十分ですが、重要なシステムでは、更新時に変更点を確認するか、PostgreSQL（<code>pg</code> という部品）を検討してください。</div>
+<h3>11.2 基本の操作</h3>
+<p><strong><code>basics/db.js</code></strong></p>
+<pre><code class="language-js">import { DatabaseSync } from &#39;node:sqlite&#39;;
+
+const db = new DatabaseSync(&#39;:memory:&#39;); // ファイル名を書けば保存される
+db.exec(`
+  CREATE TABLE tasks (
+    id    INTEGER PRIMARY KEY,
+    title TEXT NOT NULL,
+    done  INTEGER NOT NULL DEFAULT 0
+  ) STRICT
+`);
+
+const insert = db.prepare(&#39;INSERT INTO tasks (title) VALUES (?)&#39;);
+insert.run(&#39;設計する&#39;);
+insert.run(&quot;&#39;); DROP TABLE tasks; --&quot;); // 攻撃用の文字も、ただの文字として入る
+
+console.log(db.prepare(&#39;SELECT COUNT(*) AS n FROM tasks&#39;).get().n);
+console.log(db.prepare(&#39;SELECT title FROM tasks WHERE id = ?&#39;).get(1).title);
+console.log(db.prepare(&#39;SELECT * FROM tasks WHERE id = ?&#39;).get(99));
+db.close();
+</code></pre>
+<p>実行結果：</p>
+<pre><code class="language-text">2
+設計する
+undefined
+</code></pre>
+<h3>11.3 SQLインジェクションを防ぐ</h3>
+<p><strong>SQLインジェクション</strong>は、入力欄に SQL（データベースへの命令文）を混ぜて、データを盗んだり消したりする攻撃です。</p>
+<pre><code class="language-js">// 絶対にしない：入力をそのままつなげる
+db.exec(`SELECT * FROM users WHERE name = &#39;${input}&#39;`);
+
+// 正しい：? に値を渡す
+db.prepare(&#39;SELECT * FROM users WHERE name = ?&#39;).all(input);
+</code></pre>
+<h3>11.4 まとめて成功か失敗かにする</h3>
+<p>在庫を減らして注文を記録する、のように<strong>片方だけ成功すると困る処理</strong>は、トランザクション（一連の処理を1つにまとめる仕組み）を使います。</p>
+<p><strong><code>basics/transaction.js</code></strong></p>
+<pre><code class="language-js">import { DatabaseSync } from &#39;node:sqlite&#39;;
+
+const db = new DatabaseSync(&#39;:memory:&#39;);
+db.exec(`
+  CREATE TABLE stock (item TEXT PRIMARY KEY, n INTEGER CHECK (n &gt;= 0)) STRICT;
+  CREATE TABLE orders (item TEXT, n INTEGER) STRICT;
+  INSERT INTO stock VALUES (&#39;ノート&#39;, 3);
+`);
+
+function order(item, n) {
+  db.exec(&#39;BEGIN&#39;);
+  try {
+    db.prepare(&#39;INSERT INTO orders VALUES (?, ?)&#39;).run(item, n);
+    db.prepare(&#39;UPDATE stock SET n = n - ? WHERE item = ?&#39;).run(n, item);
+    db.exec(&#39;COMMIT&#39;);   // 全部を確定する
+    return true;
+  } catch {
+    db.exec(&#39;ROLLBACK&#39;); // 全部なかったことにする
+    return false;
+  }
+}
+
+console.log(order(&#39;ノート&#39;, 2), order(&#39;ノート&#39;, 5)); // 2回目は在庫不足
+console.log(db.prepare(&#39;SELECT COUNT(*) AS n FROM orders&#39;).get().n);
+</code></pre>
+<p>実行結果：</p>
+<pre><code class="language-text">true false
+1
+</code></pre>
+<p><code>DatabaseSync</code> は名前のとおり、処理が終わるまで全体を止めます。1件ずつの短い処理なら問題ありませんが、重い集計や多数の同時利用には PostgreSQL が向いています。</p>
+<h2 id="s12">12. テスト：node:test<span class="lv lv3">実務</span></h2>
+<h3>12.1 最初のテスト</h3>
+<p>Node.js には、テストの機能が標準で入っています。6章の <code>price.js</code> をテストします。</p>
+<p><strong><code>basics/price.test.js</code></strong></p>
+<pre><code class="language-js">import assert from &#39;node:assert/strict&#39;;
+import { describe, it } from &#39;node:test&#39;;
+import { withTax } from &#39;./price.js&#39;;
+
+describe(&#39;withTax&#39;, () =&gt; {
+  it(&#39;10%の税を足す&#39;, () =&gt; {
+    assert.equal(withTax(1000), 1100);
+  });
+
+  it(&#39;端数は切り捨てる&#39;, () =&gt; {
+    assert.equal(withTax(1980), 2178);
+    assert.equal(withTax(5), 5);
+  });
+
+  it(&#39;負の数はエラーにする&#39;, () =&gt; {
+    assert.throws(() =&gt; withTax(-1), RangeError);
+  });
+});
+</code></pre>
+<pre><code class="language-powershell">node --test                                # 全部のテストを実行
+node --test --watch                        # 保存するたびに実行
+node --test --experimental-test-coverage   # どこまでテストしたかも表示（実験的機能）
+</code></pre>
+<p><code>.test.js</code> や <code>.test.ts</code> で終わるファイルは、自動で見つけてくれます。</p>
+<h3>12.2 外部との通信を置き換える</h3>
+<p>本物の API を呼ぶテストは、遅く、相手の都合で失敗します。<strong>モック（偽物の部品）</strong> に置き換えます。</p>
+<p><strong><code>basics/weather.test.js</code></strong></p>
+<pre><code class="language-js">import assert from &#39;node:assert/strict&#39;;
+import { test } from &#39;node:test&#39;;
+
+async function getTemperature(city) {
+  const url = `https://api.example.com/weather?city=${encodeURIComponent(city)}`;
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return (await response.json()).temperature;
+}
+
+test(&#39;気温を返す&#39;, async (t) =&gt; {
+  const mock = t.mock.method(globalThis, &#39;fetch&#39;, async () =&gt;
+    Response.json({ temperature: 12 }),
+  );
+  assert.equal(await getTemperature(&#39;名古屋&#39;), 12);
+  assert.equal(mock.mock.callCount(), 1);
+}); // t.mock は、テストが終わると自動で元に戻る
+
+test(&#39;500が返ったらエラーにする&#39;, async (t) =&gt; {
+  t.mock.method(globalThis, &#39;fetch&#39;, async () =&gt; new Response(null, { status: 500 }));
+  await assert.rejects(getTemperature(&#39;名古屋&#39;), /HTTP 500/);
+});
+</code></pre>
+<h3>12.3 何をテストするか</h3>
+<table>
+<thead>
+<tr>
+<th>優先</th>
+<th>対象</th>
+<th>例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>高</td>
+<td>お金や権限に関わる計算と判定</td>
+<td>税、割引、閲覧できる人</td>
+</tr>
+<tr>
+<td>高</td>
+<td>API の入口から出口まで</td>
+<td>正しい入力で201、間違った入力で400</td>
+</tr>
+<tr>
+<td>中</td>
+<td>境目の値</td>
+<td>0、空文字、上限ちょうど、上限+1</td>
+</tr>
+<tr>
+<td>中</td>
+<td>一度起きた不具合</td>
+<td>直す前に、失敗するテストを書く</td>
+</tr>
+<tr>
+<td>低</td>
+<td>部品そのものの動き</td>
+<td>Express が動くかどうか</td>
+</tr>
+</tbody></table>
+<p>画面の部品もまとめてテストするプロジェクトでは、Vite と相性のよい <strong>Vitest</strong> がよく使われます。</p>
+<h2 id="s13">13. デバッグと品質管理<span class="lv lv3">実務</span></h2>
+<h3>13.1 エラーの読み方</h3>
+<pre><code class="language-text">file:///C:/Work/node-basics/app.js:3
+console.log(user.name.length);
+                      ^
+TypeError: Cannot read properties of undefined (reading &#39;length&#39;)
+    at file:///C:/Work/node-basics/app.js:3:23
+</code></pre>
+<ol>
+<li><strong>エラーの種類と説明</strong>を読む（<code>undefined</code> の <code>length</code> を読もうとした）。</li>
+<li><strong>自分が書いたファイルの行</strong>を探す（<code>app.js</code> の3行目、23文字目）。</li>
+<li>その直前で、値が何になっているかを確かめる。</li>
+</ol>
+<h3>13.2 止めながら調べる</h3>
+<p><code>console.log</code> で足りないときは、VS Code のデバッガーを使います。</p>
+<ol>
+<li>行番号の左をクリックして、赤い丸（ブレークポイント）を付ける。</li>
+<li><code>Ctrl + Shift + P</code> から「JavaScript Debug Terminal」を開く。</li>
+<li>そのターミナルで <code>node app.js</code> や <code>npm test</code> を実行する。</li>
+</ol>
+<p>赤い丸の行で止まり、その時点の変数を見たり、1行ずつ進めたりできます。</p>
+<h3>13.3 ログ：後から調べられる記録を残す</h3>
+<p>本番では、<code>console.log</code> の代わりに <strong>pino（ピノ：JSON 形式で記録する部品）</strong> などを使います。</p>
+<pre><code class="language-js">import pino from &#39;pino&#39;;
+
+const logger = pino({ redact: [&#39;password&#39;, &#39;*.password&#39;] }); // 秘密は伏せる
+logger.info({ taskId: 1 }, &#39;タスクを作成しました&#39;);
+logger.error({ err: new Error(&#39;接続できません&#39;) }, &#39;保存に失敗しました&#39;);
+</code></pre>
+<p>パスワード、トークン、個人情報は記録しないでください。</p>
+<h3>13.4 書き方の統一：Biome</h3>
+<p><strong>Biome（バイオーム）</strong> は、整形（見た目をそろえる）と点検（不具合になりやすい書き方の検出）を1つでこなす道具です。</p>
+<pre><code class="language-powershell">npm install -D @biomejs/biome
+npx biome check .          # 調べる
+npx biome check --write .  # 直せるものは直す
+</code></pre>
+<div class="note">注：この分野の定番は ESLint と Prettier の組み合わせです。ただし、TypeScript 用の拡張 <code>typescript-eslint</code>（8.76.0）は、<strong>TypeScript 7 にまだ対応していません</strong>（対応は 6.1 未満）。ESLint を使う既存プロジェクトでは、TypeScript を 6.0 系のままにしてください。</div>
+<h3>13.5 メモリが増え続けるとき</h3>
+<table>
+<thead>
+<tr>
+<th>よくある原因</th>
+<th>対処</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>全体で使う <code>Map</code> や配列にため続けている</td>
+<td>上限や期限を決めて消す</td>
+</tr>
+<tr>
+<td>イベントの登録を解除していない</td>
+<td><code>once</code> を使うか、<code>off</code> で外す</td>
+</tr>
+<tr>
+<td>タイマーを止めていない</td>
+<td><code>clearInterval</code> を呼ぶ</td>
+</tr>
+</tbody></table>
+<p><code>node --inspect app.js</code> で起動し、Chrome で <code>chrome://inspect</code> を開くと、メモリの中身を調べられます。この機能は外部に公開しないでください。</p>
+<h2 id="s14">14. 実践：タスク管理APIを設計からテストまで作る<span class="lv lv3">実務</span></h2>
+<p>ここまでの内容を使い、仕事でも通用する形の小さな API を作ります。</p>
+<h3>14.1 設計</h3>
+<table>
+<thead>
+<tr>
+<th>メソッドと URL</th>
+<th>動き</th>
+<th>成功</th>
+<th>失敗</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET /health</code></td>
+<td>動いているか確認（鍵は不要）</td>
+<td>200</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>GET /tasks?done=false</code></td>
+<td>一覧を返す</td>
+<td>200</td>
+<td>400</td>
+</tr>
+<tr>
+<td><code>POST /tasks</code></td>
+<td>作る</td>
+<td>201</td>
+<td>400</td>
+</tr>
+<tr>
+<td><code>PATCH /tasks/:id</code></td>
+<td>一部を変える</td>
+<td>200</td>
+<td>400、404</td>
+</tr>
+<tr>
+<td><code>DELETE /tasks/:id</code></td>
+<td>消す</td>
+<td>204</td>
+<td>404</td>
+</tr>
+</tbody></table>
+<p><code>/health</code> 以外は、合言葉（API キー）がないと 401 を返します。</p>
+<p><strong>図3 タスク管理APIの構成</strong></p>
+<div class="fig"><svg viewBox="0 0 900 300" role="img" aria-label="タスク管理APIの構成"><defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b5cad"/></marker></defs><rect x="20" y="90" width="110" height="64" rx="8" fill="#f3f6fa" stroke="#59636e"/><text x="75" y="127" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2328">利用者</text><path d="M130 122H196" fill="none" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#a3)"/><text x="163" y="110" font-size="13" text-anchor="middle" fill="#0b5cad">HTTP</text><rect x="200" y="82" width="270" height="80" rx="8" fill="#dbeafe" stroke="#59636e"/><text x="335" y="118" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2328">app.ts（受付）</text><text x="335" y="140" font-size="13" text-anchor="middle" fill="#59636e">合言葉の確認・振り分け・エラー処理</text><path d="M470 108L536 60" fill="none" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#a3)"/><path d="M470 136L536 172" fill="none" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#a3)"/><rect x="540" y="22" width="200" height="64" rx="8" fill="#fef3c7" stroke="#59636e"/><text x="640" y="50" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2328">schema.ts</text><text x="640" y="72" font-size="13" text-anchor="middle" fill="#59636e">入力の検証</text><rect x="540" y="142" width="200" height="64" rx="8" fill="#fef3c7" stroke="#59636e"/><text x="640" y="170" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2328">repository.ts</text><text x="640" y="192" font-size="13" text-anchor="middle" fill="#59636e">データの読み書き</text><path d="M740 174H786" fill="none" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#a3)"/><rect x="790" y="142" width="95" height="64" rx="8" fill="#dcfce7" stroke="#59636e"/><text x="837.5" y="179" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2328">SQLite</text><rect x="200" y="226" width="270" height="60" rx="8" fill="#f3f6fa" stroke="#59636e"/><text x="335" y="252" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2328">server.ts</text><text x="335" y="274" font-size="13" text-anchor="middle" fill="#59636e">起動と停止</text><path d="M335 226V166" fill="none" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#a3)"/><rect x="540" y="226" width="200" height="60" rx="8" fill="#f3f6fa" stroke="#59636e"/><text x="640" y="252" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2328">config.ts</text><text x="640" y="274" font-size="13" text-anchor="middle" fill="#59636e">設定の読み込み</text><path d="M540 256H474" fill="none" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#a3)"/></svg></div><p><strong>役割ごとにファイルを分ける</strong>のがポイントです。データベースを替えるときは <code>repository.ts</code> だけ、入力の条件を変えるときは <code>schema.ts</code> だけを直せば済みます。</p>
+<h3>14.2 準備</h3>
+<pre><code class="language-powershell">mkdir C:\Work\task-api
+cd C:\Work\task-api
+npm init -y
+npm pkg set type=module
+npm install express zod helmet express-rate-limit pino
+npm install -D typescript @types/node @types/express @biomejs/biome
+npx biome init
+mkdir src, test
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>部品</th>
+<th>役割</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>zod（ゾッド）</td>
+<td>入力の検証</td>
+</tr>
+<tr>
+<td>helmet</td>
+<td>安全用のヘッダー（付加情報）を付ける</td>
+</tr>
+<tr>
+<td>express-rate-limit</td>
+<td>短時間の大量アクセスを止める</td>
+</tr>
+<tr>
+<td>pino</td>
+<td>ログ</td>
+</tr>
+</tbody></table>
+<p><code>package.json</code> の <code>scripts</code> を次のように書き換えます。<code>tsconfig.json</code> は 9.3 のものを使います。</p>
+<p><strong><code>task-api/scripts.json</code></strong>（<code>package.json</code> の該当部分）</p>
+<pre><code class="language-json">{
+  &quot;scripts&quot;: {
+    &quot;dev&quot;: &quot;node --watch --env-file=.env src/server.ts&quot;,
+    &quot;start&quot;: &quot;node src/server.ts&quot;,
+    &quot;test&quot;: &quot;node --test&quot;,
+    &quot;typecheck&quot;: &quot;tsc&quot;,
+    &quot;check&quot;: &quot;biome check .&quot;
+  }
+}
+</code></pre>
+<p><code>npx biome init</code> が作った <code>biome.json</code> は、次の内容に書き換えます。</p>
+<p><strong><code>task-api/biome.json</code></strong></p>
+<pre><code class="language-json">{
+  &quot;files&quot;: { &quot;includes&quot;: [&quot;src/**&quot;, &quot;test/**&quot;] },
+  &quot;formatter&quot;: { &quot;indentStyle&quot;: &quot;space&quot; },
+  &quot;javascript&quot;: { &quot;formatter&quot;: { &quot;quoteStyle&quot;: &quot;single&quot; } }
+}
+</code></pre>
+<p>設定は <code>.env</code> に書きます。<strong>秘密が入るので、Git に入れてはいけません。</strong></p>
+<p><strong><code>task-api/.env</code></strong></p>
+<pre><code class="language-ini">PORT=3000
+API_KEY=dev-only-change-me-please
+DB_PATH=tasks.db
+</code></pre>
+<p><strong><code>task-api/.gitignore</code></strong></p>
+<pre><code class="language-text">node_modules/
+.env
+*.db
+*.db-*
+</code></pre>
+<h3>14.3 設定の読み込み</h3>
+<p>起動した瞬間に設定を点検し、足りなければ止めます。動き始めてから気づくより安全です。</p>
+<p><strong><code>task-api/src/config.ts</code></strong></p>
+<pre><code class="language-ts">import { z } from &#39;zod&#39;;
+
+const schema = z.object({
+  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  API_KEY: z.string().min(16, &#39;API_KEY は16文字以上にしてください&#39;),
+  DB_PATH: z.string().default(&#39;tasks.db&#39;),
+});
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
+  const result = schema.safeParse(env);
+  if (!result.success) {
+    throw new Error(`設定が正しくありません\n${z.prettifyError(result.error)}`);
+  }
+  return result.data;
+}
+</code></pre>
+<h3>14.4 入力の検証</h3>
+<p><strong>外から来るデータは信用しない</strong>のが原則です。TypeScript の型は実行時には消えるので、実際の値は zod で調べます。</p>
+<p><strong><code>task-api/src/schema.ts</code></strong></p>
+<pre><code class="language-ts">import { z } from &#39;zod&#39;;
+
+const title = z.string().trim().min(1).max(100);
+const due = z.iso.date().nullable(); // 2027-01-15 の形か、null
+
+export const createTaskSchema = z.strictObject({
+  title,
+  due: due.default(null),
+});
+
+export const updateTaskSchema = z
+  .strictObject({ title, due, done: z.boolean() })
+  .partial()
+  .refine((value) =&gt; Object.keys(value).length &gt; 0, &#39;変更する項目がありません&#39;);
+
+export const idSchema = z.coerce.number().int().positive();
+
+export const listQuerySchema = z.object({
+  done: z.enum([&#39;true&#39;, &#39;false&#39;]).optional(),
+});
+
+// 検証のルールから型を作る（二重に書かなくて済む）
+export type CreateTask = z.infer&lt;typeof createTaskSchema&gt;;
+export type UpdateTask = z.infer&lt;typeof updateTaskSchema&gt;;
+</code></pre>
+<h3>14.5 データの読み書き</h3>
+<p><strong><code>task-api/src/repository.ts</code></strong></p>
+<pre class="long"><code class="language-ts">import { DatabaseSync } from &#39;node:sqlite&#39;;
+import type { CreateTask, UpdateTask } from &#39;./schema.ts&#39;;
+
+export interface Task {
+  id: number;
+  title: string;
+  due: string | null;
+  done: boolean;
+}
+
+// データベースの1行を、API で返す形に直す
+function toTask(row: Record&lt;string, unknown&gt;): Task {
+  return {
+    id: Number(row.id),
+    title: String(row.title),
+    due: row.due === null ? null : String(row.due),
+    done: row.done === 1,
+  };
+}
+
+export class TaskRepository {
+  readonly #db: DatabaseSync;
+
+  constructor(path: string) {
+    this.#db = new DatabaseSync(path);
+    this.#db.exec(`
+      CREATE TABLE IF NOT EXISTS tasks (
+        id    INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT    NOT NULL,
+        due   TEXT,
+        done  INTEGER NOT NULL DEFAULT 0 CHECK (done IN (0, 1))
+      ) STRICT
+    `);
+  }
+
+  list(done?: boolean): Task[] {
+    const rows =
+      done === undefined
+        ? this.#db.prepare(&#39;SELECT * FROM tasks ORDER BY id&#39;).all()
+        : this.#db
+            .prepare(&#39;SELECT * FROM tasks WHERE done = ? ORDER BY id&#39;)
+            .all(done ? 1 : 0);
+    return rows.map(toTask);
+  }
+
+  find(id: number): Task | undefined {
+    const row = this.#db.prepare(&#39;SELECT * FROM tasks WHERE id = ?&#39;).get(id);
+    return row &amp;&amp; toTask(row);
+  }
+
+  create(input: CreateTask): Task {
+    const row = this.#db
+      .prepare(&#39;INSERT INTO tasks (title, due) VALUES (?, ?) RETURNING *&#39;)
+      .get(input.title, input.due);
+    if (!row) throw new Error(&#39;タスクを保存できませんでした&#39;);
+    return toTask(row);
+  }
+
+  update(id: number, input: UpdateTask): Task | undefined {
+    const current = this.find(id);
+    if (!current) return undefined;
+    const next = { ...current, ...input };
+    this.#db
+      .prepare(&#39;UPDATE tasks SET title = ?, due = ?, done = ? WHERE id = ?&#39;)
+      .run(next.title, next.due, next.done ? 1 : 0, id);
+    return next;
+  }
+
+  remove(id: number): boolean {
+    const result = this.#db.prepare(&#39;DELETE FROM tasks WHERE id = ?&#39;).run(id);
+    return Number(result.changes) &gt; 0;
+  }
+
+  close(): void {
+    this.#db.close();
+  }
+}
+</code></pre>
+<h3>14.6 受付</h3>
+<p><strong><code>task-api/src/app.ts</code></strong></p>
+<pre class="long"><code class="language-ts">import { createHash, timingSafeEqual } from &#39;node:crypto&#39;;
+import express, {
+  type ErrorRequestHandler,
+  type RequestHandler,
+} from &#39;express&#39;;
+import { rateLimit } from &#39;express-rate-limit&#39;;
+import helmet from &#39;helmet&#39;;
+import type { Logger } from &#39;pino&#39;;
+import { ZodError } from &#39;zod&#39;;
+import type { TaskRepository } from &#39;./repository.ts&#39;;
+import {
+  createTaskSchema,
+  idSchema,
+  listQuerySchema,
+  updateTaskSchema,
+} from &#39;./schema.ts&#39;;
+
+interface Dependencies {
+  repository: TaskRepository;
+  apiKey: string;
+  logger: Logger;
+}
+
+const sha256 = (text: string) =&gt; createHash(&#39;sha256&#39;).update(text).digest();
+
+function requireApiKey(apiKey: string): RequestHandler {
+  const expected = sha256(apiKey);
+  return (req, res, next) =&gt; {
+    const actual = sha256(req.get(&#39;x-api-key&#39;) ?? &#39;&#39;);
+    // 比較にかかる時間から合言葉を推測されないようにする
+    if (timingSafeEqual(actual, expected)) return next();
+    res.status(401).json({ error: &#39;API キーが正しくありません&#39; });
+  };
+}
+
+export function createApp({ repository, apiKey, logger }: Dependencies) {
+  const app = express();
+  app.use(helmet());
+
+  app.get(&#39;/health&#39;, (_req, res) =&gt; {
+    res.json({ status: &#39;ok&#39; });
+  });
+
+  app.use(rateLimit({ windowMs: 60_000, limit: 100 })); // 1分に100回まで
+  app.use(requireApiKey(apiKey));
+  app.use(express.json({ limit: &#39;10kb&#39; }));
+
+  app.get(&#39;/tasks&#39;, (req, res) =&gt; {
+    const { done } = listQuerySchema.parse(req.query);
+    res.json(repository.list(done === undefined ? undefined : done === &#39;true&#39;));
+  });
+
+  app.post(&#39;/tasks&#39;, (req, res) =&gt; {
+    const task = repository.create(createTaskSchema.parse(req.body));
+    logger.info({ taskId: task.id }, &#39;タスクを作成しました&#39;);
+    res.status(201).location(`/tasks/${task.id}`).json(task);
+  });
+
+  app.patch(&#39;/tasks/:id&#39;, (req, res) =&gt; {
+    const id = idSchema.parse(req.params.id);
+    const task = repository.update(id, updateTaskSchema.parse(req.body));
+    if (!task) {
+      res.status(404).json({ error: &#39;タスクが見つかりません&#39; });
+      return;
+    }
+    res.json(task);
+  });
+
+  app.delete(&#39;/tasks/:id&#39;, (req, res) =&gt; {
+    if (!repository.remove(idSchema.parse(req.params.id))) {
+      res.status(404).json({ error: &#39;タスクが見つかりません&#39; });
+      return;
+    }
+    res.status(204).end();
+  });
+
+  app.use((_req, res) =&gt; {
+    res.status(404).json({ error: &#39;URL が見つかりません&#39; });
+  });
+
+  const handleError: ErrorRequestHandler = (error, _req, res, next) =&gt; {
+    if (res.headersSent) return next(error);
+    if (error instanceof ZodError) {
+      const details = error.issues.map((issue) =&gt; ({
+        field: issue.path.join(&#39;.&#39;),
+        message: issue.message,
+      }));
+      res.status(400).json({ error: &#39;入力が正しくありません&#39;, details });
+      return;
+    }
+    // JSON の形が壊れている、本文が大きすぎる、など
+    if (error.status &gt;= 400 &amp;&amp; error.status &lt; 500) {
+      res.status(error.status).json({ error: &#39;リクエストを処理できません&#39; });
+      return;
+    }
+    logger.error({ err: error }, &#39;想定外のエラー&#39;);
+    res.status(500).json({ error: &#39;サーバーでエラーが起きました&#39; }); // 詳細は返さない
+  };
+  app.use(handleError);
+
+  return app;
+}
+</code></pre>
+<p><code>createApp</code> に部品を<strong>外から渡す</strong>形にしているので、テストでは本物の代わりにメモリ上のデータベースを渡せます。</p>
+<h3>14.7 起動と停止</h3>
+<p><strong><code>task-api/src/server.ts</code></strong></p>
+<pre><code class="language-ts">import pino from &#39;pino&#39;;
+import { createApp } from &#39;./app.ts&#39;;
+import { loadConfig } from &#39;./config.ts&#39;;
+import { TaskRepository } from &#39;./repository.ts&#39;;
+
+const logger = pino();
+const config = loadConfig();
+const repository = new TaskRepository(config.DB_PATH);
+const app = createApp({ repository, apiKey: config.API_KEY, logger });
+
+const server = app.listen(config.PORT, (error) =&gt; {
+  if (error) throw error; // ポートが使用中のときなど
+  logger.info({ port: config.PORT }, &#39;起動しました&#39;);
+});
+
+function shutdown(signal: string) {
+  logger.info({ signal }, &#39;停止します&#39;);
+  server.close(() =&gt; repository.close()); // 処理中の依頼を終えてから閉じる
+  setTimeout(() =&gt; process.exit(1), 10_000).unref(); // 10秒で終わらなければ強制終了
+}
+process.once(&#39;SIGTERM&#39;, () =&gt; shutdown(&#39;SIGTERM&#39;)); // Docker などからの停止
+process.once(&#39;SIGINT&#39;, () =&gt; shutdown(&#39;SIGINT&#39;)); // Ctrl + C
+</code></pre>
+<h3>14.8 テスト</h3>
+<p><strong><code>task-api/test/app.test.ts</code></strong></p>
+<pre class="long"><code class="language-ts">import assert from &#39;node:assert/strict&#39;;
+import type { Server } from &#39;node:http&#39;;
+import type { AddressInfo } from &#39;node:net&#39;;
+import { after, before, describe, it } from &#39;node:test&#39;;
+import pino from &#39;pino&#39;;
+import { createApp } from &#39;../src/app.ts&#39;;
+import { loadConfig } from &#39;../src/config.ts&#39;;
+import { TaskRepository } from &#39;../src/repository.ts&#39;;
+
+const apiKey = &#39;test-key-0123456789&#39;;
+
+describe(&#39;タスク管理API&#39;, () =&gt; {
+  const repository = new TaskRepository(&#39;:memory:&#39;);
+  let server: Server;
+  let baseUrl: string;
+
+  before(async () =&gt; {
+    const logger = pino({ level: &#39;silent&#39; });
+    server = createApp({ repository, apiKey, logger }).listen(0); // 0 = 空いている番号
+    await new Promise((resolve) =&gt; server.once(&#39;listening&#39;, resolve));
+    baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  });
+
+  after(async () =&gt; {
+    await new Promise((resolve) =&gt; server.close(resolve));
+    repository.close();
+  });
+
+  const request = (method: string, path: string, body?: unknown) =&gt;
+    fetch(baseUrl + path, {
+      method,
+      headers: { &#39;x-api-key&#39;: apiKey, &#39;content-type&#39;: &#39;application/json&#39; },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+
+  it(&#39;鍵がなくても /health は使える&#39;, async () =&gt; {
+    assert.equal((await fetch(`${baseUrl}/health`)).status, 200);
+  });
+
+  it(&#39;鍵がないと401を返す&#39;, async () =&gt; {
+    assert.equal((await fetch(`${baseUrl}/tasks`)).status, 401);
+  });
+
+  it(&#39;作成・一覧・変更・削除ができる&#39;, async () =&gt; {
+    const created = await request(&#39;POST&#39;, &#39;/tasks&#39;, {
+      title: &#39; 資料を作る &#39;,
+      due: &#39;2027-01-15&#39;,
+    });
+    assert.equal(created.status, 201);
+    const task = await created.json();
+    assert.deepEqual(task, {
+      id: task.id,
+      title: &#39;資料を作る&#39;,
+      due: &#39;2027-01-15&#39;,
+      done: false,
+    });
+
+    const updated = await request(&#39;PATCH&#39;, `/tasks/${task.id}`, { done: true });
+    assert.equal((await updated.json()).done, true);
+
+    const open = await request(&#39;GET&#39;, &#39;/tasks?done=false&#39;);
+    assert.deepEqual(await open.json(), []);
+
+    assert.equal((await request(&#39;DELETE&#39;, `/tasks/${task.id}`)).status, 204);
+    assert.equal((await request(&#39;DELETE&#39;, `/tasks/${task.id}`)).status, 404);
+  });
+
+  const invalidBodies = [
+    [&#39;題名が空&#39;, { title: &#39;  &#39; }],
+    [&#39;題名が101文字&#39;, { title: &#39;あ&#39;.repeat(101) }],
+    [&#39;存在しない日付&#39;, { title: &#39;A&#39;, due: &#39;2027-02-30&#39; }],
+    [&#39;知らない項目&#39;, { title: &#39;A&#39;, admin: true }],
+  ] as const;
+
+  for (const [name, body] of invalidBodies) {
+    it(`${name}なら400を返す`, async () =&gt; {
+      assert.equal((await request(&#39;POST&#39;, &#39;/tasks&#39;, body)).status, 400);
+    });
+  }
+
+  it(&#39;壊れたJSONなら400を返す&#39;, async () =&gt; {
+    const response = await fetch(`${baseUrl}/tasks`, {
+      method: &#39;POST&#39;,
+      headers: { &#39;x-api-key&#39;: apiKey, &#39;content-type&#39;: &#39;application/json&#39; },
+      body: &#39;{&quot;title&quot;:&#39;,
+    });
+    assert.equal(response.status, 400);
+  });
+
+  it(&#39;ないタスクの変更は404を返す&#39;, async () =&gt; {
+    const response = await request(&#39;PATCH&#39;, &#39;/tasks/9999&#39;, { done: true });
+    assert.equal(response.status, 404);
+  });
+});
+
+it(&#39;短いAPIキーでは起動できない&#39;, () =&gt; {
+  assert.throws(() =&gt; loadConfig({ API_KEY: &#39;short&#39; }), /16文字以上/);
+});
+</code></pre>
+<h3>14.9 動かす</h3>
+<pre><code class="language-powershell">npm run typecheck   # 型の点検
+npm run check       # 書き方の点検
+npm test            # テスト
+npm run dev         # 起動
+</code></pre>
+<p><code>npm run check</code> で整形の指摘が出たら、<code>npx biome check --write .</code> で直せます。</p>
+<p>起動したまま、別の PowerShell から試します。</p>
+<p><strong><code>task-api/try.js</code></strong></p>
+<pre><code class="language-js">const headers = {
+  &#39;x-api-key&#39;: process.env.API_KEY,
+  &#39;content-type&#39;: &#39;application/json&#39;,
+};
+const url = `http://localhost:${process.env.PORT}/tasks`;
+
+const created = await fetch(url, {
+  method: &#39;POST&#39;,
+  headers,
+  body: JSON.stringify({ title: &#39;牛乳を買う&#39; }),
+});
+console.log(created.status, await created.json());
+
+const list = await fetch(url, { headers });
+console.log(list.status, await list.json());
+</code></pre>
+<pre><code class="language-powershell">node --env-file=.env try.js
+</code></pre>
+<h3>14.10 自分で足してみる</h3>
+<table>
+<thead>
+<tr>
+<th>難しさ</th>
+<th>課題</th>
+<th>ヒント</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>やさしい</td>
+<td><code>GET /tasks/:id</code> を足す</td>
+<td><code>repository.find</code> はもうある</td>
+</tr>
+<tr>
+<td>ふつう</td>
+<td>期限が過ぎた未完了だけを返す <code>?overdue=true</code></td>
+<td>日付は文字のままでも大小を比べられる</td>
+</tr>
+<tr>
+<td>ふつう</td>
+<td>1回に返す件数を制限する</td>
+<td>SQL の <code>LIMIT</code>。上限も検証する</td>
+</tr>
+<tr>
+<td>むずかしい</td>
+<td>利用者ごとにタスクを分ける</td>
+<td>表に <code>user_id</code> を足し、<strong>すべての検索条件に入れる</strong></td>
+</tr>
+</tbody></table>
+<p>先にテストを書いてから、機能を足すのがおすすめです。</p>
+<h2 id="s15">15. 認証とセキュリティ<span class="lv lv3">実務</span></h2>
+<h3>15.1 本人確認の方法を選ぶ</h3>
+<p><strong>認証</strong>は「誰かを確かめる」こと、<strong>認可</strong>は「何をしてよいかを決める」ことです。</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>向いている場面</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>API キー</td>
+<td>プログラム同士の通信</td>
+<td>利用者ごとに分け、漏れたら取り替える</td>
+</tr>
+<tr>
+<td>セッション（Cookie）</td>
+<td>普通の Web サイト</td>
+<td><code>HttpOnly</code>・<code>Secure</code>・<code>SameSite</code> を付ける</td>
+</tr>
+<tr>
+<td>JWT（署名付きの通行証）</td>
+<td>複数のサービスで本人情報を共有する</td>
+<td>途中で無効にしにくい。期限を短くする</td>
+</tr>
+<tr>
+<td>外部サービスでのログイン（OIDC）</td>
+<td>業務システム全般</td>
+<td>自作より安全。<strong>まずこれを検討する</strong></td>
+</tr>
+</tbody></table>
+<p>ログイン機能の自作は、できるだけ避けてください。会社なら Microsoft Entra ID など、既にある仕組みを使うのが安全です。</p>
+<h3>15.2 パスワードを保存するとき</h3>
+<p>自作が必要な場合も、パスワードをそのまま保存してはいけません。<strong>ハッシュ化（元に戻せない形に変えること）</strong> します。</p>
+<p><strong><code>basics/password.js</code></strong></p>
+<pre><code class="language-js">import { randomBytes, scrypt, timingSafeEqual } from &#39;node:crypto&#39;;
+import { promisify } from &#39;node:util&#39;;
+
+const scryptAsync = promisify(scrypt);
+const options = { N: 2 ** 17, r: 8, p: 1, maxmem: 256 * 1024 * 1024 };
+
+async function hashPassword(password) {
+  const salt = randomBytes(16); // 人ごとに違う値を混ぜる
+  const hash = await scryptAsync(password, salt, 64, options);
+  return `${salt.toString(&#39;hex&#39;)}:${hash.toString(&#39;hex&#39;)}`;
+}
+
+async function verifyPassword(password, stored) {
+  const [salt, hash] = stored.split(&#39;:&#39;).map((hex) =&gt; Buffer.from(hex, &#39;hex&#39;));
+  const actual = await scryptAsync(password, salt, 64, options);
+  return timingSafeEqual(actual, hash);
+}
+
+const stored = await hashPassword(&#39;correct horse&#39;);
+console.log(await verifyPassword(&#39;correct horse&#39;, stored));
+console.log(await verifyPassword(&#39;wrong&#39;, stored));
+</code></pre>
+<p>実行結果：</p>
+<pre><code class="language-text">true
+false
+</code></pre>
+<p>SHA-256 だけでの保存は、計算が速すぎて総当たりに弱いため使いません。14章で API キーの比較に SHA-256 を使ったのは、長さをそろえて比べるためで、目的が違います。</p>
+<h3>15.3 点検表</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>やること</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>入力</td>
+<td>すべて zod などで検証する。本文の大きさに上限を付ける</td>
+</tr>
+<tr>
+<td>データベース</td>
+<td>値は <code>?</code> で渡す。文字をつなげない</td>
+</tr>
+<tr>
+<td>秘密情報</td>
+<td><code>.env</code> を Git に入れない。本番はクラウドの秘密管理を使う</td>
+</tr>
+<tr>
+<td>エラー</td>
+<td>利用者に内部の詳細を返さない。記録には残す</td>
+</tr>
+<tr>
+<td>ファイル</td>
+<td>入力された名前を、そのままパスに使わない</td>
+</tr>
+<tr>
+<td>外部コマンド</td>
+<td><code>exec</code> に入力を渡さない。<code>execFile</code> に引数を分けて渡す</td>
+</tr>
+<tr>
+<td>通信</td>
+<td>公開時は HTTPS にする</td>
+</tr>
+<tr>
+<td>回数制限</td>
+<td>ログインや API に上限を付ける</td>
+</tr>
+<tr>
+<td>部品</td>
+<td><code>npm audit</code> と 6.6 の設定。使わない部品は外す</td>
+</tr>
+<tr>
+<td>本体</td>
+<td><strong>サポート中の版</strong>を使い、修正版が出たら早めに上げる</td>
+</tr>
+</tbody></table>
+<div class="note">注：2026年12月9日に、26・24・22 系の弱点を直す版が案内されました。外部から HTTP/2 サーバーを停止させられるものなど、深刻度「高」の弱点を含みます。<strong>26.15.0、24.24.0、22.24.0 以上</strong>になっているか、<code>node -v</code> で確認してください。サポートが終わった 20 以前には修正が出ません。</div>
+<h3>15.4 権限を絞って動かす</h3>
+<p><code>--permission</code> を付けると、ファイルや通信などの操作が原則禁止になり、許可したものだけ使えます。</p>
+<pre><code class="language-powershell">node --permission --allow-fs-read=. basics/hello.js
+</code></pre>
+<p>うっかりミスの被害を小さくする「シートベルト」です。<strong>悪意のあるコードを閉じ込める機能ではない</strong>と、公式にも書かれています。</p>
+<h2 id="s16">16. 公開と運用：Docker・CI<span class="lv lv3">実務</span></h2>
+<div class="note">注：この章の設定ファイルは、作成した PC に Docker がないため、実行して確認していません。</div>
+<h3>16.1 Dockerにまとめる</h3>
+<p>Docker は、アプリと実行環境をまとめて配る仕組みです。詳しくは <a href="docker.html">Docker学習ガイド</a> を見てください。</p>
+<p><strong><code>task-api/Dockerfile</code></strong></p>
+<pre><code class="language-dockerfile">FROM node:26-slim
+ENV NODE_ENV=production
+WORKDIR /app
+
+# 先に部品だけ入れる（コードだけの変更なら、この段階を使い回せる）
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+
+COPY src ./src
+
+# データの置き場を作り、管理者ではないユーザーで動かす
+RUN mkdir /data &amp;&amp; chown node:node /data
+ENV DB_PATH=/data/tasks.db
+USER node
+
+EXPOSE 3000
+CMD [&quot;node&quot;, &quot;src/server.ts&quot;]
+</code></pre>
+<p><strong><code>task-api/.dockerignore</code></strong></p>
+<pre><code class="language-text">node_modules
+.git
+.env
+*.db
+*.db-*
+</code></pre>
+<pre><code class="language-powershell">docker build -t task-api .
+docker run --rm -p 3000:3000 --env-file .env -e DB_PATH=/data/tasks.db -v task-data:/data task-api
+</code></pre>
+<ul>
+<li><code>CMD</code> は <code>npm start</code> ではなく <strong><code>node</code> を直接</strong>書きます。停止の合図がアプリに確実に届きます。</li>
+<li><code>-e DB_PATH=...</code> は、<code>.env</code> の <code>DB_PATH</code> よりコンテナ用の場所を優先させるためです。<code>-v</code> がないと、コンテナを消したときにデータも消えます。</li>
+</ul>
+<h3>16.2 CI：変更のたびに自動で点検する</h3>
+<p><strong>CI（継続的インテグレーション）</strong> は、コードを送るたびに点検とテストを自動で行う仕組みです。GitHub なら次のファイルを置きます。</p>
+<p><strong><code>task-api/.github/workflows/ci.yml</code></strong></p>
+<pre><code class="language-yaml">name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run check
+      - run: npm test
+      - run: npm audit --audit-level=high
+</code></pre>
+<h3>16.3 公開先の選び方</h3>
+<table>
+<thead>
+<tr>
+<th>公開先</th>
+<th>特徴</th>
+<th>向いている場面</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>コンテナのサービス（Google Cloud Run、AWS の ECS など）</td>
+<td>Docker のまま動かせる</td>
+<td>標準的な Web API</td>
+</tr>
+<tr>
+<td>サーバーレス（AWS Lambda など）</td>
+<td>使った分だけ課金。長時間の処理は苦手</td>
+<td>呼び出しが少ない、波が大きい</td>
+</tr>
+<tr>
+<td>自分のサーバー</td>
+<td>自由だが、更新と監視も自分で行う</td>
+<td>社内専用、既にサーバーがある</td>
+</tr>
+</tbody></table>
+<p><strong>SQLite のままクラウドに出すときの注意</strong>：コンテナを作り直すとファイルが消えるサービスや、複数台に増えるサービスでは、SQLite のファイルを共有できません。その場合は PostgreSQL に替えます。</p>
+<h3>16.4 運用の点検表</h3>
+<ul>
+<li><input disabled="" type="checkbox"> <code>/health</code> を定期的に確認し、止まったら通知が来る</li>
+<li><input disabled="" type="checkbox"> エラーの件数と応答時間を見ている</li>
+<li><input disabled="" type="checkbox"> 停止の合図（SIGTERM）で、処理中の依頼を終えてから止まる</li>
+<li><input disabled="" type="checkbox"> データのバックアップを取り、<strong>戻す練習</strong>もした</li>
+<li><input disabled="" type="checkbox"> Node.js と部品の更新日を決めている（例：毎月第1週）</li>
+<li><input disabled="" type="checkbox"> 前の版に戻す手順がある</li>
+</ul>
+<p>プロキシ（中継サーバー）の後ろで動かす場合は、回数制限が全員まとめて数えられないように、Express の <code>trust proxy</code> を環境に合わせて設定します。</p>
+<h2 id="s17">17. 学習ロードマップ</h2>
+<p>1日1時間を目安にした、8週間の計画例です。</p>
+<table>
+<thead>
+<tr>
+<th>週</th>
+<th>やること</th>
+<th>到達の目安</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>3〜4章：環境づくりと基本文法</td>
+<td>じゃんけんゲームを自分で書ける</td>
+</tr>
+<tr>
+<td>2</td>
+<td>5〜6章：配列・オブジェクト・npm</td>
+<td>一覧データを集計し、ファイルを分けられる</td>
+</tr>
+<tr>
+<td>3</td>
+<td>7章：非同期処理</td>
+<td><code>await</code> の有無で結果がどう変わるか説明できる</td>
+</tr>
+<tr>
+<td>4</td>
+<td>8章：ファイルとエラー処理</td>
+<td>フォルダの中身を整理するツールを作れる</td>
+</tr>
+<tr>
+<td>5</td>
+<td>9〜10章：TypeScript と Web API</td>
+<td>型を付けた小さな API を動かせる</td>
+</tr>
+<tr>
+<td>6</td>
+<td>11〜12章：データベースとテスト</td>
+<td>自分の関数と API にテストを書ける</td>
+</tr>
+<tr>
+<td>7</td>
+<td>13〜14章：タスク管理 API</td>
+<td>説明を見ずに、機能を1つ足せる</td>
+</tr>
+<tr>
+<td>8</td>
+<td>15〜16章：安全対策と公開</td>
+<td>Docker で動かし、CI で自動テストできる</td>
+</tr>
+</tbody></table>
+<p><strong>上達のコツ</strong></p>
+<ul>
+<li>7章でつまずくのは普通です。<code>basics/order.js</code> の順番を予想してから実行する練習が効きます。</li>
+<li>エラー文は、種類と行番号を自分で読んでから調べる。</li>
+<li>検索で見つけた記事は日付を見る。<code>require</code>、<code>var</code>、<code>body-parser</code>、<code>ts-node</code> が出てくる記事は古い可能性があります。</li>
+<li>AI に書いてもらったコードは、1行ずつ説明できるようにし、テストを付けてから使う。</li>
+</ul>
+<h2 id="s18">付録A コマンド早見表</h2>
+<table>
+<thead>
+<tr>
+<th>やりたいこと</th>
+<th>コマンド</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>版を確認する</td>
+<td><code>node -v</code>、<code>npm -v</code></td>
+</tr>
+<tr>
+<td>プロジェクトを作る</td>
+<td><code>npm init -y</code></td>
+</tr>
+<tr>
+<td>部品を入れる／開発用に入れる</td>
+<td><code>npm install 名前</code>／<code>npm install -D 名前</code></td>
+</tr>
+<tr>
+<td>記録どおりに入れ直す</td>
+<td><code>npm ci</code></td>
+</tr>
+<tr>
+<td>部品を取り除く</td>
+<td><code>npm uninstall 名前</code></td>
+</tr>
+<tr>
+<td>古い部品を調べる</td>
+<td><code>npm outdated</code></td>
+</tr>
+<tr>
+<td>弱点を調べる</td>
+<td><code>npm audit</code></td>
+</tr>
+<tr>
+<td>部品が入っている理由を調べる</td>
+<td><code>npm explain 名前</code></td>
+</tr>
+<tr>
+<td>登録したコマンドを動かす</td>
+<td><code>npm run 名前</code></td>
+</tr>
+<tr>
+<td>保存のたびに再実行する</td>
+<td><code>node --watch app.js</code></td>
+</tr>
+<tr>
+<td><code>.env</code> を読み込む</td>
+<td><code>node --env-file=.env app.js</code></td>
+</tr>
+<tr>
+<td>テストする</td>
+<td><code>node --test</code></td>
+</tr>
+<tr>
+<td>型を点検する</td>
+<td><code>npx tsc</code></td>
+</tr>
+<tr>
+<td>デバッグできる状態で起動する</td>
+<td><code>node --inspect app.js</code></td>
+</tr>
+</tbody></table>
+<h2 id="s19">付録B よくあるエラーと対処</h2>
+<table>
+<thead>
+<tr>
+<th>エラー</th>
+<th>原因</th>
+<th>対処</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>スクリプトの実行が無効になっているため…</code></td>
+<td>PowerShell の制限</td>
+<td><code>npm.cmd</code> を使う（3.2）</td>
+</tr>
+<tr>
+<td><code>Cannot find module</code> ／ <code>ERR_MODULE_NOT_FOUND</code></td>
+<td>場所や拡張子の間違い、部品が入っていない</td>
+<td><code>./</code> と <code>.js</code> を確認し、<code>npm install</code> する</td>
+</tr>
+<tr>
+<td><code>require is not defined in ES module scope</code></td>
+<td>ESM で古い書き方をした</td>
+<td><code>import</code> に書き換える</td>
+</tr>
+<tr>
+<td><code>Cannot use import statement outside a module</code></td>
+<td><code>type</code> が <code>module</code> になっていない</td>
+<td><code>npm pkg set type=module</code></td>
+</tr>
+<tr>
+<td><code>Cannot read properties of undefined</code></td>
+<td>値がない。<code>await</code> 忘れも多い</td>
+<td>直前で値を表示する。<code>?.</code> で済ませる前に原因を探す</td>
+</tr>
+<tr>
+<td><code>EADDRINUSE</code></td>
+<td>そのポート番号を別のプログラムが使用中</td>
+<td>前に起動したものを <code>Ctrl + C</code> で止めるか、番号を変える</td>
+</tr>
+<tr>
+<td><code>ENOENT</code></td>
+<td>ファイルやフォルダがない</td>
+<td>実行した場所を確認し、<code>import.meta.dirname</code> を使う</td>
+</tr>
+<tr>
+<td><code>EPERM</code>／<code>EBUSY</code>（Windows）</td>
+<td>ほかのソフトがファイルを使用中</td>
+<td>編集ソフトや実行中の Node.js を閉じる</td>
+</tr>
+<tr>
+<td><code>ERESOLVE</code></td>
+<td>部品同士の版が合わない</td>
+<td>表示された条件を読み、版をそろえる。<code>--force</code> は最後の手段</td>
+</tr>
+<tr>
+<td><code>ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX</code></td>
+<td><code>enum</code> など、直接動かせない書き方</td>
+<td>9.4 の書き方に替える</td>
+</tr>
+<tr>
+<td><code>JavaScript heap out of memory</code></td>
+<td>メモリ不足</td>
+<td>ストリームを使う（8.2）。ため込みを探す（13.5）</td>
+</tr>
+</tbody></table>
+<h2 id="s20">付録C 用語集</h2>
+<table>
+<thead>
+<tr>
+<th>用語</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>API</td>
+<td>プログラム同士がやり取りする窓口</td>
+</tr>
+<tr>
+<td>CI</td>
+<td>変更のたびに自動で点検とテストをする仕組み</td>
+</tr>
+<tr>
+<td>CommonJS／ES Modules</td>
+<td>コードを分割する古い方式／今の標準の方式</td>
+</tr>
+<tr>
+<td>JSON</td>
+<td>データを文字で表す共通の形式</td>
+</tr>
+<tr>
+<td>libuv</td>
+<td>ファイルや通信の待ち時間を管理する、Node.js の内部部品</td>
+</tr>
+<tr>
+<td>LTS</td>
+<td>長期サポート版。本番ではこれを使う</td>
+</tr>
+<tr>
+<td>npm</td>
+<td>部品の置き場と、その管理ツール</td>
+</tr>
+<tr>
+<td>Promise</td>
+<td>「後で結果が届く」ことを表すもの</td>
+</tr>
+<tr>
+<td>V8</td>
+<td>JavaScript を実行するエンジン。Chrome と共通</td>
+</tr>
+<tr>
+<td>イベントループ</td>
+<td>次にやる仕事を順番に取り出す仕組み</td>
+</tr>
+<tr>
+<td>環境変数</td>
+<td>プログラムの外から渡す設定値</td>
+</tr>
+<tr>
+<td>ストリーム</td>
+<td>データを少しずつ流して処理する仕組み</td>
+</tr>
+<tr>
+<td>トランザクション</td>
+<td>一連の処理を、全部成功か全部取り消しにする仕組み</td>
+</tr>
+<tr>
+<td>ハッシュ化</td>
+<td>元に戻せない形に変えること</td>
+</tr>
+<tr>
+<td>フレームワーク</td>
+<td>アプリの土台になる部品</td>
+</tr>
+<tr>
+<td>ポート番号</td>
+<td>1台の PC の中で、通信相手のプログラムを区別する番号</td>
+</tr>
+<tr>
+<td>ミドルウェア</td>
+<td>依頼を受けてから返すまでの間に挟む処理</td>
+</tr>
+<tr>
+<td>モック</td>
+<td>テストで使う偽物の部品</td>
+</tr>
+</tbody></table>
+<h2 id="s21">付録D 出典</h2>
+<ul class="sources">
+<li>Node.js「Download」 <a href="https://nodejs.org/en/download">https://nodejs.org/en/download</a></li>
+<li>Node.js「リリース一覧（index.json）」 <a href="https://nodejs.org/dist/index.json">https://nodejs.org/dist/index.json</a></li>
+<li>Node.js Release Working Group「Release schedule」 <a href="https://github.com/nodejs/Release">https://github.com/nodejs/Release</a></li>
+<li>Node.js Blog「Evolving the Node.js Release Schedule」 <a href="https://nodejs.org/en/blog/announcements/evolving-the-nodejs-release-schedule">https://nodejs.org/en/blog/announcements/evolving-the-nodejs-release-schedule</a></li>
+<li>Node.js Blog「Node.js 26.0.0」 <a href="https://nodejs.org/en/blog/release/v26.0.0">https://nodejs.org/en/blog/release/v26.0.0</a></li>
+<li>Node.js Blog「Node.js 24.0.0」 <a href="https://nodejs.org/en/blog/release/v24.0.0">https://nodejs.org/en/blog/release/v24.0.0</a></li>
+<li>Node.js Blog「December 9, 2026 Security Releases」 <a href="https://nodejs.org/en/blog/vulnerability/december-2026-security-releases">https://nodejs.org/en/blog/vulnerability/december-2026-security-releases</a></li>
+<li>Node.js Docs「Modules: TypeScript」 <a href="https://nodejs.org/docs/latest-v26.x/api/typescript.html">https://nodejs.org/docs/latest-v26.x/api/typescript.html</a></li>
+<li>Node.js Docs「SQLite」 <a href="https://nodejs.org/docs/latest-v26.x/api/sqlite.html">https://nodejs.org/docs/latest-v26.x/api/sqlite.html</a></li>
+<li>Node.js Docs「Test runner」 <a href="https://nodejs.org/docs/latest-v26.x/api/test.html">https://nodejs.org/docs/latest-v26.x/api/test.html</a></li>
+<li>Node.js Docs「Permissions」 <a href="https://nodejs.org/docs/latest-v26.x/api/permissions.html">https://nodejs.org/docs/latest-v26.x/api/permissions.html</a></li>
+<li>Node.js「Learn」（公式の入門） <a href="https://nodejs.org/en/learn">https://nodejs.org/en/learn</a></li>
+<li>npm CLI「CHANGELOG」（npm 12 の変更、min-release-age） <a href="https://github.com/npm/cli/blob/latest/CHANGELOG.md">https://github.com/npm/cli/blob/latest/CHANGELOG.md</a></li>
+<li>Socket「npm 12」 <a href="https://socket.dev/blog/npm-12">https://socket.dev/blog/npm-12</a></li>
+<li>The New Stack「npm supply chain worm attack」 <a href="https://thenewstack.io/npm-supply-chain-worm-attack/">https://thenewstack.io/npm-supply-chain-worm-attack/</a></li>
+<li>TypeScript Blog「Announcing TypeScript 7.0」 <a href="https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/">https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/</a></li>
+<li>Express <a href="https://expressjs.com/">https://expressjs.com/</a></li>
+<li>Zod <a href="https://zod.dev/">https://zod.dev/</a></li>
+<li>Biome <a href="https://biomejs.dev/">https://biomejs.dev/</a></li>
+<li>MDN Web Docs「JavaScript」（日本語） <a href="https://developer.mozilla.org/ja/docs/Web/JavaScript">https://developer.mozilla.org/ja/docs/Web/JavaScript</a></li>
+</ul>
+<div class="note">注：ツールの版は更新が速いため、使う前に公式サイトで最新の情報を確認してください。2026-12-19 に npm で確認した版は、Express 5.3.0、Zod 4.6.7、TypeScript 7.1.2、Biome 2.6.11、pino 10.4.0、helmet 9.0.0、express-rate-limit 8.7.6、typescript-eslint 8.76.0、npm 12.2.3（Node.js 26.15.1 に付属するのは 11.21.3）です。Socket、The New Stack、TypeScript Blog は検索結果の要約で確認し、記事全文は読んでいません。</div>
+</main>
+</body>
+</html>
