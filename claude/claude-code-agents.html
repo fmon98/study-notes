@@ -251,7 +251,7 @@
   <table>
     <tr><th>悪い例</th><th>良い例</th></tr>
     <tr><td>「資料を調べて」</td><td>「<code>CarStudy</code> の各 README を読み、『まとめ』の章がないものをファイル名の一覧で報告して」</td></tr>
-    <tr><td>「レビューして」</td><td>「<code>MBD週間動向.md</code> を読み、出典がない数値を『場所・文・理由』の表で報告して。ファイルは変更しないで」</td></tr>
+    <tr><td>「レビューして」</td><td>「<code>週間レポート.md</code> を読み、出典がない数値を『場所・文・理由』の表で報告して。ファイルは変更しないで」</td></tr>
   </table>
   <p>良い頼み方には、次の 4 つが入っています。</p>
   <ol class="steps">
@@ -449,7 +449,7 @@ agent: source-checker
 
 $ARGUMENTS を読み、数値・固有名詞・日付に出典があるか確認してください。
 結果は「場所・文・判定・理由」の表で報告してください。</code></pre>
-  <p>使うときは <code>/check-sources MBD週間動向.md</code> と入力します。<code>source-checker</code> は <a href="#s12">12 章</a> で作ります。</p>
+  <p>使うときは <code>/check-sources 週間レポート.md</code> と入力します。<code>source-checker</code> は <a href="#s12">12 章</a> で作ります。</p>
 </section>
 
 <!-- 9 -->
@@ -466,7 +466,7 @@ $ARGUMENTS を読み、数値・固有名詞・日付に出典があるか確認
   <p><strong>コツ</strong>：2〜4 体から始めます。担当範囲が重ならないように分けます。</p>
   <h3>9-2. 作る役と確認する役を分ける</h3>
   <p>作った本人は、自分の間違いに気づきにくいものです。会話の流れを知らないサブエージェントは、初めて読む人の目で確認できます。</p>
-  <pre><code>1. MBD週間動向.md の下書きを更新して
+  <pre><code>1. 週間レポート.md の下書きを更新して
 2. note-reviewer と source-checker に、それぞれ確認させて
 3. 指摘を「直す・直さない・要確認」に分けて見せて。まだ直さないで</code></pre>
   <p>最後の「まだ直さないで」が重要です。<strong>指摘が正しいとは限らない</strong> ので、採用するかどうかは人が決めます。</p>
@@ -556,7 +556,7 @@ $ARGUMENTS を読み、数値・固有名詞・日付に出典があるか確認
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
 # 資料を確認し、結果をファイルに保存する
-claude -p "MBD週間動向.md を確認して、結果を報告して" --agent note-reviewer |
+claude -p "週間レポート.md を確認して、結果を報告して" --agent note-reviewer |
   Out-File -Encoding utf8 レビュー結果.md</code></pre>
   <table>
     <tr><th>オプション</th><th>意味</th></tr>
