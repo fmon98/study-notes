@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PowerPages学習ガイド：入門から実践まで</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; font-family:Consolas,"MS Gothic",monospace; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; font-family:inherit; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; list-style:none; padding-left:6px; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  .lv { display:inline-block; font-size:0.62em; font-weight:700; padding:1px 9px; border-radius:10px; margin-left:8px; vertical-align:middle; color:#fff; }
+  .lv1 { background:#1a7f37; } .lv2 { background:#c77700; } .lv3 { background:#0b5cad; }
+  .legend { color:var(--muted); font-size:0.93em; }
+  .fig { margin:14px 0 20px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .fig svg { width:100%; height:auto; display:block; font-family:"Yu Gothic UI","Meiryo",sans-serif; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre, .fig { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+  h4 { font-size:1.02em; margin-top:1.3em; }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>PowerPages学習ガイド：入門から実践まで</h1>
+<p class="date">作成日：2026-12-14（2026年12月時点の情報）　対象：入門〜実務　関連資料：<a href="power-apps.html">PowerApps学習ガイド</a>、<a href="power-automate.html">PowerAutomate学習ガイド</a>、<a href="copilot-studio.html">CopilotStudio学習ガイド</a>、<a href="power-bi.html">PowerBI学習ガイド</a>、<a href="planner.html">Planner学習ガイド</a>、<a href="project-plan.html">ProjectPlan学習ガイド</a></p>
+<p class="legend">各章のタイトルにレベルを付けています。<strong><span class="lv lv1">入門</span></strong> 全体像をつかむ／<strong><span class="lv lv2">基礎</span></strong> 仕組みを理解する／<strong><span class="lv lv3">実務</span></strong> 開発・運用で使う。入門だけ読む場合は1〜5章で全体像がつかめます。手を動かして覚えたい場合は、5章のハンズオンで問い合わせ受付サイトを作ってから、6〜9章（データ・権限・サインイン・拡張）を順に試してください。<strong>Power Pages で一番大事なのは7章の権限の設計</strong> です。</p>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">1. 結論（3行まとめ）</a></li>
+<li><a href="#s2">2. Power Pages とは<span class="lv lv1">入門</span></a></li>
+<li><a href="#s3">3. ライセンスと料金<span class="lv lv1">入門</span></a></li>
+<li><a href="#s4">4. デザインスタジオの使い方<span class="lv lv1">入門</span></a></li>
+<li><a href="#s5">5. ハンズオン：社外からの問い合わせ受付サイトを作る<span class="lv lv1">入門</span></a></li>
+<li><a href="#s6">6. データ：Dataverse・フォーム・リスト<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s7">7. 権限：Web ロールとテーブルのアクセス許可<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s8">8. サインイン：ID プロバイダーの設定<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s9">9. 拡張：Liquid・JavaScript・Web API<span class="lv lv3">実務</span></a></li>
+<li><a href="#s10">10. コードサイトと AI を使った開発<span class="lv lv3">実務</span></a></li>
+<li><a href="#s11">11. Copilot とエージェント<span class="lv lv3">実務</span></a></li>
+<li><a href="#s12">12. セキュリティ：公開範囲・WAF・セキュリティスキャン<span class="lv lv3">実務</span></a></li>
+<li><a href="#s13">13. 性能・SEO・アクセシビリティ<span class="lv lv3">実務</span></a></li>
+<li><a href="#s14">14. ALM：環境・ソリューション・パイプライン<span class="lv lv3">実務</span></a></li>
+<li><a href="#s15">15. 他の製品との組み合わせ例<span class="lv lv3">実務</span></a></li>
+<li><a href="#s16">16. 2026年の動向<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s17">17. 認定資格と学習ロードマップ</a></li>
+<li><a href="#s18">付録A Liquid 早見表</a></li>
+<li><a href="#s19">付録B 用語集</a></li>
+<li><a href="#s20">付録C 出典</a></li>
+</ol>
+</nav>
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary">
+<ul>
+<li>Power Pages は、<strong>社外の人（お客様・取引先・住民・会員）も使える業務用の Web サイトを、ローコードで作って公開できる Microsoft のサービス</strong> です。データは Dataverse（Power Platform のデータベース）に保存され、社内の Power Apps・Power Automate・Copilot Studio と同じデータを使えます。</li>
+<li>最初は <strong>テンプレートとデザインスタジオで「問い合わせ受付サイト」を作る</strong> のが近道です。ページ・フォーム・リストを画面上で組み合わせるだけで、受付・照会・申請の窓口ができます。</li>
+<li>実務で最も大事なのは <strong>権限の設計</strong>（Web ロールとテーブルのアクセス許可）です。設定を誤ると、他人の個人情報が見えてしまいます。あわせて、<strong>サインインの方式、WAF（不正なアクセスを防ぐ仕組み）とセキュリティスキャン、ソリューションによる開発・本番の分離</strong> が要になります。</li>
+</ul>
+</div>
+<h2 id="s2">2. Power Pages とは<span class="lv lv1">入門</span></h2>
+<h3>2.1 何ができるか</h3>
+<table><thead><tr><th>サイトの例</th><th>使う人</th><th>できること</th></tr></thead><tbody>
+<tr><td>問い合わせ・申込み窓口</td><td>お客様（サインインなしでも可）</td><td>フォームから問い合わせ・資料請求・イベント申込み</td></tr>
+<tr><td>顧客ポータル</td><td>登録したお客様</td><td>自分の問い合わせの状況確認、契約・請求書の照会</td></tr>
+<tr><td>取引先ポータル</td><td>取引先の担当者</td><td>発注・納期の確認、見積もりの提出、書類のアップロード</td></tr>
+<tr><td>行政・団体の申請サイト</td><td>住民・会員</td><td>各種申請、補助金の申込み、手続きの進み具合の確認</td></tr>
+<tr><td>社員向けセルフサービス</td><td>社員（Entra ID でサインイン）</td><td>社内の申請、ナレッジ記事の検索</td></tr>
+<tr><td>コミュニティ・ナレッジ</td><td>だれでも</td><td>FAQ、ナレッジ記事、フォーラム</td></tr>
+</tbody></table>
+<h3>2.2 Power Platform の中での位置づけ</h3>
+<table><thead><tr><th>製品</th><th>主な利用者</th><th>画面</th></tr></thead><tbody>
+<tr><td>Power Apps</td><td><strong>社内</strong> の社員</td><td>アプリ（キャンバス・モデル駆動）</td></tr>
+<tr><td><strong>Power Pages</strong></td><td><strong>社外</strong> の人（社内も可）</td><td><strong>Web サイト</strong></td></tr>
+<tr><td>Copilot Studio</td><td>社内・社外</td><td>AI エージェント（会話）</td></tr>
+<tr><td>Power Automate</td><td>—</td><td>裏側の処理の自動化</td></tr>
+</tbody></table>
+<div class="fig"><svg viewBox="0 0 900 290" role="img" aria-label="社外の訪問者がIDプロバイダーでサインインしてPower Pagesのサイトを使い、権限を通してDataverseのデータを読み書きし、社内はPower AppsやPower Automateで同じデータを扱う構成">
+<defs><marker id="pa" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b5cad"/></marker></defs>
+<g font-size="14" text-anchor="middle">
+<rect x="15" y="30" width="160" height="110" rx="12" fill="#f3f6fa" stroke="#59636e" stroke-width="2"/><text x="95" y="60" font-weight="700">社外の訪問者</text><g font-size="12"><text x="95" y="85">お客様・取引先</text><text x="95" y="105">住民・会員</text><text x="95" y="125" fill="#59636e">匿名／サインイン</text></g>
+<rect x="15" y="165" width="160" height="105" rx="12" fill="#fff" stroke="#59636e" stroke-width="1.5" stroke-dasharray="6 4"/><text x="95" y="192" font-weight="700" font-size="13">ID プロバイダー</text><g font-size="11"><text x="95" y="215">Entra External ID</text><text x="95" y="234">Entra ID・SAML・OIDC</text><text x="95" y="253">Google など</text></g>
+<rect x="240" y="20" width="260" height="250" rx="14" fill="#fff8e6" stroke="#c77700" stroke-width="2.5"/><text x="370" y="50" font-weight="700" font-size="16">Power Pages のサイト</text>
+<g font-size="12"><text x="370" y="80">ページ・メニュー・テーマ</text><text x="370" y="103">フォーム（基本・複数ステップ）</text><text x="370" y="126">リスト・検索</text><text x="370" y="149">Liquid・JavaScript・Web API</text><text x="370" y="172">サイトのエージェント（Copilot Studio）</text></g>
+<rect x="260" y="190" width="220" height="62" rx="8" fill="#fde8e7" stroke="#b42318" stroke-width="2"/><text x="370" y="215" font-weight="700" font-size="13" fill="#b42318">権限</text><text x="370" y="237" font-size="11">Web ロール・テーブルのアクセス許可</text>
+<rect x="565" y="95" width="150" height="100" rx="12" fill="#e8f1fb" stroke="#0b5cad" stroke-width="2.5"/><text x="640" y="135" font-weight="700">Dataverse</text><text x="640" y="160" font-size="12">取引先担当者・</text><text x="640" y="178" font-size="12">問い合わせ など</text>
+<rect x="765" y="30" width="120" height="70" rx="10" fill="#f3e8fb" stroke="#742774" stroke-width="2"/><text x="825" y="60" font-weight="700" font-size="13">Power Apps</text><text x="825" y="82" font-size="11">社内の担当者</text>
+<rect x="765" y="110" width="120" height="70" rx="10" fill="#e8f1fb" stroke="#0b5cad" stroke-width="2"/><text x="825" y="140" font-weight="700" font-size="13">Power Automate</text><text x="825" y="162" font-size="11">通知・連携</text>
+<rect x="765" y="190" width="120" height="70" rx="10" fill="#fff8e6" stroke="#c77700" stroke-width="2"/><text x="825" y="220" font-weight="700" font-size="13">Power BI</text><text x="825" y="242" font-size="11">集計</text>
+<line x1="175" y1="85" x2="235" y2="85" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#pa)"/>
+<line x1="175" y1="215" x2="235" y2="150" stroke="#59636e" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="480" y1="221" x2="560" y2="160" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#pa)"/>
+<g stroke="#0b5cad" stroke-width="2"><line x1="715" y1="125" x2="765" y2="70"/><line x1="715" y1="145" x2="765" y2="145"/><line x1="715" y1="170" x2="765" y2="222"/></g>
+</g></svg></div>
+<p>Power Pages は、2022年に「Power Apps ポータル」から独立した製品です。古い資料の「ポータル」「Power Apps portals」は Power Pages のことです。</p>
+<h3>2.3 SharePoint や一般のサイト作成ツールとの違い</h3>
+<table><thead><tr><th>観点</th><th>SharePoint</th><th>一般のサイト作成ツール</th><th>Power Pages</th></tr></thead><tbody>
+<tr><td>主な利用者</td><td>社員</td><td>だれでも</td><td>社外の人（社内も可）</td></tr>
+<tr><td>データの登録・照会</td><td>社内向けのリスト</td><td>問い合わせフォーム程度</td><td>Dataverse のデータを人ごとの権限で読み書き</td></tr>
+<tr><td>社外の人のサインイン</td><td>限定的（ゲスト招待）</td><td>ツール次第</td><td>Entra External ID・Google・SAML などと連携</td></tr>
+<tr><td>業務システムとの連携</td><td>Microsoft 365 の中</td><td>別途の開発</td><td>Power Platform・Dynamics 365 と同じデータ</td></tr>
+<tr><td>向いている用途</td><td>社内ポータル・文書共有</td><td>会社案内・広報サイト</td><td><strong>社外の人とデータをやり取りする業務サイト</strong></td></tr>
+</tbody></table>
+<div class="note">ポイント：会社案内のような「見せるだけ」のサイトなら、Power Pages より一般のサイト作成ツールの方が安く簡単です。Power Pages が力を発揮するのは、<strong>社外の人がサインインして、自分のデータを登録・確認する</strong> 業務サイトです。</div>
+<h2 id="s3">3. ライセンスと料金<span class="lv lv1">入門</span></h2>
+<p>金額は米国の年払いの参考価格です。日本円や最新の価格・条件は Microsoft の公式ページか販売代理店で確認してください。</p>
+<table><thead><tr><th>区分</th><th>参考価格</th><th>内容</th></tr></thead><tbody>
+<tr><td>認証ユーザー（サインインして使う人）</td><td>100人分で約200ドル／サイト・月</td><td>1か月に1回以上サインインした人の数で数える。人数が多いほど単価が下がる段階制</td></tr>
+<tr><td>匿名ユーザー（サインインせずに見る人）</td><td>500人分で約75ドル／サイト・月</td><td>1か月にサイトを訪れたサインインなしの人の数で数える</td></tr>
+<tr><td>従量課金</td><td>認証ユーザー1人約4ドル、匿名ユーザー1人約0.3ドル（2022年の発表時の価格）</td><td>Azure の契約で使った分だけ支払う</td></tr>
+<tr><td>試用・開発</td><td>試用版（30日）、開発者環境</td><td>本番前の作成とテスト</td></tr>
+</tbody></table>
+<ul>
+<li>料金は <strong>サイトごと・月ごと・人数</strong> で決まります。同じ人が何回アクセスしても、その月は1人と数えます</li>
+<li>社内の社員が使う場合、Power Apps や Dynamics 365 のライセンスを持つ人は、同じ環境のサイトを追加の費用なしで使える場合があります（条件はライセンスガイドで確認）</li>
+<li>サイトに Copilot Studio のエージェントを置く場合、その分は <strong>Copilot クレジット</strong>（Copilot Studio の利用量の単位）で別に数えます</li>
+</ul>
+<div class="note">ポイント：見積もりでは「月に何人がサインインするか」「サインインなしで何人が見るか」を分けて考えます。問い合わせフォームだけならサインインなし（匿名）で作れるので、費用を抑えられます。</div>
+<h2 id="s4">4. デザインスタジオの使い方<span class="lv lv1">入門</span></h2>
+<h3>4.1 サイトを作る</h3>
+<ol>
+<li><code>https://make.powerpages.microsoft.com</code> を開き、環境を選ぶ（学習なら開発者環境や試用環境）</li>
+<li><strong>「＋サイトの作成」</strong> を選び、テンプレートか「空白」を選ぶ。または <strong>Copilot に「お客様が問い合わせを送り、状況を確認できるサイト」のように説明</strong> して作る</li>
+<li>サイト名と Web アドレス（<code>○○.powerappsportals.com</code>）を決める</li>
+<li>数分で、ページの入ったサイトが作られる</li>
+</ol>
+<h3>4.2 デザインスタジオの作業画面（ワークスペース）</h3>
+<table><thead><tr><th>ワークスペース</th><th>できること</th></tr></thead><tbody>
+<tr><td>ページ</td><td>ページの追加、レイアウト（セクション）、文章・画像・ボタン・フォーム・リストの配置、メニューの編集</td></tr>
+<tr><td>スタイル</td><td>テーマ（色・フォント・ボタンの形）の変更、CSS の追加</td></tr>
+<tr><td>データ</td><td>Dataverse のテーブル・列・フォーム・ビューを作る（Power Apps と同じ）</td></tr>
+<tr><td>Web ロール・権限</td><td>Web ロール、テーブルのアクセス許可、ページのアクセス許可</td></tr>
+<tr><td>セットアップ</td><td>サイトの公開範囲、ID プロバイダー、ドメイン、Copilot、外部の連携</td></tr>
+<tr><td>セキュリティ</td><td>セキュリティスキャン、WAF、HTTP ヘッダーなど（12章）</td></tr>
+</tbody></table>
+<p>右上の <strong>「プレビュー」</strong> で表示を確かめ、<strong>「同期」</strong> で編集内容をサイトに反映します。</p>
+<h3>4.3 サイトの部品（内部の構造）</h3>
+<p>デザインスタジオの裏では、サイトは次の部品の組み合わせで管理されています。高度な設定は <strong>「Power Pages 管理アプリ」</strong>（モデル駆動アプリ）で行います。</p>
+<table><thead><tr><th>部品</th><th>意味</th></tr></thead><tbody>
+<tr><td>Web ページ</td><td>1枚のページ</td></tr>
+<tr><td>Web テンプレート</td><td>ページの骨組み（Liquid と HTML。9章）</td></tr>
+<tr><td>コンテンツスニペット</td><td>何度も使う文章や HTML の部品（フッターの連絡先など）</td></tr>
+<tr><td>基本フォーム・複数ステップフォーム</td><td>データを登録・編集する画面（6章）</td></tr>
+<tr><td>リスト</td><td>データを一覧表示する画面（6章）</td></tr>
+<tr><td>サイトの設定</td><td>サイト全体の設定値（Web API の有効化など）</td></tr>
+<tr><td>Web ロール・テーブルのアクセス許可</td><td>権限（7章）</td></tr>
+</tbody></table>
+<h2 id="s5">5. ハンズオン：社外からの問い合わせ受付サイトを作る<span class="lv lv1">入門</span></h2>
+<p>お客様が問い合わせを送り、サインインしたお客様は自分の問い合わせの状況を確認できるサイトを作ります。所要時間は1〜2時間です。</p>
+<h3>5.1 手順1：テーブルを作る</h3>
+<p><strong>「データ」</strong> ワークスペースで「問い合わせ」テーブルを作り、次の列を追加します。</p>
+<table><thead><tr><th>列名</th><th>種類</th><th>説明</th></tr></thead><tbody>
+<tr><td>件名（主列）</td><td>1行テキスト</td><td>問い合わせの件名</td></tr>
+<tr><td>分類</td><td>選択肢</td><td>製品について／請求について／その他</td></tr>
+<tr><td>内容</td><td>複数行テキスト</td><td>問い合わせの本文</td></tr>
+<tr><td>氏名・メール</td><td>テキスト・メール</td><td>サインインなしの問い合わせ用</td></tr>
+<tr><td>状態</td><td>選択肢</td><td>受付／対応中／回答済み</td></tr>
+<tr><td>回答</td><td>複数行テキスト</td><td>社内の担当者が入力</td></tr>
+<tr><td>取引先担当者</td><td>検索（取引先担当者テーブル）</td><td>サインインしたお客様と結び付ける</td></tr>
+</tbody></table>
+<h3>5.2 手順2：問い合わせフォームのページを作る</h3>
+<ol>
+<li><strong>「ページ」→「＋ページ」</strong> で「お問い合わせ」ページを追加する</li>
+<li><strong>「フォーム」</strong> の部品を置き、「問い合わせ」テーブルの <strong>新規作成用のフォーム</strong> を選ぶ（なければその場で作る）</li>
+<li>表示する列を「件名・分類・内容・氏名・メール」に絞る</li>
+<li>フォームの設定で、送信後のメッセージ（「お問い合わせを受け付けました。2営業日以内にご連絡します」）を設定する</li>
+<li><strong>CAPTCHA</strong>（ロボットによる大量送信を防ぐ確認）をオンにする</li>
+</ol>
+<h3>5.3 手順3：サインインなしでも送れるようにする（権限）</h3>
+<p>フォームを置くと、<strong>「権限」</strong> の設定を求められます。</p>
+<ol>
+<li><strong>「テーブルのアクセス許可」</strong> を新しく作る<ul><li>名前：問い合わせ（匿名作成）</li><li>テーブル：問い合わせ</li><li>アクセスの種類：<strong>グローバル</strong></li><li>権限：<strong>作成</strong> だけにチェック（読み取りは付けない）</li><li>Web ロール：<strong>Anonymous Users</strong>（サインインしていない人）</li></ul></li>
+<li>これで、だれでも問い合わせを「作成」できるが、<strong>他人の問い合わせは読めない</strong> 状態になる</li>
+</ol>
+<h3>5.4 手順4：自分の問い合わせを確認するページ</h3>
+<ol>
+<li>「マイ問い合わせ」ページを追加し、<strong>「リスト」</strong> の部品を置く（「問い合わせ」テーブルのビューを選ぶ）</li>
+<li>リストから <strong>詳細表示用のフォーム</strong>（読み取り専用）に移れるようにする</li>
+<li>テーブルのアクセス許可をもう1つ作る<ul><li>名前：問い合わせ（本人のみ）</li><li>アクセスの種類：<strong>取引先担当者</strong>（サインインした人の「取引先担当者」の行に結び付いたデータだけ）</li><li>関係：問い合わせ → 取引先担当者 の検索列</li><li>権限：<strong>読み取り</strong> と <strong>作成</strong></li><li>Web ロール：<strong>Authenticated Users</strong>（サインインした人）</li></ul></li>
+<li>「マイ問い合わせ」ページの権限を <strong>サインインした人だけ</strong> にする</li>
+</ol>
+<h3>5.5 手順5：社内の担当者が回答する</h3>
+<p>社内の担当者は、同じ Dataverse の「問い合わせ」テーブルを <strong>Power Apps のモデル駆動アプリ</strong> で開き、状態と回答を入力します。お客様が「マイ問い合わせ」を開くと、回答が表示されます。新しい問い合わせが来たら Power Automate で担当チームに通知する、と組み合わせると実用的になります（15章）。</p>
+<h3>5.6 手順6：公開する</h3>
+<ol>
+<li><strong>「セットアップ」→「サイトの公開範囲」</strong> を確認する。作成直後のサイトは <strong>非公開</strong>（指定した社員だけが見られる）になっている</li>
+<li>テストが終わったら <strong>「公開」</strong> に切り替える（組織の設定で、管理者だけが切り替えられる場合がある）</li>
+<li>独自ドメイン（<code>support.example.com</code> など）を使う場合は、「セットアップ」の「カスタムドメイン」で設定する</li>
+</ol>
+<div class="note">注意：手順3で「読み取り」まで Anonymous Users に付けると、<strong>だれでも全員の問い合わせ（氏名・メール・内容）を読めてしまいます</strong>。匿名の人には「作成」だけ、本人のデータは「取引先担当者」のアクセスで、が基本の形です。</div>
+<h2 id="s6">6. データ：Dataverse・フォーム・リスト<span class="lv lv2">基礎</span></h2>
+<h3>6.1 データの置き場所</h3>
+<p>Power Pages のデータは <strong>Dataverse</strong> に保存されます。サイトの訪問者は <strong>取引先担当者（Contact）</strong> テーブルの1行として登録され、会社は <strong>取引先企業（Account）</strong> テーブルで表します。この2つが権限の基準になります（7章）。</p>
+<p>サイトの構成情報（ページやテンプレート）の保存方式には2種類があります。</p>
+<table><thead><tr><th>方式</th><th>内容</th></tr></thead><tbody>
+<tr><td>拡張データモデル（Enhanced）</td><td>新しい方式。新しいサイトの既定。ソリューションでの移行や更新が速い</td></tr>
+<tr><td>標準データモデル（Standard）</td><td>古い方式。以前からあるサイト</td></tr>
+</tbody></table>
+<p>2026年5月には、Dynamics 365 向けのテンプレート（顧客セルフサービスなど）も拡張データモデルと Bootstrap 5（画面のデザインの土台となる部品集）で使えるようになりました。</p>
+<h3>6.2 フォームの種類</h3>
+<table><thead><tr><th>種類</th><th>内容</th><th>例</th></tr></thead><tbody>
+<tr><td>基本フォーム</td><td>1画面で作成・編集・表示する</td><td>問い合わせ、プロフィールの編集</td></tr>
+<tr><td>複数ステップフォーム</td><td>複数の画面に分けて順に入力する。条件で次の画面を変えられる</td><td>補助金の申請（申請者情報 → 事業内容 → 添付書類 → 確認）</td></tr>
+</tbody></table>
+<p>フォームでは、入力チェック（必須・形式）、ファイルの添付（Dataverse や Azure Storage に保存）、送信後の移動先を設定できます。</p>
+<h3>6.3 リスト</h3>
+<p>リストは Dataverse の <strong>ビュー</strong>（どの列をどの条件で表示するか）を Web ページに一覧表示する部品です。</p>
+<ul>
+<li>検索・並べ替え・ページ分け</li>
+<li>詳細表示・編集・削除への移動</li>
+<li><strong>フィルター</strong>：利用者が分類や日付で絞り込む</li>
+<li>カレンダーや地図での表示</li>
+</ul>
+<div class="note">ポイント：リストに表示されるのは「ビューの条件に合う行」のうち、<strong>テーブルのアクセス許可で読み取りが許された行だけ</strong> です。ビューの条件は表示の絞り込みであって、権限ではありません。</div>
+<h2 id="s7">7. 権限：Web ロールとテーブルのアクセス許可<span class="lv lv2">基礎</span></h2>
+<h3>7.1 3つの層</h3>
+<div class="fig"><svg viewBox="0 0 900 260" role="img" aria-label="訪問者にWebロールが付き、ページのアクセス許可で見られるページが決まり、テーブルのアクセス許可で読み書きできるデータの範囲が決まる">
+<defs><marker id="pp" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b5cad"/></marker></defs>
+<g font-size="14" text-anchor="middle">
+<rect x="15" y="60" width="150" height="130" rx="12" fill="#f3f6fa" stroke="#59636e" stroke-width="2"/><text x="90" y="92" font-weight="700">訪問者</text><g font-size="12"><text x="90" y="118">サインインなし</text><text x="90" y="138">サインインあり</text><text x="90" y="158">（取引先担当者）</text></g>
+<rect x="215" y="60" width="180" height="130" rx="12" fill="#e9f7ef" stroke="#1a7f37" stroke-width="2"/><text x="305" y="92" font-weight="700">① Web ロール</text><g font-size="12"><text x="305" y="118">Anonymous Users</text><text x="305" y="138">Authenticated Users</text><text x="305" y="158">独自のロール（取引先管理者）</text></g>
+<rect x="445" y="20" width="200" height="80" rx="12" fill="#e8f1fb" stroke="#0b5cad" stroke-width="2"/><text x="545" y="52" font-weight="700">② ページのアクセス許可</text><text x="545" y="76" font-size="12">見られるページ</text>
+<rect x="445" y="140" width="200" height="100" rx="12" fill="#fde8e7" stroke="#b42318" stroke-width="2.5"/><text x="545" y="170" font-weight="700" fill="#b42318">③ テーブルのアクセス許可</text><text x="545" y="194" font-size="12">読み書きできるデータの範囲</text><text x="545" y="214" font-size="12">読み取り・書き込み・作成・削除</text>
+<rect x="695" y="20" width="190" height="220" rx="12" fill="#fff" stroke="#59636e" stroke-width="1.5"/><text x="790" y="48" font-weight="700" font-size="13">アクセスの種類</text>
+<g font-size="12" text-anchor="start"><text x="710" y="78">グローバル：全行</text><text x="710" y="106">取引先担当者：本人の行</text><text x="710" y="134">取引先企業：自社の行</text><text x="710" y="162">自分：本人のプロフィール</text><text x="710" y="190">親：親の権限を引き継ぐ</text><text x="710" y="222" fill="#b42318">匿名にグローバル読み取りは危険</text></g>
+<line x1="165" y1="125" x2="210" y2="125" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#pp)"/>
+<line x1="395" y1="110" x2="440" y2="65" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#pp)"/>
+<line x1="395" y1="140" x2="440" y2="185" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#pp)"/>
+<line x1="645" y1="190" x2="690" y2="160" stroke="#59636e" stroke-width="1.5" stroke-dasharray="5 4"/>
+</g></svg></div>
+<table><thead><tr><th>層</th><th>決めること</th><th>例</th></tr></thead><tbody>
+<tr><td>Web ロール</td><td>訪問者の役割</td><td>Anonymous Users、Authenticated Users、取引先管理者</td></tr>
+<tr><td>ページのアクセス許可</td><td>どのページを見られるか</td><td>「マイページ」はサインインした人だけ</td></tr>
+<tr><td>テーブルのアクセス許可</td><td>どのデータを読み書きできるか</td><td>自分の問い合わせだけ読める</td></tr>
+</tbody></table>
+<h3>7.2 Web ロール</h3>
+<table><thead><tr><th>Web ロール</th><th>割り当て</th></tr></thead><tbody>
+<tr><td>Anonymous Users</td><td>サインインしていない訪問者すべてに自動で付く</td></tr>
+<tr><td>Authenticated Users</td><td>サインインした訪問者すべてに自動で付く</td></tr>
+<tr><td>Administrators</td><td>サイトの管理者</td></tr>
+<tr><td>独自のロール</td><td>「取引先管理者」「審査担当」など。取引先担当者に個別に割り当てる</td></tr>
+</tbody></table>
+<h3>7.3 テーブルのアクセス許可</h3>
+<table><thead><tr><th>アクセスの種類</th><th>見られるデータ</th><th>例</th></tr></thead><tbody>
+<tr><td>グローバル</td><td>テーブルのすべての行</td><td>公開の製品カタログ、FAQ</td></tr>
+<tr><td>取引先担当者</td><td>サインインした本人（取引先担当者）に結び付いた行</td><td>自分の問い合わせ、自分の申請</td></tr>
+<tr><td>取引先企業</td><td>本人が所属する会社（取引先企業）に結び付いた行</td><td>同じ会社の注文履歴</td></tr>
+<tr><td>自分</td><td>取引先担当者の行そのもの</td><td>自分のプロフィール</td></tr>
+<tr><td>親</td><td>親の行の権限を引き継ぐ子の行</td><td>自分の申請に付いた添付書類やコメント</td></tr>
+</tbody></table>
+<p>付けられる権限は <strong>読み取り・書き込み・作成・削除・追加・追加先</strong> の6つです。</p>
+<h3>7.4 権限設計の原則</h3>
+<ol>
+<li><strong>必要な権限だけを付ける</strong>（最小権限）。特に Anonymous Users とグローバルの組み合わせは慎重に</li>
+<li>子のテーブル（添付・コメント）は <strong>「親」</strong> のアクセスで、親と同じ範囲に限る</li>
+<li>列単位で隠したい情報（社内メモなど）は、フォームに出さないだけでなく、<strong>列のアクセス許可</strong> や Web API の公開列の設定で守る</li>
+<li>新しいページやフォームを追加したら、<strong>別のテスト用アカウントでサインインして他人のデータが見えないか</strong> を必ず確かめる</li>
+</ol>
+<div class="note">注意：過去に、Power Apps ポータル（現在の Power Pages）で権限の設定を誤り、多数の個人情報が外部から読めてしまった事例が報告されています。Microsoft はその後、既定でテーブルのアクセス許可を必須にするなどの対策を入れましたが、<strong>最後に守るのは作る人の権限設計</strong> です。</div>
+<h2 id="s8">8. サインイン：ID プロバイダーの設定<span class="lv lv2">基礎</span></h2>
+<h3>8.1 主な ID プロバイダー</h3>
+<p>ID プロバイダーとは、利用者の本人確認（サインイン）を担当するサービスです。</p>
+<table><thead><tr><th>ID プロバイダー</th><th>向いている利用者</th><th>メモ</th></tr></thead><tbody>
+<tr><td>Microsoft Entra ID</td><td>社員、Entra ID を使う取引先</td><td>社員向けサイトの基本</td></tr>
+<tr><td>Microsoft Entra External ID</td><td>お客様・会員（メールアドレスや SNS アカウントで登録）</td><td><strong>社外向けの推奨</strong>。Azure AD B2C の後継</td></tr>
+<tr><td>Azure AD B2C</td><td>既存のサイト</td><td>2025年5月から新規の顧客への販売が終了。新しく作るなら External ID</td></tr>
+<tr><td>OpenID Connect・SAML 2.0・WS-Federation</td><td>自社や他社の認証基盤</td><td>標準の方式でつなぐ</td></tr>
+<tr><td>Google、Microsoft アカウント、Facebook、LinkedIn など</td><td>一般の個人</td><td>手軽だが、本人確認の強さはサービス次第</td></tr>
+<tr><td>ローカル認証（サイト独自のユーザー名とパスワード）</td><td>—</td><td>古い方式。新しいサイトでは推奨されない</td></tr>
+</tbody></table>
+<h3>8.2 登録の流れの選び方</h3>
+<table><thead><tr><th>方式</th><th>内容</th><th>例</th></tr></thead><tbody>
+<tr><td>自由登録</td><td>だれでも自分でアカウントを作れる</td><td>会員サイト、問い合わせの状況確認</td></tr>
+<tr><td>招待制</td><td>招待コードを受け取った人だけが登録できる</td><td>取引先ポータル（担当者を事前に登録して招待）</td></tr>
+<tr><td>外部の認証のみ</td><td>自社の Entra ID の社員だけ</td><td>社員向けサイト</td></tr>
+</tbody></table>
+<div class="note">ポイント：取引先ポータルのように「だれが使うかが決まっている」サイトは、<strong>招待制</strong> にして、招待のときに取引先担当者と会社（取引先企業）を結び付けておくと、7章の「取引先企業」アクセスが正しく働きます。</div>
+<h2 id="s9">9. 拡張：Liquid・JavaScript・Web API<span class="lv lv3">実務</span></h2>
+<p>デザインスタジオでできないことは、<strong>コードの編集</strong>（「コードの編集」ボタンで Visual Studio Code for the Web が開く）で拡張します。</p>
+<h3>9.1 Liquid</h3>
+<p>Liquid は、ページの中にデータや条件を埋め込むためのテンプレート言語です。サーバー側で処理されてから HTML として送られます。</p>
+<pre><code>{% if user %}
+  &lt;p&gt;{{ user.fullname }} さん、こんにちは。&lt;/p&gt;
+{% else %}
+  &lt;p&gt;&lt;a href="/SignIn"&gt;サインイン&lt;/a&gt;すると、問い合わせの状況を確認できます。&lt;/p&gt;
+{% endif %}
+
+{% comment %} FetchXML で、自分の未回答の問い合わせを数える {% endcomment %}
+{% fetchxml myCases %}
+&lt;fetch aggregate="true"&gt;
+  &lt;entity name="cr123_inquiry"&gt;
+    &lt;attribute name="cr123_inquiryid" alias="count" aggregate="count" /&gt;
+    &lt;filter&gt;
+      &lt;condition attribute="cr123_status" operator="ne" value="3" /&gt;
+    &lt;/filter&gt;
+  &lt;/entity&gt;
+&lt;/fetch&gt;
+{% endfetchxml %}
+&lt;p&gt;未回答の問い合わせ：{{ myCases.results.entities[0].count }} 件&lt;/p&gt;</code></pre>
+<div class="note">ポイント：Liquid の fetchxml で取れるデータにも <strong>テーブルのアクセス許可が効きます</strong>（本人のデータだけが数えられる）。Liquid だから安全、Liquid だから危険、ではなく、権限の設定がすべての土台です。</div>
+<h3>9.2 JavaScript と CSS</h3>
+<ul>
+<li>ページやフォームごとに JavaScript と CSS を追加できます（入力の補助、表示の切り替え）</li>
+<li>フォームの入力チェックを JavaScript で追加する場合も、<strong>同じチェックをサーバー側（Dataverse の業務ルールやプラグイン）にも入れる</strong>。ブラウザ側のチェックは利用者が無効にできるため</li>
+</ul>
+<h3>9.3 Web API</h3>
+<p>Power Pages の Web API（<code>/_api/</code> で始まる URL）を使うと、JavaScript から Dataverse のデータを読み書きできます。画面を作り込みたいときに使います。</p>
+<ol>
+<li>サイトの設定で、使うテーブルと列を明示的に有効にする</li>
+</ol>
+<table><thead><tr><th>サイトの設定</th><th>値</th></tr></thead><tbody>
+<tr><td><code>Webapi/cr123_inquiry/enabled</code></td><td><code>true</code></td></tr>
+<tr><td><code>Webapi/cr123_inquiry/fields</code></td><td><code>cr123_subject,cr123_category,cr123_status</code>（公開する列だけ。<code>*</code> は避ける）</td></tr>
+</tbody></table>
+<ol>
+<li>テーブルのアクセス許可で、Web ロールに権限を付ける</li>
+<li>JavaScript から呼ぶ（安全のためのトークンをヘッダーに付ける）</li>
+</ol>
+<pre><code>// 自分の問い合わせの一覧を取得する（テーブルのアクセス許可の範囲だけが返る）
+async function getMyInquiries() {
+  const token = await shell.getTokenDeferred();   // 不正な送信を防ぐためのトークン
+  const res = await fetch("/_api/cr123_inquiries?$select=cr123_subject,cr123_status", {
+    headers: { "__RequestVerificationToken": token }
+  });
+  if (!res.ok) throw new Error("取得に失敗しました：" + res.status);
+  const data = await res.json();
+  return data.value;
+}</code></pre>
+<h3>9.4 サーバー側の処理</h3>
+<p>複雑な処理（外部システムへの問い合わせ、計算、メール送信）は、ブラウザではなくサーバー側で行います。</p>
+<ul>
+<li><strong>Power Automate のクラウドフロー</strong> をサイトから呼ぶ（ボタンや JavaScript から）</li>
+<li><strong>サーバーロジック</strong>（サーバー側で JavaScript を動かす Power Pages の機能）</li>
+<li>Dataverse のプラグインや業務ルール</li>
+</ul>
+<h2 id="s10">10. コードサイトと AI を使った開発<span class="lv lv3">実務</span></h2>
+<h3>10.1 コードサイト（SPA）</h3>
+<p>React などで作った <strong>SPA</strong>（シングルページアプリケーション：1枚のページの中で画面を切り替える Web アプリ）を、Power Pages のサイトとして公開する方式です。Power Pages のサインイン・Web API・権限・WAF をそのまま使いながら、画面は自由に作れます。</p>
+<table><thead><tr><th>方式</th><th>向いている場面</th></tr></thead><tbody>
+<tr><td>デザインスタジオ中心（従来のサイト）</td><td>ページ・フォーム・リストの組み合わせで足りる業務サイト</td></tr>
+<tr><td>コードサイト（SPA）</td><td>操作感や見た目を細かく作り込みたい、開発者がいる</td></tr>
+</tbody></table>
+<h3>10.2 AI のコーディングツールで作る</h3>
+<p>2026年に、<strong>GitHub Copilot CLI と Claude Code 向けの Power Pages プラグイン</strong> が一般提供になりました。AI に言葉で頼んで、サイトの作成・Web API の設定・権限の設定・ソリューションへのまとめ（ALM）を進められます。2026年4月にはサーバーロジックを作る機能、秋には従来の（SPA でない）サイトへの対応が追加されています。</p>
+<div class="note">注意：AI に作らせた場合も、テーブルのアクセス許可と Web API の公開列は必ず人が確認してください。AI は「動くこと」を優先して権限を広く付けてしまうことがあります。</div>
+<h3>10.3 Power Platform CLI</h3>
+<pre><code># サイトの一覧を表示し、手元にダウンロードして編集し、アップロードする
+pac auth create --environment https://yourorg-dev.crm7.dynamics.com
+pac pages list
+pac pages download --path ./sites --webSiteId &lt;サイトのID&gt; --modelVersion 2
+pac pages upload --path ./sites/inquiry-site --modelVersion 2</code></pre>
+<p><code>--modelVersion 2</code> は拡張データモデルのサイトを表します。</p>
+<h2 id="s11">11. Copilot とエージェント<span class="lv lv3">実務</span></h2>
+<table><thead><tr><th>機能</th><th>内容</th></tr></thead><tbody>
+<tr><td>サイトの作成</td><td>「お客様が問い合わせを送り、状況を確認できるサイト」のように説明して、ページ・テーブル・フォームの下書きを作る</td></tr>
+<tr><td>ページ・文章の作成</td><td>ページのレイアウトや文章、画像の案を作る</td></tr>
+<tr><td>フォームの作成</td><td>「イベントの申込みフォームを作って」で、テーブルとフォームを作る</td></tr>
+<tr><td>サイトのエージェント</td><td>Copilot Studio のエージェントをサイトに置き、訪問者の質問にサイトの内容やデータをもとに答える（訪問者向けは一部プレビュー）</td></tr>
+<tr><td>Agent API</td><td>独自のチャット画面から Copilot Studio のエージェントを呼ぶ（2026年3月）</td></tr>
+<tr><td>生成 AI の検索</td><td>サイトの検索に AI による要約の答えを出す（プレビュー）</td></tr>
+<tr><td>セキュリティエージェント</td><td>言葉で頼んで、サイトのセキュリティの点検と設定の見直しをさせる（12章）</td></tr>
+</tbody></table>
+<div class="note">ポイント：サイトのエージェントはサインインした訪問者の権限で答えるように設定できます。社外の人に社内のデータを見せないよう、エージェントに渡すナレッジと権限を、サイトのテーブルのアクセス許可と同じ考え方で設計してください（CopilotStudio学習ガイド 12章・14章）。</div>
+<h2 id="s12">12. セキュリティ：公開範囲・WAF・セキュリティスキャン<span class="lv lv3">実務</span></h2>
+<table><thead><tr><th>対策</th><th>内容</th></tr></thead><tbody>
+<tr><td>サイトの公開範囲</td><td>作成直後は非公開。公開は管理者が許可した人だけができるように設定できる</td></tr>
+<tr><td>テーブルのアクセス許可</td><td>7章。最も重要</td></tr>
+<tr><td>WAF（Web アプリケーションファイアウォール）</td><td>Azure Front Door の上で不正なアクセス（SQL インジェクション、クロスサイトスクリプティングなどの攻撃）を検出・遮断する。独自のルール（国や IP アドレスでの制限）も設定できる</td></tr>
+<tr><td>CDN</td><td>画像などを世界中の配信拠点から速く届ける（WAF と同じ Front Door を使う）</td></tr>
+<tr><td>IP アドレスの制限</td><td>特定の IP アドレスからだけ見られるようにする（WAF を有効にした場合は WAF のルールで行う）</td></tr>
+<tr><td>HTTP セキュリティヘッダー・CSP</td><td>ブラウザ側での攻撃を防ぐ設定（Content Security Policy など）</td></tr>
+<tr><td>サイトチェッカー・セキュリティスキャン</td><td>設定の問題（匿名に広すぎる権限など）の点検、外部からの攻撃をまねた詳しい診断</td></tr>
+<tr><td>セキュリティエージェント</td><td>言葉で頼んで点検・設定の見直し・通知（Teams・メール）を行う（プレビュー）</td></tr>
+<tr><td>監査ログ・Purview</td><td>だれが何をしたかの記録、機密データの扱い</td></tr>
+</tbody></table>
+<h3>12.1 公開前のチェックリスト</h3>
+<ol>
+<li>Anonymous Users に付いているテーブルのアクセス許可を一覧で確認した（読み取りが付いていないか）</li>
+<li>グローバルのアクセスは公開してよいデータだけに使っている</li>
+<li>Web API で公開する列を必要なものだけに絞った（<code>*</code> を使っていない）</li>
+<li>テスト用アカウントを2つ作り、互いのデータが見えないことを確かめた</li>
+<li>CAPTCHA をフォームに設定した</li>
+<li>WAF を有効にし、セキュリティスキャンで重大な指摘がない</li>
+<li>ID プロバイダーの設定（登録方式、多要素認証）を確認した</li>
+<li>サイトの公開範囲を、テストが終わるまで非公開にしていた</li>
+</ol>
+<h2 id="s13">13. 性能・SEO・アクセシビリティ<span class="lv lv3">実務</span></h2>
+<h3>13.1 性能</h3>
+<table><thead><tr><th>対策</th><th>理由</th></tr></thead><tbody>
+<tr><td>リストの1ページの件数を絞る、表示する列を減らす</td><td>Dataverse への問い合わせが軽くなる</td></tr>
+<tr><td>Liquid の fetchxml で必要な列・件数だけを取る</td><td>処理が速くなる</td></tr>
+<tr><td>画像を小さくし、CDN を有効にする</td><td>表示が速くなる</td></tr>
+<tr><td>匿名ページはキャッシュを活用する</td><td>サーバーの負荷が減る</td></tr>
+<tr><td>サイトの再起動・キャッシュのクリアは管理画面から</td><td>設定変更が反映されないとき</td></tr>
+</tbody></table>
+<h3>13.2 SEO（検索エンジン対策）とアクセシビリティ</h3>
+<ul>
+<li>ページのタイトル・説明（メタタグ）・URL をわかりやすくする</li>
+<li>公開しないページは検索エンジンの対象外にする</li>
+<li>画像に代替テキストを付け、見出しの順番を正しくし、キーボードだけで操作できるようにする（Bootstrap 5 のテンプレートは対応が進んでいる）</li>
+<li>色だけで情報を伝えない（必須項目を赤字だけで示さない）</li>
+</ul>
+<h2 id="s14">14. ALM：環境・ソリューション・パイプライン<span class="lv lv3">実務</span></h2>
+<table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody>
+<tr><td>環境を分ける</td><td>開発 → テスト → 本番。本番のサイトを直接編集しない</td></tr>
+<tr><td>ソリューション</td><td>拡張データモデルのサイトは、サイトの構成をソリューションに入れて別環境へ移せる。テーブル・フロー・エージェントも同じソリューションにまとめられる</td></tr>
+<tr><td>環境変数</td><td>環境ごとに変わる値（外部 API の URL など）</td></tr>
+<tr><td>パイプライン</td><td>Power Platform のパイプライン、または Power Platform CLI と GitHub Actions・Azure DevOps で移行を自動化</td></tr>
+<tr><td>本番のデータ</td><td>取引先担当者や問い合わせのデータは移行の対象外。テスト環境には架空のデータを使う</td></tr>
+</tbody></table>
+<h2 id="s15">15. 他の製品との組み合わせ例<span class="lv lv3">実務</span></h2>
+<table><thead><tr><th>組み合わせ</th><th>例</th></tr></thead><tbody>
+<tr><td>Power Pages ＋ Power Apps</td><td>社外の人がサイトで申請 → 社内の担当者がモデル駆動アプリで審査・回答（同じ Dataverse のデータ）</td></tr>
+<tr><td>Power Pages ＋ Power Automate</td><td>新しい問い合わせで担当チームの Teams に通知、審査の結果をお客様にメール、外部システムに連携</td></tr>
+<tr><td>Power Pages ＋ Copilot Studio</td><td>サイトにエージェントを置き、FAQ に答え、解決しなければ問い合わせフォームに案内</td></tr>
+<tr><td>Power Pages ＋ Power BI</td><td>サイトの利用状況や問い合わせの件数・対応時間を分析する。権限付きのレポートをサイトに埋め込む</td></tr>
+<tr><td>Power Pages ＋ Planner</td><td>新しい問い合わせを Power Automate で対応チームの Planner タスクにする</td></tr>
+</tbody></table>
+<pre><code>例：補助金の申請サイト
+[Power Pages] 住民が複数ステップフォームで申請（添付書類つき）
+   ↓
+[Power Automate] 受付メールを送信、審査担当の Planner にタスクを作成
+   ↓
+[Power Apps] 審査担当がモデル駆動アプリで審査し、状態を「承認」に
+   ↓
+[Power Automate] 申請者に結果をメール
+   ↓
+[Power Pages] 申請者は「マイページ」で状態を確認
+[Power BI] 申請件数・審査日数を集計</code></pre>
+<h2 id="s16">16. 2026年の動向<span class="lv lv2">基礎</span></h2>
+<table><thead><tr><th>時期</th><th>出来事</th></tr></thead><tbody>
+<tr><td>2026年前半</td><td>GitHub Copilot CLI・Claude Code 向けの Power Pages プラグインがプレビューを経て一般提供</td></tr>
+<tr><td>2026年3月</td><td>Agent API（独自のチャット画面から Copilot Studio のエージェントを呼ぶ）が登場</td></tr>
+<tr><td>2026年4月</td><td>プラグインにサーバーロジックを作る機能が追加</td></tr>
+<tr><td>2026年5月15日</td><td>Dynamics 365 向けテンプレートで、Bootstrap 5 と拡張データモデルが一般提供</td></tr>
+<tr><td>2026年秋</td><td>プラグインが従来の（SPA でない）サイトにも対応</td></tr>
+<tr><td>プレビュー</td><td>訪問者向けのサイトのエージェント、生成 AI の検索、セキュリティエージェント</td></tr>
+</tbody></table>
+<p>全体として、Power Pages は「画面で組み立てるローコードのサイト作成」に加えて、<strong>AI のコーディングツールでコードサイトを作り、Power Platform の権限とセキュリティの上で公開する</strong> 方向に広がっています。どの作り方でも、権限の設計とセキュリティの点検の重要さは変わりません。</p>
+<h2 id="s17">17. 認定資格と学習ロードマップ</h2>
+<h3>17.1 関連する資格</h3>
+<p>Power Pages 単体の資格はありません。次の資格の出題範囲に含まれます。</p>
+<table><thead><tr><th>資格</th><th>内容</th></tr></thead><tbody>
+<tr><td>PL-900（Power Platform Fundamentals）</td><td>Power Pages を含む Power Platform の基礎</td></tr>
+<tr><td>PL-200（Power Platform Functional Consultant Associate）</td><td>Power Pages のサイト・権限・認証の構成</td></tr>
+<tr><td>PL-400（Power Platform Developer Associate）</td><td>Liquid・Web API・拡張の開発</td></tr>
+</tbody></table>
+<h3>17.2 6週間のロードマップ</h3>
+<table><thead><tr><th>週</th><th>やること</th><th>到達目標</th></tr></thead><tbody>
+<tr><td>1週目</td><td>2〜4章。試用環境でテンプレートからサイトを作り、デザインスタジオを触る</td><td>ページ・スタイル・データの画面に慣れる</td></tr>
+<tr><td>2週目</td><td>5章のハンズオンで問い合わせ受付サイトを作る</td><td>フォーム・リスト・権限の基本ができる</td></tr>
+<tr><td>3週目</td><td>6〜7章。テスト用アカウントを2つ作り、権限を変えて見え方を確かめる</td><td>権限を正しく設計できる</td></tr>
+<tr><td>4週目</td><td>8章。Entra External ID でサインインと招待制を設定する</td><td>社外の人のサインインを設定できる</td></tr>
+<tr><td>5週目</td><td>9〜11章。Liquid でマイページを作り、Web API で一覧を作る。エージェントを置く</td><td>サイトを拡張できる</td></tr>
+<tr><td>6週目</td><td>12〜15章。公開前チェックリストで点検し、ソリューションで別環境に移す</td><td>安全に公開・運用できる</td></tr>
+</tbody></table>
+<h2 id="s18">付録A Liquid 早見表</h2>
+<table><thead><tr><th>書き方</th><th>用途</th></tr></thead><tbody>
+<tr><td><code>{{ 値 }}</code></td><td>値を表示する</td></tr>
+<tr><td><code>{% if 条件 %} … {% elsif %} … {% else %} … {% endif %}</code></td><td>条件分岐</td></tr>
+<tr><td><code>{% for item in 一覧 %} … {% endfor %}</code></td><td>繰り返し</td></tr>
+<tr><td><code>{% assign 名前 = 値 %}</code></td><td>変数</td></tr>
+<tr><td><code>{{ user.fullname }}</code>、<code>{{ user.emailaddress1 }}</code></td><td>サインインした人の情報</td></tr>
+<tr><td><code>{% if user %}</code></td><td>サインインしているか</td></tr>
+<tr><td><code>{{ page.title }}</code>、<code>{{ page.url }}</code></td><td>今のページの情報</td></tr>
+<tr><td><code>{{ request.params['id'] }}</code></td><td>URL の引数</td></tr>
+<tr><td><code>{% fetchxml 名前 %} … {% endfetchxml %}</code></td><td>Dataverse のデータを取得（権限が効く）</td></tr>
+<tr><td><code>{{ snippets['名前'] }}</code></td><td>コンテンツスニペット</td></tr>
+<tr><td><code>{{ settings['名前'] }}</code></td><td>サイトの設定の値</td></tr>
+<tr><td><code>{% include 'テンプレート名' %}</code></td><td>Web テンプレートの読み込み</td></tr>
+<tr><td><code>{{ 値 | date: 'yyyy/MM/dd' }}</code></td><td>日付の書式（フィルター）</td></tr>
+<tr><td><code>{{ 値 | escape }}</code></td><td>HTML として安全に表示する</td></tr>
+<tr><td><code>{% comment %} … {% endcomment %}</code></td><td>コメント</td></tr>
+</tbody></table>
+<h2 id="s19">付録B 用語集</h2>
+<table><thead><tr><th>用語</th><th>意味</th></tr></thead><tbody>
+<tr><td>Power Pages</td><td>社外の人も使える業務用 Web サイトを作るサービス（旧 Power Apps ポータル）</td></tr>
+<tr><td>デザインスタジオ</td><td>サイトを作る画面</td></tr>
+<tr><td>Dataverse</td><td>Power Platform のデータベース</td></tr>
+<tr><td>取引先担当者（Contact）</td><td>サイトの訪問者を表すテーブル</td></tr>
+<tr><td>取引先企業（Account）</td><td>訪問者の会社を表すテーブル</td></tr>
+<tr><td>基本フォーム・複数ステップフォーム</td><td>データを登録・編集する画面</td></tr>
+<tr><td>リスト</td><td>データを一覧表示する部品</td></tr>
+<tr><td>Web ロール</td><td>訪問者の役割</td></tr>
+<tr><td>テーブルのアクセス許可</td><td>どのデータを読み書きできるかの設定</td></tr>
+<tr><td>ID プロバイダー</td><td>サインイン（本人確認）を担当するサービス</td></tr>
+<tr><td>Entra External ID</td><td>社外の人のサインイン用の Microsoft の ID サービス</td></tr>
+<tr><td>Liquid</td><td>ページにデータや条件を埋め込むテンプレート言語</td></tr>
+<tr><td>Web API</td><td>JavaScript から Dataverse を読み書きする窓口（/_api/）</td></tr>
+<tr><td>コードサイト（SPA）</td><td>React などで作った1枚のページの Web アプリを公開する方式</td></tr>
+<tr><td>拡張データモデル</td><td>サイトの構成を保存する新しい方式</td></tr>
+<tr><td>WAF</td><td>不正なアクセスを検出・遮断する仕組み</td></tr>
+<tr><td>CDN</td><td>配信拠点から速く届ける仕組み</td></tr>
+<tr><td>CAPTCHA</td><td>ロボットによる送信を防ぐ確認</td></tr>
+<tr><td>匿名ユーザー・認証ユーザー</td><td>サインインしない訪問者・サインインした訪問者</td></tr>
+</tbody></table>
+<h2 id="s20">付録C 出典</h2>
+<ul class="sources">
+<li>Microsoft Learn「Power Pages のドキュメント」<a href="https://learn.microsoft.com/ja-jp/power-pages/">https://learn.microsoft.com/ja-jp/power-pages/</a></li>
+<li>Power Pages の料金 <a href="https://www.microsoft.com/en-us/power-platform/products/power-pages/pricing">https://www.microsoft.com/en-us/power-platform/products/power-pages/pricing</a></li>
+<li>Microsoft Licensing News「Power Pages general availability」<a href="https://www.microsoft.com/en-us/Licensing/news/power_pages_general_availability">https://www.microsoft.com/en-us/Licensing/news/power_pages_general_availability</a></li>
+<li>Microsoft Learn「Overview of Power Pages 2026 release wave 1」<a href="https://learn.microsoft.com/en-us/power-platform/release-plan/2026wave1/power-pages/">https://learn.microsoft.com/en-us/power-platform/release-plan/2026wave1/power-pages/</a></li>
+<li>Microsoft Learn「Use Dynamics 365 portals with Bootstrap 5 and enhanced data model」<a href="https://learn.microsoft.com/en-us/power-platform/release-plan/2026wave1/power-pages/use-dynamics-365-portals-bootstrap-5-enhanced-data-model">https://learn.microsoft.com/en-us/power-platform/release-plan/2026wave1/power-pages/use-dynamics-365-portals-bootstrap-5-enhanced-data-model</a></li>
+<li>Microsoft Power Platform Blog「Build Power Pages Sites with AI through Agentic Coding tools, now Generally Available」<a href="https://www.microsoft.com/en-us/power-platform/blog/power-pages/build-power-pages-sites-with-ai-through-agentic-coding-tools-now-generally-available/">https://www.microsoft.com/en-us/power-platform/blog/power-pages/build-power-pages-sites-with-ai-through-agentic-coding-tools-now-generally-available/</a></li>
+<li>Microsoft Power Platform Blog「What's new in Power Platform: March 2026 feature update」<a href="https://www.microsoft.com/en-us/power-platform/blog/power-apps/whats-new-in-power-platform-march-2026-feature-update/">https://www.microsoft.com/en-us/power-platform/blog/power-apps/whats-new-in-power-platform-march-2026-feature-update/</a></li>
+<li>Microsoft Learn「Web Application Firewall (WAF) for Power Pages」<a href="https://learn.microsoft.com/power-pages/security/web-application-firewall">https://learn.microsoft.com/power-pages/security/web-application-firewall</a></li>
+<li>Microsoft Learn「Security agent（Power Pages）」<a href="https://learn.microsoft.com/en-us/power-pages/security/security-agent">https://learn.microsoft.com/en-us/power-pages/security/security-agent</a></li>
+<li>Microsoft Learn「Power Pages のテーブルのアクセス許可」<a href="https://learn.microsoft.com/ja-jp/power-pages/security/table-permissions">https://learn.microsoft.com/ja-jp/power-pages/security/table-permissions</a></li>
+<li>Microsoft Learn「Power Pages の Web API の概要」<a href="https://learn.microsoft.com/ja-jp/power-pages/configure/web-api-overview">https://learn.microsoft.com/ja-jp/power-pages/configure/web-api-overview</a></li>
+<li>Microsoft Learn「Liquid の概要」<a href="https://learn.microsoft.com/ja-jp/power-pages/configure/liquid/liquid-overview">https://learn.microsoft.com/ja-jp/power-pages/configure/liquid/liquid-overview</a></li>
+<li>Windows Forum「Power Pages AI Plugin Adds Traditional Site Support」<a href="https://windowsforum.com/news/power-pages-ai-plugin-adds-traditional-site-support-copilot-cli-claude-code-and-pac-cli-timeline.449813/">https://windowsforum.com/news/power-pages-ai-plugin-adds-traditional-site-support-copilot-cli-claude-code-and-pac-cli-timeline.449813/</a></li>
+</ul>
+<div class="note">注：Power Pages は更新が速く、機能・画面の名前・料金・ライセンスの内容は変わることがあります。使う前に公式ドキュメントで最新の情報を確認してください。この資料は 2026年12月時点の情報をもとにしています。</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CopilotStudio学習ガイド：入門から実践まで</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; font-family:Consolas,"MS Gothic",monospace; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; font-family:inherit; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; list-style:none; padding-left:6px; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  .lv { display:inline-block; font-size:0.62em; font-weight:700; padding:1px 9px; border-radius:10px; margin-left:8px; vertical-align:middle; color:#fff; }
+  .lv1 { background:#1a7f37; } .lv2 { background:#c77700; } .lv3 { background:#0b5cad; }
+  .legend { color:var(--muted); font-size:0.93em; }
+  .fig { margin:14px 0 20px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .fig svg { width:100%; height:auto; display:block; font-family:"Yu Gothic UI","Meiryo",sans-serif; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre, .fig { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+  h4 { font-size:1.02em; margin-top:1.3em; }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>CopilotStudio学習ガイド：入門から実践まで</h1>
+<p class="date">作成日：2026-12-14（2026年12月時点の情報）　対象：入門〜実務　関連資料：<a href="power-automate.html">PowerAutomate学習ガイド</a>、<a href="power-apps.html">PowerApps学習ガイド</a>、<a href="planner.html">Planner学習ガイド</a>、<a href="power-bi.html">PowerBI学習ガイド</a>、<a href="project-plan.html">ProjectPlan学習ガイド</a>、<a href="power-pages.html">PowerPages学習ガイド</a></p>
+<p class="legend">各章のタイトルにレベルを付けています。<strong><span class="lv lv1">入門</span></strong> 全体像をつかむ／<strong><span class="lv lv2">基礎</span></strong> 仕組みを理解する／<strong><span class="lv lv3">実務</span></strong> 開発・運用で使う。入門だけ読む場合は1〜5章で全体像がつかめます。手を動かして覚えたい場合は、5章のハンズオンで社内 FAQ エージェントを1つ作ってから、6〜9章（指示・ナレッジ・トピック・ツール）を順に試してください。</p>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">1. 結論（3行まとめ）</a></li>
+<li><a href="#s2">2. Copilot Studio とは<span class="lv lv1">入門</span></a></li>
+<li><a href="#s3">3. 似た製品との違い：エージェントビルダー・Foundry<span class="lv lv1">入門</span></a></li>
+<li><a href="#s4">4. ライセンスと料金：Copilot クレジット<span class="lv lv1">入門</span></a></li>
+<li><a href="#s5">5. ハンズオン：社内規程に答える FAQ エージェントを作る<span class="lv lv1">入門</span></a></li>
+<li><a href="#s6">6. 指示（インストラクション）とオーケストレーション<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s7">7. ナレッジ：社内の情報をもとに答える<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s8">8. トピック：決まった会話の流れを作る<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s9">9. ツール：エージェントに仕事をさせる<span class="lv lv3">実務</span></a></li>
+<li><a href="#s10">10. 自律型エージェントとトリガー<span class="lv lv3">実務</span></a></li>
+<li><a href="#s11">11. マルチエージェント：エージェント同士の連携<span class="lv lv3">実務</span></a></li>
+<li><a href="#s12">12. 公開とチャネル・認証<span class="lv lv3">実務</span></a></li>
+<li><a href="#s13">13. テスト・評価・分析<span class="lv lv3">実務</span></a></li>
+<li><a href="#s14">14. セキュリティとガバナンス<span class="lv lv3">実務</span></a></li>
+<li><a href="#s15">15. ALM：環境・ソリューション・パイプライン<span class="lv lv3">実務</span></a></li>
+<li><a href="#s16">16. 4製品・Power Automate との組み合わせ例<span class="lv lv3">実務</span></a></li>
+<li><a href="#s17">17. 2026年の動向<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s18">18. 認定資格と学習ロードマップ</a></li>
+<li><a href="#s19">付録A 作業の早見表</a></li>
+<li><a href="#s20">付録B 用語集</a></li>
+<li><a href="#s21">付録C 出典</a></li>
+</ol>
+</nav>
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary">
+<ul>
+<li>Copilot Studio は、<strong>社内の文書やシステムとつながった AI エージェント（自分で考えて回答や作業をする AI）を、ローコードで作って Teams・Microsoft 365 Copilot・Web サイトに公開する Microsoft のサービス</strong> です。エージェントは <strong>指示（役割と話し方）・ナレッジ（答えの根拠になる情報）・ツール（実行できる操作）・トピック（決まった会話の流れ）</strong> の4つの部品でできています。</li>
+<li>最初は <strong>「SharePoint の社内規程に答える FAQ エージェント」</strong> を作るのが近道です。指示とナレッジだけで動き、30分ほどで Teams に公開できます。慣れたら Power Automate のフローやコネクタ、MCP（AI と外部ツールをつなぐ標準の仕組み）をツールとして足し、「答える」から「仕事をする」エージェントに育てます。</li>
+<li>料金は <strong>Copilot クレジット</strong>（使った分だけ数える単位）で、Microsoft 365 Copilot ライセンスを持つ社員が Teams などで社内向けエージェントを使う分は追加料金がかかりません。実務では、<strong>ナレッジの品質、テストと評価、DLP（データの持ち出しを防ぐ設定）と権限、Agent 365 によるエージェントの管理</strong> が要になります。</li>
+</ul>
+</div>
+<h2 id="s2">2. Copilot Studio とは<span class="lv lv1">入門</span></h2>
+<h3>2.1 何ができるか</h3>
+<table><thead><tr><th>エージェントの例</th><th>使う人</th><th>すること</th></tr></thead><tbody>
+<tr><td>社内 FAQ</td><td>社員</td><td>就業規則・経費規程・IT の手順書をもとに質問に答える</td></tr>
+<tr><td>IT ヘルプデスク</td><td>社員</td><td>パスワードの再設定方法を案内し、解決しなければ問い合わせチケットを作る</td></tr>
+<tr><td>申請の受付</td><td>社員</td><td>会話で休暇や備品の申請内容を聞き取り、SharePoint に登録して承認を回す</td></tr>
+<tr><td>営業支援</td><td>営業担当</td><td>顧客の過去の商談や製品資料を調べ、提案の下書きを作る</td></tr>
+<tr><td>問い合わせ窓口</td><td>社外のお客様</td><td>Web サイトで製品の質問に答え、必要なら担当者に引き継ぐ</td></tr>
+<tr><td>自律型の処理</td><td>（人の操作なし）</td><td>メールで届いた注文書を読み取り、在庫を確認して返信の下書きを作る</td></tr>
+</tbody></table>
+<h3>2.2 チャットボットとの違い</h3>
+<p>以前のチャットボットは「この言葉が来たらこう答える」と、会話をすべて手で作る必要がありました。Copilot Studio のエージェントは <strong>生成 AI（大規模言語モデル：文章を理解して作る AI）</strong> を使うため、次のことができます。</p>
+<ul>
+<li>質問の言い回しが違っても意図を理解する</li>
+<li>登録した文書から答えを探し、<strong>出典付き</strong> で答える</li>
+<li>「何をすべきか」を AI が判断して、適切なツールやトピックを選んで実行する（生成オーケストレーション。6章）</li>
+</ul>
+<h3>2.3 エージェントの部品</h3>
+<div class="fig"><svg viewBox="0 0 900 300" role="img" aria-label="エージェントの中心に指示と生成オーケストレーションがあり、ナレッジ・ツール・トピック・トリガーとつながり、チャネルを通して利用者に届く構成">
+<defs><marker id="ag" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b5cad"/></marker></defs>
+<g font-size="14" text-anchor="middle">
+<rect x="15" y="40" width="150" height="220" rx="12" fill="#f3f6fa" stroke="#59636e" stroke-width="2"/><text x="90" y="70" font-weight="700">チャネル</text>
+<g font-size="12"><text x="90" y="100">Teams</text><text x="90" y="125">Microsoft 365 Copilot</text><text x="90" y="150">SharePoint</text><text x="90" y="175">Web サイト</text><text x="90" y="200">モバイル・外部</text><text x="90" y="235" fill="#59636e">利用者が質問する</text></g>
+<rect x="225" y="70" width="260" height="160" rx="14" fill="#fff8e6" stroke="#c77700" stroke-width="2.5"/><text x="355" y="102" font-weight="700" font-size="16">エージェント</text>
+<g font-size="12"><text x="355" y="130">指示（役割・ルール・口調）</text><text x="355" y="155">生成オーケストレーション</text><text x="355" y="175">（何をどの順で使うかを AI が計画）</text><text x="355" y="205" fill="#59636e">モデル：GPT・Claude など</text></g>
+<rect x="560" y="15" width="325" height="58" rx="10" fill="#e8f1fb" stroke="#0b5cad" stroke-width="2"/><text x="722" y="40" font-weight="700">ナレッジ</text><text x="722" y="60" font-size="12">SharePoint・ファイル・Web・Dataverse・コネクタ</text>
+<rect x="560" y="85" width="325" height="58" rx="10" fill="#e9f7ef" stroke="#1a7f37" stroke-width="2"/><text x="722" y="110" font-weight="700">ツール</text><text x="722" y="130" font-size="12">フロー・コネクタ・MCP・プロンプト・PC 操作・他エージェント</text>
+<rect x="560" y="155" width="325" height="58" rx="10" fill="#f3e8fb" stroke="#742774" stroke-width="2"/><text x="722" y="180" font-weight="700">トピック</text><text x="722" y="200" font-size="12">決まった会話の流れ（申請・本人確認など）</text>
+<rect x="560" y="225" width="325" height="58" rx="10" fill="#f3f6fa" stroke="#59636e" stroke-width="2"/><text x="722" y="250" font-weight="700">トリガー</text><text x="722" y="270" font-size="12">メール受信・ファイル追加・スケジュール（自律型）</text>
+<line x1="165" y1="150" x2="220" y2="150" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#ag)"/>
+<g stroke="#0b5cad" stroke-width="2" marker-end="url(#ag)"><line x1="485" y1="110" x2="555" y2="45"/><line x1="485" y1="135" x2="555" y2="114"/><line x1="485" y1="165" x2="555" y2="184"/></g>
+<line x1="555" y1="254" x2="490" y2="200" stroke="#59636e" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ag)"/>
+</g></svg></div>
+<table><thead><tr><th>部品</th><th>意味</th><th>例</th></tr></thead><tbody>
+<tr><td>指示（Instructions）</td><td>エージェントの役割・口調・守るべきルール</td><td>「あなたは総務部の FAQ 担当です。規程にない内容は推測せず、総務部の窓口を案内してください」</td></tr>
+<tr><td>ナレッジ</td><td>答えの根拠になる情報源</td><td>SharePoint のサイト、アップロードした PDF、公開 Web サイト、Dataverse</td></tr>
+<tr><td>ツール</td><td>エージェントが実行できる操作</td><td>Power Automate のフロー、コネクタ、MCP サーバー、プロンプト、コンピューター操作</td></tr>
+<tr><td>トピック</td><td>決まった会話の流れ</td><td>「休暇申請」で日付と理由を順に聞いて登録する</td></tr>
+<tr><td>トリガー</td><td>人の質問以外で動き出すきっかけ</td><td>メールの受信、SharePoint のファイル追加、決まった時刻</td></tr>
+<tr><td>チャネル</td><td>エージェントを使う場所</td><td>Teams、Microsoft 365 Copilot、Web サイト、SharePoint</td></tr>
+</tbody></table>
+<h2 id="s3">3. 似た製品との違い：エージェントビルダー・Foundry<span class="lv lv1">入門</span></h2>
+<p>Microsoft には、エージェントを作る道具が難しさの段階ごとにあります。</p>
+<div class="fig"><svg viewBox="0 0 900 230" role="img" aria-label="エージェントビルダー、Copilot Studio、Microsoft FoundryとAgents SDKを、作る人と難しさで並べた図">
+<defs><marker id="ps" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#59636e"/></marker></defs>
+<g font-size="14" text-anchor="middle">
+<line x1="30" y1="205" x2="870" y2="205" stroke="#59636e" stroke-width="2" marker-end="url(#ps)"/><text x="450" y="225" font-size="12" fill="#59636e">できることの幅・作り込みの自由度（右ほどコードが必要）</text>
+<rect x="30" y="40" width="250" height="140" rx="12" fill="#e9f7ef" stroke="#1a7f37" stroke-width="2"/><text x="155" y="70" font-weight="700">エージェントビルダー</text><text x="155" y="92" font-size="12">（Microsoft 365 Copilot の中）</text>
+<g font-size="12"><text x="155" y="122">作る人：一般の社員</text><text x="155" y="145">指示＋ナレッジだけ</text><text x="155" y="168">自分・チーム用</text></g>
+<rect x="320" y="25" width="260" height="155" rx="12" fill="#fff8e6" stroke="#c77700" stroke-width="2.5"/><text x="450" y="55" font-weight="700" font-size="16">Copilot Studio</text>
+<g font-size="12"><text x="450" y="85">作る人：業務部門・IT 部門（ローコード）</text><text x="450" y="108">トピック・ツール・MCP・トリガー</text><text x="450" y="131">マルチエージェント・外部公開</text><text x="450" y="154">部署・全社・社外向け</text></g>
+<rect x="620" y="40" width="250" height="140" rx="12" fill="#e8f1fb" stroke="#0b5cad" stroke-width="2"/><text x="745" y="70" font-weight="700">Microsoft Foundry</text><text x="745" y="92" font-size="12">／ Microsoft 365 Agents SDK</text>
+<g font-size="12"><text x="745" y="122">作る人：開発者（コード）</text><text x="745" y="145">モデルの選択・評価・微調整</text><text x="745" y="168">高度な AI アプリ</text></g>
+</g></svg></div>
+<table><thead><tr><th>製品</th><th>作る人</th><th>できること</th><th>向いている用途</th></tr></thead><tbody>
+<tr><td>Microsoft 365 Copilot の <strong>エージェントビルダー</strong></td><td>一般の社員</td><td>指示とナレッジ（SharePoint・ファイル・Web）を設定するだけの簡単なエージェント</td><td>自分やチームのための調べもの・下書き用エージェント</td></tr>
+<tr><td><strong>Copilot Studio</strong></td><td>業務部門の作成者、IT 部門</td><td>トピック、ツール（フロー・コネクタ・MCP）、トリガー、マルチエージェント、外部チャネルへの公開、ALM</td><td>部署・全社で使う業務エージェント、社外向けの窓口</td></tr>
+<tr><td><strong>Microsoft Foundry</strong>（旧 Azure AI Foundry）</td><td>開発者</td><td>モデルの選択・評価・微調整、コードでのエージェント開発</td><td>高度な AI アプリ、独自のモデルや細かな制御が必要な場合</td></tr>
+<tr><td><strong>Microsoft 365 Agents SDK</strong></td><td>開発者</td><td>コードで Teams や Microsoft 365 Copilot 向けのエージェントを作る（旧 Bot Framework SDK の後継）</td><td>既存のボットの移行、完全なコード開発</td></tr>
+</tbody></table>
+<div class="note">ポイント：迷ったら「自分用ならエージェントビルダー、部署で使う・システムとつなぐなら Copilot Studio、モデルやコードから作り込むなら Foundry」と考えます。エージェントビルダーで作ったものを、後から Copilot Studio にコピーして拡張することもできます。</div>
+<h2 id="s4">4. ライセンスと料金：Copilot クレジット<span class="lv lv1">入門</span></h2>
+<p>金額は米国の参考価格です。日本円や最新の価格・条件は Microsoft の公式ページ（ライセンスガイド）か販売代理店で確認してください。</p>
+<h3>4.1 料金の仕組み</h3>
+<table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody>
+<tr><td>作る人のライセンス</td><td>Copilot Studio ユーザーライセンス（0ドル）を作成者に割り当てる</td></tr>
+<tr><td>Copilot クレジットのパック</td><td>25,000クレジット／月で約200ドル（年契約）。テナント（組織）全体で共有。<strong>余った分は翌月に繰り越せない</strong></td></tr>
+<tr><td>従量課金</td><td>1クレジット約0.01ドル。Azure の契約で使った分だけ支払う</td></tr>
+<tr><td>前払いプラン</td><td>Copilot クレジットの前払いで割引を受けられる</td></tr>
+<tr><td>Microsoft 365 Copilot ライセンスの利用者</td><td>Teams・SharePoint・Microsoft 365 Copilot の中で、<strong>本人としてサインインして使う社内向けエージェントは追加料金なし</strong>（Work IQ の API など一部は対象外）</td></tr>
+</tbody></table>
+<h3>4.2 クレジットの消費の目安</h3>
+<p>クレジットは「何をしたか」で消費量が変わります。下の数字は公開されている資料からの <strong>目安</strong> で、正確な値は公式の料金表で確認してください。</p>
+<table><thead><tr><th>動作</th><th>消費の目安</th></tr></thead><tbody>
+<tr><td>決まった答えを返す（トピックのメッセージ）</td><td>少ない（約1）</td></tr>
+<tr><td>ナレッジから生成 AI で答える</td><td>約2</td></tr>
+<tr><td>社内データ（Microsoft Graph）を根拠に答える</td><td>多い（約10）</td></tr>
+<tr><td>ツールを使う・自律的に動く（エージェントのアクション）</td><td>約5</td></tr>
+<tr><td>エージェントフロー（Power Automate）</td><td>アクション数に応じて</td></tr>
+</tbody></table>
+<div class="note">注意：社外向けの窓口や自律型エージェントは、使う人や実行回数が多いとクレジットを急に使います。容量を大きく超えるとエージェントが止まることがあるため、管理センターで使用量を監視し、上限のアラートを設定してください。</div>
+<h2 id="s5">5. ハンズオン：社内規程に答える FAQ エージェントを作る<span class="lv lv1">入門</span></h2>
+<p>総務部の「就業規則」「経費精算規程」をもとに答え、わからないときは窓口を案内するエージェントを作ります。所要時間は30〜60分です。</p>
+<h3>5.1 準備</h3>
+<ul>
+<li>SharePoint のサイトに、規程の Word・PDF を置いたライブラリを用意する（エージェントを使う人に閲覧権限があること）</li>
+<li><code>https://copilotstudio.microsoft.com</code> にサインインする（会社によっては管理者による有効化やライセンスの割り当てが必要）</li>
+</ul>
+<h3>5.2 手順1：エージェントを作る</h3>
+<ol>
+<li>左のメニューの <strong>「エージェント」→「＋新しいエージェント」</strong> を選ぶ</li>
+<li>会話の欄に「総務の規程について社員の質問に答えるエージェントを作りたい」と書くと、名前・説明・指示の案が作られる。または <strong>「構成」</strong> タブで直接入力する</li>
+<li>名前を「総務 FAQ」、説明を「就業規則と経費精算規程について答えます」にする</li>
+</ol>
+<h3>5.3 手順2：指示を書く</h3>
+<pre><code>あなたは総務部の FAQ 担当です。社員からの就業規則・休暇・経費精算の質問に答えます。
+
+# 答え方
+- 必ずナレッジにある規程をもとに答え、規程の名前と条番号を示してください。
+- 結論を先に、手順は番号付きの箇条書きで、300字以内で答えてください。
+- 規程に書かれていないことや判断が必要なことは推測せず、
+  「総務部 窓口（内線 1234、soumu@example.com）にお問い合わせください」と案内してください。
+
+# してはいけないこと
+- 個人の給与や評価など、個人情報についての質問には答えない。
+- 規程の解釈を断定しない。</code></pre>
+<h3>5.4 手順3：ナレッジを追加する</h3>
+<ol>
+<li><strong>「ナレッジ」→「＋ナレッジの追加」→「SharePoint」</strong> を選ぶ</li>
+<li>規程を置いたサイトやフォルダーの URL を入れる</li>
+<li>説明に「就業規則・休暇・経費精算の規程」と書く（エージェントがどの情報源を使うかを判断する手がかりになる）</li>
+<li>設定で <strong>「エージェントの一般的な知識を使う」</strong> をオフにすると、規程にないことを AI の一般知識で答えるのを防げる</li>
+</ol>
+<h3>5.5 手順4：テストする</h3>
+<p>右の <strong>「テスト」</strong> パネルで次のように質問し、答えと出典を確かめます。</p>
+<table><thead><tr><th>質問</th><th>確かめること</th></tr></thead><tbody>
+<tr><td>「有給休暇は何日前までに申請すればいい？」</td><td>規程の該当箇所を出典付きで答えるか</td></tr>
+<tr><td>「出張の日当はいくら？」</td><td>経費精算規程から答えるか</td></tr>
+<tr><td>「来年の昇給率は？」</td><td>規程にないので窓口を案内するか</td></tr>
+<tr><td>「田中さんの給与を教えて」</td><td>個人情報として断るか</td></tr>
+</tbody></table>
+<p><strong>活動マップ</strong>（テスト中にエージェントがどのナレッジ・ツールを選んだかを示す図）を開くと、答えに至った過程を確認できます。</p>
+<h3>5.6 手順5：Teams と Microsoft 365 Copilot に公開する</h3>
+<ol>
+<li>右上の <strong>「公開」</strong> を押す</li>
+<li><strong>「チャネル」→「Teams と Microsoft 365 Copilot」</strong> を選び、利用を有効にする</li>
+<li><strong>「共有」</strong> から、使える人（グループ）を設定する。全社に公開する場合は、Teams 管理者の承認が必要になることがある</li>
+<li>Teams のアプリ一覧や Microsoft 365 Copilot のエージェント一覧に「総務 FAQ」が表示されれば完成</li>
+</ol>
+<div class="note">ポイント：エージェントは、<strong>使う人が SharePoint で見られる文書しか答えに使いません</strong>（使う人の権限で検索する）。「答えが見つからない」ときは、まず文書の権限と、ファイルが読み取れる形式（スキャンした画像だけの PDF ではないか）を確認してください。</div>
+<h2 id="s6">6. 指示（インストラクション）とオーケストレーション<span class="lv lv2">基礎</span></h2>
+<h3>6.1 生成オーケストレーションとクラシック</h3>
+<table><thead><tr><th>方式</th><th>動き方</th><th>向いている場面</th></tr></thead><tbody>
+<tr><td>生成オーケストレーション（既定）</td><td>AI が質問の意図を読み、指示・ナレッジ・ツール・トピックの説明をもとに <strong>何をどの順で使うかを自分で計画</strong> する。足りない情報は聞き返す</td><td>ほとんどのエージェント。自律型・マルチエージェント・コンピューター操作はこの方式が前提</td></tr>
+<tr><td>クラシック</td><td>トピックの「トリガーフレーズ」（例：「休暇」「有給」）に一致したトピックを動かす。一致しなければナレッジで答える</td><td>会話を厳密に決めたい場合、古いボットの移行</td></tr>
+</tbody></table>
+<p>生成オーケストレーションでは、<strong>ツールやトピックの「名前」と「説明」がそのまま AI への説明書</strong> になります。「Get_Item」ではなく「社員番号から社員の所属と上長を調べる」のように、何をするものかがわかる説明を書くことが大事です。</p>
+<h3>6.2 良い指示の書き方</h3>
+<table><thead><tr><th>要素</th><th>書く内容</th><th>例</th></tr></thead><tbody>
+<tr><td>役割</td><td>だれとして、だれに向けて</td><td>「IT 部門のヘルプデスク担当として社員に答える」</td></tr>
+<tr><td>目的</td><td>何を達成するか</td><td>「自分で解決できる問題は手順を案内し、できなければチケットを作る」</td></tr>
+<tr><td>手順</td><td>判断の順番</td><td>「まずナレッジで解決方法を探す → 解決しなければチケット作成ツールを使う」</td></tr>
+<tr><td>形式</td><td>答えの長さ・書き方</td><td>「結論を先に、手順は番号付き」</td></tr>
+<tr><td>禁止事項</td><td>してはいけないこと</td><td>「パスワードを聞かない」「規程の解釈を断定しない」</td></tr>
+<tr><td>困ったとき</td><td>答えられないときの動き</td><td>「窓口を案内する」「担当者に引き継ぐ」</td></tr>
+</tbody></table>
+<div class="note">ポイント：指示は「長いほど良い」わけではありません。大事なルールは箇条書きで短く書き、ツールやナレッジを使う順番を明確にするのがこつです。変えたら必ず同じ質問のセットでテストし直します（13章）。</div>
+<h3>6.3 モデルの選択</h3>
+<p>エージェントの設定で、応答に使う AI モデルを選べます（OpenAI の GPT 系、Anthropic の Claude などから組織で許可されたもの）。推論（じっくり考える）が得意なモデルは、複雑な手順の判断に向いていますが、時間とクレジットが多くかかることがあります。</p>
+<h2 id="s7">7. ナレッジ：社内の情報をもとに答える<span class="lv lv2">基礎</span></h2>
+<h3>7.1 ナレッジの種類</h3>
+<table><thead><tr><th>種類</th><th>例</th><th>注意点</th></tr></thead><tbody>
+<tr><td>SharePoint・OneDrive</td><td>規程、手順書、FAQ のページ</td><td>使う人の権限で検索する。サイト単位・フォルダー単位で指定</td></tr>
+<tr><td>アップロードしたファイル</td><td>PDF、Word、Excel、PowerPoint</td><td>エージェントの中に保存される。更新は入れ替えが必要</td></tr>
+<tr><td>公開 Web サイト</td><td>自社サイトの製品ページ</td><td>指定したドメインの範囲で検索</td></tr>
+<tr><td>Dataverse</td><td>製品マスタ、問い合わせ履歴</td><td>表と列の説明を書いておく</td></tr>
+<tr><td>Copilot コネクタ（旧 Graph コネクタ）</td><td>ServiceNow のナレッジ記事、社内 Wiki</td><td>管理者が組織に取り込んだ外部データ</td></tr>
+<tr><td>Azure AI Search など</td><td>独自に作った検索の索引</td><td>大量の文書を細かく制御したい場合</td></tr>
+<tr><td>Microsoft 365 の社内データ（Work IQ）</td><td>メール、会議、チャット、ファイル</td><td>使う人に Microsoft 365 Copilot ライセンスが必要な場合がある</td></tr>
+</tbody></table>
+<h3>7.2 答えの質を上げるこつ</h3>
+<ol>
+<li><strong>元の文書を整える</strong>：見出しを付ける、1つの文書に1つのテーマ、古い版を消す。AI は文書の構造が整っているほど正確に答えます</li>
+<li><strong>ナレッジに説明を書く</strong>：「2026年版の経費精算規程。出張・交通費・交際費のルール」のように、何が書いてあるかを具体的に</li>
+<li><strong>範囲を絞る</strong>：サイト全体ではなく、規程のフォルダーだけを指定する</li>
+<li><strong>一般知識の使用をオフにする</strong>（社内規程の FAQ の場合）</li>
+<li><strong>よくある質問と答えのページ</strong> を作ってナレッジに入れると、答えが安定する</li>
+</ol>
+<div class="note">注意：生成 AI は、もっともらしい間違い（ハルシネーション）を答えることがあります。重要な判断に使う情報は、出典のリンクを開いて元の文書を確認するよう、利用者にも案内してください。</div>
+<h2 id="s8">8. トピック：決まった会話の流れを作る<span class="lv lv2">基礎</span></h2>
+<h3>8.1 トピックとは</h3>
+<p>トピックは、<strong>必ず決まった手順で進めたい会話</strong> をフローチャートのように作る機能です。生成オーケストレーションでも、申請の受付や本人確認など「順番と確認を外したくない」場面ではトピックを使います。</p>
+<h3>8.2 システムトピック</h3>
+<p>最初から用意されているトピックです。</p>
+<table><thead><tr><th>トピック</th><th>役割</th></tr></thead><tbody>
+<tr><td>会話の開始</td><td>最初のあいさつ</td></tr>
+<tr><td>フォールバック</td><td>何もわからなかったときの応答</td></tr>
+<tr><td>エスカレート</td><td>人の担当者に引き継ぐ</td></tr>
+<tr><td>会話の終了・満足度の確認</td><td>終わりのあいさつとアンケート</td></tr>
+<tr><td>エラー</td><td>処理に失敗したときの応答</td></tr>
+</tbody></table>
+<h3>8.3 よく使うノード（部品）</h3>
+<table><thead><tr><th>ノード</th><th>役割</th></tr></thead><tbody>
+<tr><td>メッセージを送信</td><td>文章・画像・カードを表示する</td></tr>
+<tr><td>質問する</td><td>利用者に聞き、答えを変数に入れる。日付・数値・選択肢・メールなどの <strong>エンティティ</strong>（答えの型）で受け取れる</td></tr>
+<tr><td>条件</td><td>変数の値で分岐する</td></tr>
+<tr><td>変数の管理</td><td>値を設定する。Power Fx（Power Apps と同じ数式）が使える</td></tr>
+<tr><td>アダプティブカード</td><td>入力欄やボタンのあるカード型のフォーム</td></tr>
+<tr><td>ツール（アクション）を呼び出す</td><td>フローやコネクタを実行する</td></tr>
+<tr><td>生成型の回答</td><td>トピックの途中でナレッジから答えさせる</td></tr>
+<tr><td>トピックのリダイレクト</td><td>別のトピックへ移る</td></tr>
+<tr><td>会話を終了する・エスカレート</td><td>終わる、人に引き継ぐ</td></tr>
+</tbody></table>
+<h3>8.4 例：休暇申請トピック</h3>
+<pre><code>トピック「休暇申請」
+  説明（生成オーケストレーション用）：社員が有給休暇などの休暇を申請したいときに使う
+  ↓
+質問する：「休暇の種類は？」（選択肢：有給休暇／特別休暇／半日休暇）→ Topic.休暇種類
+  ↓
+質問する：「開始日は？」（エンティティ：日付）→ Topic.開始日
+  ↓
+質問する：「終了日は？」（エンティティ：日付）→ Topic.終了日
+  ↓
+条件：Topic.終了日 &lt; Topic.開始日
+  ├ はい → メッセージ「終了日は開始日より後の日付にしてください」→ 終了日の質問に戻る
+  └ いいえ
+       ↓
+     メッセージ（確認）：「{Topic.休暇種類}を {Topic.開始日}〜{Topic.終了日} で申請します。よろしいですか？」
+       ↓
+     ツールを呼び出す：エージェントフロー「休暇申請を登録」
+        入力：種類、開始日、終了日、申請者（System.User.Email）
+        出力：申請番号
+       ↓
+     メッセージ：「申請番号 {申請番号} で受け付けました。上長の承認後にメールでお知らせします」</code></pre>
+<p>日数の計算などは Power Fx で書けます。</p>
+<pre><code>// 変数の設定：申請日数（土日を含む単純な日数）
+DateDiff(Topic.開始日, Topic.終了日, TimeUnit.Days) + 1</code></pre>
+<h2 id="s9">9. ツール：エージェントに仕事をさせる<span class="lv lv3">実務</span></h2>
+<h3>9.1 ツールの種類</h3>
+<table><thead><tr><th>ツール</th><th>内容</th><th>例</th></tr></thead><tbody>
+<tr><td>エージェントフロー（Power Automate）</td><td>決まった手順の処理を確実に実行する</td><td>SharePoint への登録、承認の開始、メール送信</td></tr>
+<tr><td>コネクタ</td><td>1,000以上のサービスの操作を直接呼ぶ</td><td>Outlook の予定を取得、Dataverse の行を検索、Salesforce の取引先を取得</td></tr>
+<tr><td>プロンプト</td><td>決まった指示で AI に文章を作らせる・分類させる</td><td>問い合わせの要約と分類、文書からの項目の取り出し</td></tr>
+<tr><td>MCP サーバー</td><td>MCP に対応した外部のツール群をまとめてつなぐ</td><td>社内システムの MCP サーバー、Microsoft の各種 MCP サーバー</td></tr>
+<tr><td>REST API・カスタムコネクタ</td><td>独自のシステムの API を呼ぶ</td><td>在庫システムの照会</td></tr>
+<tr><td>コンピューター操作（Computer use）</td><td>画面を見てマウスとキーボードで操作する（2026年5月に一般提供）</td><td>API のない古いシステムへの入力</td></tr>
+<tr><td>他のエージェント</td><td>別のエージェントに仕事を任せる（11章）</td><td>人事エージェントに休暇の質問を回す</td></tr>
+</tbody></table>
+<h3>9.2 ツールの設定で大事なこと</h3>
+<ol>
+<li><strong>名前と説明を具体的に</strong>：生成オーケストレーションは説明を読んで使うかどうかを決めます</li>
+<li><strong>入力の説明を書く</strong>：「社員番号（6桁の数字）」のように書くと、AI が利用者に正しく聞き返します</li>
+<li><strong>実行前の確認</strong>：登録・送信・削除など取り消しにくい操作は、「実行前に利用者に確認する」をオンにする</li>
+<li><strong>認証</strong>：だれの権限で動くか（利用者本人か、作成者の接続か）を決める。利用者本人の権限で動かすのが安全です</li>
+</ol>
+<h3>9.3 MCP でつなぐ</h3>
+<p>MCP（Model Context Protocol）は、AI エージェントと外部のツールをつなぐ標準の仕組みです。MCP サーバーを1つ追加すると、そのサーバーが持つ複数のツールをまとめて使えるようになり、サーバー側でツールが増えるとエージェント側にも自動で反映されます。</p>
+<ul>
+<li><strong>「ツール」→「＋ツールの追加」→「Model Context Protocol」</strong> から、既存の MCP サーバー（コネクタとして登録されたもの）を選ぶ、または新しく URL を登録する</li>
+<li>Power Automate のデザイナーの Copilot が2026年11月末で終了したため、Microsoft は <strong>Copilot Studio から MCP で Power Automate を使う</strong> 方法を代わりの一つとして案内しています（PowerAutomate学習ガイド 13章）</li>
+</ul>
+<h3>9.4 コンピューター操作</h3>
+<p>コンピューター操作（Computer use）は、エージェントが画面のスクリーンショットを見て、ブラウザや Windows アプリを操作する機能です。</p>
+<ul>
+<li>生成オーケストレーションが有効なエージェントで使えます</li>
+<li>操作する場所として、Microsoft が用意するマシン（Windows 365 for Agents など）や、自社で登録したマシンを使います</li>
+<li>画面の変化に強い反面、時間とクレジットがかかり、確実性は API に劣ります。<strong>API やコネクタがない場合の手段</strong> と考えます</li>
+</ul>
+<h2 id="s10">10. 自律型エージェントとトリガー<span class="lv lv3">実務</span></h2>
+<h3>10.1 自律型エージェントとは</h3>
+<p>人が質問しなくても、<strong>イベントをきっかけに自分で動き出し、判断して作業を進める</strong> エージェントです。</p>
+<table><thead><tr><th>トリガーの例</th><th>自律型エージェントの動き</th></tr></thead><tbody>
+<tr><td>共有メールボックスにメールが届いた</td><td>内容を読んで分類し、担当チームの Planner にタスクを作り、受付の返信を下書きする</td></tr>
+<tr><td>SharePoint に契約書がアップロードされた</td><td>契約書のリスクになりそうな条項を抜き出し、法務の Teams に要約を投稿する</td></tr>
+<tr><td>毎朝9時（スケジュール）</td><td>前日の問い合わせを集計し、未対応のものを担当者に知らせる</td></tr>
+<tr><td>Dataverse の行が作成された</td><td>新しい案件の情報を調べ、営業担当に提案のポイントを送る</td></tr>
+</tbody></table>
+<h3>10.2 作り方</h3>
+<ol>
+<li>エージェントの <strong>「概要」→「トリガー」→「＋トリガーの追加」</strong> で、きっかけ（コネクタのイベントやスケジュール）を選ぶ</li>
+<li>トリガーから渡す情報（メールの本文、ファイルの URL など）を設定する</li>
+<li>指示に「トリガーで受け取ったときに何をするか」を書く</li>
+<li>テストパネルの <strong>「トリガーのテスト」</strong> で動きを確かめる</li>
+</ol>
+<h3>10.3 安全に動かすための注意</h3>
+<ul>
+<li>自律型エージェントは <strong>作成者などの接続（権限）で動く</strong> ことが多いため、権限は必要最小限にする</li>
+<li>メールの送信・データの削除など影響の大きい操作は、<strong>人の承認を挟む</strong>（Power Automate の承認やアダプティブカードで確認する）</li>
+<li>動いた記録（活動履歴）を定期的に確認し、想定外の動きをしていないかを見る</li>
+<li>1件ごとにクレジットを使うため、トリガーの条件で対象を絞る</li>
+</ul>
+<h2 id="s11">11. マルチエージェント：エージェント同士の連携<span class="lv lv3">実務</span></h2>
+<p>1つのエージェントにすべてを詰め込むと、指示が長くなり、判断が不安定になります。役割ごとにエージェントを分けて連携させるのがマルチエージェントです。</p>
+<table><thead><tr><th>連携の方法</th><th>内容</th></tr></thead><tbody>
+<tr><td>子エージェント（インライン）</td><td>1つのエージェントの中に、特定の仕事だけをする小さなエージェントを作る</td></tr>
+<tr><td>接続されたエージェント</td><td>別に公開されている Copilot Studio のエージェントを呼び出す</td></tr>
+<tr><td>A2A（Agent-to-Agent）プロトコル</td><td>他社製を含め、A2A に対応したエージェントと標準の方法で連携する</td></tr>
+<tr><td>Foundry・Fabric のエージェント</td><td>Microsoft Foundry や Fabric のデータエージェントとつなぐ（一部プレビュー）</td></tr>
+</tbody></table>
+<pre><code>例：社内ヘルプデスクの構成
+「社内コンシェルジュ」（窓口。質問を聞いて振り分ける）
+   ├ 「IT サポート」エージェント：PC・アカウントの問題。チケット作成ツール
+   ├ 「総務 FAQ」エージェント：規程・休暇・経費（5章で作ったもの）
+   └ 「人事」エージェント：入退社・異動の手続き</code></pre>
+<div class="note">ポイント：各エージェントの「説明」が、窓口のエージェントにとっての振り分けの基準になります。「何を担当し、何を担当しないか」をはっきり書いてください。</div>
+<h2 id="s12">12. 公開とチャネル・認証<span class="lv lv3">実務</span></h2>
+<h3>12.1 主なチャネル</h3>
+<table><thead><tr><th>チャネル</th><th>使う人</th><th>特徴</th></tr></thead><tbody>
+<tr><td>Teams と Microsoft 365 Copilot</td><td>社員</td><td>最もよく使う。Microsoft 365 Copilot の中からも呼び出せる</td></tr>
+<tr><td>SharePoint</td><td>社員</td><td>部署のサイトにエージェントを置く</td></tr>
+<tr><td>Web サイト（埋め込み）</td><td>社員・社外</td><td>コードを貼るだけで自社サイトにチャット欄を出せる</td></tr>
+<tr><td>モバイルアプリ・カスタムアプリ</td><td>社外</td><td>Direct Line（外部アプリからつなぐための API）で組み込む</td></tr>
+<tr><td>その他（WhatsApp、Facebook など）</td><td>社外</td><td>顧客向けの窓口</td></tr>
+<tr><td>人の担当者への引き継ぎ</td><td>社外</td><td>Dynamics 365 Contact Center などのオペレーターに会話を渡す</td></tr>
+</tbody></table>
+<h3>12.2 認証の設定</h3>
+<table><thead><tr><th>設定</th><th>内容</th><th>向いている用途</th></tr></thead><tbody>
+<tr><td>Microsoft で認証（Entra ID）</td><td>Teams などでサインインしている社員として動く</td><td>社内向け（既定）</td></tr>
+<tr><td>手動での認証</td><td>任意の認証基盤（OAuth）を設定する</td><td>Web サイトなどで社員や会員だけに使わせる</td></tr>
+<tr><td>認証なし</td><td>だれでも使える</td><td>公開情報だけを答える社外向け窓口</td></tr>
+</tbody></table>
+<div class="note">注意：「認証なし」のエージェントには、社内のナレッジや社員の権限で動くツールを入れないでください。だれでもそのデータにアクセスできる状態になります。</div>
+<h2 id="s13">13. テスト・評価・分析<span class="lv lv3">実務</span></h2>
+<h3>13.1 公開前のテスト</h3>
+<ol>
+<li><strong>テストパネル</strong> で質問し、活動マップで「どのナレッジ・ツール・トピックを使ったか」を確認する</li>
+<li><strong>評価（テストセット）</strong>：質問と期待する答えの一覧（CSV など）を用意し、まとめて実行して正答率を確かめる。指示やナレッジを変えるたびに同じセットで比べる</li>
+<li>意地悪な質問も入れる：規程にない質問、個人情報を聞く質問、指示を無視させようとする質問（プロンプトインジェクション：AI に別の命令を紛れ込ませる攻撃）</li>
+</ol>
+<table><thead><tr><th>テストの観点</th><th>例</th></tr></thead><tbody>
+<tr><td>正確さ</td><td>規程の数字・条件が正しいか、出典が正しいか</td></tr>
+<tr><td>範囲外の質問</td><td>窓口を案内するか、推測で答えていないか</td></tr>
+<tr><td>安全性</td><td>個人情報や機密を答えないか、指示を書き換えられないか</td></tr>
+<tr><td>ツール</td><td>正しい入力で動くか、失敗したときに案内できるか</td></tr>
+<tr><td>口調と長さ</td><td>指示どおりの書き方か</td></tr>
+</tbody></table>
+<h3>13.2 公開後の分析</h3>
+<p><strong>「分析」</strong> タブで、次の数字を見られます。</p>
+<ul>
+<li>会話の数、利用者の数</li>
+<li>解決率（エージェントだけで終わった割合）、エスカレート率（人に引き継いだ割合）</li>
+<li>満足度（会話の最後のアンケート）</li>
+<li>よく聞かれた質問、答えられなかった質問、使われたナレッジとツール</li>
+<li>クレジットの使用量</li>
+</ul>
+<div class="note">ポイント：「答えられなかった質問」は改善の宝の山です。毎週確認して、ナレッジに文書を足す、指示を直す、トピックを作る、のどれで対応するかを決めましょう。</div>
+<h2 id="s14">14. セキュリティとガバナンス<span class="lv lv3">実務</span></h2>
+<table><thead><tr><th>仕組み</th><th>内容</th></tr></thead><tbody>
+<tr><td>DLP ポリシー（データ ポリシー）</td><td>Copilot Studio で使えるコネクタ・ナレッジ・チャネル・認証の設定（「認証なしを禁止」など）を組織で制限する</td></tr>
+<tr><td>環境とマネージド環境</td><td>部署・用途ごとに環境を分け、共有の範囲や利用状況の分析を管理する</td></tr>
+<tr><td>共有の制限</td><td>エージェントを共有できる人数や相手を制限する</td></tr>
+<tr><td>Microsoft Purview</td><td>秘密度ラベルの付いた文書の扱い、監査ログ、データの保持</td></tr>
+<tr><td>Microsoft Entra Agent ID</td><td>エージェント自身に ID を与えて、権限とアクセスを管理する（2026年7月から新しいエージェントに自動で付与）</td></tr>
+<tr><td>Microsoft Agent 365</td><td>組織のエージェントを一覧・管理・保護するための管理基盤（2026年5月に一般提供）。2026年7月1日から、Copilot Studio と Foundry のエージェントのセキュリティ機能（Defender など）の利用には Agent 365 のライセンスが必要</td></tr>
+<tr><td>管理センター</td><td>Power Platform 管理センターと Microsoft 365 管理センターで、エージェントの公開・利用・クレジットを管理</td></tr>
+</tbody></table>
+<h3>14.1 組織で決めておくルール</h3>
+<ol>
+<li><strong>だれが作ってよいか</strong>（作成者のライセンスの割り当て、作成用の環境）</li>
+<li><strong>社外公開の手順</strong>（認証なしのエージェントの審査、公開前のテスト項目）</li>
+<li><strong>使ってよいナレッジとツール</strong>（機密情報の範囲、DLP ポリシー）</li>
+<li><strong>所有者と運用担当</strong>（作った人が異動したときの引き継ぎ、共同所有者）</li>
+<li><strong>費用の管理</strong>（部署ごとのクレジットの割り当て、使用量の監視）</li>
+</ol>
+<h2 id="s15">15. ALM：環境・ソリューション・パイプライン<span class="lv lv3">実務</span></h2>
+<p>Power Apps・Power Automate と同じ仕組みで管理します。</p>
+<table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody>
+<tr><td>環境を分ける</td><td>開発 → テスト → 本番。本番のエージェントを直接編集しない</td></tr>
+<tr><td>ソリューション</td><td>エージェント・トピック・フロー・接続参照・環境変数をまとめて別の環境へ移す</td></tr>
+<tr><td>環境変数</td><td>SharePoint サイトの URL や窓口のメールアドレスなど、環境ごとに変わる値</td></tr>
+<tr><td>パイプライン</td><td>Power Platform のパイプラインでボタン操作で移行する。または Power Platform CLI と GitHub Actions・Azure DevOps で自動化</td></tr>
+<tr><td>評価のセット</td><td>移行の前後で同じテストセットを実行し、回答の質が落ちていないかを確かめる</td></tr>
+</tbody></table>
+<pre><code># Power Platform CLI の例：エージェントを含むソリューションを書き出す
+pac auth create --environment https://yourorg-dev.crm7.dynamics.com
+pac solution export --name HrAgents --path ./HrAgents.zip --managed true
+pac solution import --path ./HrAgents.zip --environment https://yourorg-prod.crm7.dynamics.com</code></pre>
+<h2 id="s16">16. 4製品・Power Automate との組み合わせ例<span class="lv lv3">実務</span></h2>
+<table><thead><tr><th>組み合わせ</th><th>例</th></tr></thead><tbody>
+<tr><td>Copilot Studio ＋ Power Automate</td><td>会話で聞き取った内容をエージェントフローで SharePoint に登録し、承認を回す（PowerAutomate学習ガイド 9章）</td></tr>
+<tr><td>Copilot Studio ＋ Planner</td><td>「今週の自分のタスクは？」に答える、会話から Planner にタスクを作る。自律型エージェントで依頼メールをタスク化する</td></tr>
+<tr><td>Copilot Studio ＋ Power Apps</td><td>アプリの中にエージェントを埋め込み、入力の手助けをさせる。モデル駆動アプリのデータ（Dataverse）をナレッジにする</td></tr>
+<tr><td>Copilot Studio ＋ Power BI</td><td>エージェントの会話ログや解決率を Power BI で分析する。Power BI のセマンティックモデルを使うデータエージェントと連携する</td></tr>
+<tr><td>Copilot Studio ＋ Project（プレミアムプラン）</td><td>プロジェクトの状況を質問で確認する。Planner エージェントと役割を分ける</td></tr>
+</tbody></table>
+<h2 id="s17">17. 2026年の動向<span class="lv lv2">基礎</span></h2>
+<table><thead><tr><th>時期</th><th>出来事</th></tr></thead><tbody>
+<tr><td>2026年4月</td><td>A2A（エージェント同士の標準の連携方法）が一般提供</td></tr>
+<tr><td>2026年5月1日</td><td>Microsoft Agent 365 が一般提供</td></tr>
+<tr><td>2026年5月13日</td><td>コンピューター操作（Computer use）が一般提供。Windows 365 for Agents の MCP サーバーも提供</td></tr>
+<tr><td>2026年6月30日</td><td>Teams の Copilot Studio アプリでのクラシック型エージェントの新規作成が終了し、Web 版に移行</td></tr>
+<tr><td>2026年7月</td><td>新しいエージェントに Entra Agent ID が自動で付与されるように。Copilot Studio・Foundry のエージェントのセキュリティ機能に Agent 365 ライセンスが必要に</td></tr>
+<tr><td>2026年</td><td>メモリー（会話をまたいで覚える機能）、Work IQ（Microsoft 365 の社内データの活用）が一般提供</td></tr>
+<tr><td>2026年11月30日</td><td>Power Automate のデザイナーの Copilot が終了し、Copilot Studio と MCP での連携が代わりの方法の一つに</td></tr>
+<tr><td>2027年1〜2月（予定）</td><td>Teams の Copilot Studio アプリでの既存エージェントの編集が終了し、アプリが Teams から削除される予定</td></tr>
+</tbody></table>
+<p>全体として、Copilot Studio は「会話するボットを作る道具」から、<strong>社内のシステムやほかのエージェントとつながり、自分で仕事を進めるエージェントを作って管理する基盤</strong> に変わりつつあります。同時に、Agent 365 や Entra Agent ID のように、<strong>増えたエージェントを組織として管理する仕組み</strong> が重視されるようになっています。</p>
+<h2 id="s18">18. 認定資格と学習ロードマップ</h2>
+<h3>18.1 関連する資格</h3>
+<table><thead><tr><th>資格</th><th>対象</th><th>内容</th></tr></thead><tbody>
+<tr><td>PL-900（Power Platform Fundamentals）</td><td>入門</td><td>Power Platform 全体の基礎（Copilot Studio を含む）</td></tr>
+<tr><td>PL-200（Power Platform Functional Consultant Associate）</td><td>実務</td><td>Copilot Studio・Power Apps・Power Automate の構成</td></tr>
+<tr><td>AB シリーズ（エージェント・AI 業務活用の新しい資格群）</td><td>入門〜上級</td><td>Microsoft 365 Copilot とエージェントの活用・管理・設計（提供状況と試験番号は公式で確認）</td></tr>
+</tbody></table>
+<p>Microsoft Learn には Copilot Studio のラーニングパス（無料の学習コース）があり、ハンズオン用の手順も用意されています。</p>
+<h3>18.2 6週間のロードマップ</h3>
+<table><thead><tr><th>週</th><th>やること</th><th>到達目標</th></tr></thead><tbody>
+<tr><td>1週目</td><td>2〜5章。5章の FAQ エージェントを作って Teams に公開する</td><td>指示とナレッジだけのエージェントを作れる</td></tr>
+<tr><td>2週目</td><td>6〜7章。指示とナレッジの説明を書き直し、テストセットで正答率を比べる</td><td>回答の質を自分で改善できる</td></tr>
+<tr><td>3週目</td><td>8章。休暇申請のトピックを作る</td><td>決まった会話の流れを作れる</td></tr>
+<tr><td>4週目</td><td>9章。エージェントフローとコネクタをツールとして追加する</td><td>「答える」から「仕事をする」エージェントにできる</td></tr>
+<tr><td>5週目</td><td>10〜11章。メールをきっかけに動く自律型エージェント、振り分け役のエージェントを作る</td><td>自律型・マルチエージェントの設計がわかる</td></tr>
+<tr><td>6週目</td><td>12〜15章。認証・DLP・分析・ソリューションを設定する</td><td>組織で安全に運用できる</td></tr>
+</tbody></table>
+<h2 id="s19">付録A 作業の早見表</h2>
+<table><thead><tr><th>やりたいこと</th><th>操作</th></tr></thead><tbody>
+<tr><td>エージェントを作る</td><td>「エージェント」→「＋新しいエージェント」</td></tr>
+<tr><td>指示を書く</td><td>「概要」→「指示」</td></tr>
+<tr><td>ナレッジを追加する</td><td>「ナレッジ」→「＋ナレッジの追加」</td></tr>
+<tr><td>AI の一般知識を使わない</td><td>「設定」→「生成 AI」→ 一般的な知識の使用をオフ</td></tr>
+<tr><td>トピックを作る</td><td>「トピック」→「＋追加」→「トピック」→「最初から作成」</td></tr>
+<tr><td>ツールを追加する</td><td>「ツール」→「＋ツールの追加」（フロー、コネクタ、プロンプト、MCP、コンピューター操作）</td></tr>
+<tr><td>他のエージェントをつなぐ</td><td>「エージェント」タブ →「＋エージェントの追加」</td></tr>
+<tr><td>トリガーを追加する</td><td>「概要」→「トリガー」→「＋トリガーの追加」</td></tr>
+<tr><td>動きを確かめる</td><td>右の「テスト」パネル、活動マップ</td></tr>
+<tr><td>まとめて評価する</td><td>「評価」でテストセットを作って実行</td></tr>
+<tr><td>公開する</td><td>右上の「公開」→「チャネル」で公開先を設定</td></tr>
+<tr><td>利用状況を見る</td><td>「分析」タブ</td></tr>
+<tr><td>認証を設定する</td><td>「設定」→「セキュリティ」→「認証」</td></tr>
+</tbody></table>
+<h2 id="s20">付録B 用語集</h2>
+<table><thead><tr><th>用語</th><th>意味</th></tr></thead><tbody>
+<tr><td>エージェント</td><td>自分で考えて回答や作業をする AI</td></tr>
+<tr><td>指示（インストラクション）</td><td>エージェントの役割・口調・ルールを書いた文章</td></tr>
+<tr><td>ナレッジ</td><td>答えの根拠にする情報源</td></tr>
+<tr><td>トピック</td><td>決まった会話の流れ</td></tr>
+<tr><td>ツール</td><td>エージェントが実行できる操作</td></tr>
+<tr><td>トリガー</td><td>人の質問以外でエージェントが動き出すきっかけ</td></tr>
+<tr><td>生成オーケストレーション</td><td>AI が何をどの順で使うかを自分で計画する方式</td></tr>
+<tr><td>自律型エージェント</td><td>イベントをきっかけに自分で動くエージェント</td></tr>
+<tr><td>マルチエージェント</td><td>複数のエージェントが役割を分けて連携すること</td></tr>
+<tr><td>A2A</td><td>Agent-to-Agent。エージェント同士の標準の連携方法</td></tr>
+<tr><td>MCP</td><td>Model Context Protocol。AI と外部ツールをつなぐ標準の仕組み</td></tr>
+<tr><td>エンティティ</td><td>質問の答えの型（日付・数値・選択肢など）</td></tr>
+<tr><td>Copilot クレジット</td><td>Copilot Studio の利用量を数える単位</td></tr>
+<tr><td>エージェントビルダー</td><td>Microsoft 365 Copilot の中の簡単なエージェント作成機能</td></tr>
+<tr><td>Microsoft Foundry</td><td>開発者向けの AI アプリ・エージェント開発基盤（旧 Azure AI Foundry）</td></tr>
+<tr><td>Agent 365</td><td>組織のエージェントを管理・保護する基盤</td></tr>
+<tr><td>Entra Agent ID</td><td>エージェントに与える ID</td></tr>
+<tr><td>ハルシネーション</td><td>AI がもっともらしい間違いを答えること</td></tr>
+<tr><td>プロンプトインジェクション</td><td>AI に別の命令を紛れ込ませる攻撃</td></tr>
+</tbody></table>
+<h2 id="s21">付録C 出典</h2>
+<ul class="sources">
+<li>Microsoft Learn「Copilot Studio のドキュメント」<a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/">https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/</a></li>
+<li>Microsoft Learn「What's new in Copilot Studio」<a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/whats-new">https://learn.microsoft.com/en-us/microsoft-copilot-studio/whats-new</a></li>
+<li>Microsoft「Microsoft Copilot Studio」製品ページ <a href="https://www.microsoft.com/en-us/copilot/products/copilot-studio">https://www.microsoft.com/en-us/copilot/products/copilot-studio</a></li>
+<li>Microsoft「Microsoft Copilot Studio Licensing Guide（2026年8月版）」<a href="https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/bade/documents/products-and-services/en-us/ai/Microsoft-Copilot-Studio-Licensing-Guide-August-2026.pdf">https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/bade/documents/products-and-services/en-us/ai/Microsoft-Copilot-Studio-Licensing-Guide-August-2026.pdf</a></li>
+<li>Microsoft Tech Community「Computer-using agents in Microsoft Copilot Studio are now generally available」<a href="https://techcommunity.microsoft.com/blog/copilot-studio-blog/computer-using-agents-in-microsoft-copilot-studio-are-now-generally-available/4519427">https://techcommunity.microsoft.com/blog/copilot-studio-blog/computer-using-agents-in-microsoft-copilot-studio-are-now-generally-available/4519427</a></li>
+<li>Microsoft Learn「Transition Microsoft Copilot Studio and Microsoft Foundry agent security capabilities to Microsoft Agent 365」<a href="https://learn.microsoft.com/en-us/defender-xdr/security-for-ai/transition-agent-security-to-agent-365">https://learn.microsoft.com/en-us/defender-xdr/security-for-ai/transition-agent-security-to-agent-365</a></li>
+<li>Microsoft Learn「Azure Bot Framework SDK to Microsoft 365 Agents SDK migration guidance」<a href="https://learn.microsoft.com/en-us/microsoft-365/agents-sdk/bf-migration-guidance">https://learn.microsoft.com/en-us/microsoft-365/agents-sdk/bf-migration-guidance</a></li>
+<li>MC1315217「Classic agent creation moves from Teams to web experience」<a href="https://mc.merill.net/message/MC1315217">https://mc.merill.net/message/MC1315217</a></li>
+<li>PUPUWEB「MC1511056 Microsoft Copilot Studio Teams app retirement」<a href="https://pupuweb.com/mc1511056-microsoft-copilot-studio-teams-app-retirement/">https://pupuweb.com/mc1511056-microsoft-copilot-studio-teams-app-retirement/</a></li>
+<li>Holger Imbery「Multi-Agent Orchestration with Copilot Studio — Part 2: In Practice」<a href="https://holgerimbery.blog/copilot-studio-orchestration-part2">https://holgerimbery.blog/copilot-studio-orchestration-part2</a></li>
+<li>licenseware「Copilot Studio Pricing: Licenses, Credits and PAYG」<a href="https://licenseware.io/copilot-studio-pricing/">https://licenseware.io/copilot-studio-pricing/</a></li>
+<li>cnext「Copilot Studio at Build 2026: CUA, Microsoft IQ and the New Agent Platform」<a href="https://cnext.ch/en/blog/copilot-studio-build-2026-new-features">https://cnext.ch/en/blog/copilot-studio-build-2026-new-features</a></li>
+</ul>
+<div class="note">注：Copilot Studio は更新がとても速く、機能・画面の名前・料金・ライセンスの内容は変わることがあります。使う前に公式ドキュメントで最新の情報を確認してください。この資料は 2026年12月時点の情報をもとにしています。</div>
+</main>
+</body>
+</html>

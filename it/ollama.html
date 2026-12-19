@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ollama学習ガイド：入門から実践まで</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; font-family:Consolas,"MS Gothic",monospace; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; font-family:inherit; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; list-style:none; padding-left:6px; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  .lv { display:inline-block; font-size:0.62em; font-weight:700; padding:1px 9px; border-radius:10px; margin-left:8px; vertical-align:middle; color:#fff; }
+  .lv1 { background:#1a7f37; } .lv2 { background:#c77700; } .lv3 { background:#0b5cad; }
+  .legend { color:var(--muted); font-size:0.93em; }
+  .fig { margin:14px 0 20px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .fig svg { width:100%; height:auto; display:block; font-family:"Yu Gothic UI","Meiryo",sans-serif; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre, .fig { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+</style>
+</head>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>Ollama学習ガイド：入門から実践まで</h1>
+<p class="date">作成日：2026-12-13（2026年12月時点の情報。Ollama v0.40 系をもとに作成）　対象：入門〜実務　関連資料：<a href="../claude/local-llm.html">ClaudeCode_ローカルLLM</a>（Claude Code を Ollama で動かす）、<a href="docker.html">Docker学習ガイド</a>、<a href="python.html">Python学習ガイド</a></p>
+<p class="legend">各章のタイトルにレベルを付けています。<strong><span class="lv lv1">入門</span></strong> 全体像をつかむ／<strong><span class="lv lv2">基礎</span></strong> 仕組みを理解する／<strong><span class="lv lv3">実務</span></strong> 開発で使う。入門だけ読む場合は1〜5章と14章で全体像がつかめます。手を動かして覚えたい場合は、4章・8章・9章のコマンドとコードを上から順に試してください。</p>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">1. 結論（3行まとめ）</a></li>
+<li><a href="#s2">2. Ollamaとは：ローカルLLMの仕組み<span class="lv lv1">入門</span></a></li>
+<li><a href="#s3">3. インストール（Windows）と動作確認<span class="lv lv1">入門</span></a></li>
+<li><a href="#s4">4. 基本コマンド：モデルを動かして片付ける<span class="lv lv1">入門</span></a></li>
+<li><a href="#s5">5. モデルの選び方：パラメータ数・量子化・メモリ<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s6">6. Modelfile で自分用のモデルを作る<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s7">7. REST API と互換 API（OpenAI・Anthropic）<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s8">8. Python から使う<span class="lv lv3">実務</span></a></li>
+<li><a href="#s9">9. 実践：自分の文書に答える RAG を作る<span class="lv lv3">実務</span></a></li>
+<li><a href="#s10">10. ツール呼び出し・画像入力・構造化出力<span class="lv lv3">実務</span></a></li>
+<li><a href="#s11">11. ほかのツールとの連携：Open WebUI・Docker・Claude Code・エディタ<span class="lv lv3">実務</span></a></li>
+<li><a href="#s12">12. 性能チューニングとトラブル対処<span class="lv lv3">実務</span></a></li>
+<li><a href="#s13">13. セキュリティと運用の注意点<span class="lv lv3">実務</span></a></li>
+<li><a href="#s14">14. 学習ロードマップ</a></li>
+<li><a href="#s15">付録A コマンド早見表</a></li>
+<li><a href="#s16">付録B 用語集</a></li>
+<li><a href="#s17">付録C 出典</a></li>
+</ol>
+</nav>
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary">
+<ul>
+<li>Ollama（オラマ）は、<strong>LLM（大規模言語モデル：ChatGPT や Claude のような文章を作る AI）を自分の PC で動かすための無料ツール</strong>です。<code>ollama run モデル名</code> の1行で、ダウンロードから会話まで始められます。データが PC の外に出ず、使用料もかかりません。</li>
+<li>覚えることの中心は <strong>3つのもの（モデル・Modelfile・API）</strong> です。モデルを <code>pull</code> で取ってきて <code>run</code> で動かし、Modelfile で自分用に調整し、<code>http://localhost:11434</code> の API からプログラムで呼び出します。</li>
+<li>実務で使うときは、<strong>PC のメモリに合ったモデルとコンテキスト長を選ぶ、GPU で 100% 動いているか確認する、API を外部に公開しない、用途に合わせて RAG（文書検索）やツール呼び出しを組み合わせる</strong>、の4点が要になります。</li>
+</ul>
+</div>
+<h2 id="s2">2. Ollamaとは：ローカルLLMの仕組み<span class="lv lv1">入門</span></h2>
+<h3>2.1 ローカル LLM とは</h3>
+<p>ChatGPT や Claude は、インターネットの向こうにある会社のサーバーで AI が動いています（クラウド LLM）。これに対して、<strong>自分の PC の上で AI を動かすのがローカル LLM</strong> です。</p>
+<p>Meta の Llama、Google の Gemma、Alibaba の Qwen、OpenAI の gpt-oss など、中身（重み：学習済みの数値データ）が公開されている「オープンウェイトモデル」をダウンロードして動かします。</p>
+<h3>2.2 クラウド LLM との違い</h3>
+<table>
+<thead><tr><th>観点</th><th>クラウド LLM（Claude、ChatGPT など）</th><th>ローカル LLM（Ollama など）</th></tr></thead><tbody>
+<tr><td>費用</td><td>月額料金や従量課金がかかる</td><td>無料（電気代と PC の性能だけ）</td></tr>
+<tr><td>データの扱い</td><td>入力した文章がサービス会社に送られる</td><td>PC の外に出ない</td></tr>
+<tr><td>ネット接続</td><td>必須</td><td>モデルを取得した後は不要</td></tr>
+<tr><td>賢さ</td><td>最高水準</td><td>クラウドの最上位モデルよりは劣る。小さいモデルほど差が大きい</td></tr>
+<tr><td>速さ</td><td>安定して速い</td><td>PC の性能（特に GPU）しだい</td></tr>
+<tr><td>手間</td><td>ほぼなし</td><td>モデル選びや設定が必要</td></tr>
+<tr><td>向いている用途</td><td>難しい推論、長い文章、最新の知識</td><td>機密データの処理、大量の定型処理、オフライン環境、学習・実験</td></tr>
+</tbody></table>
+<div class="note">ポイント：ローカル LLM は「クラウドの代わり」というより「使い分ける道具」です。機密文書の要約や分類、試作など、量が多くて中身を外に出したくない作業で特に役立ちます。</div>
+<h3>2.3 Ollama の仕組み</h3>
+<div class="fig"><svg viewBox="0 0 900 300" role="img" aria-label="Ollamaの構成：クライアントからサーバー、推論エンジン、モデルとGPUへの流れ">
+<defs><style>.b{stroke:#59636e;stroke-width:1.2}.t{font-size:15px;fill:#1f2328;text-anchor:middle;font-weight:600}.s{font-size:12px;fill:#59636e;text-anchor:middle}.a{font-size:12px;fill:#0b5cad;text-anchor:middle;font-family:Consolas,monospace}.h{font-size:14px;font-weight:700;fill:#0b5cad;text-anchor:middle}</style>
+<marker id="arA" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b5cad"/></marker></defs>
+<text x="110" y="24" class="h">使う側</text>
+<rect x="20" y="40" width="180" height="44" rx="8" fill="#fff8e6" class="b"/><text x="110" y="67" class="t">CLI（ollama run）</text>
+<rect x="20" y="96" width="180" height="44" rx="8" fill="#fff8e6" class="b"/><text x="110" y="123" class="t">デスクトップアプリ</text>
+<rect x="20" y="152" width="180" height="44" rx="8" fill="#fff8e6" class="b"/><text x="110" y="179" class="t">自作プログラム</text>
+<rect x="20" y="208" width="180" height="44" rx="8" fill="#fff8e6" class="b"/><text x="110" y="228" class="t">Claude Code・</text><text x="110" y="245" class="s">Open WebUI など</text>
+<line x1="202" y1="146" x2="318" y2="146" stroke="#0b5cad" stroke-width="2" marker-end="url(#arA)"/>
+<text x="260" y="126" class="a">HTTP</text><text x="260" y="168" class="a">:11434</text>
+<rect x="320" y="40" width="250" height="212" rx="10" fill="#dbeafe" class="b"/>
+<text x="445" y="66" class="t">Ollama サーバー</text>
+<text x="445" y="92" class="s">/api/chat・/api/generate</text>
+<text x="445" y="110" class="s">/v1（OpenAI 互換）</text>
+<text x="445" y="128" class="s">/v1/messages（Anthropic 互換）</text>
+<rect x="345" y="146" width="200" height="40" rx="6" fill="#ffffff" class="b"/><text x="445" y="171" class="t">モデル管理</text>
+<rect x="345" y="196" width="200" height="40" rx="6" fill="#ffffff" class="b"/><text x="445" y="221" class="t">推論エンジン</text>
+<line x1="572" y1="216" x2="668" y2="216" stroke="#0b5cad" stroke-width="2" marker-end="url(#arA)"/>
+<text x="620" y="206" class="a">読み込み</text>
+<line x1="572" y1="96" x2="668" y2="96" stroke="#0b5cad" stroke-width="2" marker-end="url(#arA)"/>
+<text x="620" y="86" class="a">pull</text>
+<rect x="670" y="40" width="210" height="100" rx="10" fill="#eef1f5" class="b"/>
+<text x="775" y="70" class="t">ollama.com</text><text x="775" y="92" class="s">モデルの配布元（ライブラリ）</text><text x="775" y="112" class="s">クラウドモデル</text>
+<rect x="670" y="160" width="210" height="92" rx="10" fill="#e0f2e9" class="b"/>
+<text x="775" y="188" class="t">GPU（VRAM）／CPU</text><text x="775" y="210" class="s">モデルを載せて計算する</text><text x="775" y="230" class="s">モデル保存先：~\.ollama\models</text>
+<text x="450" y="288" class="s">どの使い方でも、中ではサーバーの API（localhost:11434）を呼んでいる</text>
+</svg></div>
+<p>Ollama は、次の3つの部品でできています。</p>
+<table>
+<thead><tr><th>部品</th><th>役割</th></tr></thead><tbody>
+<tr><td>Ollama サーバー</td><td>裏で常に動いているプログラム。モデルをメモリに読み込み、文章を作る。<code>http://localhost:11434</code> で命令を待っている</td></tr>
+<tr><td>CLI（コマンドライン）</td><td><code>ollama run</code> などのコマンド。中ではサーバーの API を呼んでいるだけ</td></tr>
+<tr><td>デスクトップアプリ</td><td>Windows・Mac 用の画面。チャット画面と設定画面がある。起動するとサーバーも動く</td></tr>
+</tbody></table>
+<p>モデルを動かす中身には、<strong>llama.cpp</strong>（C++ で書かれた高速な推論エンジン：AI に文章を作らせる処理の本体）などが使われています。Ollama は、これを「モデルの取得・管理・API 化」まで含めて簡単に使えるようにした道具だと考えると分かりやすいです。</p>
+<h3>2.4 似たツールとの比較</h3>
+<table>
+<thead><tr><th>ツール</th><th>特徴</th><th>向いている人</th></tr></thead><tbody>
+<tr><td><strong>Ollama</strong></td><td>コマンド1行で動く。API が標準。連携するツールが最も多い</td><td>開発者、API から使いたい人</td></tr>
+<tr><td>LM Studio</td><td>画面操作が中心。モデル探しが分かりやすい</td><td>コマンドが苦手な人</td></tr>
+<tr><td>llama.cpp</td><td>細かい調整ができる。Ollama より設定が多い</td><td>性能を限界まで引き出したい人</td></tr>
+<tr><td>vLLM</td><td>大人数で同時に使うサーバー向け。GPU サーバー前提</td><td>社内サービスとして本格運用する人</td></tr>
+</tbody></table>
+<h2 id="s3">3. インストール（Windows）と動作確認<span class="lv lv1">入門</span></h2>
+<h3>3.1 必要な環境</h3>
+<table>
+<thead><tr><th>項目</th><th>条件</th></tr></thead><tbody>
+<tr><td>OS</td><td>Windows 10 22H2 以降（Home / Pro どちらでも可）</td></tr>
+<tr><td>GPU（あると速い）</td><td>NVIDIA：ドライバー 551.61 以降。AMD Radeon：ROCm または Vulkan 対応ドライバー</td></tr>
+<tr><td>メモリ</td><td>最低 8GB。16GB 以上を推奨</td></tr>
+<tr><td>ディスク</td><td>本体に約 4GB ＋ モデルごとに数 GB〜数十 GB</td></tr>
+</tbody></table>
+<div class="note">注：GPU がなくても CPU だけで動きます。ただし遅いので、CPU だけの PC では 1B〜4B（10億〜40億パラメータ）程度の小さいモデルから試してください。</div>
+<p>自分の PC の GPU と VRAM（GPU 専用のメモリ）は、PowerShell で次のように確認できます（NVIDIA の場合）。</p>
+<pre><code>nvidia-smi</code></pre>
+<p>表示の <code>Memory-Usage</code> の右側（例：<code>/ 16376MiB</code>）が VRAM の容量です。タスクマネージャーの「パフォーマンス」→「GPU」→「専用 GPU メモリ」でも確認できます。</p>
+<h3>3.2 インストール</h3>
+<ol>
+<li>公式サイト <a href="https://ollama.com/download">https://ollama.com/download</a> から <code>OllamaSetup.exe</code> をダウンロードする</li>
+<li>実行する（管理者権限は不要。ユーザーのフォルダにインストールされる）</li>
+<li>終わるとタスクバーの右下にラマのアイコンが出て、サーバーが自動で起動する</li>
+</ol>
+<p><code>winget</code>（Windows 標準のパッケージ管理ツール）でも入れられます。</p>
+<pre><code>winget install Ollama.Ollama</code></pre>
+<h3>3.3 動作確認</h3>
+<p>新しい PowerShell を開いて、次を順に実行します。</p>
+<pre><code>ollama --version          # バージョンが表示されれば OK
+ollama run gemma3:1b      # 小さいモデルで会話してみる（初回はダウンロードが走る）</code></pre>
+<p><code>&gt;&gt;&gt; Send a message</code> と出たら、日本語で話しかけてみます。終了は <code>/bye</code> です。</p>
+<p>ブラウザで <a href="http://localhost:11434">http://localhost:11434</a> を開いて <code>Ollama is running</code> と表示されれば、サーバーも正常に動いています。</p>
+<h3>3.4 ファイルの場所</h3>
+<table>
+<thead><tr><th>もの</th><th>場所</th></tr></thead><tbody>
+<tr><td>本体</td><td><code>%LOCALAPPDATA%\Programs\Ollama</code></td></tr>
+<tr><td>モデル</td><td><code>C:\Users\ユーザー名\.ollama\models</code></td></tr>
+<tr><td>ログ</td><td><code>%LOCALAPPDATA%\Ollama</code>（<code>server.log</code> がサーバー、<code>app.log</code> が画面、<code>upgrade.log</code> が更新）</td></tr>
+</tbody></table>
+<h3>3.5 モデルの保存先を変える</h3>
+<p>モデルは1つで数 GB〜数十 GB あるので、C ドライブが小さい場合は別のドライブに移します。</p>
+<ol>
+<li>タスクバーのアイコンを右クリックして Ollama を終了する</li>
+<li>Windows の設定で「環境変数」と検索し、「アカウントの環境変数を編集」を開く</li>
+<li>新規で、変数名 <code>OLLAMA_MODELS</code>、値 <code>D:\ollama\models</code> のように入れて OK</li>
+<li>スタートメニューから Ollama を起動し直す</li>
+</ol>
+<div class="note">注：保存先を変えた場合、アンインストールしてもモデルは消えません。不要になったら自分でフォルダを片付けてください。アンインストールは「設定」→「アプリ」→「インストールされているアプリ」から行います。</div>
+<h2 id="s4">4. 基本コマンド：モデルを動かして片付ける<span class="lv lv1">入門</span></h2>
+<h3>4.1 最初の流れ</h3>
+<pre><code>ollama pull qwen3:8b        # モデルを取得（ダウンロード）
+ollama list                 # 手元にあるモデルの一覧
+ollama run qwen3:8b         # 会話を始める
+ollama ps                   # いまメモリに載っているモデルを確認（別のターミナルで）
+ollama stop qwen3:8b        # メモリから降ろす
+ollama rm qwen3:8b          # 削除してディスクを空ける</code></pre>
+<p><code>ollama run</code> は、モデルがなければ自動で <code>pull</code> してから始まります。使い終わったモデルは、何もしなくても <strong>5分たつと自動でメモリから降ります</strong>。</p>
+<h3>4.2 1回だけ質問する</h3>
+<p>会話モードに入らず、答えだけ欲しいときは質問を続けて書きます。</p>
+<pre><code>ollama run qwen3:8b "Ollama を3行で説明して"
+Get-Content .\memo.txt | ollama run qwen3:8b "この文章を要約して"</code></pre>
+<p>2行目のように、ファイルの中身を渡して処理させることもできます。</p>
+<h3>4.3 会話中に使えるコマンド</h3>
+<p><code>&gt;&gt;&gt;</code> の画面で、<code>/</code> から始まるコマンドが使えます。</p>
+<table>
+<thead><tr><th>コマンド</th><th>意味</th></tr></thead><tbody>
+<tr><td><code>/?</code></td><td>ヘルプを表示</td></tr>
+<tr><td><code>/bye</code></td><td>終了</td></tr>
+<tr><td><code>/clear</code></td><td>会話の履歴を消す</td></tr>
+<tr><td><code>/show info</code></td><td>モデルの情報（パラメータ数、量子化、コンテキスト長）を表示</td></tr>
+<tr><td><code>/set system "あなたは…"</code></td><td>システムプロンプト（AI への前提の指示）を設定</td></tr>
+<tr><td><code>/set parameter temperature 0.2</code></td><td>パラメータを変える（この例は答えのばらつきを小さくする）</td></tr>
+<tr><td><code>/set parameter num_ctx 8192</code></td><td>コンテキスト長を変える</td></tr>
+<tr><td><code>/set think</code> ／ <code>/set nothink</code></td><td>考える過程（thinking）を出す／出さない（対応モデルのみ）</td></tr>
+<tr><td><code>/save 名前</code></td><td>今の設定と会話を新しいモデルとして保存</td></tr>
+<tr><td><code>"""</code></td><td>複数行を入力するときに、最初と最後に書く</td></tr>
+</tbody></table>
+<h3>4.4 主なコマンド一覧</h3>
+<table>
+<thead><tr><th>コマンド</th><th>意味</th></tr></thead><tbody>
+<tr><td><code>ollama run モデル</code></td><td>モデルを動かして会話する</td></tr>
+<tr><td><code>ollama pull モデル</code></td><td>モデルを取得・更新する</td></tr>
+<tr><td><code>ollama list</code>（<code>ls</code>）</td><td>取得済みのモデル一覧</td></tr>
+<tr><td><code>ollama ps</code></td><td>メモリに載っているモデルと、GPU／CPU の使用割合</td></tr>
+<tr><td><code>ollama show モデル</code></td><td>モデルの詳細（<code>--modelfile</code> で設定ファイルの中身）</td></tr>
+<tr><td><code>ollama stop モデル</code></td><td>メモリから降ろす</td></tr>
+<tr><td><code>ollama rm モデル</code></td><td>削除する</td></tr>
+<tr><td><code>ollama cp 元 先</code></td><td>別名でコピーする</td></tr>
+<tr><td><code>ollama create 名前 -f Modelfile</code></td><td>Modelfile から自分用のモデルを作る</td></tr>
+<tr><td><code>ollama serve</code></td><td>サーバーを手動で起動する（アプリを使わない場合）</td></tr>
+<tr><td><code>ollama launch ツール名</code></td><td>Claude Code などのツールを Ollama につないで起動する</td></tr>
+<tr><td><code>ollama signin</code> ／ <code>signout</code></td><td>ollama.com のアカウントにログイン／ログアウト（クラウド機能用）</td></tr>
+</tbody></table>
+<h3>4.5 デスクトップアプリで使う</h3>
+<p>アプリを開くと、ChatGPT のようなチャット画面で会話できます。画面下でモデルを選び、ファイルや画像をドラッグして渡すこともできます。設定画面（Settings）では、次の項目を変えられます。</p>
+<table>
+<thead><tr><th>設定</th><th>意味</th></tr></thead><tbody>
+<tr><td>Context length</td><td>コンテキスト長（5.5節）のスライダー</td></tr>
+<tr><td>Model location</td><td>モデルの保存先</td></tr>
+<tr><td>Expose Ollama to the network</td><td>他の PC からの接続を許す（13章の注意を読んでから）</td></tr>
+<tr><td>クラウド機能の設定</td><td>クラウドモデルや Web 検索を使わず、完全にローカルだけで使う（5.7節）</td></tr>
+</tbody></table>
+<h2 id="s5">5. モデルの選び方：パラメータ数・量子化・メモリ<span class="lv lv2">基礎</span></h2>
+<h3>5.1 モデル名の読み方</h3>
+<p>モデルは <code>名前:タグ</code> の形で指定します。タグを省くと <code>latest</code>（標準の版）になります。</p>
+<table>
+<thead><tr><th>例</th><th>意味</th></tr></thead><tbody>
+<tr><td><code>qwen3:8b</code></td><td>Qwen3 の 80億パラメータ版</td></tr>
+<tr><td><code>gemma3:27b-it-qat</code></td><td>Gemma3 の 270億パラメータ版、<code>it</code> は会話用に調整したもの、<code>qat</code> は量子化を前提に学習したもの</td></tr>
+<tr><td><code>llama3.1:8b-instruct-q8_0</code></td><td><code>instruct</code> は指示に従うよう調整した版、<code>q8_0</code> は 8 ビット量子化</td></tr>
+<tr><td><code>gpt-oss:120b-cloud</code></td><td><code>cloud</code> はローカルではなく Ollama のクラウドで動くモデル（後述）</td></tr>
+</tbody></table>
+<p>使えるモデルは <a href="https://ollama.com/library">https://ollama.com/library</a> で探せます。各モデルのページに、タグごとのサイズと対応機能（tools、vision、thinking、embedding）が書いてあります。</p>
+<div class="note">注：モデルの種類や名前は数か月単位で入れ替わります。この資料のモデル名は 2026年12月時点の例です。実際に使う前にライブラリのページで最新のものを確認してください。</div>
+<h3>5.2 パラメータ数とは</h3>
+<p>パラメータ数は、モデルの「脳の大きさ」です。<code>8b</code> なら 80億（billion）個の数値でできています。</p>
+<ul>
+<li>大きいほど賢いが、メモリを多く使い、遅くなる</li>
+<li>目安として、<strong>同じ世代なら「大きいモデル ＞ 小さいモデル」、同じ大きさなら「新しい世代 ＞ 古い世代」</strong></li>
+</ul>
+<p><strong>MoE（Mixture of Experts：専門家を組み合わせる方式）</strong> のモデルもあります。例えば <code>30b-a3b</code> は、全体は 300億パラメータでも、1回の計算で使うのは 30億だけです。そのため、メモリは大きいモデル並みに必要ですが、速さは小さいモデル並みに出ます。</p>
+<h3>5.3 量子化とは</h3>
+<p>量子化（りょうしか）は、<strong>モデルの数値を粗くしてサイズを小さくする技術</strong>です。本来 16 ビットで表す数値を 4 ビットや 8 ビットに丸めます。写真の画質を少し落としてファイルを軽くするのに似ています。</p>
+<table>
+<thead><tr><th>形式</th><th>サイズ（16 ビット比）</th><th>品質</th><th>使いどころ</th></tr></thead><tbody>
+<tr><td><code>fp16</code> / <code>bf16</code></td><td>100%</td><td>元のまま</td><td>メモリに余裕がある場合</td></tr>
+<tr><td><code>q8_0</code></td><td>約 50%</td><td>ほぼ劣化なし</td><td>品質を重視したい場合</td></tr>
+<tr><td><code>q4_K_M</code></td><td>約 30%</td><td>少し落ちるが実用的</td><td><strong>Ollama の多くのモデルの標準</strong></td></tr>
+<tr><td><code>q2</code>〜<code>q3</code></td><td>約 20%</td><td>はっきり落ちる</td><td>どうしてもメモリが足りない場合</td></tr>
+</tbody></table>
+<p>迷ったら標準のタグ（多くは 4 ビット）を使い、余裕があれば <code>q8_0</code> を試す、で十分です。</p>
+<h3>5.4 必要なメモリの目安</h3>
+<p>4 ビット量子化のモデルなら、<strong>「パラメータ数（B）× 約 0.6GB ＋ コンテキスト分の余裕」</strong> がおおよその必要メモリです。GPU の VRAM に全部載ると速く、載り切らない分は CPU とメインメモリで動くので遅くなります。</p>
+<table>
+<thead><tr><th>VRAM</th><th>動かせるモデルの大きさ（4 ビット）</th><th>例（2026年12月時点）</th></tr></thead><tbody>
+<tr><td>なし（CPU のみ）</td><td>1B〜4B</td><td><code>gemma3:1b</code>、<code>qwen3:4b</code></td></tr>
+<tr><td>6〜8GB</td><td>4B〜8B</td><td><code>qwen3:8b</code>、<code>gemma3:4b</code></td></tr>
+<tr><td>12〜16GB</td><td>8B〜14B、MoE の 20B 前後</td><td><code>qwen3:14b</code>、<code>gpt-oss:20b</code></td></tr>
+<tr><td>24GB</td><td>27B〜32B、MoE の 30B 前後</td><td><code>gemma3:27b</code>、<code>qwen3-coder:30b</code></td></tr>
+<tr><td>48GB 以上</td><td>70B クラス</td><td><code>llama3.3:70b</code> など</td></tr>
+</tbody></table>
+<h3>5.5 コンテキスト長とは</h3>
+<p>コンテキスト長は、<strong>モデルが一度に読める文章の量</strong>です。単位はトークン（文章を細かく区切った単位。日本語ではおよそ1文字＝1トークン前後）です。会話の履歴、渡した資料、答えのすべてがこの中に収まる必要があります。</p>
+<ul>
+<li>Ollama の初期値は VRAM の量で決まります（24GB 未満なら 4,096、24〜48GB なら 32,768、48GB 以上なら 262,144）</li>
+<li>長い資料の要約、RAG、エージェント（自分で考えて道具を使う AI）、コーディング支援では <strong>32k〜64k 以上</strong> が必要です</li>
+<li>長くするほどメモリを多く使います。足りなくなると GPU から CPU にはみ出して遅くなります</li>
+</ul>
+<p>変え方は5つあります。</p>
+<table>
+<thead><tr><th>方法</th><th>書き方</th><th>効く範囲</th></tr></thead><tbody>
+<tr><td>アプリの設定</td><td>Settings の Context length スライダー</td><td>すべて</td></tr>
+<tr><td>環境変数</td><td><code>OLLAMA_CONTEXT_LENGTH=32768</code></td><td>サーバー全体の初期値</td></tr>
+<tr><td>会話中</td><td><code>/set parameter num_ctx 32768</code></td><td>その会話だけ</td></tr>
+<tr><td>API</td><td><code>"options": {"num_ctx": 32768}</code></td><td>その呼び出しだけ</td></tr>
+<tr><td>Modelfile</td><td><code>PARAMETER num_ctx 32768</code></td><td>そのモデルだけ</td></tr>
+</tbody></table>
+<h3>5.6 用途別の選び方</h3>
+<table>
+<thead><tr><th>用途</th><th>必要な機能</th><th>選び方</th></tr></thead><tbody>
+<tr><td>普通の会話・文章作成</td><td>—</td><td>自分の VRAM に収まる、いちばん新しい汎用モデル</td></tr>
+<tr><td>日本語中心</td><td>—</td><td>Qwen 系、Gemma 系は日本語が比較的得意。実際に試して比べる</td></tr>
+<tr><td>プログラミング</td><td>tools</td><td>名前に <code>coder</code> が付くモデル、gpt-oss</td></tr>
+<tr><td>難しい推論・計算</td><td>thinking</td><td>thinking に対応したモデル（Qwen3、gpt-oss、DeepSeek-R1 系など）</td></tr>
+<tr><td>画像の読み取り</td><td>vision</td><td>Gemma3 以降、Qwen-VL 系など</td></tr>
+<tr><td>文書検索（RAG）</td><td>embedding</td><td><code>embeddinggemma</code>、<code>nomic-embed-text</code>、<code>bge-m3</code>（多言語）</td></tr>
+</tbody></table>
+<h3>5.7 クラウドモデル</h3>
+<p>Ollama には、ローカルでは動かせない巨大なモデルを Ollama のサーバーで動かす <strong>クラウドモデル</strong>（タグに <code>cloud</code> が付く）もあります。<code>ollama signin</code> でアカウントにログインすると、ローカルと同じコマンド・API で使えます。</p>
+<ul>
+<li>便利だが、<strong>入力した文章は Ollama のサーバーに送られる</strong>ので、ローカル LLM の「データが外に出ない」という利点はなくなる</li>
+<li>無料枠には使用量の上限がある</li>
+<li>完全にローカルだけで使いたい場合は、環境変数 <code>OLLAMA_NO_CLOUD=1</code> を設定する（クラウドモデルと Web 検索が無効になる）</li>
+</ul>
+<h2 id="s6">6. Modelfile で自分用のモデルを作る<span class="lv lv2">基礎</span></h2>
+<h3>6.1 Modelfile とは</h3>
+<p>Modelfile は、<strong>元のモデルに「役割」や「設定」を足して、自分用のモデルを作るための設定ファイル</strong>です。Docker の Dockerfile と同じ考え方です。モデルそのものを学習し直すわけではなく、毎回送る指示と設定を固定するものです。</p>
+<h3>6.2 例：社内文書の要約係を作る</h3>
+<p>作業用フォルダに <code>Modelfile</code>（拡張子なし）という名前で、次の内容を保存します。</p>
+<pre><code>FROM qwen3:8b
+
+PARAMETER temperature 0.3
+PARAMETER num_ctx 16384
+
+SYSTEM """
+あなたは社内文書の要約担当です。
+次のルールで答えてください。
+- 結論を最初に1行で書く
+- 要点は箇条書きで3〜5個
+- 専門用語には短い説明を括弧で添える
+- 文書に書かれていないことは推測しない
+"""</code></pre>
+<p>作って動かします。</p>
+<pre><code>ollama create summarizer -f .\Modelfile
+ollama run summarizer
+ollama show summarizer --modelfile   # 中身の確認</code></pre>
+<h3>6.3 主な命令</h3>
+<table>
+<thead><tr><th>命令</th><th>意味</th></tr></thead><tbody>
+<tr><td><code>FROM</code></td><td>元にするモデル（必須）。GGUF ファイルのパスも書ける</td></tr>
+<tr><td><code>PARAMETER</code></td><td>生成の設定（下表）</td></tr>
+<tr><td><code>SYSTEM</code></td><td>システムプロンプト。AI の役割や答え方のルール</td></tr>
+<tr><td><code>MESSAGE</code></td><td>会話の見本（<code>MESSAGE user …</code>、<code>MESSAGE assistant …</code>）。答え方の例を見せる</td></tr>
+<tr><td><code>TEMPLATE</code></td><td>会話をモデルに渡す形式。普段は元のモデルのものをそのまま使うので書かない</td></tr>
+<tr><td><code>ADAPTER</code></td><td>LoRA（モデルの一部だけを追加学習した差分）を組み合わせる</td></tr>
+<tr><td><code>LICENSE</code></td><td>ライセンスの表記</td></tr>
+</tbody></table>
+<h3>6.4 主なパラメータ</h3>
+<table>
+<thead><tr><th>パラメータ</th><th>意味</th><th>目安</th></tr></thead><tbody>
+<tr><td><code>temperature</code></td><td>答えのばらつき。低いほど毎回同じ、高いほど多様</td><td>事実・要約・抽出は 0〜0.3、文章作成は 0.7〜1.0</td></tr>
+<tr><td><code>num_ctx</code></td><td>コンテキスト長</td><td>5.5節を参照</td></tr>
+<tr><td><code>num_predict</code></td><td>答えの最大トークン数（-1 で無制限）</td><td>長すぎる答えを防ぎたいときに設定</td></tr>
+<tr><td><code>top_p</code> / <code>top_k</code></td><td>次の単語の候補をどこまで絞るか</td><td>普段はモデルの初期値のまま</td></tr>
+<tr><td><code>repeat_penalty</code></td><td>同じ言葉の繰り返しを抑える</td><td>繰り返しが目立つときに 1.1〜1.2</td></tr>
+<tr><td><code>seed</code></td><td>乱数の種。同じ値なら同じ答えになりやすい</td><td>テストで結果をそろえたいとき</td></tr>
+<tr><td><code>stop</code></td><td>この文字列が出たら生成を止める</td><td>決まった形式で出させたいとき</td></tr>
+</tbody></table>
+<h3>6.5 Hugging Face のモデルを使う</h3>
+<p>Ollama のライブラリにないモデルも、<strong>GGUF 形式</strong>（llama.cpp 用のモデルファイル形式）なら使えます。Hugging Face（AI モデルの共有サイト）のモデルは、次のように直接指定できます。</p>
+<pre><code>ollama run hf.co/ユーザー名/リポジトリ名:Q4_K_M</code></pre>
+<p>手元の GGUF ファイルは、Modelfile の <code>FROM .\model.gguf</code> で取り込みます。</p>
+<h2 id="s7">7. REST API と互換 API（OpenAI・Anthropic）<span class="lv lv2">基礎</span></h2>
+<h3>7.1 API とは</h3>
+<p>API（エーピーアイ：プログラムから機能を呼び出す窓口）を使うと、自作のプログラムや他のツールから Ollama を使えます。Ollama のサーバーは <code>http://localhost:11434</code> で待っていて、JSON（データを書く決まった形式）を送ると答えが返ってきます。</p>
+<h3>7.2 主なエンドポイント</h3>
+<table>
+<thead><tr><th>エンドポイント</th><th>方法</th><th>用途</th></tr></thead><tbody>
+<tr><td><code>/api/chat</code></td><td>POST</td><td>会話（履歴つき）。<strong>普段はこれを使う</strong></td></tr>
+<tr><td><code>/api/generate</code></td><td>POST</td><td>1回の文章生成（履歴なし）</td></tr>
+<tr><td><code>/api/embed</code></td><td>POST</td><td>埋め込みベクトル（9章）を作る</td></tr>
+<tr><td><code>/api/tags</code></td><td>GET</td><td>取得済みモデルの一覧（<code>ollama list</code> と同じ）</td></tr>
+<tr><td><code>/api/ps</code></td><td>GET</td><td>メモリに載っているモデル（<code>ollama ps</code> と同じ）</td></tr>
+<tr><td><code>/api/show</code></td><td>POST</td><td>モデルの詳細</td></tr>
+<tr><td><code>/api/pull</code> / <code>/api/delete</code></td><td>POST / DELETE</td><td>モデルの取得・削除</td></tr>
+</tbody></table>
+<h3>7.3 PowerShell から呼んでみる</h3>
+<pre><code>$body = @{
+  model    = "qwen3:8b"
+  messages = @(
+    @{ role = "system"; content = "日本語で簡潔に答えてください。" }
+    @{ role = "user";   content = "量子化とは何ですか？" }
+  )
+  stream   = $false
+  options  = @{ temperature = 0.2; num_ctx = 8192 }
+} | ConvertTo-Json -Depth 5
+
+$res = Invoke-RestMethod -Uri http://localhost:11434/api/chat -Method Post `
+  -Body ([Text.Encoding]::UTF8.GetBytes($body)) -ContentType "application/json"
+$res.message.content</code></pre>
+<div class="note">注：日本語を送るときは、上のように UTF-8 のバイト列に変換して送ると文字化けしません。</div>
+<h3>7.4 返ってくるデータ</h3>
+<pre><code>{
+  "model": "qwen3:8b",
+  "message": { "role": "assistant", "content": "量子化とは…", "thinking": "…" },
+  "done": true,
+  "total_duration": 4210000000,
+  "prompt_eval_count": 31,
+  "eval_count": 152,
+  "eval_duration": 3100000000
+}</code></pre>
+<p><code>eval_count ÷ eval_duration × 10^9</code> で、1秒あたりに作れたトークン数（速さ）が分かります。10 トークン／秒を超えれば読む速さと同じくらいで、会話に使えます。</p>
+<h3>7.5 ストリーミング</h3>
+<p><code>stream</code> を <code>true</code>（初期値）にすると、答えが1語ずつ少しずつ返ってきます。ChatGPT の画面のように、文字が流れて表示される動きです。データは <strong>1行に1つの JSON</strong>（NDJSON）で届き、最後の行は <code>"done": true</code> です。</p>
+<h3>7.6 会話の履歴</h3>
+<p>API は前の会話を覚えていません。<strong>続きの会話をしたいときは、それまでのやり取りを毎回 <code>messages</code> に全部入れて送ります</strong>。履歴が長くなるとコンテキスト長を超えるので、古いものを消すか要約する工夫が必要です。</p>
+<h3>7.7 OpenAI 互換 API</h3>
+<p>OpenAI の API 形式にも対応しています。OpenAI 用に作られたツールやライブラリを、接続先を変えるだけで使えます。</p>
+<table>
+<thead><tr><th>項目</th><th>設定</th></tr></thead><tbody>
+<tr><td>ベース URL</td><td><code>http://localhost:11434/v1/</code></td></tr>
+<tr><td>API キー</td><td>必須だが中身は見ない。<code>ollama</code> など何でもよい</td></tr>
+<tr><td>使えるもの</td><td><code>/v1/chat/completions</code>、<code>/v1/responses</code>、<code>/v1/completions</code>、<code>/v1/models</code>、<code>/v1/embeddings</code></td></tr>
+<tr><td>注意</td><td>OpenAI 形式にはコンテキスト長の項目がないので、長くしたい場合は Modelfile で <code>num_ctx</code> を設定したモデルを作る</td></tr>
+</tbody></table>
+<h3>7.8 Anthropic 互換 API</h3>
+<p>v0.14 以降は、Anthropic（Claude の会社）の Messages API 形式にも対応しています。これで Claude Code を Ollama のモデルで動かせます（11.3節）。</p>
+<table>
+<thead><tr><th>項目</th><th>設定</th></tr></thead><tbody>
+<tr><td>ベース URL</td><td><code>http://localhost:11434</code>（<code>/v1</code> は付けない）</td></tr>
+<tr><td>使えるもの</td><td><code>/v1/messages</code>（ストリーミング、システムプロンプト、画像、ツール、thinking に対応）</td></tr>
+<tr><td>使えないもの</td><td>プロンプトキャッシュ、バッチ、トークン数の事前計算、PDF の直接入力など</td></tr>
+</tbody></table>
+<h2 id="s8">8. Python から使う<span class="lv lv3">実務</span></h2>
+<h3>8.1 準備</h3>
+<p>Python のインストールと仮想環境（プロジェクトごとにライブラリを分ける仕組み）の作り方は <a href="python.html">Python学習ガイド</a> を見てください。</p>
+<pre><code>mkdir ollama-study; cd ollama-study
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install ollama</code></pre>
+<h3>8.2 いちばん簡単な例</h3>
+<pre><code># hello.py
+from ollama import chat
+
+res = chat(
+    model="qwen3:8b",
+    messages=[{"role": "user", "content": "Ollama の利点を3つ教えて"}],
+)
+print(res.message.content)</code></pre>
+<h3>8.3 ストリーミングで表示する</h3>
+<pre><code>from ollama import chat
+
+stream = chat(
+    model="qwen3:8b",
+    messages=[{"role": "user", "content": "ローカルLLMの使い道を5つ"}],
+    stream=True,
+)
+for chunk in stream:
+    print(chunk.message.content, end="", flush=True)
+print()</code></pre>
+<h3>8.4 会話を続けるチャットボット</h3>
+<pre><code># chatbot.py
+from ollama import chat
+
+MODEL = "qwen3:8b"
+history = [{"role": "system", "content": "あなたは丁寧な日本語アシスタントです。"}]
+
+while True:
+    user = input("あなた&gt; ")
+    if user in ("exit", "quit"):
+        break
+    history.append({"role": "user", "content": user})
+    reply = ""
+    print("AI&gt; ", end="")
+    for chunk in chat(model=MODEL, messages=history, stream=True,
+                      options={"num_ctx": 8192}):
+        print(chunk.message.content, end="", flush=True)
+        reply += chunk.message.content
+    print()
+    history.append({"role": "assistant", "content": reply})
+    history = history[:1] + history[-20:]   # 履歴が長くなりすぎないよう直近だけ残す</code></pre>
+<h3>8.5 考える過程（thinking）を分けて受け取る</h3>
+<p>thinking 対応モデルでは、<code>think=True</code> で「考えた過程」と「答え」を別々に受け取れます。</p>
+<pre><code>from ollama import chat
+
+res = chat(
+    model="qwen3:8b",
+    messages=[{"role": "user", "content": "strawberry に r はいくつ？"}],
+    think=True,
+)
+print("考えた過程:\n", res.message.thinking)
+print("答え:\n", res.message.content)</code></pre>
+<p>gpt-oss のように段階で指定するモデルでは、<code>think="low"</code>・<code>"medium"</code>・<code>"high"</code> も使えます。</p>
+<h3>8.6 OpenAI のライブラリから使う</h3>
+<p>既存の OpenAI 用コードは、接続先を変えるだけで動きます（<code>pip install openai</code> が必要）。</p>
+<pre><code>from openai import OpenAI
+
+client = OpenAI(base_url="http://localhost:11434/v1/", api_key="ollama")
+res = client.chat.completions.create(
+    model="qwen3:8b",
+    messages=[{"role": "user", "content": "こんにちは"}],
+)
+print(res.choices[0].message.content)</code></pre>
+<h3>8.7 複数を同時に処理する（非同期）</h3>
+<p>大量の文書を処理するときは、<code>AsyncClient</code> で同時に投げると速くなります（同時に処理できる数はサーバー設定 <code>OLLAMA_NUM_PARALLEL</code> とメモリしだい）。</p>
+<pre><code>import asyncio
+from ollama import AsyncClient
+
+async def summarize(client, text):
+    res = await client.chat(model="qwen3:8b",
+        messages=[{"role": "user", "content": f"1行で要約して:\n{text}"}])
+    return res.message.content
+
+async def main():
+    client = AsyncClient()
+    texts = ["文書1の中身…", "文書2の中身…", "文書3の中身…"]
+    results = await asyncio.gather(*(summarize(client, t) for t in texts))
+    for r in results:
+        print("-", r)
+
+asyncio.run(main())</code></pre>
+<h3>8.8 別の PC の Ollama につなぐ</h3>
+<pre><code>from ollama import Client
+client = Client(host="http://192.168.1.10:11434")</code></pre>
+<h2 id="s9">9. 実践：自分の文書に答える RAG を作る<span class="lv lv3">実務</span></h2>
+<h3>9.1 RAG とは</h3>
+<p>RAG（ラグ：Retrieval-Augmented Generation、検索拡張生成）は、<strong>質問に関係する文書を先に探して、その中身を AI に渡してから答えさせる仕組み</strong>です。</p>
+<p>LLM は学習した時点の一般的な知識しか持っていません。社内の手順書や自分のメモについて聞いても、知らないので、もっともらしい嘘（ハルシネーション）をつくことがあります。RAG を使うと、<strong>手元の文書に書いてあることを根拠に答えさせる</strong>ことができます。ローカル LLM と組み合わせれば、機密文書を外に出さずに「社内文書に答えるチャット」が作れます。</p>
+<div class="fig"><svg viewBox="0 0 900 290" role="img" aria-label="RAGの流れ：文書の登録と、質問時の検索・回答">
+<defs><style>.b{stroke:#59636e;stroke-width:1.2}.t{font-size:14px;fill:#1f2328;text-anchor:middle;font-weight:600}.s{font-size:12px;fill:#59636e;text-anchor:middle}.h{font-size:14px;font-weight:700;fill:#0b5cad}</style>
+<marker id="arR" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b5cad"/></marker></defs>
+<text x="20" y="24" class="h">① 準備（最初に1回）</text>
+<rect x="20" y="38" width="150" height="56" rx="8" fill="#fff8e6" class="b"/><text x="95" y="62" class="t">手元の文書</text><text x="95" y="82" class="s">手順書・メモ</text>
+<line x1="172" y1="66" x2="228" y2="66" stroke="#0b5cad" stroke-width="2" marker-end="url(#arR)"/>
+<rect x="230" y="38" width="150" height="56" rx="8" fill="#ffffff" class="b"/><text x="305" y="62" class="t">チャンクに分割</text><text x="305" y="82" class="s">500文字ずつ など</text>
+<line x1="382" y1="66" x2="438" y2="66" stroke="#0b5cad" stroke-width="2" marker-end="url(#arR)"/>
+<rect x="440" y="38" width="170" height="56" rx="8" fill="#dbeafe" class="b"/><text x="525" y="62" class="t">埋め込みモデル</text><text x="525" y="82" class="s">文章 → ベクトル</text>
+<line x1="612" y1="66" x2="688" y2="66" stroke="#0b5cad" stroke-width="2" marker-end="url(#arR)"/>
+<rect x="690" y="38" width="190" height="56" rx="8" fill="#eef1f5" class="b"/><text x="785" y="62" class="t">ベクトルの保存先</text><text x="785" y="82" class="s">index.json／ベクトルDB</text>
+<text x="20" y="140" class="h">② 質問するたび</text>
+<rect x="20" y="156" width="150" height="56" rx="8" fill="#fff8e6" class="b"/><text x="95" y="180" class="t">質問</text><text x="95" y="200" class="s">「申請の締切は？」</text>
+<line x1="172" y1="184" x2="438" y2="184" stroke="#0b5cad" stroke-width="2" marker-end="url(#arR)"/>
+<rect x="440" y="156" width="170" height="56" rx="8" fill="#dbeafe" class="b"/><text x="525" y="180" class="t">ベクトルにして</text><text x="525" y="200" class="s">近いチャンクを検索</text>
+<line x1="785" y1="96" x2="785" y2="150" stroke="#0b5cad" stroke-width="2" marker-end="url(#arR)"/>
+<line x1="612" y1="184" x2="688" y2="184" stroke="#0b5cad" stroke-width="2" marker-end="url(#arR)"/>
+<rect x="690" y="156" width="190" height="56" rx="8" fill="#eef1f5" class="b"/><text x="785" y="180" class="t">上位 k 個の</text><text x="785" y="200" class="s">関係するチャンク</text>
+<line x1="785" y1="214" x2="785" y2="236" stroke="#0b5cad" stroke-width="2" marker-end="url(#arR)"/>
+<rect x="400" y="238" width="480" height="44" rx="8" fill="#e0f2e9" class="b"/><text x="640" y="258" class="t">LLM に「資料＋質問」を渡す → 資料を根拠に回答</text><text x="640" y="276" class="s">資料にないことは「書かれていません」と答えさせる</text>
+</svg></div>
+<h3>9.2 埋め込み（ベクトル）とは</h3>
+<p>埋め込み（エンベディング）は、<strong>文章の意味を数百個の数値の並び（ベクトル）に変換したもの</strong>です。意味が近い文章ほど、数値の並びも近くなります。これを使うと、キーワードが一致しなくても「意味が近い文書」を探せます。</p>
+<pre><code>ollama pull embeddinggemma     # 埋め込み専用モデル（多言語対応）</code></pre>
+<p>2つのベクトルの近さは <strong>コサイン類似度</strong>（-1〜1。1 に近いほど意味が近い）で測ります。</p>
+<h3>9.3 作ってみる</h3>
+<p><code>docs</code> フォルダに <code>.txt</code> や <code>.md</code> の文書を数個入れておき、次のファイルを作ります。追加のライブラリは <code>ollama</code> だけです。</p>
+<pre><code># rag.py
+import json, math, pathlib
+from ollama import chat, embed
+
+EMBED_MODEL = "embeddinggemma"
+CHAT_MODEL = "qwen3:8b"
+INDEX = pathlib.Path("index.json")
+
+def split(text, size=500, overlap=100):
+    """文書を、少し重なりのある塊（チャンク）に分ける"""
+    chunks, start = [], 0
+    while start &lt; len(text):
+        chunks.append(text[start:start + size])
+        start += size - overlap
+    return chunks
+
+def cosine(a, b):
+    dot = sum(x * y for x, y in zip(a, b))
+    return dot / (math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b)))
+
+def build_index():
+    """① 文書を分けて、ベクトルにして保存する（最初に1回）"""
+    items = []
+    for path in pathlib.Path("docs").glob("**/*.*"):
+        if path.suffix not in (".txt", ".md"):
+            continue
+        for chunk in split(path.read_text(encoding="utf-8")):
+            items.append({"source": path.name, "text": chunk})
+    vectors = embed(model=EMBED_MODEL, input=[i["text"] for i in items]).embeddings
+    for item, vec in zip(items, vectors):
+        item["vector"] = vec
+    INDEX.write_text(json.dumps(items, ensure_ascii=False), encoding="utf-8")
+    print(f"{len(items)} 個のチャンクを登録しました")
+
+def ask(question, k=4):
+    """② 質問に近いチャンクを探して、③ それを根拠に答えさせる"""
+    items = json.loads(INDEX.read_text(encoding="utf-8"))
+    q = embed(model=EMBED_MODEL, input=question).embeddings[0]
+    top = sorted(items, key=lambda i: cosine(q, i["vector"]), reverse=True)[:k]
+    context = "\n\n".join(f"[{i['source']}]\n{i['text']}" for i in top)
+    prompt = (
+        "次の資料だけを根拠に、日本語で答えてください。"
+        "資料に書かれていない場合は「資料には書かれていません」と答えてください。"
+        "最後に、根拠にした資料名を書いてください。\n\n"
+        f"# 資料\n{context}\n\n# 質問\n{question}"
+    )
+    res = chat(model=CHAT_MODEL, messages=[{"role": "user", "content": prompt}],
+               options={"temperature": 0, "num_ctx": 8192})
+    return res.message.content
+
+if __name__ == "__main__":
+    if not INDEX.exists():
+        build_index()
+    while (q := input("質問&gt; ")) not in ("", "exit"):
+        print(ask(q), "\n")</code></pre>
+<pre><code>python rag.py</code></pre>
+<p>文書を追加・変更したら、<code>index.json</code> を消して作り直します。</p>
+<h3>9.4 精度を上げる工夫</h3>
+<table>
+<thead><tr><th>工夫</th><th>内容</th></tr></thead><tbody>
+<tr><td>チャンクの大きさ</td><td>小さすぎると文脈が切れ、大きすぎると関係ない話が混ざる。300〜1,000 文字で試す</td></tr>
+<tr><td>見出しで分ける</td><td>文字数ではなく、Markdown の見出しや段落の区切りで分けると意味がまとまる</td></tr>
+<tr><td>取り出す数（k）</td><td>3〜8 個で試す。多すぎるとコンテキスト長を超え、ノイズも増える</td></tr>
+<tr><td>同じ埋め込みモデル</td><td>登録時と検索時で必ず同じモデルを使う。変えたら作り直す</td></tr>
+<tr><td>根拠を書かせる</td><td>資料名を出させると、答えが正しいか人が確認しやすい</td></tr>
+<tr><td>キーワード検索と併用</td><td>型番や固有名詞はベクトル検索が苦手。全文検索と組み合わせる（ハイブリッド検索）</td></tr>
+<tr><td>ベクトル DB</td><td>文書が数千件を超えたら、Chroma、Qdrant、pgvector などの専用データベースに移す</td></tr>
+</tbody></table>
+<h2 id="s10">10. ツール呼び出し・画像入力・構造化出力<span class="lv lv3">実務</span></h2>
+<h3>10.1 ツール呼び出しとは</h3>
+<p>ツール呼び出し（Function Calling）は、<strong>AI が「この関数をこの引数で呼んで」と頼んでくる仕組み</strong>です。AI 自身は計算や検索ができなくても、プログラム側で関数を実行して結果を返せば、それを使って答えられます。エージェントの基本になる仕組みです。</p>
+<p>流れは次の4段階です。</p>
+<ol>
+<li>使える関数の一覧を付けて質問を送る</li>
+<li>AI が「<code>get_weather(city="東京")</code> を呼んで」と返す（<code>tool_calls</code>）</li>
+<li>プログラムがその関数を実行し、結果を <code>role: "tool"</code> で送り返す</li>
+<li>AI が結果を使って最終的な答えを作る</li>
+</ol>
+<h3>10.2 例：計算と在庫確認ができるアシスタント</h3>
+<pre><code># tools.py
+from ollama import chat
+
+def add(a: int, b: int) -&gt; int:
+    """2つの整数を足す"""
+    return a + b
+
+def get_stock(item: str) -&gt; str:
+    """商品名を受け取り、在庫数を返す"""
+    return {"りんご": "12個", "みかん": "0個"}.get(item, "取り扱いなし")
+
+TOOLS = {"add": add, "get_stock": get_stock}
+MODEL = "qwen3:8b"   # tools 対応のモデルを選ぶ
+
+messages = [{"role": "user", "content": "りんごとみかんの在庫を調べて、合計を教えて"}]
+
+while True:
+    res = chat(model=MODEL, messages=messages, tools=list(TOOLS.values()))
+    messages.append(res.message)
+    if not res.message.tool_calls:       # 関数を呼ぶ必要がなくなったら終わり
+        print(res.message.content)
+        break
+    for call in res.message.tool_calls:
+        result = TOOLS[call.function.name](**call.function.arguments)
+        print(f"  [ツール] {call.function.name}({call.function.arguments}) -&gt; {result}")
+        messages.append({"role": "tool", "tool_name": call.function.name,
+                         "content": str(result)})</code></pre>
+<p>Python の関数をそのまま渡すと、<strong>関数名・引数の型・docstring（関数の説明文）</strong> から、AI 向けの説明が自動で作られます。説明文は具体的に書くほど、AI が正しく使えます。</p>
+<div class="note">注意：AI が呼ぶ関数に、ファイル削除や送金のような取り消せない操作を持たせる場合は、実行前に人が確認する仕組みを必ず入れてください。小さいモデルほど、関数や引数を間違えやすいです。</div>
+<h3>10.3 画像を読ませる</h3>
+<p>vision 対応モデルでは、画像を渡して内容を説明させたり、文字を読み取らせたりできます。</p>
+<pre><code>ollama run gemma3:4b "この画像に何が写っている？ .\photo.jpg"</code></pre>
+<pre><code>from ollama import chat
+
+res = chat(model="gemma3:4b", messages=[{
+    "role": "user",
+    "content": "この請求書の請求元・金額・期日を読み取って",
+    "images": ["invoice.png"],     # ファイルのパスで渡せる
+}])
+print(res.message.content)</code></pre>
+<h3>10.4 決まった形の JSON で答えさせる（構造化出力）</h3>
+<p><code>format</code> に JSON スキーマ（データの形の定義）を渡すと、その形に必ず合う JSON で答えます。文書から項目を抜き出して表やデータベースに入れる作業に便利です。pydantic（データの形を定義するライブラリ。<code>pip install pydantic</code>）を使うと簡単です。</p>
+<pre><code>from ollama import chat
+from pydantic import BaseModel
+
+class Invoice(BaseModel):
+    vendor: str
+    amount: int
+    due_date: str
+
+res = chat(
+    model="qwen3:8b",
+    messages=[{"role": "user", "content":
+        "株式会社サンプルより、12月分保守費用 55,000円、支払期日 2027-01-31"}],
+    format=Invoice.model_json_schema(),
+    options={"temperature": 0},
+)
+invoice = Invoice.model_validate_json(res.message.content)
+print(invoice.vendor, invoice.amount, invoice.due_date)</code></pre>
+<h3>10.5 Web 検索</h3>
+<p>ollama.com のアカウント（無料）で API キーを作ると、Web 検索 API を使えます。Python ライブラリの <code>web_search</code> と <code>web_fetch</code> をツールとして渡すと、AI が自分で検索して最新の情報を答えるエージェントを作れます。ただし検索内容は外部に送られます。ローカルのみで使う設定（5.7節）では使えません。</p>
+<h2 id="s11">11. ほかのツールとの連携：Open WebUI・Docker・Claude Code・エディタ<span class="lv lv3">実務</span></h2>
+<h3>11.1 Open WebUI（ブラウザで使うチャット画面）</h3>
+<p>Open WebUI は、ChatGPT のような画面を自分の PC に立てるツールです。会話履歴の保存、複数ユーザー、文書のアップロード（RAG）、モデルの切り替えができます。Docker（<a href="docker.html">Docker学習ガイド</a>）で起動するのが簡単です。</p>
+<pre><code>docker run -d -p 3000:8080 `
+  --add-host=host.docker.internal:host-gateway `
+  -v open-webui:/app/backend/data `
+  --name open-webui --restart always `
+  ghcr.io/open-webui/open-webui:main</code></pre>
+<p>ブラウザで <a href="http://localhost:3000">http://localhost:3000</a> を開き、最初に管理者アカウントを作ります。PC で動いている Ollama には自動でつながります（つながらない場合は設定で <code>http://host.docker.internal:11434</code> を指定）。</p>
+<h3>11.2 Ollama 自体を Docker で動かす</h3>
+<p>サーバーや Linux 環境では、Ollama を Docker で動かすこともできます。</p>
+<pre><code>docker run -d --gpus=all -v ollama:/root/.ollama -p 11434:11434 --name ollama ollama/ollama
+docker exec -it ollama ollama run qwen3:8b</code></pre>
+<p><code>--gpus=all</code> で GPU を使います（NVIDIA Container Toolkit が必要）。<code>-v ollama:/root/.ollama</code> でモデルをボリュームに保存し、コンテナを作り直しても消えないようにします。</p>
+<p>Compose（複数のコンテナをまとめて動かす仕組み）で Open WebUI と一緒に動かす例です。</p>
+<pre><code># compose.yaml
+services:
+  ollama:
+    image: ollama/ollama
+    volumes: [ollama:/root/.ollama]
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: all, capabilities: [gpu] }]
+  webui:
+    image: ghcr.io/open-webui/open-webui:main
+    ports: ["127.0.0.1:3000:8080"]
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+    volumes: [open-webui:/app/backend/data]
+    depends_on: [ollama]
+volumes:
+  ollama:
+  open-webui:</code></pre>
+<h3>11.3 Claude Code とつなぐ</h3>
+<p><code>ollama launch</code> を使うと、Claude Code などのコーディングツールを Ollama のモデルで起動できます。</p>
+<pre><code>ollama launch claude                         # モデルを選んで起動
+ollama launch claude --model qwen3-coder:30b # モデルを指定
+ollama launch claude --config                # 設定だけして起動しない</code></pre>
+<p>Codex、OpenCode、VS Code なども同じように <code>ollama launch ツール名</code> でつなげます。コンテキスト長は <strong>64k 以上</strong> が必要です。仕組みや手動での設定方法、注意点は <a href="../claude/local-llm.html">ClaudeCode_ローカルLLM</a> にまとめています。</p>
+<h3>11.4 エディタとアプリ開発の枠組み</h3>
+<table>
+<thead><tr><th>ツール</th><th>できること</th></tr></thead><tbody>
+<tr><td>VS Code の Copilot Chat／Continue</td><td>エディタの中でローカルモデルにコードの質問・補完をさせる</td></tr>
+<tr><td>LangChain／LlamaIndex</td><td>RAG やエージェントを組み立てる Python の枠組み。<code>langchain-ollama</code> などで Ollama を使える</td></tr>
+<tr><td>n8n／Dify</td><td>画面操作で AI の処理の流れ（ワークフロー）を作る。Ollama を AI として指定できる</td></tr>
+</tbody></table>
+<h2 id="s12">12. 性能チューニングとトラブル対処<span class="lv lv3">実務</span></h2>
+<h3>12.1 まず `ollama ps` を見る</h3>
+<pre><code>NAME        ID            SIZE     PROCESSOR          CONTEXT   UNTIL
+qwen3:14b   bdbd181c33f2  12 GB    100% GPU           16384     4 minutes from now</code></pre>
+<table>
+<thead><tr><th>列</th><th>見るところ</th></tr></thead><tbody>
+<tr><td>PROCESSOR</td><td><strong><code>100% GPU</code> が理想</strong>。<code>25%/75% CPU/GPU</code> のように CPU が混ざると、数倍遅くなる</td></tr>
+<tr><td>CONTEXT</td><td>実際に使われているコンテキスト長</td></tr>
+<tr><td>UNTIL</td><td>この時間を過ぎるとメモリから降りる</td></tr>
+</tbody></table>
+<p>CPU が混ざっていたら、<strong>モデルを小さくする、量子化を強くする、コンテキスト長を短くする</strong>、のどれかで VRAM に収めます。</p>
+<h3>12.2 主な環境変数</h3>
+<p>環境変数は 3.5節と同じ方法で設定し、Ollama を再起動すると反映されます。</p>
+<table>
+<thead><tr><th>環境変数</th><th>初期値</th><th>意味</th></tr></thead><tbody>
+<tr><td><code>OLLAMA_HOST</code></td><td><code>127.0.0.1:11434</code></td><td>待ち受けるアドレス。他の PC から使うなら <code>0.0.0.0:11434</code>（13章の注意）</td></tr>
+<tr><td><code>OLLAMA_MODELS</code></td><td><code>~\.ollama\models</code></td><td>モデルの保存先</td></tr>
+<tr><td><code>OLLAMA_CONTEXT_LENGTH</code></td><td>VRAM で決まる</td><td>コンテキスト長の初期値</td></tr>
+<tr><td><code>OLLAMA_KEEP_ALIVE</code></td><td><code>5m</code></td><td>使い終わってからメモリに残す時間。<code>24h</code> や <code>-1</code>（ずっと）、<code>0</code>（すぐ降ろす）</td></tr>
+<tr><td><code>OLLAMA_NUM_PARALLEL</code></td><td>1</td><td>1つのモデルで同時に処理するリクエスト数。増やすとメモリも増える</td></tr>
+<tr><td><code>OLLAMA_MAX_LOADED_MODELS</code></td><td>GPU 数 × 3</td><td>同時にメモリに載せるモデルの数</td></tr>
+<tr><td><code>OLLAMA_FLASH_ATTENTION</code></td><td>自動</td><td>計算を速くしメモリを減らす機能。<code>1</code> で強制的に有効</td></tr>
+<tr><td><code>OLLAMA_KV_CACHE_TYPE</code></td><td><code>f16</code></td><td>会話の記憶（KV キャッシュ）の精度。<code>q8_0</code> で約半分、<code>q4_0</code> で約 1/4 のメモリ。長いコンテキストを使うときに効く</td></tr>
+<tr><td><code>OLLAMA_NO_CLOUD</code></td><td>未設定</td><td><code>1</code> でクラウド機能を無効にする</td></tr>
+<tr><td><code>OLLAMA_ORIGINS</code></td><td>ローカルのみ</td><td>ブラウザから直接 API を呼ぶときに許可する接続元</td></tr>
+</tbody></table>
+<h3>12.3 速くするための順番</h3>
+<ol>
+<li>VRAM に収まるモデルを選ぶ（<code>ollama ps</code> で 100% GPU）</li>
+<li>必要以上にコンテキスト長を大きくしない</li>
+<li>Flash Attention と <code>OLLAMA_KV_CACHE_TYPE=q8_0</code> で KV キャッシュを小さくする</li>
+<li>同じモデルを何度も使うなら <code>OLLAMA_KEEP_ALIVE</code> を長くして、読み込み時間をなくす</li>
+<li>それでも遅ければ、MoE モデル（5.2節）や、ひと回り小さいモデルを試す</li>
+</ol>
+<h3>12.4 よくあるトラブル</h3>
+<table>
+<thead><tr><th>症状</th><th>原因と対処</th></tr></thead><tbody>
+<tr><td><code>ollama</code> が見つからない</td><td>インストール直後は PowerShell を開き直す。それでもだめなら PATH に <code>%LOCALAPPDATA%\Programs\Ollama</code> があるか確認</td></tr>
+<tr><td><code>could not connect to ollama</code></td><td>サーバーが止まっている。スタートメニューから Ollama を起動するか <code>ollama serve</code></td></tr>
+<tr><td>とても遅い</td><td><code>ollama ps</code> で CPU が混ざっていないか確認。GPU ドライバーを最新にする</td></tr>
+<tr><td>GPU が使われない</td><td><code>server.log</code> に GPU の認識結果が出る。ドライバーの版、他のアプリの VRAM 使用量を確認</td></tr>
+<tr><td>長い文書の前半を忘れる</td><td>コンテキスト長が足りない。<code>num_ctx</code> を増やす（入りきらない分は黙って切り捨てられる）</td></tr>
+<tr><td>日本語がおかしい・英語で返す</td><td>日本語が得意なモデルに変える。システムプロンプトで「日本語で答える」と指示する</td></tr>
+<tr><td>同じ言葉を繰り返す</td><td><code>repeat_penalty</code> を上げる、<code>temperature</code> を少し上げる、新しいモデルに変える</td></tr>
+<tr><td>ツールを呼ばない・形式が崩れる</td><td>tools 対応のモデルか確認。大きいモデルにする。関数の説明文を具体的にする</td></tr>
+<tr><td>ディスクがいっぱい</td><td><code>ollama list</code> で不要なモデルを <code>ollama rm</code>。保存先を別ドライブに移す（3.5節）</td></tr>
+<tr><td>ポート 11434 が使用中</td><td>すでに Ollama が動いている（アプリと <code>ollama serve</code> の二重起動）。どちらか一方にする</td></tr>
+</tbody></table>
+<p>ログは <code>%LOCALAPPDATA%\Ollama\server.log</code> にあります。原因が分からないときは、まずここのエラーを確認します。</p>
+<h2 id="s13">13. セキュリティと運用の注意点<span class="lv lv3">実務</span></h2>
+<h3>13.1 API を外に公開しない</h3>
+<p>Ollama の API には <strong>認証（パスワードや鍵の確認）がありません</strong>。<code>OLLAMA_HOST=0.0.0.0</code> にすると、同じネットワークの誰でも、モデルの実行・取得・削除ができてしまいます。インターネットから見える状態で放置された Ollama サーバーが多数見つかり、悪用されたという報告もあります。</p>
+<table>
+<thead><tr><th>やること</th><th>内容</th></tr></thead><tbody>
+<tr><td>初期値のまま使う</td><td>自分の PC だけで使うなら <code>127.0.0.1</code>（初期値）のままにする</td></tr>
+<tr><td>公開するなら前に門番を置く</td><td>社内で共有するなら、nginx などのリバースプロキシ（中継サーバー）で認証と HTTPS を付ける。または Open WebUI のようにログインがあるツール経由で使う</td></tr>
+<tr><td>Docker のポート</td><td><code>-p 11434:11434</code> は全ネットワークに公開される。自分だけなら <code>-p 127.0.0.1:11434:11434</code></td></tr>
+<tr><td>ファイアウォール</td><td>ルーターでポート 11434 を外に開けない</td></tr>
+</tbody></table>
+<h3>13.2 モデルとデータの扱い</h3>
+<ul>
+<li><strong>モデルのライセンスを確認する</strong>：モデルごとに利用条件が違います（商用利用の可否、利用者数の制限、出力の扱い）。ollama.com のモデルのページや Hugging Face のライセンスを読んでから業務で使ってください</li>
+<li><strong>出所の分からないモデルを使わない</strong>：公式ライブラリか、信頼できる公開元のものを使う</li>
+<li><strong>クラウド機能に注意</strong>：<code>cloud</code> モデルと Web 検索は外部にデータを送ります。機密データを扱う PC では <code>OLLAMA_NO_CLOUD=1</code> にする</li>
+<li><strong>会社の規程に従う</strong>：ローカルでも、業務データを AI で扱ってよいかは社内ルールを確認する</li>
+</ul>
+<h3>13.3 AI の出力の扱い</h3>
+<ul>
+<li><strong>プロンプトインジェクション</strong>（文書やWebページに仕込まれた「前の指示を無視して…」のような命令に AI がだまされること）に注意する。RAG やツール呼び出しで外部の文章を読ませるときは特に注意</li>
+<li>ツール呼び出しで AI に実行させる操作は、必要最小限にする。削除・送信・支払いなどは人が確認する</li>
+<li>AI の答えは間違えることがある。数字や事実は元の資料で確認する</li>
+</ul>
+<h3>13.4 更新</h3>
+<p>Ollama は月に数回更新されます。アプリは自動で更新を確認し、通知が出たら再起動で適用されます。新しいモデルは新しい版の Ollama でないと動かないことがあるので、モデルが読み込めないときはまず Ollama を最新にしてください。</p>
+<h2 id="s14">14. 学習ロードマップ</h2>
+<h3>14.1 4週間の計画</h3>
+<table>
+<thead><tr><th>週</th><th>テーマ</th><th>やること</th><th>ゴール</th></tr></thead><tbody>
+<tr><td>1週目</td><td>動かす<span class="lv lv1">入門</span></td><td>インストール、<code>run</code>／<code>list</code>／<code>ps</code>／<code>rm</code>、大きさの違うモデルを2〜3個試す、アプリの画面で会話</td><td>自分の PC で動くモデルの大きさが分かる</td></tr>
+<tr><td>2週目</td><td>調整する<span class="lv lv2">基礎</span></td><td>量子化とコンテキスト長を変えて速さと品質を比べる、Modelfile で用途別のモデルを2つ作る、PowerShell から API を呼ぶ</td><td>用途に合わせてモデルと設定を選べる</td></tr>
+<tr><td>3週目</td><td>プログラムから使う<span class="lv lv3">実務</span></td><td>Python でチャットボット、構造化出力で文書から項目を抜き出す、ツール呼び出しを試す</td><td>自分の作業を自動化する小さなツールが作れる</td></tr>
+<tr><td>4週目</td><td>組み合わせる<span class="lv lv3">実務</span></td><td>自分の文書で RAG を作る、Open WebUI を立てる、<code>ollama launch claude</code> を試す、13章のセキュリティを確認</td><td>実務で使える形にまとめられる</td></tr>
+</tbody></table>
+<h3>14.2 練習課題</h3>
+<table>
+<thead><tr><th>レベル</th><th>課題</th></tr></thead><tbody>
+<tr><td>入門</td><td>同じ質問を 1B・4B・8B のモデルに聞き、答えの質と速さ（7.4節の計算）を表にまとめる</td></tr>
+<tr><td>基礎</td><td>「メール文の敬語チェック係」を Modelfile で作り、<code>temperature</code> を 0 と 1 で比べる</td></tr>
+<tr><td>基礎</td><td><code>ollama ps</code> を見ながら <code>num_ctx</code> を 4k→32k→64k と変え、VRAM 使用量と速さの変化を記録する</td></tr>
+<tr><td>実務</td><td>フォルダ内のテキストファイルを全部読み、1行要約とタグを JSON で出して CSV にまとめるスクリプトを作る</td></tr>
+<tr><td>実務</td><td>9章の RAG に「見出しで分ける」と「根拠の資料名を出す」を加え、10個の質問で正答数を比べる</td></tr>
+<tr><td>実務</td><td>10章のツール呼び出しで、PC のフォルダ内のファイル一覧を調べて答えるアシスタントを作る（読み取りだけに限定する）</td></tr>
+</tbody></table>
+<h3>14.3 おすすめの学習リソース</h3>
+<table>
+<thead><tr><th>リソース</th><th>内容</th></tr></thead><tbody>
+<tr><td>Ollama 公式ドキュメント（docs.ollama.com）</td><td>API、Modelfile、各機能の説明。最新の情報はここで確認する</td></tr>
+<tr><td>Ollama のモデルライブラリ（ollama.com/library）</td><td>使えるモデルと、タグごとのサイズ・対応機能</td></tr>
+<tr><td>Ollama の GitHub（Python・JavaScript ライブラリ）</td><td><code>examples</code> フォルダに、ツール呼び出しや構造化出力のサンプルがある</td></tr>
+<tr><td>Open WebUI 公式ドキュメント</td><td>チャット画面、RAG、ユーザー管理の設定</td></tr>
+</tbody></table>
+<h2 id="s15">付録A コマンド早見表</h2>
+<table>
+<thead><tr><th>やりたいこと</th><th>コマンド</th></tr></thead><tbody>
+<tr><td>モデルを取得</td><td><code>ollama pull qwen3:8b</code></td></tr>
+<tr><td>会話する</td><td><code>ollama run qwen3:8b</code></td></tr>
+<tr><td>1回だけ質問</td><td><code>ollama run qwen3:8b "質問"</code></td></tr>
+<tr><td>一覧</td><td><code>ollama list</code></td></tr>
+<tr><td>メモリに載っているモデル</td><td><code>ollama ps</code></td></tr>
+<tr><td>メモリから降ろす</td><td><code>ollama stop qwen3:8b</code></td></tr>
+<tr><td>削除</td><td><code>ollama rm qwen3:8b</code></td></tr>
+<tr><td>詳細を見る</td><td><code>ollama show qwen3:8b</code>（<code>--modelfile</code> で設定の中身）</td></tr>
+<tr><td>別名でコピー</td><td><code>ollama cp qwen3:8b mymodel</code></td></tr>
+<tr><td>自分用モデルを作る</td><td><code>ollama create 名前 -f Modelfile</code></td></tr>
+<tr><td>Hugging Face のモデル</td><td><code>ollama run hf.co/ユーザー/リポジトリ:Q4_K_M</code></td></tr>
+<tr><td>サーバーを手動起動</td><td><code>ollama serve</code></td></tr>
+<tr><td>Claude Code とつなぐ</td><td><code>ollama launch claude</code></td></tr>
+<tr><td>ログイン（クラウド機能）</td><td><code>ollama signin</code></td></tr>
+<tr><td>会話中：終了／履歴消去</td><td><code>/bye</code> ／ <code>/clear</code></td></tr>
+<tr><td>会話中：パラメータ変更</td><td><code>/set parameter num_ctx 16384</code></td></tr>
+<tr><td>API：会話</td><td><code>POST http://localhost:11434/api/chat</code></td></tr>
+<tr><td>API：埋め込み</td><td><code>POST http://localhost:11434/api/embed</code></td></tr>
+<tr><td>OpenAI 互換</td><td><code>http://localhost:11434/v1/</code></td></tr>
+</tbody></table>
+<h2 id="s16">付録B 用語集</h2>
+<table>
+<thead><tr><th>用語</th><th>説明</th></tr></thead><tbody>
+<tr><td>LLM</td><td>大規模言語モデル。大量の文章で学習し、文章を作る AI</td></tr>
+<tr><td>ローカル LLM</td><td>自分の PC で動かす LLM</td></tr>
+<tr><td>オープンウェイトモデル</td><td>学習済みの重み（数値データ）が公開されていて、ダウンロードして使えるモデル</td></tr>
+<tr><td>パラメータ数</td><td>モデルを構成する数値の個数。<code>8b</code> は 80億</td></tr>
+<tr><td>量子化</td><td>数値の精度を下げてモデルを小さくすること。<code>q4_K_M</code>、<code>q8_0</code> など</td></tr>
+<tr><td>GGUF</td><td>llama.cpp と Ollama が使うモデルファイルの形式</td></tr>
+<tr><td>VRAM</td><td>GPU 専用のメモリ。ここにモデルが全部載ると速い</td></tr>
+<tr><td>トークン</td><td>モデルが文章を扱う単位。日本語はおよそ1文字＝1トークン前後</td></tr>
+<tr><td>コンテキスト長</td><td>一度に読める文章の量（トークン数）。<code>num_ctx</code></td></tr>
+<tr><td>KV キャッシュ</td><td>読んだ文章の計算結果をとっておくメモリ。コンテキスト長に比例して大きくなる</td></tr>
+<tr><td>temperature</td><td>答えのばらつきの大きさ。0 に近いほど毎回同じ答え</td></tr>
+<tr><td>システムプロンプト</td><td>AI の役割や答え方のルールを決める、前提の指示</td></tr>
+<tr><td>Modelfile</td><td>元のモデルに設定と指示を足して、自分用モデルを作る設定ファイル</td></tr>
+<tr><td>MoE</td><td>専門家の組み合わせ方式。全体は大きいが、1回の計算では一部だけを使うので速い</td></tr>
+<tr><td>thinking</td><td>答える前に考える過程を出す機能。難しい問題で精度が上がる</td></tr>
+<tr><td>埋め込み（エンベディング）</td><td>文章の意味を数値の並び（ベクトル）にしたもの</td></tr>
+<tr><td>コサイン類似度</td><td>2つのベクトルの向きの近さ。意味の近さの指標</td></tr>
+<tr><td>RAG</td><td>関係する文書を検索して AI に渡し、それを根拠に答えさせる仕組み</td></tr>
+<tr><td>チャンク</td><td>RAG で文書を分けた、ひとかたまりの文章</td></tr>
+<tr><td>ツール呼び出し</td><td>AI が関数の実行を頼み、その結果を使って答える仕組み</td></tr>
+<tr><td>構造化出力</td><td>決まった形の JSON で答えさせる機能（<code>format</code>）</td></tr>
+<tr><td>エージェント</td><td>目的のために、自分で考えて道具を使いながら作業を進める AI</td></tr>
+<tr><td>ハルシネーション</td><td>AI がもっともらしい間違いを答えること</td></tr>
+<tr><td>プロンプトインジェクション</td><td>読ませた文章に仕込まれた命令で、AI の動きを乗っ取る攻撃</td></tr>
+<tr><td>API</td><td>プログラムから機能を呼び出す窓口</td></tr>
+</tbody></table>
+<h2 id="s17">付録C 出典</h2>
+<ul class="sources">
+<li>Ollama 公式サイト <a href="https://ollama.com/">https://ollama.com/</a></li>
+<li>Ollama Docs「Windows」<a href="https://docs.ollama.com/windows">https://docs.ollama.com/windows</a></li>
+<li>Ollama Docs「CLI Reference」<a href="https://docs.ollama.com/cli">https://docs.ollama.com/cli</a></li>
+<li>Ollama Docs「FAQ」<a href="https://docs.ollama.com/faq">https://docs.ollama.com/faq</a></li>
+<li>Ollama Docs「Context length」<a href="https://docs.ollama.com/context-length">https://docs.ollama.com/context-length</a></li>
+<li>Ollama Docs「Modelfile Reference」<a href="https://docs.ollama.com/modelfile">https://docs.ollama.com/modelfile</a></li>
+<li>Ollama Docs「API Reference」<a href="https://docs.ollama.com/api">https://docs.ollama.com/api</a></li>
+<li>Ollama Docs「OpenAI compatibility」<a href="https://docs.ollama.com/api/openai-compatibility">https://docs.ollama.com/api/openai-compatibility</a></li>
+<li>Ollama Docs「Anthropic compatibility」<a href="https://docs.ollama.com/api/anthropic-compatibility">https://docs.ollama.com/api/anthropic-compatibility</a></li>
+<li>Ollama Docs「Tool calling」<a href="https://docs.ollama.com/capabilities/tool-calling">https://docs.ollama.com/capabilities/tool-calling</a></li>
+<li>Ollama Docs「Structured outputs」<a href="https://docs.ollama.com/capabilities/structured-outputs">https://docs.ollama.com/capabilities/structured-outputs</a></li>
+<li>Ollama Docs「Thinking」<a href="https://docs.ollama.com/capabilities/thinking">https://docs.ollama.com/capabilities/thinking</a></li>
+<li>Ollama Docs「Embeddings」<a href="https://docs.ollama.com/capabilities/embeddings">https://docs.ollama.com/capabilities/embeddings</a></li>
+<li>Ollama Docs「Vision」<a href="https://docs.ollama.com/capabilities/vision">https://docs.ollama.com/capabilities/vision</a></li>
+<li>Ollama Docs「Web search」<a href="https://docs.ollama.com/capabilities/web-search">https://docs.ollama.com/capabilities/web-search</a></li>
+<li>Ollama Docs「Claude Code」<a href="https://docs.ollama.com/integrations/claude-code">https://docs.ollama.com/integrations/claude-code</a></li>
+<li>Ollama Blog「Claude Code with Anthropic API compatibility」<a href="https://ollama.com/blog/claude">https://ollama.com/blog/claude</a></li>
+<li>Ollama GitHub リリース <a href="https://github.com/ollama/ollama/releases">https://github.com/ollama/ollama/releases</a></li>
+<li>Ollama Python ライブラリ <a href="https://github.com/ollama/ollama-python">https://github.com/ollama/ollama-python</a></li>
+<li>Open WebUI Docs <a href="https://docs.openwebui.com/">https://docs.openwebui.com/</a></li>
+</ul>
+<div class="note">注：Ollama は更新が速く、コマンド、初期値、対応モデルは変わることがあります。使う前に公式ドキュメントで最新の情報を確認してください。この資料は 2026年12月時点の Ollama v0.40 系（v0.40.22）をもとにしています。</div>
+</main>
+</body>
+</html>

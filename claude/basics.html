@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude の使い方ガイド（Claude Code 中心）</title>
+<style>
+  :root {
+    --bg: #faf9f5;
+    --panel: #ffffff;
+    --text: #1f1e1d;
+    --muted: #6b6a66;
+    --line: #e5e2d9;
+    --accent: #c96442;
+    --accent-soft: #f6e9e2;
+    --code-bg: #f1efe8;
+    --ok: #2f7d4f;
+    --ng: #b3412e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+  }
+  .layout { display: flex; max-width: 1200px; margin: 0 auto; }
+  nav {
+    position: sticky; top: 0; align-self: flex-start;
+    width: 260px; height: 100vh; overflow-y: auto;
+    padding: 32px 20px; border-right: 1px solid var(--line);
+  }
+  nav h2 { font-size: 14px; color: var(--muted); margin: 0 0 12px; letter-spacing: .05em; }
+  nav ol { margin: 0; padding-left: 20px; font-size: 14px; }
+  nav li { margin: 6px 0; }
+  nav a { color: var(--text); text-decoration: none; }
+  nav a:hover { color: var(--accent); }
+  main { flex: 1; min-width: 0; padding: 40px 48px 80px; }
+  header.hero {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 28px 32px; margin-bottom: 32px;
+  }
+  header.hero h1 { margin: 0 0 8px; font-size: 28px; }
+  header.hero p { margin: 4px 0; color: var(--muted); }
+  section {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 24px 32px; margin-bottom: 24px;
+  }
+  h2 { font-size: 22px; margin: 0 0 16px; padding-bottom: 8px; border-bottom: 2px solid var(--accent-soft); }
+  h2 .num { color: var(--accent); margin-right: 8px; }
+  h3 { font-size: 17px; margin: 24px 0 8px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14.5px; }
+  th, td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--code-bg); }
+  code {
+    font-family: "Cascadia Code", Consolas, monospace; font-size: .92em;
+    background: var(--code-bg); padding: 1px 6px; border-radius: 4px;
+  }
+  pre {
+    background: #2b2a27; color: #f3f1ea; padding: 14px 18px; border-radius: 10px;
+    overflow-x: auto; font-size: 13.5px; line-height: 1.6;
+  }
+  pre code { background: none; padding: 0; color: inherit; }
+  .note {
+    background: var(--accent-soft); border-left: 4px solid var(--accent);
+    padding: 10px 16px; border-radius: 6px; margin: 14px 0;
+  }
+  .ok { color: var(--ok); font-weight: bold; }
+  .ng { color: var(--ng); font-weight: bold; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li { counter-increment: s; position: relative; padding-left: 40px; margin: 10px 0; }
+  .steps li::before {
+    content: counter(s); position: absolute; left: 0; top: 2px;
+    width: 26px; height: 26px; border-radius: 50%; background: var(--accent);
+    color: #fff; font-size: 13px; text-align: center; line-height: 26px;
+  }
+  .faq dt { font-weight: bold; margin-top: 14px; }
+  .faq dt::before { content: "Q. "; color: var(--accent); }
+  .faq dd { margin: 4px 0 0 0; }
+  .faq dd::before { content: "A. "; color: var(--muted); font-weight: bold; }
+  kbd {
+    font-family: inherit; font-size: .9em; border: 1px solid var(--line);
+    border-bottom-width: 2px; border-radius: 4px; padding: 0 6px; background: #fff;
+  }
+  footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 32px; }
+  @media (max-width: 860px) {
+    .layout { display: block; }
+    nav { position: static; width: auto; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+    main { padding: 24px 16px 60px; }
+    section { padding: 20px 18px; }
+  }
+  @media print {
+    @page { size: A4; margin: 14mm 12mm; }
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff; }
+    .layout { display: block; }
+    nav { display: none; }
+    main { padding: 0; }
+    section, header.hero { border: none; padding: 8px 0; margin-bottom: 12px; }
+    h2, h3 { break-after: avoid-page; }
+    pre, table, .note, .steps li, .faq dt, .faq dd { break-inside: avoid-page; }
+    section + section { break-before: page; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <h2>目次</h2>
+  <ol>
+    <li><a href="#s1">Claude とは</a></li>
+    <li><a href="#s2">使える場所</a></li>
+    <li><a href="#s3">Claude Code を始める</a></li>
+    <li><a href="#s4">基本の使い方</a></li>
+    <li><a href="#s5">うまく頼むコツ</a></li>
+    <li><a href="#s6">コマンドとショートカット</a></li>
+    <li><a href="#s7">CLAUDE.md</a></li>
+    <li><a href="#s8">Markdown の書き方</a></li>
+    <li><a href="#s9">Skill の役割と書き方</a></li>
+    <li><a href="#s10">注意点</a></li>
+    <li><a href="#s11">よくある質問</a></li>
+  </ol>
+</nav>
+
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<header class="hero">
+  <h1>Claude の使い方ガイド</h1>
+  <p>Claude Code 中心／初めての人〜少し使ったことがある人向け</p>
+  <p>ゴール：Claude Code に「仕事を頼める」ようになること</p>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2><span class="num">1</span>Claude とは</h2>
+  <p><strong>Claude（クロード）</strong>は、Anthropic（アンソロピック）社が作った AI アシスタントです。文章で話しかけると、質問に答えたり、文章を書いたり、プログラムを作ったりしてくれます。</p>
+  <p><strong>Claude Code（クロード・コード）</strong>は、その Claude を<strong>自分のパソコンの中で動かして、実際に作業までしてもらう</strong>ための道具です。</p>
+  <table>
+    <tr><th></th><th>チャット版 Claude</th><th>Claude Code</th></tr>
+    <tr><td>主な使い方</td><td>質問して答えをもらう</td><td>作業を頼んで、やってもらう</td></tr>
+    <tr><td>ファイル</td><td>添付したものだけ読む</td><td>フォルダ内のファイルを自分で探して読み書きする</td></tr>
+    <tr><td>コマンド実行</td><td>できない</td><td>できる（許可制）</td></tr>
+    <tr><td>向いていること</td><td>相談、文章作成、調べもの</td><td>資料作成、プログラム修正、ファイル整理、Git 操作</td></tr>
+  </table>
+  <div class="note">たとえるなら、チャット版は「何でも答えてくれる相談相手」、Claude Code は「自分の PC で手を動かしてくれるアシスタント」です。</div>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2><span class="num">2</span>使える場所</h2>
+  <table>
+    <tr><th>場所</th><th>説明</th></tr>
+    <tr><td>Web（claude.ai）</td><td>ブラウザで使うチャット版</td></tr>
+    <tr><td>スマホアプリ</td><td>iPhone / Android 用アプリ</td></tr>
+    <tr><td>デスクトップアプリ</td><td>Windows / Mac 用アプリ。Claude Code もここから使える</td></tr>
+    <tr><td>ターミナル（CLI）</td><td>黒い画面（ターミナル）で <code>claude</code> と打って使う Claude Code</td></tr>
+    <tr><td>エディタ連携</td><td>VS Code や JetBrains 製エディタの中で使う Claude Code</td></tr>
+  </table>
+  <p>※ <strong>CLI</strong>（シーエルアイ）＝文字でコマンドを打ち込んで操作する画面のこと。</p>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2><span class="num">3</span>Claude Code を始める</h2>
+  <h3>3-1. インストール</h3>
+  <p>Windows の場合は PowerShell（Windows 標準のコマンド画面）で次を実行します。</p>
+  <pre><code>irm https://claude.ai/install.ps1 | iex</code></pre>
+  <p>Node.js（JavaScript の実行環境）が入っている場合は、次の方法でも入れられます。</p>
+  <pre><code>npm install -g @anthropic-ai/claude-code</code></pre>
+  <div class="note">デスクトップアプリを使う場合は、アプリを入れるだけで Claude Code が使えます。</div>
+  <h3>3-2. 起動</h3>
+  <p>作業したいフォルダに移動してから <code>claude</code> と打ちます。</p>
+  <pre><code>cd C:\Work\MyProject
+claude</code></pre>
+  <p>初回はログイン画面が出るので、Claude のアカウントでログインします。</p>
+  <div class="note"><strong>ポイント</strong>：Claude Code は「起動したフォルダ」を作業場所として扱います。作業したいフォルダで起動しましょう。</div>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2><span class="num">4</span>基本の使い方</h2>
+  <h3>4-1. 日本語で普通に頼むだけ</h3>
+  <pre><code>このフォルダに何があるか教えて</code></pre>
+  <pre><code>README.md の誤字を直して</code></pre>
+  <pre><code>売上.csv を読んで、月ごとの合計をグラフにした HTML を作って</code></pre>
+  <h3>4-2. Claude Code がやること</h3>
+  <ol class="steps">
+    <li>頼まれた内容を理解する</li>
+    <li>必要なファイルを探して読む</li>
+    <li>ファイルを作る・直す、コマンドを実行する</li>
+    <li>結果を報告する</li>
+  </ol>
+  <p>ファイルの変更やコマンドの実行の前には、<strong>「実行してよいですか？」と確認が出ます</strong>（許可モードによる）。内容を見て、OK なら許可します。</p>
+  <h3>4-3. ファイルを指定する</h3>
+  <p><code>@</code> に続けてファイル名を書くと、そのファイルを確実に読ませられます。</p>
+  <pre><code>@CarStudy/README.md の表に新しい行を追加して</code></pre>
+  <h3>4-4. 途中で止める・やり直す</h3>
+  <ul>
+    <li><kbd>Esc</kbd>：作業を途中で止める（止めた後に指示を出し直せる）</li>
+    <li><kbd>Esc</kbd> を 2 回：過去のやり取りに戻ってやり直す</li>
+  </ul>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2><span class="num">5</span>うまく頼むコツ</h2>
+  <h3>コツ 1：目的を伝える</h3>
+  <table>
+    <tr><th><span class="ng">❌ あいまい</span></th><th><span class="ok">✅ 具体的</span></th></tr>
+    <tr><td>資料作って</td><td>新人向けに、Git の基本操作を 1 ページでまとめた Markdown を作って</td></tr>
+    <tr><td>直して</td><td>ボタンを押してもグラフが表示されないので原因を調べて直して</td></tr>
+  </table>
+  <h3>コツ 2：条件・制約を伝える</h3>
+  <ul>
+    <li>誰が読むのか（初心者 / 専門家）</li>
+    <li>分量（1 ページ、箇条書き 5 つ など）</li>
+    <li>守ってほしいこと（既存ファイルは変えない、など）</li>
+  </ul>
+  <h3>コツ 3：完成形（出力形式）を伝える</h3>
+  <ul><li>「表にして」「HTML で」「<code>Docs/</code> フォルダに保存して」</li></ul>
+  <h3>コツ 4：大きな作業は「計画 → 実行」に分ける</h3>
+  <pre><code>まず計画だけ立てて。実行は私が OK してから</code></pre>
+  <p><kbd>Shift</kbd> + <kbd>Tab</kbd> を何回か押すと<strong>プランモード</strong>（計画だけ立てて、ファイルは変更しないモード）に切り替えられます。</p>
+  <h3>コツ 5：一度で完璧を目指さない</h3>
+  <p>出てきた結果を見て「もっと短く」「表を追加して」と<strong>追加で頼めば OK</strong>です。会話を重ねて仕上げていくのが基本です。</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2><span class="num">6</span>よく使うコマンドとショートカット</h2>
+  <h3>スラッシュコマンド（<code>/</code> で始まる命令）</h3>
+  <p>入力欄で <code>/</code> を打つと一覧が出ます。</p>
+  <table>
+    <tr><th>コマンド</th><th>何をする</th></tr>
+    <tr><td><code>/help</code></td><td>ヘルプを表示</td></tr>
+    <tr><td><code>/init</code></td><td>このフォルダ用の <code>CLAUDE.md</code> を自動で作る</td></tr>
+    <tr><td><code>/clear</code></td><td>会話をリセットして新しく始める</td></tr>
+    <tr><td><code>/compact</code></td><td>これまでの会話を要約して、記憶の容量を空ける</td></tr>
+    <tr><td><code>/resume</code></td><td>過去の会話を再開する</td></tr>
+    <tr><td><code>/model</code></td><td>使う AI モデルを切り替える</td></tr>
+    <tr><td><code>/memory</code></td><td>CLAUDE.md（覚えておいてほしいこと）を編集する</td></tr>
+    <tr><td><code>/config</code></td><td>設定画面を開く</td></tr>
+    <tr><td><code>/permissions</code></td><td>「確認なしで実行してよい操作」を設定する</td></tr>
+  </table>
+  <h3>ショートカット</h3>
+  <table>
+    <tr><th>キー</th><th>何をする</th></tr>
+    <tr><td><kbd>Esc</kbd></td><td>作業を止める</td></tr>
+    <tr><td><kbd>Esc</kbd> × 2</td><td>前のやり取りに戻る</td></tr>
+    <tr><td><kbd>Shift</kbd> + <kbd>Tab</kbd></td><td>モード切替（通常 / 自動承認 / プランモード）</td></tr>
+    <tr><td><code>@</code></td><td>ファイルを指定する</td></tr>
+    <tr><td><code>!</code></td><td>先頭に付けると、その行をコマンドとして直接実行する（例：<code>! git status</code>）</td></tr>
+    <tr><td><kbd>↑</kbd></td><td>前に入力した文を呼び出す</td></tr>
+  </table>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2><span class="num">7</span>CLAUDE.md：Claude への「いつものお願い」</h2>
+  <h3>7-1. CLAUDE.md とは</h3>
+  <p><strong>CLAUDE.md</strong> は、Claude Code が<strong>起動するたびに自動で読む説明書</strong>です。毎回言うのが面倒な「いつものお願い」を書いておくと、ずっと守ってくれます。</p>
+  <h3>7-2. 置き場所と効く範囲</h3>
+  <table>
+    <tr><th>置き場所</th><th>効く範囲</th><th>例</th></tr>
+    <tr><td><code>~/.claude/CLAUDE.md</code></td><td>自分の全フォルダ</td><td>「必ず日本語で答えて」</td></tr>
+    <tr><td><code>プロジェクト/CLAUDE.md</code></td><td>そのフォルダだけ（Git で共有できる）</td><td>「このリポジトリのフォルダ構成ルール」</td></tr>
+    <tr><td><code>プロジェクト/CLAUDE.local.md</code></td><td>そのフォルダだけ（自分専用）</td><td>個人的なメモ</td></tr>
+  </table>
+  <p>※ <code>~</code> は自分のユーザーフォルダ（例：<code>C:\Users\自分の名前</code>）のことです。</p>
+  <h3>7-3. 書き方の例</h3>
+<pre><code># 言語設定
+- 必ず日本語で回答する
+
+# 回答設定
+- 結論から先に言う
+- 専門用語は初出時に説明を添える
+
+# 作業ルール
+- 3 ステップ以上の作業は、実行前にやること一覧を出して承認を得る
+- ファイルの削除はしない（手順だけ提案する）
+
+# このフォルダについて
+- 勉強ノートは「分野名/テーマ名/」に置く
+- 各フォルダに README.md を置き、表で中身を説明する</code></pre>
+  <h3>7-4. 書くときのコツ</h3>
+  <ul>
+    <li><strong>短く、箇条書きで</strong>：長い文章より守られやすい</li>
+    <li><strong>具体的に</strong>：「きれいに書く」より「見出しは ## から始める」</li>
+    <li><strong>なぜそうするかも一言</strong>：理由があると、似た場面でも応用してくれる</li>
+    <li>迷ったら <code>/init</code> で自動作成し、それを直すのが早い</li>
+  </ul>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2><span class="num">8</span>Markdown（md）の書き方</h2>
+  <h3>8-1. Markdown とは</h3>
+  <p><strong>Markdown（マークダウン）</strong>は、記号を使って見出しや箇条書きを表す<strong>シンプルな文章の書き方</strong>です。拡張子は <code>.md</code>。CLAUDE.md や Skill もこの書き方で書きます。GitHub や多くのエディタできれいに表示されます。</p>
+  <h3>8-2. よく使う書き方</h3>
+  <table>
+    <tr><th>やりたいこと</th><th>書き方</th><th>表示</th></tr>
+    <tr><td>大見出し</td><td><code># 見出し</code></td><td><span style="font-size:1.4em;font-weight:bold">見出し</span></td></tr>
+    <tr><td>中見出し</td><td><code>## 見出し</code></td><td><span style="font-size:1.2em;font-weight:bold">見出し</span></td></tr>
+    <tr><td>小見出し</td><td><code>### 見出し</code></td><td><span style="font-size:1.05em;font-weight:bold">見出し</span></td></tr>
+    <tr><td>箇条書き</td><td><code>- 項目</code></td><td>・項目</td></tr>
+    <tr><td>番号付きリスト</td><td><code>1. 項目</code></td><td>1. 項目</td></tr>
+    <tr><td>太字</td><td><code>**太字**</code></td><td><strong>太字</strong></td></tr>
+    <tr><td>斜体</td><td><code>*斜体*</code></td><td><em>斜体</em></td></tr>
+    <tr><td>打ち消し線</td><td><code>~~取り消し~~</code></td><td><del>取り消し</del></td></tr>
+    <tr><td>コード（短い）</td><td><code>`code`</code></td><td><code>code</code></td></tr>
+    <tr><td>リンク</td><td><code>[表示名](https://example.com)</code></td><td><a href="https://example.com">表示名</a></td></tr>
+    <tr><td>画像</td><td><code>![説明](image.png)</code></td><td>画像が表示される</td></tr>
+    <tr><td>引用</td><td><code>&gt; 引用文</code></td><td><span style="border-left:3px solid var(--line);padding-left:8px;color:var(--muted)">引用文</span></td></tr>
+    <tr><td>区切り線</td><td><code>---</code></td><td>横線</td></tr>
+    <tr><td>チェックボックス</td><td><code>- [ ] やること</code></td><td>☐ やること</td></tr>
+  </table>
+  <h3>8-3. 箇条書きの入れ子</h3>
+  <p>半角スペース 2 つ（または 4 つ）で字下げします。</p>
+<pre><code>- 果物
+  - りんご
+  - みかん
+- 野菜</code></pre>
+  <h3>8-4. 表</h3>
+  <p><code>|</code> で列を区切り、2 行目に <code>---</code> を入れます。</p>
+<pre><code>| 名前 | 役割 |
+|---|---|
+| CLAUDE.md | いつものお願い |
+| SKILL.md | 手順書 |</code></pre>
+  <h3>8-5. コードブロック</h3>
+  <p>バッククォート 3 つ（<code>```</code>）で囲みます。後ろに言語名を書くと色が付きます。</p>
+<pre><code>```python
+print("Hello")
+```</code></pre>
+  <h3>8-6. 注意点</h3>
+  <ul>
+    <li>見出しの <code>#</code> の後には<strong>半角スペース</strong>を入れる（<code>#見出し</code> は NG）</li>
+    <li>段落を分けたいときは<strong>空行</strong>を入れる</li>
+    <li>改行だけでは改行されないことがある（空行を入れるのが確実）</li>
+  </ul>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2><span class="num">9</span>Skill（スキル）の役割と書き方</h2>
+  <h3>9-1. Skill とは</h3>
+  <p><strong>Skill（スキル）</strong>は、Claude に渡す<strong>「特定の作業の手順書」</strong>です。「この種類の作業をするときは、この手順・このルールで」をまとめておくと、Claude が必要なときに読み込んで、そのとおりに作業します。</p>
+  <h3>9-2. CLAUDE.md との違い</h3>
+  <table>
+    <tr><th></th><th>CLAUDE.md</th><th>Skill</th></tr>
+    <tr><td>読み込まれるタイミング</td><td>毎回、必ず</td><td>必要なときだけ</td></tr>
+    <tr><td>書く内容</td><td>いつでも守るルール</td><td>特定の作業の手順</td></tr>
+    <tr><td>たとえ</td><td>職場の基本ルール</td><td>業務マニュアル</td></tr>
+    <tr><td>例</td><td>「日本語で答える」</td><td>「週次レポートの作り方」「PDF の作り方」</td></tr>
+  </table>
+  <div class="note">CLAUDE.md に何でも書くと長くなり、毎回読む負担が増えます。<strong>特定の作業でしか使わない手順は Skill に分ける</strong>のがコツです。</div>
+  <h3>9-3. Skill の仕組み</h3>
+  <ol class="steps">
+    <li>Claude は最初に、すべての Skill の<strong>名前と説明（description）だけ</strong>を見ている</li>
+    <li>頼まれた作業が説明に合うと、その Skill の<strong>本文を読み込む</strong></li>
+    <li>本文の手順どおりに作業する</li>
+  </ol>
+  <p><code>/スキル名</code> と打って、自分で呼び出すこともできます。</p>
+  <h3>9-4. 置き場所</h3>
+  <table>
+    <tr><th>置き場所</th><th>使える範囲</th></tr>
+    <tr><td><code>~/.claude/skills/スキル名/SKILL.md</code></td><td>自分の全フォルダ</td></tr>
+    <tr><td><code>プロジェクト/.claude/skills/スキル名/SKILL.md</code></td><td>そのフォルダだけ（Git でチームと共有できる）</td></tr>
+  </table>
+  <p>1 つの Skill につき 1 フォルダ。中心となるファイルは必ず <code>SKILL.md</code> という名前にします。</p>
+  <h3>9-5. SKILL.md の書き方</h3>
+  <p>先頭の <code>---</code> で囲んだ部分（<strong>フロントマター</strong>＝ファイルの設定情報）に名前と説明を書き、その下に手順を Markdown で書きます。</p>
+<pre><code>---
+name: weekly-report
+description: 週次の政治・経済まとめを作るときに使う。「今週のまとめ」「週次レポート」と頼まれたら使用する。
+---
+
+# 週次レポートの作り方
+
+## 手順
+1. 対象期間（日曜〜土曜）を確認する
+2. 主なニュースを 5〜10 件集める
+3. 各ニュースを「何が起きた / なぜ重要 / 今後」の 3 点でまとめる
+4. 新しい用語は用語集に追加する
+5. PoliticsAndEconomics/週次まとめ/YYYYMMDD-YYYYMMDD.md に保存する
+
+## ルール
+- 出典を必ず書く
+- 推測と事実を分けて書く
+
+## 出力のひな形
+（ここに見本を書く）</code></pre>
+  <h3>9-6. 上手に書くコツ</h3>
+  <ul>
+    <li><strong>description が一番大事</strong>：Claude はここを見て「使うかどうか」を決めます。「何をする Skill か」＋「どんな頼まれ方のときに使うか」を具体的に書く</li>
+    <li><strong>手順は番号付きで</strong>：順番が大事な作業は 1. 2. 3. で書く</li>
+    <li><strong>見本（ひな形）を入れる</strong>：完成形の例があると品質がそろう</li>
+    <li><strong>長くなったら分ける</strong>：詳しい資料は同じフォルダに別ファイル（例：<code>reference.md</code>）で置き、SKILL.md から「詳しくは reference.md を読む」と案内する</li>
+    <li><strong>スクリプトも置ける</strong>：毎回同じ処理（変換など）は、スクリプトを同じフォルダに置いて「これを実行する」と書く</li>
+  </ul>
+  <h3>9-7. フォルダ構成の例</h3>
+<pre><code>.claude/skills/
+└── weekly-report/
+    ├── SKILL.md        ← 必須：手順書
+    ├── template.md     ← 任意：ひな形
+    └── reference.md    ← 任意：詳しい資料</code></pre>
+  <div class="note">自分で書くのが大変なら、Claude Code に「○○の作業を Skill にして」と頼めば作ってくれます。</div>
+</section>
+
+<!-- 10 -->
+<section id="s10">
+  <h2><span class="num">10</span>注意点</h2>
+  <ul>
+    <li><strong>間違えることがある</strong>：自信ありげでも間違うことがあります。大事な数字・事実は確認しましょう</li>
+    <li><strong>許可は内容を見てから</strong>：ファイル削除や <code>git push</code> など、元に戻しにくい操作は特に確認する</li>
+    <li><strong>個人情報・秘密情報</strong>：パスワードや API キー（サービスを使うための秘密の鍵）は渡さない・ファイルに書かない</li>
+    <li><strong>Git でこまめに保存</strong>：変更前の状態に戻せるよう、区切りごとにコミット（保存記録）しておくと安心</li>
+    <li><strong>会話が長くなったら</strong>：<code>/compact</code> で要約するか、<code>/clear</code> で新しく始める</li>
+  </ul>
+</section>
+
+<!-- 11 -->
+<section id="s11">
+  <h2><span class="num">11</span>よくある質問</h2>
+  <dl class="faq">
+    <dt>英語で頼まないといけない？</dt>
+    <dd>いいえ。日本語で大丈夫です。CLAUDE.md に「日本語で答える」と書いておくと確実です。</dd>
+    <dt>毎回「実行していい？」と聞かれて面倒</dt>
+    <dd><code>/permissions</code> で、よく使う安全な操作（ファイルを読むだけ、など）を「確認なし」に設定できます。</dd>
+    <dt>前の会話の内容を覚えている？</dt>
+    <dd>会話をまたぐと基本的に忘れます。覚えておいてほしいことは CLAUDE.md に書くか、<code>/resume</code> で前の会話を再開します。</dd>
+    <dt>どのくらいの作業まで頼める？</dt>
+    <dd>「資料の作成」「複数ファイルの修正」「調べて表にまとめる」など、人に頼むような作業はおおむね頼めます。大きな作業はプランモードで計画から始めるのがおすすめです。</dd>
+    <dt>Skill と CLAUDE.md、どちらに書けばいい？</dt>
+    <dd>「いつでも守ってほしい」→ CLAUDE.md、「特定の作業のときだけ使う手順」→ Skill です。</dd>
+  </dl>
+</section>
+
+<footer>最新の情報は公式ドキュメント（<a href="https://docs.claude.com">https://docs.claude.com</a>）で確認できます。</footer>
+</main>
+</div>
+</body>
+</html>

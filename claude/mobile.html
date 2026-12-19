@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PC の Claude とスマホアプリの連携ガイド</title>
+<style>
+  :root {
+    --bg: #faf9f5;
+    --panel: #ffffff;
+    --text: #1f1e1d;
+    --muted: #6b6a66;
+    --line: #e5e2d9;
+    --accent: #c96442;
+    --accent-soft: #f6e9e2;
+    --code-bg: #f1efe8;
+    --ok: #2f7d4f;
+    --ng: #b3412e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+  }
+  .layout { display: flex; max-width: 1200px; margin: 0 auto; }
+  nav {
+    position: sticky; top: 0; align-self: flex-start;
+    width: 260px; height: 100vh; overflow-y: auto;
+    padding: 32px 20px; border-right: 1px solid var(--line);
+  }
+  nav h2 { font-size: 14px; color: var(--muted); margin: 0 0 12px; letter-spacing: .05em; }
+  nav ol { margin: 0; padding-left: 20px; font-size: 14px; }
+  nav li { margin: 6px 0; }
+  nav a { color: var(--text); text-decoration: none; }
+  nav a:hover { color: var(--accent); }
+  main { flex: 1; min-width: 0; padding: 40px 48px 80px; }
+  header.hero {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 28px 32px; margin-bottom: 32px;
+  }
+  header.hero h1 { margin: 0 0 8px; font-size: 28px; }
+  header.hero p { margin: 4px 0; color: var(--muted); }
+  section {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 24px 32px; margin-bottom: 24px;
+  }
+  h2 { font-size: 22px; margin: 0 0 16px; padding-bottom: 8px; border-bottom: 2px solid var(--accent-soft); }
+  h2 .num { color: var(--accent); margin-right: 8px; }
+  h3 { font-size: 17px; margin: 24px 0 8px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14.5px; }
+  th, td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--code-bg); }
+  code {
+    font-family: "Cascadia Code", Consolas, monospace; font-size: .92em;
+    background: var(--code-bg); padding: 1px 6px; border-radius: 4px;
+  }
+  pre {
+    background: #2b2a27; color: #f3f1ea; padding: 14px 18px; border-radius: 10px;
+    overflow-x: auto; font-size: 13.5px; line-height: 1.6;
+  }
+  pre code { background: none; padding: 0; color: inherit; }
+  .note {
+    background: var(--accent-soft); border-left: 4px solid var(--accent);
+    padding: 10px 16px; border-radius: 6px; margin: 14px 0;
+  }
+  .warn {
+    background: #fbeaea; border-left: 4px solid var(--ng);
+    padding: 10px 16px; border-radius: 6px; margin: 14px 0;
+  }
+  .ok { color: var(--ok); font-weight: bold; }
+  .ng { color: var(--ng); font-weight: bold; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li { counter-increment: s; position: relative; padding-left: 40px; margin: 10px 0; }
+  .steps li::before {
+    content: counter(s); position: absolute; left: 0; top: 2px;
+    width: 26px; height: 26px; border-radius: 50%; background: var(--accent);
+    color: #fff; font-size: 13px; text-align: center; line-height: 26px;
+  }
+  kbd {
+    font-family: inherit; font-size: .9em; border: 1px solid var(--line);
+    border-bottom-width: 2px; border-radius: 4px; padding: 0 6px; background: #fff;
+  }
+  .check { text-align: center; width: 64px; }
+  footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 32px; }
+  @media (max-width: 860px) {
+    .layout { display: block; }
+    nav { position: static; width: auto; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+    main { padding: 24px 16px 60px; }
+    section { padding: 20px 18px; }
+  }
+  @media print {
+    @page { size: A4; margin: 14mm 12mm; }
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff; }
+    .layout { display: block; }
+    nav { display: none; }
+    main { padding: 0; }
+    section, header.hero { border: none; padding: 8px 0; margin-bottom: 12px; }
+    h2, h3 { break-after: avoid-page; }
+    pre, table, .note, .warn, .steps li { break-inside: avoid-page; }
+    section + section { break-before: page; }
+  }
+  nav .grp { font-size: 12px; color: var(--accent); font-weight: bold; margin: 14px 0 4px; }
+  a { color: var(--accent); }
+  @media print { pre { white-space: pre-wrap; overflow-wrap: anywhere; } tr { break-inside: avoid-page; } }
+  @media print { body { line-height: 1.6; font-size: 14.5px; } table { font-size: 13.5px; } th, td { padding: 6px 10px; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <h2>目次</h2>
+  <ol>
+    <li><a href="#s1">結論</a></li>
+    <li><a href="#s2">会話を同期する</a></li>
+    <li><a href="#s3">Remote Control で PC を操作する</a></li>
+    <li><a href="#s4">クラウドで実行する</a></li>
+    <li><a href="#s5">デスクトップアプリと連携する</a></li>
+    <li><a href="#s6">安全に使うための注意</a></li>
+    <li><a href="#s7">困ったときと公式リンク</a></li>
+  </ol>
+</nav>
+
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<header class="hero">
+  <h1>PC の Claude とスマホアプリの連携ガイド</h1>
+  <p>対象：PC で Claude / Claude Code を使っていて、スマホからも続きを操作したい人</p>
+  <p>ゴール：目的に合う連携方法を選び、スマホから PC の Claude Code を安全に操作できるようになること</p>
+  <p>確認日：2026-12-12（公式ドキュメントとヘルプ、Windows 11 の Claude Code 2.1.346 のコマンドヘルプで確認。スマホとの実際の接続は試していません）</p>
+</header>
+
+<section id="s1">
+  <h2><span class="num">1</span>結論</h2>
+  <p><strong>PC の Claude Code をスマホから操作したいなら、Remote Control（リモートコントロール：PC で動く Claude Code を遠隔操作する機能）を使います。</strong> PC とスマホで同じアカウントにログインし、PC で次の 1 行を実行します。続けて <code>/remote-control</code> と入力し、表示される QR コードをスマホで読み取ればつながります（詳しい手順は 3-3）。</p>
+  <pre><code>claude --remote-control --permission-mode manual</code></pre>
+  <h3>目的別の早見表</h3>
+  <table>
+    <tr><th>やりたいこと</th><th>使う方法</th><th>PC の電源</th><th>必要なプラン</th><th>章</th></tr>
+    <tr><td>チャットの続きをスマホで読む・書く</td><td>同じアカウントでログイン</td><td>切っていてよい</td><td>無料プランから</td><td>2</td></tr>
+    <tr><td>PC のファイルを使う作業を、スマホから指示する</td><td><strong>Remote Control</strong></td><td><strong>入れたまま</strong></td><td>Pro 以上</td><td>3</td></tr>
+    <tr><td>PC を閉じたまま、GitHub のコードを直してもらう</td><td>クラウドセッション</td><td>切っていてよい</td><td>Pro 以上</td><td>4</td></tr>
+    <tr><td>資料作成や調査など、コード以外の作業を任せる</td><td>Cowork（コワーク）</td><td>切っていてよい（PC のファイルを使うときは入れたまま）</td><td>Pro 以上</td><td>5</td></tr>
+  </table>
+  <p>Team / Enterprise プラン（会社契約）では、管理者が機能を有効にしないと使えない場合があります。</p>
+  <div class="warn">⚠️ <strong>「Dispatch（ディスパッチ）」は提供終了しています。</strong> スマホから PC に仕事を頼む機能として紹介する記事が多く残っていますが、今は使えません。代わりに 3〜5 章の方法を使ってください。</div>
+</section>
+
+<section id="s2">
+  <h2><span class="num">2</span>会話を同期する</h2>
+  <p>通常のチャットは、<strong>同じアカウントでログインするだけ</strong> で同期します。連携の設定はありません。</p>
+  <h3>2-1. 手順</h3>
+  <ol class="steps">
+    <li>スマホに「Claude」アプリ（提供元：Anthropic）を入れる。入手先は <a href="https://claude.ai/mobile">https://claude.ai/mobile</a></li>
+    <li>PC で使っているものと <strong>同じアカウント</strong> でログインする</li>
+    <li>会社の組織にも入っている場合は、PC と同じ組織を選ぶ</li>
+    <li>会話の一覧に、PC での会話が出ることを確認する</li>
+  </ol>
+  <p>Claude Code を使っているなら、<code>/mobile</code> と入力するとアプリ入手用の QR コードが出ます。</p>
+  <h3>2-2. 同期されるもの・されないもの</h3>
+  <table>
+    <tr><th>種類</th><th>スマホで見られるか</th></tr>
+    <tr><td>チャットの会話、プロジェクト、メモリ（Claude が覚えた情報）、設定</td><td>見られる</td></tr>
+    <tr><td>クラウドで動く Claude Code / Cowork の作業</td><td>見られる</td></tr>
+    <tr><td>PC で動く Claude Code の会話</td><td><strong>そのままでは見られない</strong>。Remote Control で接続すると見られる</td></tr>
+    <tr><td>Cowork のうち、PC 内だけで動く作業</td><td>見られない</td></tr>
+  </table>
+</section>
+
+<section id="s3">
+  <h2><span class="num">3</span>Remote Control で PC を操作する</h2>
+  <h3>3-1. 仕組み</h3>
+  <pre><code>スマホの Claude アプリ ⇄ Anthropic のサーバー ⇄ PC の Claude Code（ファイルはここ）</code></pre>
+  <ul>
+    <li>作業をするのは <strong>PC</strong> です。スマホは「離れた場所にある画面とキーボード」の役割です。</li>
+    <li>PC のファイル、ツール、CLAUDE.md などの設定をそのまま使えます。</li>
+    <li>PC とスマホのどちらからでも入力でき、両方に同じ会話が出ます。</li>
+    <li>スマホから写真やファイルも送れます。</li>
+  </ul>
+  <h3>3-2. 始める前の確認</h3>
+  <table>
+    <tr><th>確認すること</th><th>確認方法・条件</th></tr>
+    <tr><td>プラン</td><td>Pro / Max / Ultra / Team / Enterprise。Team と Enterprise は管理者の許可が必要</td></tr>
+    <tr><td>ログイン方法</td><td>Claude Code で <code>/status</code> を実行し、claude.ai のアカウントになっていること。API キーでは使えない</td></tr>
+    <tr><td>接続先</td><td><code>ANTHROPIC_BASE_URL</code> を変更していないこと。<strong>ローカル LLM につなぐ設定のままでは使えない</strong></td></tr>
+    <tr><td>通信の設定</td><td><code>CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC</code> を設定していないこと</td></tr>
+    <tr><td>スマホ</td><td>Claude アプリを入れ、PC と同じアカウントでログイン済み</td></tr>
+  </table>
+  <div class="note">📝 <a href="local-llm.html">ローカル LLM ガイド</a> の <code>settings.json</code> を使っている場合は、上の 2 つの設定が入っています。Remote Control を使う前に外してください。</div>
+  <h3>3-3. 接続する（はじめての人向け）</h3>
+  <p><strong>PC 側</strong></p>
+  <ol class="steps">
+    <li>PowerShell を開き、作業したいフォルダへ移動する</li>
+    <li>名前を付けて起動する（名前は、スマホの一覧で見分けるためのもの）</li>
+  </ol>
+  <pre><code>cd C:\作業したいフォルダ
+claude --remote-control "資料づくり" --permission-mode manual</code></pre>
+  <div class="note">📝 <code>--permission-mode manual</code> は、編集やコマンドの前に確認を求める指定です。今の Claude Code は、付けないと <strong>確認を省いて自動で進む Auto モード</strong> で始まることがあります（6-2 参照）。</div>
+  <ol class="steps" start="3" style="counter-reset: s 2">
+    <li>初回に確認画面が出たら、内容を読んで有効にする</li>
+    <li><code>/remote-control</code> と入力し、接続用の URL と QR コードを表示する</li>
+  </ol>
+  <p><strong>スマホ側</strong></p>
+  <ol class="steps">
+    <li>QR コードを読み取り、Claude アプリで開く</li>
+    <li>QR コードを使わない場合は、アプリの <strong>Code</strong> をタップし、一覧から名前を選ぶ。接続中のものには、緑の点が付いたパソコンのアイコンが出る</li>
+    <li>「このフォルダのファイルを一覧にして。変更はしないで」と送る</li>
+    <li>PC の画面にも同じやり取りが出れば成功</li>
+  </ol>
+  <h3>3-4. 起動方法の使い分け</h3>
+  <table>
+    <tr><th>場面</th><th>入力するもの</th><th>特徴</th></tr>
+    <tr><td>これから作業を始める</td><td><code>claude --remote-control</code></td><td>PC でもスマホでも入力できる。<strong>最初はこれがおすすめ</strong></td></tr>
+    <tr><td>作業の途中で外出する</td><td>会話の中で <code>/remote-control</code>（短縮形 <code>/rc</code>）</td><td>今の会話を引き継げる</td></tr>
+    <tr><td>スマホから複数の作業を始めたい</td><td><code>claude remote-control</code></td><td>待ち受け専用。スペースキーで QR コードを表示</td></tr>
+    <tr><td>VS Code やデスクトップアプリを使っている</td><td>入力欄で <code>/remote-control</code></td><td>QR コードは出ない（VS Code）。アプリの <strong>Code</strong> の一覧から選ぶ</td></tr>
+  </table>
+  <p><code>claude remote-control</code>（待ち受け専用）では、複数の作業が同じファイルを書き換えてぶつかることがあります。Git で管理しているフォルダなら、次のように作業ごとにフォルダを分けられます。</p>
+  <pre><code>claude remote-control --spawn worktree</code></pre>
+  <h3>3-5. スマホに通知を送る</h3>
+  <p>作業の完了や、確認待ちをスマホで受け取れます。Remote Control の接続中に届きます。</p>
+  <ol class="steps">
+    <li>スマホで、Claude アプリの通知を許可する</li>
+    <li>PC の Claude Code で <code>/config</code> を開く</li>
+    <li>次の 2 つを有効にする</li>
+  </ol>
+  <table>
+    <tr><th>設定名</th><th>届く通知</th></tr>
+    <tr><td><strong>Push when Claude decides</strong></td><td>長い作業の完了など、Claude が必要と判断したとき</td></tr>
+    <tr><td><strong>Push when actions required</strong></td><td>許可や質問への回答が必要なとき</td></tr>
+  </table>
+  <p>「終わったらスマホに通知して」と、依頼文に書く方法もあります。</p>
+  <h3>3-6. 終わり方と再開方法</h3>
+  <table>
+    <tr><th>したいこと</th><th>方法</th></tr>
+    <tr><td>スマホとの接続だけ切る</td><td>PC で <code>/remote-control</code> を開き、切断を選ぶ。PC の会話は続く</td></tr>
+    <tr><td>待ち受け専用モードを止める</td><td>PC で <code>Ctrl + C</code></td></tr>
+    <tr><td>待ち受け専用モードを再開する</td><td>同じフォルダで <code>claude remote-control</code>。停止から約 4 時間以内なら、前の作業も戻る</td></tr>
+    <tr><td>通常の会話を再開する</td><td><code>claude --continue</code>。接続が戻らなければ <code>/remote-control</code></td></tr>
+  </table>
+  <h3>3-7. 知っておきたい制限</h3>
+  <ul>
+    <li><strong>ターミナルを閉じると接続が切れます。</strong> PC のスリープ中も作業は進みません。復帰すると自動で再接続します。</li>
+    <li>長く離れるときは、Windows の「設定 → システム → 電源」で、電源接続時のスリープを「なし」にします。帰宅後に戻してください。</li>
+    <li><code>/plugin</code> や <code>/resume</code> など、PC でしか使えないコマンドがあります。</li>
+    <li><code>/model</code> や <code>/effort</code> は、<code>/model sonnet</code> のように値まで入力します。</li>
+  </ul>
+</section>
+
+<section id="s4">
+  <h2><span class="num">4</span>クラウドで実行する</h2>
+  <p><strong>クラウドセッション</strong> ＝ PC ではなく、Anthropic のサーバー上で Claude Code を動かす方法です。PC の電源が切れていても作業が進みます。</p>
+  <h3>4-1. 手順</h3>
+  <ol class="steps">
+    <li>PC かスマホのブラウザで <a href="https://claude.ai/code">https://claude.ai/code</a> を開き、ログインする</li>
+    <li>画面の案内に従い、GitHub（コードや資料の保管サービス）と連携する</li>
+    <li>非公開リポジトリ（保管場所）を使う場合は、Claude GitHub App を入れ、<strong>使うリポジトリだけ</strong> を許可する</li>
+    <li>スマホの Claude アプリで <strong>Code</strong> をタップする</li>
+    <li>リポジトリとブランチ（作業用の枝分かれ）を選び、作業を書いて送る</li>
+    <li>終わったら変更内容を確認し、問題なければ取り込む</li>
+  </ol>
+  <h3>4-2. Remote Control との違い</h3>
+  <table>
+    <tr><th>項目</th><th>Remote Control</th><th>クラウドセッション</th></tr>
+    <tr><td>動く場所</td><td>自分の PC</td><td>Anthropic のサーバー</td></tr>
+    <tr><td>PC の電源</td><td>必要</td><td>不要</td></tr>
+    <tr><td>使えるファイル</td><td>PC 内のファイル</td><td>GitHub に送信（プッシュ）済みのファイル</td></tr>
+    <tr><td>PC 個人の設定やツール</td><td>使える</td><td>使えない。リポジトリ内の設定だけ使える</td></tr>
+    <tr><td>向いている作業</td><td>途中の作業の続き、PC にしかないファイル</td><td>内容がはっきりした、独立した作業</td></tr>
+  </table>
+  <div class="warn">⚠️ <strong>PC にだけある変更は、クラウドから見えません。</strong> 外出前にコミット（変更の記録）とプッシュを済ませてください。</div>
+  <h3>4-3. クラウドの作業を PC に引き継ぐ</h3>
+  <p>同じリポジトリのフォルダで次を実行し、一覧から選びます。PC 側の未保存の変更は、先にコミットしておきます。</p>
+  <pre><code>claude --teleport</code></pre>
+  <p>引き継いだ後の PC での作業は、クラウド側には反映されません。続けてスマホからも操作したい場合は、PC で <code>/remote-control</code> を実行します。</p>
+</section>
+
+<section id="s5">
+  <h2><span class="num">5</span>デスクトップアプリと連携する</h2>
+  <p><strong>Claude デスクトップアプリ</strong> は、ターミナルを使わずに画面操作で Claude を使えるアプリです。Claude Code（コマンド版）とは別に入れます。入手先は <a href="https://claude.com/download">https://claude.com/download</a> です。</p>
+  <h3>5-1. アプリの Claude Code をスマホから操作する</h3>
+  <ol class="steps">
+    <li>PC のアプリで <strong>Code</strong> を開き、PC 内で動かす作業（<strong>Local</strong>）を始める</li>
+    <li>入力欄に <code>/remote-control</code> と入力する</li>
+    <li>スマホの Claude アプリで <strong>Code</strong> をタップし、一覧から選ぶ</li>
+  </ol>
+  <p>新しい作業を毎回自動でつなぐには、アプリの <strong>Settings → Code</strong>（または <strong>Claude Code</strong>）で <strong>Connect new sessions to Remote Control</strong> をオンにします。</p>
+  <h3>5-2. Cowork を使う</h3>
+  <p><strong>Cowork</strong> ＝ 資料作成や調査など、コード以外のまとまった作業を任せる機能です。クラウドで動く作業は、PC を閉じても続きます。</p>
+  <ol class="steps">
+    <li>PC のデスクトップアプリとスマホアプリを、最新版に更新する</li>
+    <li>スマホのメッセージ入力欄で <strong>Cowork</strong> を選ぶ</li>
+    <li>PC のファイルを使う場合は、<strong>Devices</strong> から自分の PC を選ぶ</li>
+    <li>フォルダの利用許可を求められたら、内容を確認して許可する</li>
+  </ol>
+  <p>PC のファイルやアプリを使うときは、<strong>PC が起動していて、デスクトップアプリも開いている</strong> 必要があります。</p>
+  <h3>5-3. Dispatch を使っていた人へ</h3>
+  <p>終了の案内が表示されてから少なくとも 30 日間は、データを保存できます。デスクトップアプリの <strong>Settings → Desktop app</strong> にある「Dispatch is going away」から、<strong>Download files</strong> を選んでください。Pro / Max / Ultra では、プロジェクトにコピーする <strong>Copy to project</strong> も選べます。</p>
+</section>
+
+<section id="s6">
+  <h2><span class="num">6</span>安全に使うための注意</h2>
+  <p>Remote Control 中のスマホは、<strong>PC を操作できる鍵</strong> と同じです。次の 4 つを先に済ませてください。</p>
+  <h3>6-1. 最初にやる 4 つの対策</h3>
+  <ol class="steps">
+    <li><strong>スマホに画面ロックをかける</strong>（顔・指紋認証と、推測されにくいパスコード）</li>
+    <li><strong>信頼済み端末の設定を有効にする</strong>。claude.ai の設定（Cowork か Account のページ）で <strong>Require trusted devices</strong> をオンにする。登録した端末だけが Remote Control を使え、18 時間ごとに本人確認が入る</li>
+    <li><strong>作業フォルダを絞る</strong>。ドライブ直下やユーザーフォルダ全体では起動しない</li>
+    <li><strong>使い終わったら切断する</strong>。常時接続は、慣れてから検討する</li>
+  </ol>
+  <h3>6-2. 権限モードの選び方</h3>
+  <p>権限モードは、Claude がどこまで確認なしで動くかの設定です。スマホの入力欄の <strong>＋</strong> → <strong>Permission</strong> で変えられます。</p>
+  <table>
+    <tr><th>モード</th><th>動き</th><th>スマホでのおすすめ度</th></tr>
+    <tr><td><strong>Manual</strong></td><td>編集やコマンドの前に確認する</td><td>◎ 普段はこれ</td></tr>
+    <tr><td><strong>Plan</strong></td><td>調べて計画を立てる。計画を承認するまで、ファイルは編集しない</td><td>◎ 調査や相談に</td></tr>
+    <tr><td><strong>Accept edits</strong></td><td>ファイルの編集を自動で許可する</td><td>△ Git で戻せるフォルダだけ</td></tr>
+    <tr><td><strong>Auto</strong></td><td>安全確認の仕組みを通しながら、自動で進める</td><td>△ 内容を理解してから</td></tr>
+  </table>
+  <div class="warn">⚠️ <strong>初期設定は Auto です</strong>（ターミナルで起動した場合。v2.1.283 以降）。毎回確認したいときは、起動時に <code>--permission-mode manual</code> を付けるか、スマホで <strong>Manual</strong> に切り替えてください。</div>
+  <p>スマホの小さい画面では、許可の内容を読み飛ばしがちです。<strong>削除、上書き、外部への送信は、内容を読み切れなければ拒否し、PC で確認</strong> してください。</p>
+  <h3>6-3. データの扱い</h3>
+  <ul>
+    <li>PC のファイルを使った作業は PC 内で行われます。ただし、<strong>会話の内容、Claude が読んだ内容、作業の記録は Anthropic のサーバーを通り、保存されます</strong>。</li>
+    <li>通信は暗号化されます。PC に外部から入るための接続口（ポート）は開きません。</li>
+    <li>会社の PC や機密資料で使う場合は、先に会社のルールと管理者の許可を確認してください。</li>
+  </ul>
+  <h3>6-4. スマホをなくしたとき</h3>
+  <ol class="steps">
+    <li>別の端末で <a href="https://claude.ai/settings/account">https://claude.ai/settings/account</a> を開き、<strong>Trusted devices</strong> から、なくしたスマホを削除する</li>
+    <li>PC の Claude Code を終了し、Remote Control を切る</li>
+    <li>iPhone の「探す」や Android の「デバイスを探す」で、スマホをロックする</li>
+    <li>ログインに使っているメールや Google などのアカウントも保護する</li>
+  </ol>
+  <div class="warn">⚠️ 1 で止まるのは Remote Control だけです。<strong>通常のチャットは止まらない</strong> ため、3 と 4 も必ず行ってください。</div>
+  <h3>6-5. この PC で Remote Control を使えなくする</h3>
+  <p>使わないと決めた場合は、<code>~/.claude/settings.json</code> に次を追加します。元に戻すには、この行を消します。</p>
+  <pre><code>{
+  "disableRemoteControl": true
+}</code></pre>
+</section>
+
+<section id="s7">
+  <h2><span class="num">7</span>困ったときと公式リンク</h2>
+  <h3>7-1. 対応表</h3>
+  <table>
+    <tr><th>症状</th><th>確認すること</th></tr>
+    <tr><td>スマホに <strong>Code</strong> が出ない</td><td>アプリを更新する。プランと、ログイン中のアカウントを確認する</td></tr>
+    <tr><td>一覧に PC の作業が出ない</td><td>PC とスマホのアカウント・組織が同じか確認する。PC で <code>/remote-control</code> を実行し、接続状態を見る</td></tr>
+    <tr><td><code>requires a claude.ai subscription</code> と出る</td><td><code>claude auth login</code> で claude.ai にログインし直す。<code>ANTHROPIC_API_KEY</code> があれば外す</td></tr>
+    <tr><td><code>only available when using Claude via api.anthropic.com</code> と出る</td><td><code>ANTHROPIC_BASE_URL</code> など、接続先を変える設定を外す</td></tr>
+    <tr><td><code>requires feature-flag evaluation</code> と出る</td><td>メッセージに出た環境変数を外す</td></tr>
+    <tr><td><code>isn't enabled for this account</code> と出る</td><td><code>claude auth logout</code> の後に <code>claude auth login</code>。<code>claude update</code> で更新する</td></tr>
+    <tr><td><code>disabled by your organization's policy</code> と出る</td><td>会社契約なら管理者に確認する。個人契約なら <code>/status</code> で、以前の組織のままになっていないか見る</td></tr>
+    <tr><td>途中で切れた</td><td>PC のスリープ、ネット接続、ターミナルが開いているかを確認し、<code>/remote-control</code> を実行する</td></tr>
+    <tr><td>通知が届かない</td><td>スマホの通知許可、iPhone の集中モード、Android の電池の最適化を確認する。<code>/config</code> に <strong>No mobile registered</strong> と出たら、スマホでアプリを開く</td></tr>
+  </table>
+  <p>原因がわからないときは、PC で次を実行すると、どの条件を満たしていないかがわかります。</p>
+  <pre><code>claude doctor</code></pre>
+  <h3>7-2. 今日やることチェックリスト</h3>
+  <table>
+    <tr><th>順番</th><th>やること</th><th>完了</th></tr>
+    <tr><td>1</td><td>スマホに Claude アプリを入れ、PC と同じアカウントでログインする</td><td>□</td></tr>
+    <tr><td>2</td><td>PC の Claude Code で <code>/status</code> を実行し、ログイン方法を確認する</td><td>□</td></tr>
+    <tr><td>3</td><td><strong>Require trusted devices</strong> をオンにする</td><td>□</td></tr>
+    <tr><td>4</td><td>練習用フォルダで <code>claude --remote-control "練習" --permission-mode manual</code> を実行し、スマホでつなぐ</td><td>□</td></tr>
+    <tr><td>5</td><td>「ファイルを一覧にして。変更はしないで」と送り、返事を確認する</td><td>□</td></tr>
+    <tr><td>6</td><td><code>/config</code> で通知を有効にする</td><td>□</td></tr>
+    <tr><td>7</td><td><code>/remote-control</code> から切断する</td><td>□</td></tr>
+  </table>
+  <h3>7-3. 出典</h3>
+  <p>すべて公式の英語ページです。2026-12-12 に確認しました。</p>
+  <ul>
+    <li>Remote Control：<a href="https://code.claude.com/docs/en/remote-control">https://code.claude.com/docs/en/remote-control</a></li>
+    <li>スマホ版 Claude Code：<a href="https://code.claude.com/docs/en/mobile">https://code.claude.com/docs/en/mobile</a></li>
+    <li>クラウドセッションの始め方：<a href="https://code.claude.com/docs/en/web-quickstart">https://code.claude.com/docs/en/web-quickstart</a></li>
+    <li>クラウドセッションの詳細：<a href="https://code.claude.com/docs/en/claude-code-on-the-web">https://code.claude.com/docs/en/claude-code-on-the-web</a></li>
+    <li>デスクトップアプリ：<a href="https://code.claude.com/docs/en/desktop">https://code.claude.com/docs/en/desktop</a></li>
+    <li>権限モード：<a href="https://code.claude.com/docs/en/permission-modes">https://code.claude.com/docs/en/permission-modes</a></li>
+    <li>プラン別の対応機能：<a href="https://code.claude.com/docs/en/feature-availability">https://code.claude.com/docs/en/feature-availability</a></li>
+    <li>Cowork の対応端末：<a href="https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile">https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile</a></li>
+    <li>Dispatch の終了案内：<a href="https://support.claude.com/en/articles/13947068">https://support.claude.com/en/articles/13947068</a></li>
+    <li>アプリの入手と同期：<a href="https://claude.com/download">https://claude.com/download</a></li>
+  </ul>
+  <h3>7-4. 読むときの注意</h3>
+  <ul>
+    <li>画面の名前は、公式ページの英語表記で書いています。日本語表示では名前が異なる場合があります。</li>
+    <li>更新が速い機能です。画面が違うときは、上の公式ページを確認してください。</li>
+    <li>権限モードのおすすめ度、6-1 の対策の順番、7-2 のチェックリストは、公式の基準ではなく、このガイドの提案です。</li>
+  </ul>
+</section>
+
+<footer>PC の Claude とスマホアプリの連携ガイド／作成日：2026-12-12</footer>
+</main>
+</div>
+</body>
+</html>

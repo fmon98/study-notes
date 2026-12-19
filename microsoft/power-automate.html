@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PowerAutomate学習ガイド：入門から実践まで</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; font-family:Consolas,"MS Gothic",monospace; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; font-family:inherit; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; list-style:none; padding-left:6px; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  .lv { display:inline-block; font-size:0.62em; font-weight:700; padding:1px 9px; border-radius:10px; margin-left:8px; vertical-align:middle; color:#fff; }
+  .lv1 { background:#1a7f37; } .lv2 { background:#c77700; } .lv3 { background:#0b5cad; }
+  .legend { color:var(--muted); font-size:0.93em; }
+  .fig { margin:14px 0 20px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .fig svg { width:100%; height:auto; display:block; font-family:"Yu Gothic UI","Meiryo",sans-serif; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre, .fig { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+  h4 { font-size:1.02em; margin-top:1.3em; }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>PowerAutomate学習ガイド：入門から実践まで</h1>
+<p class="date">作成日：2026-12-14（2026年12月時点の情報）　対象：入門〜実務　関連資料：<a href="power-apps.html">PowerApps学習ガイド</a>、<a href="planner.html">Planner学習ガイド</a>、<a href="power-bi.html">PowerBI学習ガイド</a>、<a href="project-plan.html">ProjectPlan学習ガイド</a>、<a href="copilot-studio.html">CopilotStudio学習ガイド</a>、<a href="power-pages.html">PowerPages学習ガイド</a></p>
+<p class="legend">各章のタイトルにレベルを付けています。<strong><span class="lv lv1">入門</span></strong> 全体像をつかむ／<strong><span class="lv lv2">基礎</span></strong> 仕組みを理解する／<strong><span class="lv lv3">実務</span></strong> 開発・運用で使う。入門だけ読む場合は1〜5章で全体像がつかめます。手を動かして覚えたい場合は、5章のハンズオンでフローを1つ作ってから、6〜8章（式・データの扱い・条件と繰り返し）を順に試してください。</p>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">1. 結論（3行まとめ）</a></li>
+<li><a href="#s2">2. Power Automate とは<span class="lv lv1">入門</span></a></li>
+<li><a href="#s3">3. フローの種類<span class="lv lv1">入門</span></a></li>
+<li><a href="#s4">4. ライセンスと料金<span class="lv lv1">入門</span></a></li>
+<li><a href="#s5">5. ハンズオン：メールの添付ファイルを保存して Teams に知らせる<span class="lv lv1">入門</span></a></li>
+<li><a href="#s6">6. トリガーとアクションをくわしく<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s7">7. 式と動的なコンテンツ<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s8">8. 条件分岐・繰り返し・変数・データ操作<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s9">9. 承認フロー<span class="lv lv3">実務</span></a></li>
+<li><a href="#s10">10. エラー処理と再実行<span class="lv lv3">実務</span></a></li>
+<li><a href="#s11">11. 性能と制限<span class="lv lv3">実務</span></a></li>
+<li><a href="#s12">12. デスクトップフロー（RPA）の基本<span class="lv lv3">実務</span></a></li>
+<li><a href="#s13">13. AI とエージェント：Copilot・エージェントフロー・AI 機能<span class="lv lv3">実務</span></a></li>
+<li><a href="#s14">14. ALM：ソリューション・接続参照・環境変数<span class="lv lv3">実務</span></a></li>
+<li><a href="#s15">15. ガバナンスとセキュリティ<span class="lv lv3">実務</span></a></li>
+<li><a href="#s16">16. 4製品との組み合わせ例<span class="lv lv3">実務</span></a></li>
+<li><a href="#s17">17. 2026年の動向<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s18">18. 認定資格と学習ロードマップ</a></li>
+<li><a href="#s19">付録A 式（関数）早見表</a></li>
+<li><a href="#s20">付録B 用語集</a></li>
+<li><a href="#s21">付録C 出典</a></li>
+</ol>
+</nav>
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary">
+<ul>
+<li>Power Automate は、<strong>「〇〇が起きたら（トリガー）、△△をする（アクション）」をつなげて、手作業を自動化する Microsoft のサービス</strong> です。メール・Teams・SharePoint・Excel・Planner など1,000種類以上のサービスとつながり、Microsoft 365 のライセンスだけで多くの自動化を始められます。</li>
+<li>フローは大きく2種類です。<strong>クラウドフロー</strong>（クラウドのサービス同士をつなぐ）と、<strong>デスクトップフロー</strong>（パソコンの画面操作を自動化する RPA：ロボティック・プロセス・オートメーション）です。まずはクラウドフローで「通知」「保存」「承認」の3つを作れるようになるのが近道です。</li>
+<li>実務では、<strong>式（関数）でデータを加工する力、エラー処理（失敗したときの動き）、ソリューションと接続参照による開発・本番の分離、DLP ポリシーによる統制</strong> が要になります。2026年11月末でフローデザイナーの Copilot は終了し、AI の支援は Claude Code などの AI アシスタント向けプラグインや Copilot Studio に移りました。</li>
+</ul>
+</div>
+<h2 id="s2">2. Power Automate とは<span class="lv lv1">入門</span></h2>
+<h3>2.1 何ができるか</h3>
+<table><thead><tr><th>自動化の例</th><th>トリガー（きっかけ）</th><th>アクション（すること）</th></tr></thead><tbody>
+<tr><td>添付ファイルの自動保存</td><td>特定の人からメールが届いた</td><td>添付ファイルを SharePoint に保存し、Teams に知らせる</td></tr>
+<tr><td>申請の承認</td><td>SharePoint リストに申請が登録された</td><td>上長に承認を依頼し、結果を書き戻す</td></tr>
+<tr><td>定期的な通知</td><td>毎朝9時</td><td>期限切れの Planner タスクを Teams に投稿する</td></tr>
+<tr><td>フォームの集計</td><td>Forms に回答が来た</td><td>Excel に1行追加し、担当者に Planner タスクを作る</td></tr>
+<tr><td>手作業の代行（RPA）</td><td>ボタンを押した</td><td>社内の古いシステムの画面にデータを入力する</td></tr>
+</tbody></table>
+<h3>2.2 Power Platform の中での役割</h3>
+<p>Power Automate は <strong>Power Platform</strong>（Microsoft のローコード製品群）の「つなぐ・動かす」担当です。</p>
+<table><thead><tr><th>製品</th><th>役割</th></tr></thead><tbody>
+<tr><td>Power Apps</td><td>入力画面（PowerApps学習ガイド）</td></tr>
+<tr><td><strong>Power Automate</strong></td><td><strong>処理の自動化と、サービス同士の連携</strong></td></tr>
+<tr><td>Power BI</td><td>集計と可視化（PowerBI学習ガイド）</td></tr>
+<tr><td>Copilot Studio</td><td>AI エージェント</td></tr>
+<tr><td>Dataverse</td><td>共通のデータベース</td></tr>
+</tbody></table>
+<h3>2.3 フローの部品</h3>
+<div class="fig"><svg viewBox="0 0 900 250" role="img" aria-label="トリガーから始まり、アクション、条件分岐、繰り返しへと進むクラウドフローの構造">
+<defs><marker id="ara" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b5cad"/></marker></defs>
+<g font-size="14" text-anchor="middle">
+<rect x="15" y="85" width="170" height="80" rx="12" fill="#fff8e6" stroke="#c77700" stroke-width="2.5"/><text x="100" y="115" font-weight="700">トリガー</text><text x="100" y="138" font-size="12">メールが届いたとき</text><text x="100" y="155" font-size="11" fill="#59636e">（必ず1つ）</text>
+<rect x="235" y="85" width="170" height="80" rx="12" fill="#e8f1fb" stroke="#0b5cad" stroke-width="2"/><text x="320" y="115" font-weight="700">アクション</text><text x="320" y="138" font-size="12">添付ファイルを取得</text><text x="320" y="155" font-size="11" fill="#59636e">動的なコンテンツ・式</text>
+<rect x="455" y="85" width="150" height="80" rx="12" fill="#f3f6fa" stroke="#59636e" stroke-width="2"/><text x="530" y="115" font-weight="700">条件</text><text x="530" y="138" font-size="12">件名に「至急」？</text>
+<rect x="665" y="20" width="220" height="80" rx="12" fill="#e9f7ef" stroke="#1a7f37" stroke-width="2"/><text x="775" y="50" font-weight="700">はい</text><text x="775" y="73" font-size="12">それぞれに適用する：保存</text><text x="775" y="90" font-size="12">＋ Teams に至急で通知</text>
+<rect x="665" y="150" width="220" height="80" rx="12" fill="#e9f7ef" stroke="#1a7f37" stroke-width="2"/><text x="775" y="180" font-weight="700">いいえ</text><text x="775" y="203" font-size="12">それぞれに適用する：保存</text>
+<line x1="185" y1="125" x2="230" y2="125" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#ara)"/>
+<line x1="405" y1="125" x2="450" y2="125" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#ara)"/>
+<line x1="605" y1="110" x2="660" y2="65" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#ara)"/>
+<line x1="605" y1="140" x2="660" y2="185" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#ara)"/>
+<text x="210" y="215" font-size="12" fill="#59636e">各手順はコネクタ（Outlook・SharePoint・Teams など）の「接続」の権限で動く</text>
+</g></svg></div>
+<table><thead><tr><th>部品</th><th>意味</th></tr></thead><tbody>
+<tr><td>フロー</td><td>自動化の手順の全体</td></tr>
+<tr><td>トリガー</td><td>フローが動き出すきっかけ（必ず1つ）</td></tr>
+<tr><td>アクション</td><td>トリガーの後に順に実行される操作</td></tr>
+<tr><td>コネクタ</td><td>Outlook・SharePoint・Teams などのサービスにつなぐ部品。トリガーとアクションのまとまり</td></tr>
+<tr><td>接続</td><td>コネクタを使うためのサインイン情報（だれの権限で動くか）</td></tr>
+<tr><td>動的なコンテンツ</td><td>前の手順の結果（メールの件名、添付ファイルの中身など）を後の手順で使うための値</td></tr>
+<tr><td>式</td><td>値を加工する関数（日付の書式変更、文字の結合など）</td></tr>
+</tbody></table>
+<h2 id="s3">3. フローの種類<span class="lv lv1">入門</span></h2>
+<div class="fig"><svg viewBox="0 0 900 270" role="img" aria-label="クラウドフローはクラウドのサービス同士をつなぎ、デスクトップフローはパソコンの画面操作を自動化する。クラウドフローからデスクトップフローを呼べる">
+<defs><marker id="art" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b5cad"/></marker></defs>
+<g font-size="14">
+<rect x="15" y="15" width="500" height="240" rx="14" fill="#e8f1fb" stroke="#0b5cad" stroke-width="2"/>
+<text x="35" y="45" font-size="17" font-weight="700" fill="#0b5cad">クラウドフロー（クラウドで動く）</text>
+<g font-size="13"><rect x="35" y="65" width="140" height="44" rx="8" fill="#fff" stroke="#59636e"/><text x="105" y="92" text-anchor="middle">自動化（イベント）</text>
+<rect x="190" y="65" width="140" height="44" rx="8" fill="#fff" stroke="#59636e"/><text x="260" y="92" text-anchor="middle">インスタント（手動）</text>
+<rect x="345" y="65" width="150" height="44" rx="8" fill="#fff" stroke="#59636e"/><text x="420" y="92" text-anchor="middle">スケジュール</text>
+<text x="35" y="140">つながる先：Outlook・Teams・SharePoint・Excel・Planner・</text><text x="35" y="160">Forms・Dataverse・SQL・HTTP（API）など1,000以上のコネクタ</text>
+<rect x="35" y="180" width="460" height="56" rx="8" fill="#e9f7ef" stroke="#1a7f37"/><text x="265" y="203" text-anchor="middle" font-weight="700">エージェントフロー</text><text x="265" y="224" text-anchor="middle" font-size="12">Copilot Studio のエージェントと組み合わせる</text></g>
+<rect x="595" y="15" width="290" height="240" rx="14" fill="#f3e8fb" stroke="#742774" stroke-width="2"/>
+<text x="615" y="45" font-size="17" font-weight="700" fill="#742774">デスクトップフロー（RPA）</text>
+<g font-size="13"><text x="615" y="80">Power Automate for desktop</text><text x="615" y="105">・Windows アプリの画面操作</text><text x="615" y="128">・ブラウザの操作</text><text x="615" y="151">・Excel・ファイルの操作</text>
+<text x="615" y="190" fill="#59636e">有人：人の横で動く（Premium）</text><text x="615" y="213" fill="#59636e">無人：だれもいない PC で動く</text><text x="615" y="234" fill="#59636e">　　　（Process）</text></g>
+<line x1="515" y1="135" x2="590" y2="135" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#art)"/><text x="553" y="125" font-size="12" text-anchor="middle">呼び出す</text>
+</g></svg></div>
+<table><thead><tr><th>種類</th><th>動き出すきっかけ</th><th>例</th></tr></thead><tbody>
+<tr><td>自動化したクラウドフロー</td><td>イベント（メールの受信、ファイルの追加、リストへの登録）</td><td>添付ファイルの自動保存</td></tr>
+<tr><td>インスタントクラウドフロー</td><td>人が手で動かす（ボタン、Power Apps、Teams のメッセージ、SharePoint の項目の選択）</td><td>選んだファイルを承認に回す</td></tr>
+<tr><td>スケジュール済みクラウドフロー</td><td>決まった時刻・間隔</td><td>毎朝の期限切れ通知、毎月の集計</td></tr>
+<tr><td>デスクトップフロー（RPA）</td><td>クラウドフローや人の操作から呼ぶ</td><td>社内システムへの入力、Excel マクロの代わり</td></tr>
+<tr><td>エージェントフロー</td><td>Copilot Studio のエージェントから呼ぶ／エージェントを呼ぶ</td><td>AI が判断した結果を使って処理を進める</td></tr>
+<tr><td>プロセスマイニング</td><td>—</td><td>システムのログから業務の流れを分析し、自動化すべき場所を探す</td></tr>
+</tbody></table>
+<div class="note">ポイント：API（他のプログラムからつなぐ窓口）があるサービスは <strong>クラウドフロー</strong>、画面しかない古いシステムは <strong>デスクトップフロー</strong> で自動化します。同じことができるなら、クラウドフローの方が速くて壊れにくいので優先します。</div>
+<h2 id="s4">4. ライセンスと料金<span class="lv lv1">入門</span></h2>
+<p>金額は米国の年払いの参考価格です。日本円や最新の価格・条件は Microsoft の公式ページか販売代理店で確認してください。</p>
+<table><thead><tr><th>ライセンス</th><th>参考価格</th><th>できること</th></tr></thead><tbody>
+<tr><td>Microsoft 365 に含まれる Power Automate</td><td>各プランに含まれる</td><td>クラウドフロー＋<strong>標準コネクタ</strong>（Outlook、SharePoint、Teams、Excel、Planner、Forms、OneDrive など）</td></tr>
+<tr><td>Power Automate Premium</td><td>約15ドル／ユーザー・月</td><td>＋<strong>プレミアムコネクタ</strong>（SQL Server、HTTP、Dataverse、Salesforce など）、カスタムコネクタ、<strong>有人のデスクトップフロー</strong>、プロセスマイニングの一部</td></tr>
+<tr><td>Power Automate Process</td><td>約150ドル／ボット・月</td><td>1つの業務プロセスや1台の <strong>無人 RPA</strong>（人がいないパソコンで動かす）用。ユーザー単位でなく、フローやマシン単位</td></tr>
+<tr><td>Hosted Process</td><td>約215ドル／ボット・月</td><td>Process＋Microsoft が用意する Azure の仮想マシンで無人 RPA を動かす</td></tr>
+<tr><td>従量課金</td><td>実行1回ごと</td><td>Azure の契約で、使った分だけ支払う</td></tr>
+<tr><td>Power Automate for desktop（Windows）</td><td>無料</td><td>自分のパソコンで、手動で動かすデスクトップフローを作る・動かす（クラウドからの呼び出しは不可）</td></tr>
+</tbody></table>
+<ul>
+<li><strong>プレミアムコネクタを使うフローは、そのフローを作った人（所有者）に Premium などのライセンスが必要</strong> です。Power Apps から呼ぶフローは、アプリの利用者のライセンスで動く場合もあります</li>
+<li>ライセンスごとに <strong>1日あたりの要求数（アクションの実行回数）の上限</strong> があります。大量のデータを繰り返し処理するフローは11章を参照してください</li>
+<li>2026年11月以降の新規・更新契約では、ライセンスに付いていた AI Builder クレジットが無くなり、AI の機能は <strong>Copilot クレジット</strong>（従量課金）で数える形に移っています</li>
+</ul>
+<div class="note">ポイント：最初は Microsoft 365 のライセンスと標準コネクタだけで十分です。「SQL Server につなぎたい」「HTTP で外部の API を呼びたい」「無人で RPA を動かしたい」となったときに、Premium や Process を検討します。</div>
+<h2 id="s5">5. ハンズオン：メールの添付ファイルを保存して Teams に知らせる<span class="lv lv1">入門</span></h2>
+<p>取引先から届く請求書（PDF）を、SharePoint のフォルダーに日付付きで保存し、経理のチャネルに知らせるフローを作ります。所要時間は30分ほどです。</p>
+<h3>5.1 準備</h3>
+<ul>
+<li>SharePoint のチームサイトに「請求書」というドキュメントライブラリ（フォルダー）を作る</li>
+<li>Teams に「経理」チャネルを用意する</li>
+</ul>
+<h3>5.2 手順1：フローを作る</h3>
+<ol>
+<li><code>https://make.powerautomate.com</code> を開く</li>
+<li><strong>「作成」→「自動化したクラウドフロー」</strong> を選ぶ</li>
+<li>フロー名を「請求書の自動保存」にし、トリガーに <strong>「新しいメールが届いたとき (V3)」</strong>（Office 365 Outlook）を選ぶ</li>
+</ol>
+<h3>5.3 手順2：トリガーを絞り込む</h3>
+<p>トリガーの「詳細パラメーター」で次を設定します。</p>
+<table><thead><tr><th>項目</th><th>値</th></tr></thead><tbody>
+<tr><td>フォルダー</td><td>受信トレイ</td></tr>
+<tr><td>件名フィルター</td><td>請求書</td></tr>
+<tr><td>添付ファイルを含める</td><td>はい</td></tr>
+<tr><td>添付ファイル付きのみ</td><td>はい</td></tr>
+</tbody></table>
+<h3>5.4 手順3：添付ファイルを1つずつ保存する</h3>
+<ol>
+<li><strong>「＋」→「アクションの追加」</strong> で SharePoint の <strong>「ファイルの作成」</strong> を選ぶ</li>
+<li>サイトのアドレスとフォルダーのパス（/請求書）を選ぶ</li>
+<li>「ファイル名」の欄で <strong>動的なコンテンツ</strong> の「添付ファイル 名前」を選ぶ。すると、自動で <strong>「それぞれに適用する」（Apply to each：繰り返し）</strong> の中に入る（添付ファイルが複数ある場合に1つずつ処理するため）</li>
+<li>ファイル名の先頭に日付を付けるため、ファイル名の欄を次の <strong>式</strong> に置き換える</li>
+</ol>
+<pre><code>concat(formatDateTime(convertTimeZone(utcNow(), 'UTC', 'Tokyo Standard Time'), 'yyyyMMdd'), '_', items('Apply_to_each')?['name'])</code></pre>
+<ol>
+<li>「ファイル コンテンツ」に動的なコンテンツの「添付ファイル コンテンツ」を選ぶ</li>
+</ol>
+<h3>5.5 手順4：Teams に知らせる</h3>
+<ol>
+<li>繰り返しの <strong>外</strong>（下）に、Teams の <strong>「チャットまたはチャネルでメッセージを投稿する」</strong> を追加する</li>
+<li>投稿者：フローボット、投稿先：チャネル、チーム・チャネルに「経理」を選ぶ</li>
+<li>メッセージに次のように書く（青い部分は動的なコンテンツ）</li>
+</ol>
+<pre><code>請求書が届きました。
+差出人：［差出人］
+件名：［件名］
+保存先：SharePoint の「請求書」フォルダー</code></pre>
+<h3>5.6 手順5：テストする</h3>
+<ol>
+<li>右上の <strong>「保存」→「テスト」→「手動」</strong> を選ぶ</li>
+<li>自分あてに件名「請求書テスト」、PDF を添付したメールを送る</li>
+<li>フローの実行結果で、各手順に緑のチェックが付くことを確かめる</li>
+<li>SharePoint にファイルが保存され、Teams に投稿されていれば完成</li>
+</ol>
+<div class="note">ポイント：実行が失敗したら、<strong>「実行履歴」→ 失敗した実行 → 赤い手順</strong> を開くと、入力と出力の中身とエラーの内容が見られます。フローの不具合のほとんどは、ここを見れば原因がわかります。</div>
+<h2 id="s6">6. トリガーとアクションをくわしく<span class="lv lv2">基礎</span></h2>
+<h3>6.1 よく使うトリガー</h3>
+<table><thead><tr><th>コネクタ</th><th>トリガー</th><th>注意点</th></tr></thead><tbody>
+<tr><td>Office 365 Outlook</td><td>新しいメールが届いたとき (V3)</td><td>件名や差出人で絞り込んでおく</td></tr>
+<tr><td>SharePoint</td><td>項目が作成されたとき／作成または変更されたとき</td><td>自分で更新すると再び動いて無限ループになることがある（6.3）</td></tr>
+<tr><td>SharePoint</td><td>ファイルが作成されたとき（プロパティのみ）</td><td>ライブラリのフォルダーを指定できる</td></tr>
+<tr><td>Microsoft Forms</td><td>新しい応答が送信されるとき</td><td>応答の中身は「応答の詳細を取得する」で取る</td></tr>
+<tr><td>Teams</td><td>新しいチャネルメッセージが追加されたとき、キーワードが記載されたとき</td><td>—</td></tr>
+<tr><td>Planner</td><td>タスクが作成されたとき、割り当てられたとき、完了したとき</td><td>—</td></tr>
+<tr><td>スケジュール</td><td>繰り返し</td><td><strong>タイムゾーンを「(UTC+09:00) 大阪、札幌、東京」に設定</strong> する</td></tr>
+<tr><td>手動</td><td>フローを手動でトリガーする</td><td>入力欄（テキスト・日付・ファイル）を作れる</td></tr>
+<tr><td>Power Apps</td><td>Power Apps (V2) がこのフローを呼び出したとき</td><td>受け取る値を定義する</td></tr>
+<tr><td>HTTP（プレミアム）</td><td>HTTP 要求の受信時</td><td>外部のシステムから呼べる URL ができる</td></tr>
+</tbody></table>
+<h3>6.2 トリガー条件</h3>
+<p>トリガーの <strong>「設定」→「トリガー条件」</strong> に式を書くと、条件に合うときだけフローを動かせます。フローを動かした後で条件分岐するより、<strong>実行回数と要求数を節約</strong> できます。</p>
+<pre><code>@equals(triggerOutputs()?['body/Status/Value'], '申請中')</code></pre>
+<h3>6.3 無限ループを防ぐ</h3>
+<p>「SharePoint の項目が変更されたとき」で動くフローが、同じ項目を更新すると、その更新でまたフローが動き、無限に繰り返されます。防ぎ方は次のとおりです。</p>
+<ul>
+<li>トリガー条件で「状態が〇〇のときだけ」に絞る</li>
+<li>更新する列とトリガーを見る列を分け、「処理済み」フラグの列を使う</li>
+<li>フローの更新を専用のサービスアカウント（フロー専用のアカウント）で行い、トリガー条件で「最終更新者がサービスアカウントなら動かない」にする</li>
+</ul>
+<h3>6.4 よく使うアクション</h3>
+<table><thead><tr><th>分類</th><th>アクション</th></tr></thead><tbody>
+<tr><td>メール</td><td>メールの送信 (V2)、共有メールボックスからメールを送信する</td></tr>
+<tr><td>SharePoint</td><td>項目の作成・更新・取得（複数の項目の取得）、ファイルの作成・取得、HTTP 要求を SharePoint に送信します</td></tr>
+<tr><td>Excel Online (Business)</td><td>表に行を追加、表内に存在する行を一覧表示（<strong>データは「テーブル」にしておく必要がある</strong>）</td></tr>
+<tr><td>Teams</td><td>メッセージを投稿する、アダプティブカードを投稿して応答を待機する</td></tr>
+<tr><td>承認</td><td>開始して承認を待機（9章）</td></tr>
+<tr><td>制御</td><td>条件、スイッチ、それぞれに適用する、Do until、スコープ、終了</td></tr>
+<tr><td>データ操作</td><td>作成（Compose）、選択（Select）、アレイのフィルター処理、JSON の解析、結合、CSV テーブルの作成、HTML テーブルの作成</td></tr>
+<tr><td>変数</td><td>変数を初期化する、変数の設定、配列変数に追加、変数の値を増やす</td></tr>
+</tbody></table>
+<h2 id="s7">7. 式と動的なコンテンツ<span class="lv lv2">基礎</span></h2>
+<h3>7.1 動的なコンテンツと式の関係</h3>
+<p>動的なコンテンツは、裏ではすべて <strong>式</strong> です。たとえば「件名」は <code>triggerOutputs()?['body/subject']</code> という式の別名です。式を直接書けると、動的なコンテンツだけではできない加工ができます。</p>
+<table><thead><tr><th>式</th><th>取れるもの</th></tr></thead><tbody>
+<tr><td><code>triggerBody()?['列名']</code></td><td>トリガーで受け取ったデータの値</td></tr>
+<tr><td><code>outputs('アクション名')?['body/列名']</code></td><td>前のアクションの出力</td></tr>
+<tr><td><code>body('アクション名')</code></td><td>前のアクションの本体（body）</td></tr>
+<tr><td><code>items('Apply_to_each')?['列名']</code></td><td>繰り返しの中の、今の1件</td></tr>
+<tr><td><code>variables('変数名')</code></td><td>変数の値</td></tr>
+</tbody></table>
+<div class="note">注意：式の中のアクション名は、スペースが <code>_</code>（アンダースコア）に置き換わります。「項目の取得」を <code>Get_items</code> のように英語名で作っている場合はその名前を使います。アクション名は早めにわかりやすい名前に変えておくと、式が読みやすくなります。</div>
+<h3>7.2 日付と時刻</h3>
+<p>Power Automate の時刻は <strong>UTC（協定世界時：日本時間より9時間遅い）</strong> で扱われます。日本時間で表示・判定するときは必ず変換します。</p>
+<pre><code>今の日本時間を「2026/12/14 09:00」の形で：
+formatDateTime(convertTimeZone(utcNow(), 'UTC', 'Tokyo Standard Time'), 'yyyy/MM/dd HH:mm')
+
+7日後の日付：
+addDays(utcNow(), 7, 'yyyy-MM-dd')
+
+期限（SharePoint の日付列）が今日より前か：
+less(triggerBody()?['Deadline'], utcNow())
+
+2つの日付の差（日数）：
+div(sub(ticks(variables('終了日')), ticks(variables('開始日'))), 864000000000)</code></pre>
+<h3>7.3 文字列</h3>
+<pre><code>文字を結合：concat('申請番号：', triggerBody()?['ID'])
+置き換え：replace(triggerBody()?['Title'], '　', ' ')
+分割して最初：first(split(triggerBody()?['Email'], '@'))
+空なら代わりの値：coalesce(triggerBody()?['Comment'], '（コメントなし）')
+含むか：contains(triggerOutputs()?['body/subject'], '至急')
+大文字・小文字：toLower(...)、toUpper(...)</code></pre>
+<h3>7.4 判定と数値</h3>
+<pre><code>等しいか：equals(variables('状態'), '承認')
+空か：empty(body('Get_items')?['value'])
+件数：length(body('Get_items')?['value'])
+四則演算：add(1, 2)、sub(10, 3)、mul(4, 5)、div(10, 2)
+条件で値を変える：if(greater(variables('金額'), 100000), '部長', '課長')</code></pre>
+<h2 id="s8">8. 条件分岐・繰り返し・変数・データ操作<span class="lv lv2">基礎</span></h2>
+<h3>8.1 条件分岐</h3>
+<table><thead><tr><th>部品</th><th>用途</th></tr></thead><tbody>
+<tr><td>条件（Condition）</td><td>「はい」「いいえ」の2つに分ける。複数の条件を AND／OR で組める</td></tr>
+<tr><td>スイッチ（Switch）</td><td>値によって3つ以上に分ける（例：分類が「PC」「機器」「文具」）</td></tr>
+</tbody></table>
+<h3>8.2 繰り返し</h3>
+<table><thead><tr><th>部品</th><th>用途</th><th>注意点</th></tr></thead><tbody>
+<tr><td>それぞれに適用する（Apply to each）</td><td>一覧の各要素に同じ処理をする</td><td>既定では1件ずつ順に処理。<strong>同時実行（並列）を有効にすると速くなる</strong> が、中で変数を書き換えると結果が狂う</td></tr>
+<tr><td>Do until</td><td>条件を満たすまで繰り返す</td><td>回数（既定60回）と時間の上限を必ず確認する</td></tr>
+</tbody></table>
+<h3>8.3 変数</h3>
+<p>変数は <strong>フローの一番上の階層で「変数を初期化する」</strong> で作ります（繰り返しの中では作れない）。</p>
+<table><thead><tr><th>種類</th><th>例</th></tr></thead><tbody>
+<tr><td>文字列</td><td>メッセージの本文を組み立てる</td></tr>
+<tr><td>整数・浮動小数点数</td><td>件数や合計金額を数える</td></tr>
+<tr><td>ブール値</td><td>フラグ（はい／いいえ）</td></tr>
+<tr><td>アレイ（配列）</td><td>複数の値をためる（「配列変数に追加」）</td></tr>
+<tr><td>オブジェクト</td><td>まとまったデータ</td></tr>
+</tbody></table>
+<div class="note">ポイント：変数を使わずに済むなら使わない方がよい場面も多いです。値を一時的に置くだけなら <strong>作成（Compose）</strong>、一覧の加工なら <strong>選択（Select）</strong> と <strong>アレイのフィルター処理</strong> を使うと、繰り返しが不要になり、速くて読みやすいフローになります。</div>
+<h3>8.4 データ操作で繰り返しを減らす</h3>
+<p>例：SharePoint のリストから「期限切れ」の項目を取り出し、HTML の表にしてメールで送る。</p>
+<pre><code>① SharePoint「複数の項目の取得」
+     フィルタークエリ：Status ne '完了' and Deadline lt '@{utcNow()}'
+     （ODATA フィルター：SharePoint 側で絞り込むので速い）
+② データ操作「選択」
+     開始：① の value
+     マップ：件名 → item()?['Title']、担当 → item()?['Owner/DisplayName']、期限 → formatDateTime(item()?['Deadline'], 'yyyy/MM/dd')
+③ データ操作「HTML テーブルの作成」（開始：② の出力）
+④ Outlook「メールの送信 (V2)」本文に ③ の出力を入れる</code></pre>
+<p>「それぞれに適用する」を1回も使っていないため、件数が増えても速く動きます。</p>
+<h3>8.5 JSON の解析</h3>
+<p>HTTP や Power Apps から受け取ったデータは JSON（データを文字で表す形式）です。<strong>「JSON の解析」</strong> で、サンプルのデータから「スキーマの生成」を押すと、中の値を動的なコンテンツとして使えるようになります。</p>
+<h2 id="s9">9. 承認フロー<span class="lv lv3">実務</span></h2>
+<h3>9.1 承認の種類</h3>
+<p><strong>「開始して承認を待機」</strong> アクションで、Teams・Outlook・Power Automate アプリに承認依頼を送れます。</p>
+<table><thead><tr><th>種類</th><th>動き</th></tr></thead><tbody>
+<tr><td>承認／拒否 - 最初に応答</td><td>複数の承認者のうち、だれか1人が応答したら決まる</td></tr>
+<tr><td>承認／拒否 - 全員が承認</td><td>全員が承認したら承認。1人でも拒否したら拒否</td></tr>
+<tr><td>カスタム応答 - 1つの応答を待機</td><td>「承認／差し戻し／保留」など独自の選択肢</td></tr>
+<tr><td>順次承認</td><td>「課長 → 部長」と順に回す（アクションを2つ並べる、または組み込みの順次承認）</td></tr>
+</tbody></table>
+<h3>9.2 例：金額で承認者を変える購入申請</h3>
+<pre><code>トリガー：SharePoint「項目が作成されたとき」（リスト：購入申請）
+  ↓
+条件：金額 が 100000 より大きい
+  ├ はい：承認者 = 部長のメール
+  └ いいえ：承認者 = 課長のメール
+  （実際は「作成」アクションと if() 式でまとめると短く書ける）
+  ↓
+承認「開始して承認を待機」
+    種類：承認／拒否 - 最初に応答
+    タイトル：購入申請：［品名］（［金額］円）
+    担当者：［承認者］
+    詳細：申請者・理由・見積書へのリンク
+  ↓
+条件：結果 が Approve と等しい
+  ├ はい：SharePoint「項目の更新」状態＝承認済み
+  │      Planner「タスクの作成」発注担当にタスク
+  │      Outlook で申請者に通知
+  └ いいえ：SharePoint「項目の更新」状態＝却下、コメント＝承認者のコメント
+           Outlook で申請者に通知</code></pre>
+<h3>9.3 承認の注意点</h3>
+<ul>
+<li>フローの実行は <strong>最長30日</strong> で打ち切られます。30日を超えて応答がないと承認も終わるため、<strong>催促（リマインド）や代理承認の仕組み</strong> を用意します（並列分岐で3日後に催促メールを送る、など）</li>
+<li>承認の結果と承認者のコメントは、<strong>必ず SharePoint などの記録に書き戻す</strong>（フローの実行履歴は28日ほどで消える）</li>
+<li>承認者が異動・退職したときのために、承認者をメールアドレスの直書きにせず、<strong>SharePoint のリストや環境変数から読む</strong> ようにします</li>
+</ul>
+<h2 id="s10">10. エラー処理と再実行<span class="lv lv3">実務</span></h2>
+<h3>10.1 実行条件の構成（Configure run after）</h3>
+<p>各アクションの「…」→ <strong>「実行条件の構成」</strong> で、前の手順の結果に応じて動かすかどうかを決められます。</p>
+<table><thead><tr><th>前の手順の結果</th><th>意味</th></tr></thead><tbody>
+<tr><td>成功</td><td>通常（既定）</td></tr>
+<tr><td>失敗</td><td>エラーで止まった</td></tr>
+<tr><td>スキップ</td><td>条件などで実行されなかった</td></tr>
+<tr><td>タイムアウト</td><td>時間切れ</td></tr>
+</tbody></table>
+<h3>10.2 Try-Catch の型</h3>
+<p><strong>スコープ</strong>（アクションをまとめる箱）を使うと、プログラミングの try-catch（失敗したら別の処理をする仕組み）と同じ形が作れます。</p>
+<pre><code>スコープ「Try」
+   └ 本来の処理（項目の取得、ファイルの作成、メール送信など）
+スコープ「Catch」（実行条件：Try が「失敗」または「タイムアウト」のとき）
+   ├ データ操作「アレイのフィルター処理」
+   │    開始：result('Try')
+   │    条件：item()?['status'] が 'Failed' と等しい
+   ├ Teams または メールで管理者に通知
+   │    本文：フロー名、失敗した手順、エラー内容、実行履歴へのリンク
+   └ 制御「終了」状態：失敗（実行履歴に失敗として残す）
+スコープ「Finally」（実行条件：成功・失敗・スキップ・タイムアウトのすべて）
+   └ 後片付け（ログの書き込みなど）</code></pre>
+<p>実行履歴へのリンクは次の式で作れます。</p>
+<pre><code>concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])</code></pre>
+<h3>10.3 再試行ポリシー</h3>
+<p>各アクションの「設定」→ <strong>「再試行ポリシー」</strong> で、一時的なエラー（相手のサービスの混雑など）のときに自動でやり直す回数と間隔を決められます。既定では数回まで自動で再試行します。</p>
+<h3>10.4 失敗した実行のやり直し</h3>
+<p>実行履歴から失敗した実行を選び、<strong>「再送信」</strong> で同じ入力でやり直せます。複数をまとめて再送信することもできます。</p>
+<h2 id="s11">11. 性能と制限<span class="lv lv3">実務</span></h2>
+<h3>11.1 主な制限</h3>
+<table><thead><tr><th>項目</th><th>目安</th></tr></thead><tbody>
+<tr><td>1回の実行の最長時間</td><td>30日</td></tr>
+<tr><td>実行履歴の保存期間</td><td>28日（長く残したい記録は自分で保存する）</td></tr>
+<tr><td>1日あたりの要求数（Power Platform 要求）</td><td>ライセンスごとに上限（例：Premium は1ユーザー1日40,000）</td></tr>
+<tr><td>「それぞれに適用する」の同時実行</td><td>最大50</td></tr>
+<tr><td>SharePoint「複数の項目の取得」</td><td>既定で100件。<strong>「改ページ」をオンにしてしきい値を設定しないと、それ以上は取れない</strong></td></tr>
+<tr><td>Excel「表内に存在する行を一覧表示」</td><td>既定で256行。改ページの設定が必要</td></tr>
+</tbody></table>
+<div class="note">注意：「SharePoint から100件しか取れていない」は最もよくある不具合です。件数が多くなるリストを扱うときは、フィルタークエリで絞り込み、改ページを設定してください。</div>
+<h3>11.2 速くするコツ</h3>
+<table><thead><tr><th>対策</th><th>効果</th></tr></thead><tbody>
+<tr><td>トリガー条件で不要な実行を止める</td><td>実行回数と要求数が減る</td></tr>
+<tr><td>ODATA のフィルタークエリで取得時に絞り込む</td><td>取ってくる件数が減る</td></tr>
+<tr><td>繰り返しの代わりに「選択」「アレイのフィルター処理」</td><td>要求数が大幅に減る</td></tr>
+<tr><td>繰り返しの同時実行をオン（変数を書き換えない場合）</td><td>並列で処理して速くなる</td></tr>
+<tr><td>1つの巨大なフローを、子フロー（他のフローから呼ぶフロー）に分ける</td><td>見通しがよくなり、再利用できる</td></tr>
+</tbody></table>
+<h2 id="s12">12. デスクトップフロー（RPA）の基本<span class="lv lv3">実務</span></h2>
+<h3>12.1 Power Automate for desktop</h3>
+<p>Windows のパソコンで画面操作を自動化するアプリです。Windows 11 には最初から入っており、Microsoft Store からも入れられます。自分のパソコンで手動で動かすだけなら <strong>無料</strong> です。</p>
+<table><thead><tr><th>できること</th><th>例</th></tr></thead><tbody>
+<tr><td>Windows アプリの操作</td><td>社内システムの画面に入力する、ボタンを押す</td></tr>
+<tr><td>Web ブラウザの操作</td><td>Edge や Chrome でサイトにログインしてデータを取り出す（拡張機能を入れる）</td></tr>
+<tr><td>Excel の操作</td><td>ブックを開く、セルを読み書きする、マクロを実行する</td></tr>
+<tr><td>ファイル・フォルダー</td><td>ファイルのコピー、名前の変更、PDF からの文字の取り出し</td></tr>
+<tr><td>メール</td><td>Outlook でのメールの送受信</td></tr>
+<tr><td>スクリプト</td><td>PowerShell、Python、VBScript の実行</td></tr>
+</tbody></table>
+<h3>12.2 作り方の流れ</h3>
+<ol>
+<li>Power Automate for desktop を開き、<strong>「新しいフロー」</strong> を作る</li>
+<li><strong>レコーダー</strong> で実際の操作を記録すると、操作がアクションとして並ぶ</li>
+<li>記録された <strong>UI 要素</strong>（画面の部品をどう見分けるかの情報）を確認し、不要な操作を消す</li>
+<li>変数（<code>%変数名%</code> の形）を使って、入力値を切り替えられるようにする</li>
+<li><strong>「ループ」</strong>（Excel の行ごとなど）と <strong>「条件」</strong> を組み合わせる</li>
+<li>エラー時の動き（「エラー発生時」の設定、ブロックの例外処理）を設定する</li>
+</ol>
+<pre><code>例：Excel の一覧を社内システムに1行ずつ入力する
+Excel の起動（入力データ.xlsx）
+Excel ワークシートから読み取る → %ExcelData%
+For each %CurrentItem% in %ExcelData%
+    ウィンドウ内のテキストフィールドに入力する（社員番号 = %CurrentItem['社員番号']%）
+    ウィンドウ内のテキストフィールドに入力する（金額 = %CurrentItem['金額']%）
+    ウィンドウ内のボタンを押す（登録）
+    ウィンドウを待機する（登録完了）
+End
+Excel を閉じる</code></pre>
+<h3>12.3 有人と無人</h3>
+<table><thead><tr><th>種類</th><th>動き方</th><th>必要なもの</th></tr></thead><tbody>
+<tr><td>有人（Attended）</td><td>人がサインインしているパソコンで、人の横で動く</td><td>Premium ライセンス（クラウドフローから呼ぶ場合）</td></tr>
+<tr><td>無人（Unattended）</td><td>だれもサインインしていないパソコン・サーバーで、自動でサインインして動く</td><td>Process ライセンス（または Hosted Process）</td></tr>
+</tbody></table>
+<p>クラウドフローからデスクトップフローを呼ぶには、パソコンを <strong>「マシン」として登録</strong> し、クラウドフローの「デスクトップ用フローを実行する」アクションで呼び出します。</p>
+<div class="note">ポイント：RPA は画面の見た目が変わると壊れやすい仕組みです。相手のシステムに API やコネクタがあるなら、そちらを優先してください。RPA は「API がない古いシステム」の最後の手段と考えると、保守で困りません。</div>
+<h2 id="s13">13. AI とエージェント：Copilot・エージェントフロー・AI 機能<span class="lv lv3">実務</span></h2>
+<h3>13.1 フローデザイナーの Copilot は2026年11月末で終了</h3>
+<p>2026年11月30日で、クラウドフローとエージェントフローの <strong>デザイナーの Copilot</strong> と、言葉で説明してフローを作る <strong>「説明して設計する（Describe it to design it）」</strong> のサポートが終了しました。</p>
+<ul>
+<li>既存のフロー（Copilot で作ったものを含む）はそのまま動き、編集もできます</li>
+<li>デザイナー、テンプレート、式エディター、フローチェッカー、実行履歴は引き続き使えます</li>
+</ul>
+<p>Microsoft が案内している代わりの方法は次の2つです。</p>
+<ol>
+<li><strong>AI アシスタント用の Power Automate プラグイン</strong>：Microsoft の公式リポジトリ（microsoft/power-platform-skills）で公開されており、GitHub Copilot CLI や Claude Code から、サインインした人の権限でフローを作成・編集できます。会社の DLP ポリシーやテナントの制限もそのまま適用されます</li>
+<li><strong>Copilot Studio と MCP でつなぐ</strong>：MCP（Model Context Protocol：AI と外部ツールをつなぐ標準の仕組み）で Copilot Studio のエージェントから Power Automate を使う</li>
+</ol>
+<h3>13.2 エージェントフロー</h3>
+<p><strong>エージェントフロー</strong> は、Copilot Studio のエージェントと組み合わせて使うフローです。エージェントが会話の中で判断し、決まった手順（申請の登録、データの取得など）はフローが確実に実行する、という役割分担をします。料金は Copilot クレジットで数えます。</p>
+<h3>13.3 フローの中で AI を使う</h3>
+<table><thead><tr><th>機能</th><th>例</th></tr></thead><tbody>
+<tr><td>プロンプト（AI Builder／Copilot Studio のプロンプト）</td><td>メール本文から「依頼内容・期限・金額」を取り出して JSON にする、問い合わせを分類する</td></tr>
+<tr><td>文書処理</td><td>請求書や注文書の PDF から項目を読み取る</td></tr>
+<tr><td>画像の文字認識（OCR）</td><td>写真から文字を読み取る</td></tr>
+</tbody></table>
+<pre><code>例：問い合わせメールを AI で分類して振り分ける
+トリガー：新しいメールが届いたとき
+  ↓
+プロンプトを実行（入力：メール本文）
+   指示：「次の問い合わせを 請求／技術／その他 に分類し、要約を50字で書き、JSON で返して」
+  ↓
+JSON の解析
+  ↓
+スイッチ：分類
+  ├ 請求 → 経理のプランに Planner タスク
+  ├ 技術 → サポートチームの Teams に投稿
+  └ その他 → 総務の共有メールボックスへ転送</code></pre>
+<div class="note">注意：AI の出力は間違うことがあります。金額や期限など重要な値を AI で取り出す場合は、承認フローで人が確認する手順を挟んでください。</div>
+<h2 id="s14">14. ALM：ソリューション・接続参照・環境変数<span class="lv lv3">実務</span></h2>
+<p>ALM（Application Lifecycle Management：開発から改修・廃止までを管理すること）は、業務で長く使うフローに欠かせません。</p>
+<h3>14.1 「マイフロー」から「ソリューション」へ</h3>
+<table><thead><tr><th>置き場所</th><th>特徴</th><th>向いている用途</th></tr></thead><tbody>
+<tr><td>マイフロー（ソリューション外）</td><td>手軽。作った人の個人のもの</td><td>個人の小さな自動化</td></tr>
+<tr><td>ソリューションの中</td><td>別の環境に移せる。接続参照と環境変数が使える</td><td><strong>チームや部署で使う業務フロー</strong></td></tr>
+</tbody></table>
+<h3>14.2 ソリューションの部品</h3>
+<table><thead><tr><th>部品</th><th>役割</th><th>例</th></tr></thead><tbody>
+<tr><td>接続参照</td><td>コネクタの接続を、環境ごとに差し替えられるようにする</td><td>開発環境は開発者の接続、本番はサービスアカウントの接続</td></tr>
+<tr><td>環境変数</td><td>環境ごとに変わる値を外に出す</td><td>SharePoint サイトの URL、通知先のチャネル、承認者のメール</td></tr>
+<tr><td>子フロー</td><td>共通の処理を部品化する</td><td>エラー通知、ログの書き込み</td></tr>
+</tbody></table>
+<h3>14.3 本番運用のポイント</h3>
+<ol>
+<li><strong>開発 → テスト → 本番</strong> の環境を分け、ソリューションを <strong>マネージド</strong>（本番で直接編集できない完成品）として移す</li>
+<li>本番のフローの接続は、個人ではなく <strong>サービスアカウント</strong>（またはサービスプリンシパル：アプリ用の ID）で作る。作った人が異動・退職するとフローが止まるのを防ぐ</li>
+<li>フローに <strong>共同所有者</strong>（グループが望ましい）を付ける</li>
+<li>Power Platform の <strong>パイプライン</strong>、または Power Platform CLI（<code>pac</code> コマンド）と GitHub Actions・Azure DevOps で移行を自動化する</li>
+</ol>
+<pre><code># Power Platform CLI の例：ソリューションを書き出して、ソースとして展開する
+pac auth create --environment https://yourorg-dev.crm7.dynamics.com
+pac solution export --name InvoiceAutomation --path ./InvoiceAutomation.zip --managed false
+pac solution unpack --zipfile ./InvoiceAutomation.zip --folder ./src/InvoiceAutomation</code></pre>
+<h2 id="s15">15. ガバナンスとセキュリティ<span class="lv lv3">実務</span></h2>
+<table><thead><tr><th>仕組み</th><th>内容</th></tr></thead><tbody>
+<tr><td>DLP ポリシー（データ損失防止ポリシー）</td><td>コネクタを「業務用」「業務外」「ブロック」に分け、同じフローで業務用と業務外を混ぜられないようにする。例：Outlook や SharePoint（業務用）と、個人の Gmail や Dropbox（業務外）をつなげなくする</td></tr>
+<tr><td>環境の作成制限・マネージド環境</td><td>だれでも環境を作れないようにし、共有の上限や利用状況の分析を有効にする</td></tr>
+<tr><td>管理センター</td><td><code>admin.powerplatform.microsoft.com</code> で環境・容量・ポリシー・フローの利用状況を管理</td></tr>
+<tr><td>CoE スターターキット</td><td>組織のフロー・作成者・コネクタの使用状況を集め、放置されたフローを整理する無料のツール集</td></tr>
+<tr><td>テナントの分離</td><td>他の組織のテナントとの接続を制限する</td></tr>
+<tr><td>秘密情報の扱い</td><td>パスワードや API キーをフローに直書きしない。Azure Key Vault と環境変数（シークレット）を使い、「セキュリティで保護された入力／出力」をオンにして実行履歴に残さない</td></tr>
+</tbody></table>
+<div class="note">ポイント：市民開発者（IT 部門以外の作成者）がフローを作る組織では、「既定の環境では個人の自動化だけ」「部署で使うフローは専用環境でソリューションに入れる」「業務フローには共同所有者を付ける」の3つのルールから始めると、管理しやすくなります。</div>
+<h2 id="s16">16. 4製品との組み合わせ例<span class="lv lv3">実務</span></h2>
+<p>Power Automate は、4製品をつなぐ「接着剤」の役割をします。</p>
+<table><thead><tr><th>組み合わせ</th><th>例</th></tr></thead><tbody>
+<tr><td>Power Apps → Power Automate</td><td>アプリの「申請」ボタンでフローを呼び、承認を回して結果を返す（PowerApps学習ガイド 10章）</td></tr>
+<tr><td>Forms・メール → Planner</td><td>依頼をタスクとして自動登録する、期限切れを毎朝 Teams に通知する（Planner学習ガイド 12章）</td></tr>
+<tr><td>Planner → SharePoint → Power BI</td><td>毎日タスクの一覧をリストに書き出して履歴を残し、Power BI で推移を見る（Planner学習ガイド 13章）</td></tr>
+<tr><td>Power BI → Power Automate</td><td>データのアラート（しきい値を超えた）でフローを動かす、レポートの更新が終わったら通知する、レポートを PDF にしてメールで送る</td></tr>
+<tr><td>プレミアムプラン（Project）</td><td>マイルストーンの期限が近づいたら関係者に通知する（ProjectPlan学習ガイド 12章）</td></tr>
+</tbody></table>
+<h2 id="s17">17. 2026年の動向<span class="lv lv2">基礎</span></h2>
+<table><thead><tr><th>時期</th><th>出来事</th></tr></thead><tbody>
+<tr><td>2026年4月2日</td><td>SharePoint 2013 ワークフローが廃止。Power Automate への移行が推奨されていた</td></tr>
+<tr><td>2026年11月1日</td><td>新規・更新のライセンスで AI Builder クレジットの付与が終了し、Copilot クレジットへ移行</td></tr>
+<tr><td>2026年11月30日</td><td>クラウドフロー・エージェントフローのデザイナーの Copilot と「説明して設計する」のサポートが終了</td></tr>
+<tr><td>2026年</td><td>Claude Code や GitHub Copilot CLI から使える Power Automate プラグインが公開され、AI アシスタントからフローを作る形に移行</td></tr>
+<tr><td>2026年</td><td>Copilot Studio のエージェントと組み合わせるエージェントフローの利用が拡大</td></tr>
+</tbody></table>
+<p>全体として、AI の支援は「製品の画面の中の Copilot」から、<strong>外部の AI アシスタントやエージェントが MCP やプラグインでフローを作る・呼ぶ</strong> 形に移っています。ただし、トリガー・式・エラー処理・ALM・DLP の考え方は変わらず重要で、AI が作ったフローを人が読んで確かめる力が求められます。</p>
+<h2 id="s18">18. 認定資格と学習ロードマップ</h2>
+<h3>18.1 関連する資格</h3>
+<table><thead><tr><th>資格</th><th>対象</th><th>内容</th></tr></thead><tbody>
+<tr><td>PL-900（Power Platform Fundamentals）</td><td>入門</td><td>Power Platform 全体の基礎</td></tr>
+<tr><td>PL-200（Power Platform Functional Consultant Associate）</td><td>実務</td><td>Dataverse、アプリ、フロー、セキュリティの構成</td></tr>
+<tr><td>PL-400（Power Platform Developer Associate）</td><td>開発者</td><td>カスタムコネクタ、API、ALM</td></tr>
+<tr><td>PL-500（Power Automate RPA Developer Associate）</td><td>RPA</td><td>デスクトップフローを中心とした自動化の設計と開発（提供状況は公式で確認）</td></tr>
+</tbody></table>
+<h3>18.2 6週間のロードマップ</h3>
+<table><thead><tr><th>週</th><th>やること</th><th>到達目標</th></tr></thead><tbody>
+<tr><td>1週目</td><td>2〜5章。5章のハンズオンでフローを作る</td><td>トリガー・アクション・動的なコンテンツがわかる</td></tr>
+<tr><td>2週目</td><td>6〜7章。日付の変換と文字の加工の式を試す</td><td>日本時間の扱いと式の基本ができる</td></tr>
+<tr><td>3週目</td><td>8章。期限切れの一覧を HTML の表にしてメールするフローを作る</td><td>繰り返しを使わずにデータを加工できる</td></tr>
+<tr><td>4週目</td><td>9〜10章。承認フローを作り、Try-Catch のエラー処理を入れる</td><td>業務で使える品質のフローを作れる</td></tr>
+<tr><td>5週目</td><td>12章。Power Automate for desktop で Excel から入力する RPA を作る</td><td>クラウドとデスクトップの使い分けがわかる</td></tr>
+<tr><td>6週目</td><td>13〜15章。ソリューションに入れて接続参照と環境変数を使う。AI のプロンプトを試す</td><td>チームで運用できる形にできる</td></tr>
+</tbody></table>
+<h2 id="s19">付録A 式（関数）早見表</h2>
+<table><thead><tr><th>関数</th><th>用途</th><th>例</th></tr></thead><tbody>
+<tr><td><code>utcNow()</code></td><td>今の日時（UTC）</td><td><code>utcNow()</code></td></tr>
+<tr><td><code>convertTimeZone()</code></td><td>タイムゾーンの変換</td><td><code>convertTimeZone(utcNow(), 'UTC', 'Tokyo Standard Time')</code></td></tr>
+<tr><td><code>formatDateTime()</code></td><td>日時の書式</td><td><code>formatDateTime(utcNow(), 'yyyy/MM/dd')</code></td></tr>
+<tr><td><code>addDays()</code> ／ <code>addHours()</code></td><td>日時の加算</td><td><code>addDays(utcNow(), -1)</code></td></tr>
+<tr><td><code>concat()</code></td><td>文字の結合</td><td><code>concat('A', '-', 'B')</code></td></tr>
+<tr><td><code>replace()</code></td><td>置き換え</td><td><code>replace(x, '-', '')</code></td></tr>
+<tr><td><code>split()</code> ／ <code>first()</code> ／ <code>last()</code></td><td>分割と取り出し</td><td><code>last(split(x, '/'))</code></td></tr>
+<tr><td><code>substring()</code> ／ <code>length()</code></td><td>部分文字列、長さ・件数</td><td><code>length(body('Get_items')?['value'])</code></td></tr>
+<tr><td><code>toLower()</code> ／ <code>toUpper()</code> ／ <code>trim()</code></td><td>大文字・小文字・空白除去</td><td><code>trim(x)</code></td></tr>
+<tr><td><code>equals()</code> ／ <code>greater()</code> ／ <code>less()</code></td><td>比較</td><td><code>greater(x, 100)</code></td></tr>
+<tr><td><code>and()</code> ／ <code>or()</code> ／ <code>not()</code></td><td>論理</td><td><code>and(a, b)</code></td></tr>
+<tr><td><code>if()</code></td><td>条件で値を変える</td><td><code>if(x, 'はい', 'いいえ')</code></td></tr>
+<tr><td><code>empty()</code> ／ <code>coalesce()</code></td><td>空の判定、空なら代わりの値</td><td><code>coalesce(x, '未入力')</code></td></tr>
+<tr><td><code>int()</code> ／ <code>float()</code> ／ <code>string()</code></td><td>型の変換</td><td><code>int('10')</code></td></tr>
+<tr><td><code>json()</code></td><td>文字を JSON に</td><td><code>json(body('HTTP'))</code></td></tr>
+<tr><td><code>triggerBody()</code> ／ <code>triggerOutputs()</code></td><td>トリガーの値</td><td><code>triggerBody()?['Title']</code></td></tr>
+<tr><td><code>outputs()</code> ／ <code>body()</code></td><td>アクションの出力</td><td><code>outputs('Compose')</code></td></tr>
+<tr><td><code>items()</code></td><td>繰り返しの今の1件</td><td><code>items('Apply_to_each')?['name']</code></td></tr>
+<tr><td><code>variables()</code></td><td>変数の値</td><td><code>variables('count')</code></td></tr>
+<tr><td><code>result()</code></td><td>スコープ内の各アクションの結果</td><td><code>result('Try')</code></td></tr>
+<tr><td><code>workflow()</code></td><td>フロー自身の情報（名前・実行 ID）</td><td><code>workflow()?['run']?['name']</code></td></tr>
+</tbody></table>
+<h2 id="s20">付録B 用語集</h2>
+<table><thead><tr><th>用語</th><th>意味</th></tr></thead><tbody>
+<tr><td>フロー</td><td>自動化の手順の全体</td></tr>
+<tr><td>トリガー</td><td>フローが動き出すきっかけ</td></tr>
+<tr><td>アクション</td><td>フローの中の1つの操作</td></tr>
+<tr><td>コネクタ</td><td>サービスにつなぐ部品。標準とプレミアムがある</td></tr>
+<tr><td>接続</td><td>コネクタを使うためのサインイン情報</td></tr>
+<tr><td>動的なコンテンツ</td><td>前の手順の結果を後で使うための値</td></tr>
+<tr><td>式</td><td>値を加工する関数</td></tr>
+<tr><td>クラウドフロー</td><td>クラウドのサービス同士をつなぐフロー</td></tr>
+<tr><td>デスクトップフロー</td><td>パソコンの画面操作を自動化するフロー（RPA）</td></tr>
+<tr><td>RPA</td><td>ロボティック・プロセス・オートメーション。画面操作の自動化</td></tr>
+<tr><td>有人／無人</td><td>人がいるパソコンで動かすか、無人のパソコンで動かすか</td></tr>
+<tr><td>エージェントフロー</td><td>Copilot Studio のエージェントと組み合わせるフロー</td></tr>
+<tr><td>承認</td><td>承認依頼を送り、応答を待つ仕組み</td></tr>
+<tr><td>スコープ</td><td>アクションをまとめる箱。エラー処理に使う</td></tr>
+<tr><td>子フロー</td><td>他のフローから呼び出すフロー</td></tr>
+<tr><td>ODATA フィルター</td><td>SharePoint などのデータを取得時に絞り込む書き方</td></tr>
+<tr><td>接続参照・環境変数</td><td>環境ごとに接続や値を差し替える仕組み</td></tr>
+<tr><td>DLP ポリシー</td><td>コネクタの組み合わせを制限してデータの流出を防ぐ設定</td></tr>
+<tr><td>サービスアカウント</td><td>個人ではなく業務用に作ったアカウント</td></tr>
+<tr><td>MCP</td><td>Model Context Protocol。AI と外部ツールをつなぐ標準の仕組み</td></tr>
+</tbody></table>
+<h2 id="s21">付録C 出典</h2>
+<ul class="sources">
+<li>Microsoft Learn「Power Automate のドキュメント」<a href="https://learn.microsoft.com/ja-jp/power-automate/">https://learn.microsoft.com/ja-jp/power-automate/</a></li>
+<li>Power Automate の料金 <a href="https://www.microsoft.com/en-us/power-platform/products/power-automate/pricing/">https://www.microsoft.com/en-us/power-platform/products/power-automate/pricing/</a></li>
+<li>Microsoft Learn「Power Automate のライセンスの種類」<a href="https://learn.microsoft.com/power-platform/admin/power-automate-licensing/types">https://learn.microsoft.com/power-platform/admin/power-automate-licensing/types</a></li>
+<li>Microsoft Learn「Power Automate の制限と構成」<a href="https://learn.microsoft.com/ja-jp/power-automate/limits-and-config">https://learn.microsoft.com/ja-jp/power-automate/limits-and-config</a></li>
+<li>Microsoft Learn「ワークフロー定義言語の関数リファレンス」<a href="https://learn.microsoft.com/ja-jp/azure/logic-apps/workflow-definition-language-functions-reference">https://learn.microsoft.com/ja-jp/azure/logic-apps/workflow-definition-language-functions-reference</a></li>
+<li>Microsoft Learn「Power Automate for desktop の概要」<a href="https://learn.microsoft.com/ja-jp/power-automate/desktop-flows/introduction">https://learn.microsoft.com/ja-jp/power-automate/desktop-flows/introduction</a></li>
+<li>Microsoft Learn「Important changes (deprecations) coming in Power Platform」<a href="https://learn.microsoft.com/en-us/power-platform/important-changes-coming">https://learn.microsoft.com/en-us/power-platform/important-changes-coming</a></li>
+<li>MC1540258「Power Automate - Information regarding the end of support for Copilot in the designer for cloud flows or agent flows」<a href="https://m365admin.handsontek.net/power-automate-information-regarding-end-support-copilot-designer-cloud-flows-agent-flows/">https://m365admin.handsontek.net/power-automate-information-regarding-end-support-copilot-designer-cloud-flows-agent-flows/</a></li>
+<li>Microsoft サポート「SharePoint 2013 workflow retirement」<a href="https://support.microsoft.com/office/sharepoint-2013-workflow-retirement-4613d9cf-69aa-40f7-b6bf-6e7831c9691e">https://support.microsoft.com/office/sharepoint-2013-workflow-retirement-4613d9cf-69aa-40f7-b6bf-6e7831c9691e</a></li>
+<li>Microsoft Learn「従来のワークフローから Power Automate フローへの移行」<a href="https://learn.microsoft.com/sharepoint/dev/business-apps/power-automate/guidance/migrate-from-classic-workflows-to-power-automate-flows">https://learn.microsoft.com/sharepoint/dev/business-apps/power-automate/guidance/migrate-from-classic-workflows-to-power-automate-flows</a></li>
+<li>Costa Consulting「Power Automate Licensing: Premium $15 vs Process $150」<a href="https://costaconsulting.biz/2026/10/23/power-automate-licensing-standard-premium-process/">https://costaconsulting.biz/2026/10/23/power-automate-licensing-standard-premium-process/</a></li>
+<li>Data Bear「Copilot in Power Automate Has Retired: What Next」<a href="https://databear.com/copilot-in-power-automate-beginners-guide/">https://databear.com/copilot-in-power-automate-beginners-guide/</a></li>
+</ul>
+<div class="note">注：Power Automate は更新が速く、機能・画面の名前・ライセンスの内容は変わることがあります。使う前に公式ドキュメントで最新の情報を確認してください。この資料は 2026年12月時点の情報をもとにしています。</div>
+</main>
+</body>
+</html>

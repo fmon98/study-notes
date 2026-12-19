@@ -1,0 +1,1798 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROS2学習ガイド：入門から実践まで</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; font-family:Consolas,"MS Gothic",monospace; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; font-family:inherit; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; list-style:none; padding-left:6px; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  .lv { display:inline-block; font-size:0.62em; font-weight:700; padding:1px 9px; border-radius:10px; margin-left:8px; vertical-align:middle; color:#fff; }
+  .lv1 { background:#1a7f37; } .lv2 { background:#c77700; } .lv3 { background:#0b5cad; }
+  .legend { color:var(--muted); font-size:0.93em; }
+  .fig { margin:14px 0 20px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .fig svg { width:100%; height:auto; display:block; font-family:"Yu Gothic UI","Meiryo",sans-serif; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre, .fig { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+  @media print { pre.long { break-inside:auto; } }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>ROS2学習ガイド：入門から実践まで</h1>
+<p class="date">作成日：2026-12-12（2026年12月時点の情報）　対象：入門〜実務　関連資料：<a href="physical-ai.html">フィジカルAI学習ガイド</a>（ロボットAIとの組み合わせ）、<a href="docker.html">Docker学習ガイド</a>（コンテナの基本）、<a href="python.html">Python学習ガイド</a>（Python の文法）</p>
+<p class="legend">各章のタイトルにレベルを付けています。<strong><span class="lv lv1">入門</span></strong> 全体像をつかむ／<strong><span class="lv lv2">基礎</span></strong> 仕組みを理解する／<strong><span class="lv lv3">実務</span></strong> 開発で使う。入門だけ読む場合は1〜5章で全体像がつかめます。手を動かして覚えたい場合は、4章で環境を作り、5〜7章と9章を試してから、13章のハンズオンに進んでください。</p>
+<div class="note">注：このガイドのコードとコマンドは、公式文書と公式ソースコードに照らして書きましたが、作成した PC に ROS 2 の環境がないため<strong>実行して確認していません</strong>。エラーが出たときは付録B を見てください。</div>
+<div class="note">注：コマンドは <strong>Lyrical Luth</strong> を基準にしています。Jazzy Jalisco を使う場合は <code>lyrical</code> を <code>jazzy</code> に読み替えてください。読み替えだけでは動かない違いは3.3節にまとめています。</div>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">1. 結論（3行まとめ）</a></li>
+<li><a href="#s2">2. ROS 2とは：全体像と必要な理由<span class="lv lv1">入門</span></a></li>
+<li><a href="#s3">3. バージョンと動作環境の選び方<span class="lv lv1">入門</span></a></li>
+<li><a href="#s4">4. 環境構築：WSL2・Ubuntu・Docker<span class="lv lv1">入門</span></a></li>
+<li><a href="#s5">5. turtlesimで最初の体験<span class="lv lv1">入門</span></a></li>
+<li><a href="#s6">6. 通信の仕組み：トピック・サービス・アクション・パラメータ<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s7">7. Pythonでノードを作る<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s8">8. C++でノードを作る<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s9">9. 独自の型・パラメータ・launch<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s10">10. 通信品質とネットワーク：QoS・DDS・Zenoh<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s11">11. 座標変換とロボットの形：tf2・URDF<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s12">12. 見る・試す・記録する：RViz2・Gazebo・rosbag2<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s13">13. 実践：障害物の手前で止まる移動ロボット<span class="lv lv3">実務</span></a></li>
+<li><a href="#s14">14. 主要パッケージ：ros2_control・Nav2・MoveIt 2<span class="lv lv3">実務</span></a></li>
+<li><a href="#s15">15. テスト・CI・デバッグ<span class="lv lv3">実務</span></a></li>
+<li><a href="#s16">16. 性能・運用・セキュリティ<span class="lv lv3">実務</span></a></li>
+<li><a href="#s17">17. 車載と組み込みでの利用<span class="lv lv3">実務</span></a></li>
+<li><a href="#s18">18. 学習ロードマップ</a></li>
+<li><a href="#s19">付録A コマンド早見表</a></li>
+<li><a href="#s20">付録B よくあるエラーと対処</a></li>
+<li><a href="#s21">付録C 用語集</a></li>
+<li><a href="#s22">付録D 出典</a></li>
+</ol>
+</nav>
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary">
+<ul>
+<li>ROS 2 は、<strong>ロボットのソフトウェアを小さなプログラム（ノード）に分け、決まった型のデータをやり取りさせてつなぐための共通基盤</strong>です。名前に「OS」と付きますが、OS ではなく、主に Ubuntu の上で動くライブラリとツールの集まりです。</li>
+<li>新しく始めるなら <strong>Lyrical Luth ＋ Ubuntu 26.04</strong>（2031年5月までサポート）を選びます。使いたい機器やソフトが未対応なら <strong>Jazzy Jalisco ＋ Ubuntu 24.04</strong>（2029年5月まで）にします。Windows では WSL2（Windows の中で Linux を動かす機能）から始めるのが簡単です。</li>
+<li>学ぶ順番は <strong>①4つの通信を理解する、②Python でノードを書く、③QoS（通信品質の設定）と tf2（座標変換）を押さえる、④シミュレーターで動かす</strong> です。最初のつまずきの多くは <code>source</code> の忘れ、QoS の不一致、座標系の誤りです。</li>
+</ul>
+</div>
+<h2 id="s2">2. ROS 2とは：全体像と必要な理由<span class="lv lv1">入門</span></h2>
+<h3>2.1 何を解決するものか</h3>
+<p>ロボットを作るには、カメラ、距離センサー、位置の推定、経路の計算、モーターの制御など、多くの機能が必要です。全部を1つのプログラムに書くと、直すのも使い回すのも難しくなります。</p>
+<p>ROS 2（Robot Operating System 2）は、この問題を次の形で解決する<strong>ミドルウェア</strong>（OS とアプリの間で、通信などの共通機能を提供するソフトウェア）です。</p>
+<table>
+<thead><tr><th>困りごと</th><th>ROS 2 の解決方法</th></tr></thead>
+<tbody>
+<tr><td>機能が絡み合って直しにくい</td><td>機能ごとに<strong>ノード</strong>（独立したプログラムの単位）に分ける</td></tr>
+<tr><td>機器ごとにデータの形が違う</td><td>画像や速度などに<strong>共通の型</strong>を用意する。機器を替えても後ろの処理を変えずに済む</td></tr>
+<tr><td>通信を毎回自作している</td><td>相手を自動で見つけてつながる通信の仕組みを使う</td></tr>
+<tr><td>動きが見えず原因が分からない</td><td>可視化（RViz2）、記録と再生（rosbag2）、確認用のコマンドを使う</td></tr>
+<tr><td>自律移動やアーム制御を一から作れない</td><td>Nav2、MoveIt 2 などの公開パッケージを組み込む</td></tr>
+</tbody></table>
+<h3>2.2 全体の構成</h3>
+<div class="fig"><svg viewBox="0 0 900 366" role="img" aria-label="ROS 2 の層構造。上からアプリ、公開パッケージ、クライアントライブラリ、rmw、通信の実装、OS">
+<g font-size="16" fill="#1f2328">
+<rect x="20" y="10" width="620" height="50" rx="6" fill="#0b5cad"/><text x="40" y="41" fill="#fff" font-weight="700">あなたのアプリ（ノード）</text><text x="665" y="41" font-size="14" fill="#59636e">自分で書く部分</text>
+<rect x="20" y="69" width="620" height="50" rx="6" fill="#d6e6f7" stroke="#0b5cad"/><text x="40" y="100">公開パッケージ：Nav2 ／ MoveIt 2 ／ ros2_control</text><text x="665" y="100" font-size="14" fill="#59636e">組み込んで使う</text>
+<rect x="20" y="128" width="620" height="50" rx="6" fill="#d6e6f7" stroke="#0b5cad"/><text x="40" y="159">クライアントライブラリ：rclpy（Python）／ rclcpp（C++）</text><text x="665" y="159" font-size="14" fill="#59636e">ノードを書く部品</text>
+<rect x="20" y="187" width="620" height="50" rx="6" fill="#fff8e6" stroke="#d4a017"/><text x="40" y="218">rmw（通信の差し替え口）</text><text x="665" y="218" font-size="14" fill="#59636e">環境変数で切り替える</text>
+<rect x="20" y="246" width="200" height="50" rx="6" fill="#f3f6fa" stroke="#8c959f"/><text x="120" y="277" text-anchor="middle">Fast DDS（既定）</text>
+<rect x="230" y="246" width="200" height="50" rx="6" fill="#f3f6fa" stroke="#8c959f"/><text x="330" y="277" text-anchor="middle">Cyclone DDS</text>
+<rect x="440" y="246" width="200" height="50" rx="6" fill="#f3f6fa" stroke="#8c959f"/><text x="540" y="277" text-anchor="middle">Zenoh</text><text x="665" y="277" font-size="14" fill="#59636e">通信の実装</text>
+<rect x="20" y="305" width="620" height="50" rx="6" fill="#e5e9ee" stroke="#8c959f"/><text x="40" y="336">OS：Ubuntu ／ Windows ／ RHEL</text><text x="665" y="336" font-size="14" fill="#59636e">土台</text>
+</g></svg>
+</div>
+<ul>
+<li><strong>クライアントライブラリ</strong>：ノードを書くための部品です。Python 用が <code>rclpy</code>、C++ 用が <code>rclcpp</code> です。違う言語で書いたノードどうしも通信できます。</li>
+<li><strong>rmw</strong>（ROS Middleware Interface）：通信の実装を差し替えるための共通の口です。アプリのコードを変えずに、環境変数で通信方式を切り替えられます（10章）。</li>
+</ul>
+<h3>2.3 ROS 1 との違い</h3>
+<p>ROS 1 は、最後の版 Noetic のサポートが2025年5月に終わりました。<strong>新しく学ぶなら ROS 2 だけで十分</strong>です。古い記事を見分けるために、違いを知っておくと役立ちます。</p>
+<table>
+<thead><tr><th>項目</th><th>ROS 1（終了）</th><th>ROS 2</th></tr></thead>
+<tbody>
+<tr><td>通信の管理</td><td><code>roscore</code> という中心のプログラムが必須</td><td>中心が不要。ノードどうしが自動で見つけ合う（Zenoh を使う場合はルーターを起動する）</td></tr>
+<tr><td>通信品質</td><td>ほぼ固定</td><td>QoS で用途ごとに選べる</td></tr>
+<tr><td>セキュリティ</td><td>標準では仕組みがない</td><td>認証・暗号化・アクセス制御（SROS2）を選べる</td></tr>
+<tr><td>ビルド</td><td><code>catkin_make</code></td><td><code>colcon build</code></td></tr>
+<tr><td>コマンド</td><td><code>rosrun</code>、<code>rostopic</code></td><td><code>ros2 run</code>、<code>ros2 topic</code></td></tr>
+</tbody></table>
+<div class="note">見分け方：記事に <code>roscore</code>、<code>rospy</code>、<code>catkin_make</code>、<code>rosrun</code> が出てきたら ROS 1 の情報です。そのままでは ROS 2 で動きません。</div>
+<h3>2.4 何に使われているか</h3>
+<table>
+<thead><tr><th>分野</th><th>例</th><th>主に使うもの</th></tr></thead>
+<tbody>
+<tr><td>移動ロボット</td><td>倉庫の搬送、清掃、警備</td><td>Nav2、slam_toolbox</td></tr>
+<tr><td>ロボットアーム</td><td>つかむ、組み立てる</td><td>MoveIt 2、ros2_control</td></tr>
+<tr><td>自動運転</td><td>研究、実証実験</td><td>Autoware</td></tr>
+<tr><td>ロボットAI</td><td>学習データの収集、AI モデルの実行</td><td>rosbag2、自作の推論ノード</td></tr>
+<tr><td>教育・研究</td><td>大学、競技会</td><td>turtlesim、Gazebo</td></tr>
+</tbody></table>
+<h3>2.5 向かないこと</h3>
+<ul>
+<li><strong>マイクロ秒単位のモーター制御</strong>：専用のマイコンやドライバーに任せ、ROS 2 は上位の指令を担当します。</li>
+<li><strong>単機能の小さな機器</strong>：マイコン1つで済むなら、ROS 2 を入れる手間のほうが大きくなります。</li>
+<li><strong>安全機能そのもの</strong>：標準の ROS 2 は機能安全の認証を受けた製品ではありません。非常停止は独立した回路や安全装置で用意します（17章）。</li>
+</ul>
+<h2 id="s3">3. バージョンと動作環境の選び方<span class="lv lv1">入門</span></h2>
+<h3>3.1 現在のバージョン</h3>
+<p>ROS 2 の版は<strong>ディストリビューション</strong>（対応を確認済みのパッケージをまとめた版）と呼ばれます。毎年5月に新しい版が出て、西暦が偶数の年の版が LTS（5年間の長期サポート版）です。2026年12月12日時点の状況は次のとおりです。</p>
+<table>
+<thead><tr><th>版</th><th>公開</th><th>サポート終了</th><th>主な対応 OS</th><th>判断</th></tr></thead>
+<tbody>
+<tr><td><strong>Lyrical Luth</strong></td><td>2026年5月22日</td><td>2031年5月</td><td>Ubuntu 26.04、Windows 11</td><td><strong>新規の第一候補</strong>（LTS）</td></tr>
+<tr><td>Kilted Kaiju</td><td>2025年5月23日</td><td>2026年11月30日</td><td>Ubuntu 24.04</td><td><strong>終了済み</strong>。使わない</td></tr>
+<tr><td><strong>Jazzy Jalisco</strong></td><td>2024年5月23日</td><td>2029年5月</td><td>Ubuntu 24.04</td><td>使いたい機器やソフトが Lyrical に未対応のとき（LTS）</td></tr>
+<tr><td>Humble Hawksbill</td><td>2022年5月23日</td><td>2027年5月</td><td>Ubuntu 22.04</td><td>既存システムの保守だけ。移行を計画する</td></tr>
+<tr><td>Rolling Ridley</td><td>常に更新</td><td>なし</td><td>変わる</td><td>ROS 2 自体の開発者向け</td></tr>
+</tbody></table>
+<p>次の版は Makoa Mata-mata で、2027年5月21日に公開予定、サポートは2028年12月までの予定です（通常版）。</p>
+<h3>3.2 選び方の手順</h3>
+<ol>
+<li>使いたい機器（センサー、ロボット）と大きなソフト（Isaac Sim、Autoware など）の<strong>対応版を先に調べる</strong>。</li>
+<li>すべて Lyrical に対応していれば Lyrical を選ぶ。1つでも未対応なら Jazzy を選ぶ。</li>
+<li>版が決まると Ubuntu の版も決まる。<strong>組み合わせは変えない</strong>（Lyrical の apt パッケージは Ubuntu 26.04 用だけです）。</li>
+</ol>
+<p>2026-12-12 に公式の配布一覧で確認した、主なパッケージの版は次のとおりです。</p>
+<table>
+<thead><tr><th>パッケージ</th><th>Lyrical</th><th>Jazzy</th></tr></thead>
+<tbody>
+<tr><td>Nav2（navigation2）</td><td>1.5.3</td><td>1.3.14</td></tr>
+<tr><td>MoveIt 2（moveit）</td><td>2.15.2</td><td>2.12.4</td></tr>
+<tr><td>ros2_control</td><td>6.14.0</td><td>4.50.0</td></tr>
+<tr><td>ros_gz（Gazebo 連携）</td><td>3.0.12</td><td>1.0.25</td></tr>
+<tr><td>slam_toolbox</td><td>2.10.0</td><td>2.8.5</td></tr>
+<tr><td>標準で組み合わせる Gazebo</td><td>Jetty</td><td>Harmonic</td></tr>
+</tbody></table>
+<h3>3.3 Lyrical と Jazzy で書き方が変わる点</h3>
+<table>
+<thead><tr><th>項目</th><th>Lyrical</th><th>Jazzy</th></tr></thead>
+<tbody>
+<tr><td>turtlesim の型</td><td><code>turtlesim_msgs/msg/Pose</code> など（別パッケージに分かれた）</td><td><code>turtlesim/msg/Pose</code> など</td></tr>
+<tr><td>Nav2 が出す速度指令の既定の型</td><td><code>TwistStamped</code>（時刻つき）</td><td><code>Twist</code></td></tr>
+<tr><td>C++ の標準</td><td>C++20 以上</td><td>C++17</td></tr>
+<tr><td>Python</td><td>3.14（Ubuntu 26.04）</td><td>3.12（Ubuntu 24.04）</td></tr>
+<tr><td>rosbag2 の分割ファイル名</td><td><code>0_名前_日時.mcap</code></td><td><code>名前_0.mcap</code></td></tr>
+</tbody></table>
+<h3>3.4 動作環境の選び方</h3>
+<table>
+<thead><tr><th>環境</th><th>向いている人</th><th>注意点</th></tr></thead>
+<tbody>
+<tr><td><strong>WSL2 ＋ Ubuntu 26.04</strong></td><td>Windows で学習を始める人</td><td>既定の設定では、別の PC やロボットとの自動接続がつながりにくい。USB 機器の接続にも追加の手順が必要</td></tr>
+<tr><td><strong>Ubuntu 26.04 を直接入れる</strong></td><td>実機を使う人、仕事で使う人</td><td>PC の準備が必要。問題が最も少ない</td></tr>
+<tr><td><strong>Docker</strong></td><td>版を切り替えたい人、チームで環境をそろえたい人</td><td>画面表示と USB 機器の設定に手間がかかる</td></tr>
+<tr><td>Windows 11 に直接入れる</td><td>Windows 用の部品とつなぐ必要がある人</td><td>基本部分とデスクトップ用の一部だけが配布対象。Nav2 などは自分でのビルドが前提になる</td></tr>
+<tr><td>macOS</td><td>—</td><td>正式な配布物がなく、自分でビルドする必要がある。Docker か仮想マシンを使う</td></tr>
+</tbody></table>
+<p><strong>おすすめ</strong>：学習は WSL2 で始め、実機を使う段階で Ubuntu を直接入れた PC に移ります。</p>
+<h2 id="s4">4. 環境構築：WSL2・Ubuntu・Docker<span class="lv lv1">入門</span></h2>
+<h3>4.1 Windows に WSL2 と Ubuntu を入れる</h3>
+<p>管理者として開いた PowerShell で、入れられる版の一覧を確認してから実行します。</p>
+<pre><code># 入れられる Linux の一覧を見る
+wsl --list --online
+
+# 一覧に Ubuntu-26.04 があることを確かめて入れる
+wsl --install -d Ubuntu-26.04</code></pre>
+<p>PC の再起動を求められたら再起動し、Ubuntu の画面でユーザー名とパスワードを決めます。以降の bash のコマンドは、すべてこの Ubuntu の画面で実行します。</p>
+<div class="note">注：Windows 11 の WSL2 は、Linux の画面つきアプリをそのまま表示できます。RViz2 や Gazebo の画面もこの機能で表示します。表示が遅いときは、Windows 側のグラフィックドライバーを更新してください。</div>
+<h3>4.2 Ubuntu に ROS 2 を入れる</h3>
+<p>公式手順に沿って、上から順に実行します。Ubuntu を直接入れた PC でも同じです。</p>
+<pre class="long"><code># 1. 文字コードを UTF-8 にする
+sudo apt update &amp;&amp; sudo apt install -y locales
+sudo locale-gen en_US en_US.UTF-8
+sudo update-locale LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8
+export LANG=en_US.UTF-8
+
+# 2. ROS 2 の配布元を登録する
+sudo apt install -y software-properties-common curl
+sudo add-apt-repository universe
+export ROS_APT_SOURCE_VERSION=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/ros-infrastructure/ros-apt-source/releases/latest | awk -F/ '{print $NF}')
+curl -L -o /tmp/ros2-apt-source.deb "https://github.com/ros-infrastructure/ros-apt-source/releases/download/${ROS_APT_SOURCE_VERSION}/ros2-apt-source_${ROS_APT_SOURCE_VERSION}.$(. /etc/os-release &amp;&amp; echo ${UBUNTU_CODENAME:-${VERSION_CODENAME}})_all.deb"
+sudo dpkg -i /tmp/ros2-apt-source.deb
+
+# 3. 本体と開発ツールを入れる
+sudo apt update &amp;&amp; sudo apt upgrade -y
+sudo apt install -y ros-lyrical-desktop ros-dev-tools
+
+# 4. 依存パッケージを調べるツールの初期設定（PC ごとに1回）
+sudo rosdep init
+rosdep update</code></pre>
+<table>
+<thead><tr><th>パッケージ</th><th>中身</th><th>使う場面</th></tr></thead>
+<tbody>
+<tr><td><code>ros-lyrical-desktop</code></td><td>本体＋RViz2＋デモと教材</td><td>開発用の PC</td></tr>
+<tr><td><code>ros-lyrical-ros-base</code></td><td>通信、型、コマンドだけ（画面なし）</td><td>ロボットに載せる PC</td></tr>
+<tr><td><code>ros-dev-tools</code></td><td>colcon、rosdep などの開発ツール</td><td>自分でビルドするとき</td></tr>
+</tbody></table>
+<div class="note">注：<code>sudo rosdep init</code> で「already exists」と出た場合は設定済みです。そのまま <code>rosdep update</code> に進みます。</div>
+<h3>4.3 毎回必要な source</h3>
+<p>ROS 2 は、端末を開くたびに設定ファイルを読み込む必要があります。この作業を <strong>source</strong>（ソース）と呼びます。</p>
+<pre><code>source /opt/ros/lyrical/setup.bash
+
+# 毎回の入力を省きたい場合は、起動時の設定に1回だけ追加する
+echo "source /opt/ros/lyrical/setup.bash" &gt;&gt; ~/.bashrc</code></pre>
+<div class="note">注意：1台に Lyrical と Jazzy など複数の版を入れて使い分ける場合は、<code>.bashrc</code> に書かないでください。1つの端末で2つの版を読み込むと、原因の分かりにくい不具合が起きます。</div>
+<h3>4.4 動作確認</h3>
+<p>端末を2つ開き、それぞれで実行します。</p>
+<pre><code># 端末1：C++ の送信ノード
+ros2 run demo_nodes_cpp talker
+
+# 端末2：Python の受信ノード
+ros2 run demo_nodes_py listener</code></pre>
+<p>端末2に <code>I heard: ...</code> と表示されれば成功です。C++ と Python のプログラムが通信できています。止めるときは <code>Ctrl + C</code> を押します。</p>
+<h3>4.5 他の人と混ざらないようにする</h3>
+<p>同じネットワークで ROS 2 を使う人がいると、<strong>互いのノードが自動でつながります</strong>。教室や職場では、他の人のロボットを動かしてしまうおそれがあるので、最初に設定してください。</p>
+<pre><code># 自分の PC の中だけで通信する（学習中はこれが安全）
+export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+
+# 別の PC とも通信する場合は、グループごとに違う番号（0〜101）を決める
+export ROS_DOMAIN_ID=42</code></pre>
+<h3>4.6 Docker で使う</h3>
+<p>Docker が入っていれば、次の1行で ROS 2 の入った環境を試せます。</p>
+<pre><code>docker run -it --rm osrf/ros:lyrical-desktop
+
+# コンテナの中で実行
+ros2 run demo_nodes_cpp talker</code></pre>
+<table>
+<thead><tr><th>イメージ</th><th>用途</th></tr></thead>
+<tbody>
+<tr><td><code>ros:lyrical-ros-base</code></td><td>公式の軽量版。CI（自動テスト）や本番の土台</td></tr>
+<tr><td><code>osrf/ros:lyrical-desktop</code></td><td>RViz2 やデモ入り。学習と開発用</td></tr>
+</tbody></table>
+<p>Docker の基本操作は <a href="docker.html">Docker学習ガイド</a> を見てください。</p>
+<h2 id="s5">5. turtlesimで最初の体験<span class="lv lv1">入門</span></h2>
+<p>turtlesim は、画面の亀をロボットに見立てた練習用のシミュレーターです。ROS 2 の考え方を、機器なしで一通り体験できます。</p>
+<h3>5.1 亀を動かす</h3>
+<pre><code># 入っていない場合だけ実行
+sudo apt install -y ros-lyrical-turtlesim
+
+# 端末1：亀の画面を出す
+ros2 run turtlesim turtlesim_node
+
+# 端末2：キーボードで操作する（この端末を選んだ状態で矢印キーを押す）
+ros2 run turtlesim turtle_teleop_key</code></pre>
+<p><code>ros2 run パッケージ名 実行ファイル名</code> が、ノードを1つ起動する基本の形です。</p>
+<h3>5.2 中で何が起きているか見る</h3>
+<p>端末3を開き、動いているものを調べます。</p>
+<pre><code>ros2 node list                      # 動いているノードの一覧
+ros2 topic list -t                  # トピックと型の一覧
+ros2 topic echo /turtle1/cmd_vel    # 流れているデータを表示（矢印キーを押すと出る）
+ros2 topic info /turtle1/cmd_vel    # 送信側と受信側の数
+ros2 interface show geometry_msgs/msg/Twist    # 型の中身を見る</code></pre>
+<p>矢印キーを押すと、操作ノードが <code>/turtle1/cmd_vel</code> に速度指令を送り、亀のノードが受け取って動きます。<strong>キーボードの代わりに自作のプログラムが同じ場所へ送っても、亀は同じように動きます</strong>。これが ROS 2 の考え方の中心です。</p>
+<h3>5.3 コマンドから直接操作する</h3>
+<pre><code># トピック：1秒に1回、前進しながら回る指令を送り続ける
+ros2 topic pub --rate 1 /turtle1/cmd_vel geometry_msgs/msg/Twist "{linear: {x: 2.0}, angular: {z: 1.8}}"
+
+# サービス：亀を1匹増やす
+ros2 service call /spawn turtlesim_msgs/srv/Spawn "{x: 2.0, y: 2.0, theta: 0.0, name: 'turtle2'}"
+
+# アクション：指定した向きまで回る（途中経過も表示）
+ros2 action send_goal /turtle1/rotate_absolute turtlesim_msgs/action/RotateAbsolute "{theta: 1.57}" --feedback
+
+# パラメータ：背景の色を変える
+ros2 param set /turtlesim background_r 150</code></pre>
+<div class="note">Jazzy の場合：<code>turtlesim_msgs/...</code> を <code>turtlesim/...</code> に替えてください。</div>
+<p>つながりを図で見るには <code>ros2 run rqt_graph rqt_graph</code> を実行します。</p>
+<h2 id="s6">6. 通信の仕組み：トピック・サービス・アクション・パラメータ<span class="lv lv2">基礎</span></h2>
+<h3>6.1 4つの違い</h3>
+<div class="fig"><svg viewBox="0 0 900 430" role="img" aria-label="トピック、サービス、アクションの通信の違い">
+<defs><marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#0b5cad"/></marker></defs>
+<g font-size="15" fill="#1f2328">
+<text x="20" y="66" font-size="17" font-weight="700" fill="#0b5cad">トピック</text><text x="20" y="88" font-size="13" fill="#59636e">流し続ける</text>
+<rect x="170" y="40" width="170" height="50" rx="6" fill="#d6e6f7" stroke="#0b5cad"/><text x="255" y="70" text-anchor="middle">送信ノード</text>
+<rect x="690" y="10" width="170" height="44" rx="6" fill="#f3f6fa" stroke="#8c959f"/><text x="775" y="37" text-anchor="middle">受信ノード A</text>
+<rect x="690" y="74" width="170" height="44" rx="6" fill="#f3f6fa" stroke="#8c959f"/><text x="775" y="101" text-anchor="middle">受信ノード B</text>
+<g stroke="#0b5cad" stroke-width="2" fill="none" marker-end="url(#ar)"><path d="M340,58 L684,32"/><path d="M340,72 L684,96"/></g>
+<text x="510" y="70" text-anchor="middle" font-size="13">データ（相手は何個でもよい）</text>
+<line x1="20" y1="138" x2="880" y2="138" stroke="#d0d7de"/>
+<text x="20" y="193" font-size="17" font-weight="700" fill="#0b5cad">サービス</text><text x="20" y="215" font-size="13" fill="#59636e">1回の依頼と返事</text>
+<rect x="170" y="165" width="170" height="64" rx="6" fill="#d6e6f7" stroke="#0b5cad"/><text x="255" y="202" text-anchor="middle">クライアント</text>
+<rect x="690" y="165" width="170" height="64" rx="6" fill="#f3f6fa" stroke="#8c959f"/><text x="775" y="202" text-anchor="middle">サーバー</text>
+<g stroke="#0b5cad" stroke-width="2" fill="none" marker-end="url(#ar)"><path d="M340,184 L684,184"/><path d="M690,214 L346,214"/></g>
+<text x="515" y="177" text-anchor="middle" font-size="13">依頼</text><text x="515" y="207" text-anchor="middle" font-size="13">返事</text>
+<line x1="20" y1="252" x2="880" y2="252" stroke="#d0d7de"/>
+<text x="20" y="338" font-size="17" font-weight="700" fill="#0b5cad">アクション</text><text x="20" y="360" font-size="13" fill="#59636e">長い処理</text>
+<rect x="170" y="272" width="170" height="146" rx="6" fill="#d6e6f7" stroke="#0b5cad"/><text x="255" y="350" text-anchor="middle">クライアント</text>
+<rect x="690" y="272" width="170" height="146" rx="6" fill="#f3f6fa" stroke="#8c959f"/><text x="775" y="350" text-anchor="middle">サーバー</text>
+<g stroke="#0b5cad" stroke-width="2" fill="none" marker-end="url(#ar)"><path d="M340,296 L684,296"/><path d="M690,330 L346,330" stroke-dasharray="6 4"/><path d="M340,364 L684,364" stroke="#b42318" stroke-dasharray="3 4"/><path d="M690,400 L346,400"/></g>
+<text x="515" y="289" text-anchor="middle" font-size="13">目標</text><text x="515" y="323" text-anchor="middle" font-size="13">途中経過（何度も）</text><text x="515" y="357" text-anchor="middle" font-size="13" fill="#b42318">キャンセル（いつでも）</text><text x="515" y="393" text-anchor="middle" font-size="13">結果</text>
+</g></svg>
+</div>
+<table>
+<thead><tr><th>種類</th><th>形</th><th>向いている用途</th><th>例</th></tr></thead>
+<tbody>
+<tr><td><strong>トピック</strong></td><td>流しっぱなし。多対多</td><td>連続するデータ</td><td>カメラ画像、距離、速度指令</td></tr>
+<tr><td><strong>サービス</strong></td><td>1回の依頼と返事</td><td>すぐ終わる処理</td><td>設定の切り替え、地図の保存</td></tr>
+<tr><td><strong>アクション</strong></td><td>目標、途中経過、結果。キャンセル可</td><td>時間のかかる処理</td><td>目的地への移動、アームの動作</td></tr>
+<tr><td><strong>パラメータ</strong></td><td>ノードが持つ設定値</td><td>調整したい値</td><td>最高速度、停止距離</td></tr>
+</tbody></table>
+<h3>6.2 選び方</h3>
+<ol>
+<li>値を流し続けるなら<strong>トピック</strong>。</li>
+<li>返事が必要で、すぐ終わるなら<strong>サービス</strong>。</li>
+<li>数秒以上かかる、途中で止めたい、進み具合を知りたいなら<strong>アクション</strong>。</li>
+<li>起動時や調整時に変える値なら<strong>パラメータ</strong>。</li>
+</ol>
+<div class="note">よくある失敗：時間のかかる処理をサービスで作ると、途中で止められず、終わったかどうかも分かりません。「途中で止めたくなるか」を基準にすると選びやすくなります。</div>
+<h3>6.3 型（インターフェース）</h3>
+<p>やり取りするデータの形は、型として決まっています。<strong>まず標準の型を探し、なければ作ります</strong>。標準の型を使うと、RViz2 や Nav2 とそのままつながります。</p>
+<table>
+<thead><tr><th>型</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td><code>geometry_msgs/msg/Twist</code></td><td>速度指令（前後・左右・回転）</td></tr>
+<tr><td><code>geometry_msgs/msg/PoseStamped</code></td><td>位置と向き（時刻と座標系つき）</td></tr>
+<tr><td><code>sensor_msgs/msg/LaserScan</code></td><td>2D の距離センサー</td></tr>
+<tr><td><code>sensor_msgs/msg/Image</code></td><td>画像</td></tr>
+<tr><td><code>sensor_msgs/msg/JointState</code></td><td>関節の角度、速度、力</td></tr>
+<tr><td><code>nav_msgs/msg/Odometry</code></td><td>車輪などから推定した位置と速度</td></tr>
+</tbody></table>
+<p>名前に <code>Stamped</code> が付く型は、<code>header</code> に時刻（<code>stamp</code>）と座標系の名前（<code>frame_id</code>）を持ちます。</p>
+<h3>6.4 単位と向きの決まり</h3>
+<p>ROS では単位と軸の向きが決まっています。守らないと、ロボットが逆に進むなどの不具合につながります。</p>
+<table>
+<thead><tr><th>項目</th><th>決まり</th></tr></thead>
+<tbody>
+<tr><td>長さ・速度</td><td>メートル（m）、メートル毎秒（m/s）</td></tr>
+<tr><td>角度・角速度</td><td>ラジアン（rad）、ラジアン毎秒（rad/s）。180度が約3.14</td></tr>
+<tr><td>ロボットの軸</td><td>x が前、y が左、z が上</td></tr>
+<tr><td>回転の向き</td><td>上から見て反時計回りがプラス</td></tr>
+</tbody></table>
+<h2 id="s7">7. Pythonでノードを作る<span class="lv lv2">基礎</span></h2>
+<h3>7.1 ワークスペースとパッケージ</h3>
+<p><strong>ワークスペース</strong>は開発用の作業フォルダ、<strong>パッケージ</strong>はコードをまとめて配る単位です。</p>
+<pre><code>mkdir -p ~/ros2_ws/src
+cd ~/ros2_ws/src
+ros2 pkg create --build-type ament_python --license Apache-2.0 \
+  --dependencies rclpy geometry_msgs turtlesim_msgs \
+  --node-name circle turtle_py</code></pre>
+<pre><code>ros2_ws/
+├── src/                  ← 自分で書くのはここだけ
+│   └── turtle_py/
+│       ├── package.xml   ← 名前、ライセンス、依存パッケージ
+│       ├── setup.py      ← 実行ファイルの登録
+│       ├── turtle_py/
+│       │   └── circle.py ← ノードのコード
+│       └── test/
+├── build/                ← ビルドで自動作成
+├── install/              ← ビルドで自動作成（実行時に使う）
+└── log/                  ← ビルドで自動作成</code></pre>
+<p>Git で管理するのは <code>src</code> の中身だけです。<code>build</code>、<code>install</code>、<code>log</code> は <code>.gitignore</code> に入れます。</p>
+<h3>7.2 最初のノード：送信と受信</h3>
+<p>亀に円を描かせながら、現在位置を表示するノードです。<code>turtle_py/circle.py</code> を次の内容にします。</p>
+<pre class="long"><code>import rclpy
+from geometry_msgs.msg import Twist
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+from turtlesim_msgs.msg import Pose      # Jazzy では turtlesim.msg
+
+
+class Circle(Node):
+
+    def __init__(self):
+        super().__init__('circle')                                   # ノードの名前
+        self.pub = self.create_publisher(Twist, '/turtle1/cmd_vel', 10)
+        self.create_subscription(Pose, '/turtle1/pose', self.on_pose, 10)
+        self.create_timer(0.1, self.on_timer)                        # 0.1秒ごとに呼ぶ
+
+    def on_timer(self):
+        msg = Twist()
+        msg.linear.x = 1.5                                           # 前進 1.5 m/s
+        msg.angular.z = 1.0                                          # 左回り 1.0 rad/s
+        self.pub.publish(msg)
+
+    def on_pose(self, msg):
+        # throttle_duration_sec を付けると、1秒に1回だけ表示する
+        self.get_logger().info(
+            f'x={msg.x:.2f} y={msg.y:.2f}', throttle_duration_sec=1.0)
+
+
+def main(args=None):
+    try:
+        with rclpy.init(args=args):
+            rclpy.spin(Circle())                                     # 止めるまで待ち受ける
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+
+
+if __name__ == '__main__':
+    main()</code></pre>
+<table>
+<thead><tr><th>部品</th><th>役割</th></tr></thead>
+<tbody>
+<tr><td><code>create_publisher(型, トピック名, 10)</code></td><td>送信の準備。<code>10</code> はためておける件数</td></tr>
+<tr><td><code>create_subscription(型, トピック名, 関数, 10)</code></td><td>受信したら関数を呼ぶ</td></tr>
+<tr><td><code>create_timer(秒, 関数)</code></td><td>一定の間隔で関数を呼ぶ</td></tr>
+<tr><td><code>rclpy.spin(node)</code></td><td>受信やタイマーを待ち、関数を順番に呼び続ける</td></tr>
+</tbody></table>
+<p>受信やタイマーで呼ばれる関数を<strong>コールバック</strong>と呼びます。既定では<strong>1つずつ順番に</strong>実行されるため、コールバックの中で <code>time.sleep()</code> や重い計算をすると、ほかの処理がすべて止まります。待つ代わりにタイマーを使ってください。</p>
+<h3>7.3 ビルドして実行する</h3>
+<pre><code>cd ~/ros2_ws
+rosdep install --from-paths src --ignore-src -y    # 足りない依存パッケージを入れる
+colcon build --symlink-install
+source install/setup.bash                          # 自分のパッケージを見えるようにする
+ros2 run turtle_py circle                          # 別の端末で turtlesim_node を動かしておく</code></pre>
+<ul>
+<li><code>--symlink-install</code> を付けると、Python のコードを直した後のビルドを省けます。ファイルの追加や <code>setup.py</code> の変更をしたときは、もう一度ビルドします。</li>
+<li>新しいノードを足すときは、<code>setup.py</code> の <code>console_scripts</code> に <code>'名前 = パッケージ名.ファイル名:main'</code> を追加します。</li>
+</ul>
+<div class="note">注意：<code>colcon build</code> は、必ずワークスペースの一番上（<code>~/ros2_ws</code>）で実行します。<code>src</code> の中で実行すると、余計な <code>build</code> フォルダができて混乱のもとになります。</div>
+<h3>7.4 サービスを呼ぶ</h3>
+<pre><code>import rclpy
+from rclpy.node import Node
+from turtlesim_msgs.srv import Spawn      # Jazzy では turtlesim.srv
+
+
+def main(args=None):
+    with rclpy.init(args=args):
+        node = Node('spawner')
+        client = node.create_client(Spawn, '/spawn')
+        while not client.wait_for_service(timeout_sec=1.0):
+            node.get_logger().info('サービスを待っています')
+
+        request = Spawn.Request(x=3.0, y=3.0, theta=0.0, name='turtle2')
+        future = client.call_async(request)                    # 返事を待たずに依頼だけ送る
+        rclpy.spin_until_future_complete(node, future)         # 返事が来るまで処理を回す
+        node.get_logger().info(f'作成しました: {future.result().name}')</code></pre>
+<div class="note">注意：コールバックの中で <code>client.call()</code>（返事まで止まる呼び方）や <code>spin_until_future_complete</code> を使うと、自分自身の返事を受け取れず固まることがあります。コールバックの中では <code>call_async()</code> を使い、返事は <code>future.add_done_callback(関数)</code> で受け取ります。</div>
+<p>Lyrical では、Python 標準の <code>async</code> / <code>await</code> でノードを書ける <code>AsyncNode</code> も試せます。ただし <code>rclpy.experimental</code> にある実験的な機能なので、仕事のコードでは従来の書き方が無難です。</p>
+<h3>7.5 アクションを呼ぶ</h3>
+<pre class="long"><code>import rclpy
+from rclpy.action import ActionClient
+from rclpy.node import Node
+from turtlesim_msgs.action import RotateAbsolute      # Jazzy では turtlesim.action
+
+
+def main(args=None):
+    with rclpy.init(args=args):
+        node = Node('rotator')
+        client = ActionClient(node, RotateAbsolute, '/turtle1/rotate_absolute')
+        client.wait_for_server()
+
+        # 1. 目標を送る（途中経過は on_feedback で受け取る）
+        def on_feedback(msg):
+            node.get_logger().info(f'残り {msg.feedback.remaining:.2f} rad')
+
+        goal = RotateAbsolute.Goal(theta=3.14)
+        future = client.send_goal_async(goal, feedback_callback=on_feedback)
+        rclpy.spin_until_future_complete(node, future)
+        handle = future.result()
+        if not handle.accepted:
+            node.get_logger().error('目標が拒否されました')
+            return
+
+        # 2. 結果を待つ
+        result = handle.get_result_async()
+        rclpy.spin_until_future_complete(node, result)
+        node.get_logger().info(f'動いた角度: {result.result().result.delta:.2f} rad')</code></pre>
+<p>アクションは「目標を受け付けてもらう」「結果を受け取る」の2段階になっている点がサービスとの違いです。</p>
+<h2 id="s8">8. C++でノードを作る<span class="lv lv2">基礎</span></h2>
+<h3>8.1 Python と C++ の使い分け</h3>
+<table>
+<thead><tr><th>項目</th><th>Python（rclpy）</th><th>C++（rclcpp）</th></tr></thead>
+<tbody>
+<tr><td>書きやすさ</td><td>短く書ける。ビルドの待ち時間が少ない</td><td>型と依存関係の設定が多い</td></tr>
+<tr><td>速さ</td><td>画像や点群を高い頻度で扱うと厳しい</td><td>速い。遅れのばらつきも小さくしやすい</td></tr>
+<tr><td>向く用途</td><td>試作、全体の流れの制御、AI の推論、テスト</td><td>センサー処理、制御、製品の中核</td></tr>
+</tbody></table>
+<p><strong>おすすめ</strong>：まず Python で作り、<code>ros2 topic hz</code> や CPU 使用率を測って、足りない部分だけ C++ に置き換えます。トピックの名前と型が同じなら、ほかのノードは変更不要です。</p>
+<h3>8.2 コード</h3>
+<p>亀が壁に近づいたら警告するノードです。</p>
+<pre><code>cd ~/ros2_ws/src
+ros2 pkg create --build-type ament_cmake --license Apache-2.0 \
+  --dependencies rclcpp turtlesim_msgs \
+  --node-name wall_watcher turtle_cpp</code></pre>
+<p><code>turtle_cpp/src/wall_watcher.cpp</code> を次の内容にします。</p>
+<pre class="long"><code>#include &lt;memory&gt;
+
+#include "rclcpp/rclcpp.hpp"
+#include "turtlesim_msgs/msg/pose.hpp"
+
+class WallWatcher : public rclcpp::Node
+{
+public:
+  WallWatcher()
+  : Node("wall_watcher")
+  {
+    margin_ = declare_parameter("margin", 1.0);   // 壁までの余裕（パラメータ）
+    sub_ = create_subscription&lt;turtlesim_msgs::msg::Pose&gt;(
+      "/turtle1/pose", 10,
+      [this](turtlesim_msgs::msg::Pose::ConstSharedPtr msg) {
+        const double size = 11.0;                 // 画面の1辺はおよそ 11
+        const bool near_wall =
+          msg-&gt;x &lt; margin_ || msg-&gt;y &lt; margin_ ||
+          msg-&gt;x &gt; size - margin_ || msg-&gt;y &gt; size - margin_;
+        if (near_wall) {
+          RCLCPP_WARN_THROTTLE(
+            get_logger(), *get_clock(), 1000,     // 1000 ミリ秒に1回だけ表示
+            "壁が近い: x=%.2f y=%.2f", msg-&gt;x, msg-&gt;y);
+        }
+      });
+  }
+
+private:
+  double margin_;
+  rclcpp::Subscription&lt;turtlesim_msgs::msg::Pose&gt;::SharedPtr sub_;
+};
+
+int main(int argc, char ** argv)
+{
+  rclcpp::init(argc, argv);
+  rclcpp::spin(std::make_shared&lt;WallWatcher&gt;());
+  rclcpp::shutdown();
+  return 0;
+}</code></pre>
+<div class="note">注意：<code>create_subscription</code> の戻り値は、必ずメンバー変数に入れます。入れ忘れると受信の登録がすぐに消え、エラーも出ないまま何も受信できません。</div>
+<h3>8.3 CMakeLists.txt</h3>
+<p><code>ros2 pkg create</code> が作ったファイルを、次の形に整理します。</p>
+<pre class="long"><code>cmake_minimum_required(VERSION 3.20)
+project(turtle_cpp)
+
+if(NOT CMAKE_CXX_STANDARD)
+  set(CMAKE_CXX_STANDARD 20)
+endif()
+if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
+
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(turtlesim_msgs REQUIRED)
+
+add_executable(wall_watcher src/wall_watcher.cpp)
+target_link_libraries(wall_watcher PUBLIC
+  rclcpp::rclcpp
+  turtlesim_msgs::turtlesim_msgs)
+
+install(TARGETS wall_watcher
+  DESTINATION lib/${PROJECT_NAME})
+
+ament_package()</code></pre>
+<pre><code>cd ~/ros2_ws
+colcon build --packages-select turtle_cpp
+source install/setup.bash
+ros2 run turtle_cpp wall_watcher --ros-args -p margin:=2.0</code></pre>
+<ul>
+<li>依存を足すときは、<code>package.xml</code> の <code>&lt;depend&gt;</code>、<code>find_package</code>、<code>target_link_libraries</code> の<strong>3か所</strong>に書きます。</li>
+<li>古い記事にある <code>ament_target_dependencies(...)</code> は、現在の公式教材では使われていません。上の <code>target_link_libraries</code> で書きます。</li>
+<li><code>install(...)</code> を忘れると、ビルドは通るのに <code>ros2 run</code> で見つからなくなります。</li>
+</ul>
+<h2 id="s9">9. 独自の型・パラメータ・launch<span class="lv lv2">基礎</span></h2>
+<h3>9.1 独自の型を作る</h3>
+<p>標準の型で表せないときだけ作ります。型は<strong>専用のパッケージに分ける</strong>のが定番です。型だけを使いたいほかのパッケージが、コード本体に依存せずに済みます。</p>
+<pre><code>cd ~/ros2_ws/src
+ros2 pkg create --build-type ament_cmake --license Apache-2.0 my_robot_interfaces
+mkdir -p my_robot_interfaces/msg my_robot_interfaces/srv my_robot_interfaces/action</code></pre>
+<pre><code># msg/RobotStatus.msg
+std_msgs/Header header
+float32 battery_percent
+bool emergency_stop
+
+# srv/SetMode.srv（--- の上が依頼、下が返事）
+string mode
+---
+bool success
+string message
+
+# action/Patrol.action（目標、結果、途中経過の順）
+int32 laps
+---
+int32 completed_laps
+---
+int32 current_lap</code></pre>
+<p>上の3つは別々のファイルです。<code>CMakeLists.txt</code> の <code>ament_package()</code> より前に次を足します。</p>
+<pre><code>find_package(std_msgs REQUIRED)
+find_package(rosidl_default_generators REQUIRED)
+
+rosidl_generate_interfaces(${PROJECT_NAME}
+  "msg/RobotStatus.msg"
+  "srv/SetMode.srv"
+  "action/Patrol.action"
+  DEPENDENCIES std_msgs
+)</code></pre>
+<p><code>package.xml</code> にも次を足します。</p>
+<pre><code>&lt;depend&gt;std_msgs&lt;/depend&gt;
+&lt;buildtool_depend&gt;rosidl_default_generators&lt;/buildtool_depend&gt;
+&lt;exec_depend&gt;rosidl_default_runtime&lt;/exec_depend&gt;
+&lt;member_of_group&gt;rosidl_interface_packages&lt;/member_of_group&gt;</code></pre>
+<p>ビルドして <code>source</code> した後、<code>ros2 interface show my_robot_interfaces/msg/RobotStatus</code> で確認できます。Python のノードからも C++ のノードからも使えます。</p>
+<div class="note">注意：運用を始めた後で型を変えると、古い型でビルドしたノードとは通信できなくなります。項目名には <code>battery_percent</code> のように単位が分かる名前を付け、最初によく検討してください。</div>
+<h3>9.2 パラメータ</h3>
+<pre><code>from rcl_interfaces.msg import SetParametersResult
+
+# __init__ の中
+self.declare_parameter('max_speed', 0.5)                    # 名前と既定値。型も決まる
+self.add_on_set_parameters_callback(self.on_set_params)     # 変更を受け付ける前に検査
+
+def on_set_params(self, params):
+    for p in params:
+        if p.name == 'max_speed' and not 0.0 &lt;= p.value &lt;= 1.0:
+            return SetParametersResult(successful=False, reason='0.0〜1.0 にしてください')
+    return SetParametersResult(successful=True)
+
+# 使う場所
+speed = self.get_parameter('max_speed').value</code></pre>
+<p>設定は YAML ファイルにまとめます。</p>
+<pre><code># config/params.yaml
+circle:                  # ノード名
+  ros__parameters:       # アンダースコアは2つ
+    max_speed: 0.8</code></pre>
+<pre><code>ros2 run turtle_py circle --ros-args --params-file config/params.yaml
+ros2 param list
+ros2 param get /circle max_speed
+ros2 param dump /circle      # 今の値を YAML の形で表示</code></pre>
+<div class="note">注意：小数のパラメータに <code>1</code> と書くと整数とみなされ、型の違いでエラーになります。<code>1.0</code> と書いてください。</div>
+<h3>9.3 launch：まとめて起動する</h3>
+<p>実際のロボットでは多くのノードを使います。<strong>launch ファイル</strong>に、起動するノードと設定をまとめます。XML、YAML、Python で書けます。<strong>まず XML で書き、複雑な条件が必要なときだけ Python にする</strong>と読みやすくなります。</p>
+<pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;launch&gt;
+  &lt;!-- 起動時に変えられる値：ros2 launch ... bg:=200 --&gt;
+  &lt;arg name="bg" default="100" /&gt;
+
+  &lt;node pkg="turtlesim" exec="turtlesim_node" name="turtlesim"&gt;
+    &lt;param name="background_r" value="$(var bg)" /&gt;
+  &lt;/node&gt;
+
+  &lt;node pkg="turtle_py" exec="circle" name="circle" output="screen" /&gt;
+
+  &lt;!-- トピック名のつなぎ替え（コードは変えない） --&gt;
+  &lt;node pkg="turtlesim" exec="turtlesim_node" name="turtlesim2" namespace="second"&gt;
+    &lt;remap from="turtle1/cmd_vel" to="/turtle1/cmd_vel" /&gt;
+  &lt;/node&gt;
+&lt;/launch&gt;</code></pre>
+<table>
+<thead><tr><th>機能</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td><code>arg</code> と <code>$(var 名前)</code></td><td>起動時に渡せる引数</td></tr>
+<tr><td><code>param</code></td><td>パラメータの設定。<code>&lt;param from="ファイル.yaml" /&gt;</code> も使える</td></tr>
+<tr><td><code>remap</code></td><td>トピック名を、コードを変えずにつなぎ替える</td></tr>
+<tr><td><code>namespace</code></td><td>名前の前に付ける区切り。同じノードを複数動かすときに使う</td></tr>
+<tr><td><code>include</code></td><td>ほかの launch ファイルを読み込む</td></tr>
+</tbody></table>
+<p>launch ファイルをパッケージに入れるには、<code>launch</code> フォルダに <code>turtle_launch.xml</code> のような名前で置き、<code>setup.py</code> の <code>data_files</code> に1行足します。</p>
+<pre><code>import os
+from glob import glob
+
+# data_files=[ ... ] の中に追加
+(os.path.join('share', package_name, 'launch'), glob('launch/*')),</code></pre>
+<p>ビルドと <code>source</code> の後に <code>ros2 launch turtle_py turtle_launch.xml</code> で起動します。</p>
+<h2 id="s10">10. 通信品質とネットワーク：QoS・DDS・Zenoh<span class="lv lv2">基礎</span></h2>
+<h3>10.1 QoS とは</h3>
+<p><strong>QoS</strong>（Quality of Service）は、トピックごとに決める通信品質の設定です。「全部必ず届ける」と「古いデータは捨てて最新を優先する」を使い分けます。</p>
+<table>
+<thead><tr><th>設定</th><th>選択肢</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td><strong>Reliability</strong>（信頼性）</td><td><code>RELIABLE</code> / <code>BEST_EFFORT</code></td><td>届くまで再送する／再送しない</td></tr>
+<tr><td><strong>Durability</strong>（保持）</td><td><code>VOLATILE</code> / <code>TRANSIENT_LOCAL</code></td><td>後から来た相手には送らない／過去の分も渡す</td></tr>
+<tr><td><strong>History・Depth</strong>（履歴）</td><td><code>KEEP_LAST(N)</code> / <code>KEEP_ALL</code></td><td>最新の N 件だけ持つ／全部持つ</td></tr>
+<tr><td>Deadline（期限）</td><td>時間</td><td>この間隔で届くはず、という約束</td></tr>
+<tr><td>Liveliness（生存確認）</td><td>自動／手動</td><td>送信側が生きているかの確認方法</td></tr>
+</tbody></table>
+<h3>10.2 用途ごとの選び方</h3>
+<table>
+<thead><tr><th>データ</th><th>推奨</th><th>理由</th></tr></thead>
+<tbody>
+<tr><td>カメラ、LiDAR</td><td><code>qos_profile_sensor_data</code>（BEST_EFFORT）</td><td>古い画像の再送より最新が大事</td></tr>
+<tr><td>速度指令、状態</td><td>既定（RELIABLE、10件）</td><td>確実に届けたい</td></tr>
+<tr><td>地図、ロボットの形</td><td>RELIABLE ＋ TRANSIENT_LOCAL、1件</td><td>1回だけ送り、後から起動したノードにも渡す</td></tr>
+</tbody></table>
+<pre><code>from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
+
+# センサー用
+self.create_subscription(LaserScan, '/scan', self.on_scan, qos_profile_sensor_data)
+
+# 地図用
+map_qos = QoSProfile(
+    depth=1,
+    reliability=ReliabilityPolicy.RELIABLE,
+    durability=DurabilityPolicy.TRANSIENT_LOCAL)
+self.create_subscription(OccupancyGrid, '/map', self.on_map, map_qos)</code></pre>
+<h3>10.3 つながる組み合わせ</h3>
+<p><strong>受信側の要求が、送信側の提供より厳しいとつながりません</strong>。トピックは見えているのにデータが来ないときは、まずここを疑います。</p>
+<table>
+<thead><tr><th>送信側</th><th>受信側</th><th>結果</th></tr></thead>
+<tbody>
+<tr><td>RELIABLE</td><td>RELIABLE / BEST_EFFORT</td><td>つながる</td></tr>
+<tr><td>BEST_EFFORT</td><td>BEST_EFFORT</td><td>つながる</td></tr>
+<tr><td><strong>BEST_EFFORT</strong></td><td><strong>RELIABLE</strong></td><td><strong>つながらない</strong></td></tr>
+<tr><td>TRANSIENT_LOCAL</td><td>TRANSIENT_LOCAL</td><td>つながる（過去の分も届く）</td></tr>
+<tr><td>TRANSIENT_LOCAL</td><td>VOLATILE</td><td>つながる（新しい分だけ）</td></tr>
+<tr><td><strong>VOLATILE</strong></td><td><strong>TRANSIENT_LOCAL</strong></td><td><strong>つながらない</strong></td></tr>
+</tbody></table>
+<pre><code>ros2 topic info /scan --verbose    # 送信側と受信側の QoS を並べて確認</code></pre>
+<h3>10.4 DDS と通信の実装</h3>
+<p><strong>DDS</strong>（Data Distribution Service）は、ROS 2 が標準で使う通信の規格です。同じネットワークの相手を自動で探してつながります。実装は環境変数で切り替えます。</p>
+<table>
+<thead><tr><th>実装</th><th>特徴</th><th>使う場面</th></tr></thead>
+<tbody>
+<tr><td><strong>Fast DDS</strong></td><td>Lyrical の既定</td><td>まずこれを使う</td></tr>
+<tr><td><strong>Cyclone DDS</strong></td><td>別の DDS 実装。MoveIt 2 の公式ページが推奨している</td><td>既定で不安定なとき、MoveIt 2 を使うとき</td></tr>
+<tr><td><strong>Zenoh</strong></td><td>DDS ではない方式。ルーターを経由して相手を見つける</td><td>無線、拠点をまたぐ通信、自動探索が使えないネットワーク</td></tr>
+</tbody></table>
+<pre><code># Zenoh に切り替える例
+sudo apt install -y ros-lyrical-rmw-zenoh-cpp
+
+# 端末1：ルーターを起動する（これがないとノードどうしが見つからない）
+ros2 run rmw_zenoh_cpp rmw_zenohd
+
+# 端末2以降：使う端末すべてで設定する
+export RMW_IMPLEMENTATION=rmw_zenoh_cpp
+ros2 run demo_nodes_cpp talker</code></pre>
+<div class="note">注意：システム全体で<strong>同じ実装にそろえて</strong>ください。また、4.5節の <code>ROS_AUTOMATIC_DISCOVERY_RANGE</code> は Zenoh では効きません。</div>
+<h3>10.5 別の PC とつながらないとき</h3>
+<ol>
+<li>互いに <code>ping</code> が通るか確かめる。</li>
+<li>両方の <code>ROS_DOMAIN_ID</code> と <code>RMW_IMPLEMENTATION</code> が同じか確かめる。</li>
+<li><code>ROS_AUTOMATIC_DISCOVERY_RANGE</code> が <code>LOCALHOST</code> のままになっていないか確かめる。</li>
+<li>片方で <code>ros2 multicast receive</code>、もう片方で <code>ros2 multicast send</code> を実行する。届かなければ、ネットワークやファイアウォールが自動探索の通信を止めている。</li>
+<li>自動探索が使えない場合は、<code>ROS_STATIC_PEERS</code> に相手の IP アドレスを指定するか、Zenoh を使う。</li>
+</ol>
+<p>WSL2 は既定でネットワークが Windows と分かれている（NAT 方式）ため、4の段階で失敗しやすくなります。ロボットとつなぐ場合は、Ubuntu を直接入れた PC を使うのが確実です。</p>
+<h2 id="s11">11. 座標変換とロボットの形：tf2・URDF<span class="lv lv2">基礎</span></h2>
+<h3>11.1 なぜ座標変換が必要か</h3>
+<p>カメラが「前方1 m に物がある」と言っても、それは<strong>カメラから見た</strong>位置です。ロボットを動かすには、車体や地図から見た位置に直す必要があります。<strong>tf2</strong> は、この座標系どうしの関係を時刻つきで管理する仕組みです。</p>
+<pre><code>map（地図）
+ └─ odom（走り始めた場所）        ← 位置推定が更新する（時々、飛ぶ）
+     └─ base_link（車体）         ← 車輪の回転などから更新する（なめらか、少しずつずれる）
+         ├─ laser（距離センサー） ← 固定
+         └─ camera_link（カメラ） ← 固定</code></pre>
+<table>
+<thead><tr><th>座標系</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td><code>map</code></td><td>地図の原点。長い時間でもずれないが、補正の瞬間に値が飛ぶことがある</td></tr>
+<tr><td><code>odom</code></td><td>走り始めた場所。なめらかだが、走るほど誤差がたまる</td></tr>
+<tr><td><code>base_link</code></td><td>ロボット本体</td></tr>
+</tbody></table>
+<p>関係は必ず<strong>木の形</strong>にします。1つの座標系の親は1つだけです。</p>
+<h3>11.2 使い方</h3>
+<pre><code># 固定の関係を出す：車体の前 0.1 m、上 0.2 m に laser がある
+ros2 run tf2_ros static_transform_publisher --x 0.1 --y 0 --z 0.2 --yaw 0 --pitch 0 --roll 0 --frame-id base_link --child-frame-id laser
+
+ros2 run tf2_ros tf2_echo base_link laser    # 2つの座標系の関係を表示
+ros2 run tf2_tools view_frames               # 木の図を PDF に出力</code></pre>
+<p>Python で関係を調べる例です。</p>
+<pre><code>import rclpy
+from tf2_ros import TransformException
+from tf2_ros.buffer import Buffer
+from tf2_ros.transform_listener import TransformListener
+
+# __init__ の中（1回だけ作り、使い回す）
+self.tf_buffer = Buffer()
+self.tf_listener = TransformListener(self.tf_buffer, self)
+
+# 使う場所（タイマーなど）
+try:
+    # map から見た base_link の位置。Time() は「手に入る最新」の意味
+    t = self.tf_buffer.lookup_transform('map', 'base_link', rclpy.time.Time())
+    self.get_logger().info(f'x={t.transform.translation.x:.2f}')
+except TransformException as e:
+    self.get_logger().warning(f'まだ変換できません: {e}')</code></pre>
+<p>起動直後は関係がそろっていないため、<strong>例外の処理は必須</strong>です。</p>
+<div class="note">注意：向きは<strong>クォータニオン</strong>（4つの数 x, y, z, w で回転を表す方法）で入っています。<code>z</code> の値をそのまま角度として使うのは誤りです。平面上の向き（ラジアン）は <code>2 * math.atan2(q.z, q.w)</code> で求めます（傾きがない場合）。</div>
+<h3>11.3 URDF：ロボットの形を書く</h3>
+<p><strong>URDF</strong> は、ロボットの部品（link）とつなぎ目（joint）を XML で書く形式です。表示、シミュレーション、アームの計算で使います。</p>
+<pre class="long"><code>&lt;?xml version="1.0"?&gt;
+&lt;robot name="simple_robot"&gt;
+  &lt;link name="base_link"&gt;
+    &lt;visual&gt;
+      &lt;geometry&gt;&lt;box size="0.4 0.3 0.1" /&gt;&lt;/geometry&gt;
+    &lt;/visual&gt;
+  &lt;/link&gt;
+
+  &lt;link name="laser"&gt;
+    &lt;visual&gt;
+      &lt;geometry&gt;&lt;cylinder radius="0.04" length="0.05" /&gt;&lt;/geometry&gt;
+    &lt;/visual&gt;
+  &lt;/link&gt;
+
+  &lt;joint name="laser_joint" type="fixed"&gt;
+    &lt;parent link="base_link" /&gt;
+    &lt;child link="laser" /&gt;
+    &lt;origin xyz="0.1 0 0.075" rpy="0 0 0" /&gt;
+  &lt;/joint&gt;
+&lt;/robot&gt;</code></pre>
+<table>
+<thead><tr><th>joint の種類</th><th>動き</th><th>例</th></tr></thead>
+<tbody>
+<tr><td><code>fixed</code></td><td>動かない</td><td>センサーの取り付け</td></tr>
+<tr><td><code>continuous</code></td><td>無限に回る</td><td>車輪</td></tr>
+<tr><td><code>revolute</code></td><td>範囲つきで回る</td><td>アームの関節</td></tr>
+<tr><td><code>prismatic</code></td><td>直線に動く</td><td>昇降機</td></tr>
+</tbody></table>
+<pre><code>sudo apt install -y ros-lyrical-urdf-tutorial ros-lyrical-xacro
+ros2 launch urdf_tutorial display.launch.py model:=$HOME/simple_robot.urdf</code></pre>
+<ul>
+<li><code>robot_state_publisher</code> が URDF と関節の角度を読み、tf2 の関係を自動で出します。固定のセンサー位置は、<code>static_transform_publisher</code> を並べるより URDF に書くほうが管理しやすくなります。</li>
+<li>寸法を変数にしたり部品を使い回したりするには <strong>xacro</strong>（URDF に変数や部品化の機能を足した書き方）を使います。</li>
+</ul>
+<h2 id="s12">12. 見る・試す・記録する：RViz2・Gazebo・rosbag2<span class="lv lv2">基礎</span></h2>
+<h3>12.1 RViz2 と Gazebo の違い</h3>
+<table>
+<thead><tr><th>ツール</th><th>役割</th><th>例えると</th></tr></thead>
+<tbody>
+<tr><td><strong>RViz2</strong></td><td>ROS 2 のデータを見る。世界は作らない</td><td>ロボットの「頭の中」を見る画面</td></tr>
+<tr><td><strong>Gazebo</strong></td><td>物理法則のある仮想の世界を動かす</td><td>ロボットがいる「現実」の代わり</td></tr>
+</tbody></table>
+<h3>12.2 RViz2</h3>
+<pre><code>rviz2</code></pre>
+<ol>
+<li>左上の <strong>Fixed Frame</strong> を、基準にする座標系（<code>map</code>、<code>odom</code>、<code>base_link</code> など）にする。</li>
+<li>左下の <strong>Add</strong> から、見たいデータ（LaserScan、Image、TF、RobotModel など）を追加する。</li>
+<li>各項目の <strong>Topic</strong> を選ぶ。表示されないときは、項目の <strong>Reliability Policy</strong> を Best Effort に変えてみる。</li>
+<li><code>File &gt; Save Config As</code> で設定を保存し、次回は <code>rviz2 -d 設定ファイル.rviz</code> で開く。</li>
+</ol>
+<h3>12.3 Gazebo</h3>
+<p>Lyrical には <strong>Gazebo Jetty</strong>、Jazzy には <strong>Gazebo Harmonic</strong> を組み合わせます。どちらも ROS の配布元から入るので、別の登録は不要です。</p>
+<pre><code>sudo apt install -y ros-lyrical-ros-gz
+ros2 launch ros_gz_sim gz_sim.launch.py gz_args:="-r empty.sdf"</code></pre>
+<p>Gazebo の中の通信は ROS 2 とは別の仕組みです。<code>ros_gz_bridge</code> が両者を中継します（13章で使います）。</p>
+<div class="note">注意：<code>gazebo_ros_pkgs</code>、<code>libgazebo_ros_...so</code>、<code>gazebo</code> コマンドを使う記事は、サポートが終わった <strong>Gazebo Classic</strong> の情報です。今の Gazebo では <code>gz sim</code> と <code>ros_gz</code> を使います。</div>
+<p><strong>シミュレーションの時刻</strong>：Gazebo を使うときは、すべてのノードに <code>use_sim_time:=true</code> を設定し、Gazebo の時刻（<code>/clock</code>）に合わせます。一部だけ設定を忘れると、tf2 が「時刻が合わない」というエラーを出します。Lyrical なら <code>ros2 param get use_sim_time</code> で、全ノードの設定をまとめて確認できます。</p>
+<h3>12.4 rosbag2</h3>
+<p><strong>rosbag2</strong> は、トピックを記録して後から再生するツールです。実機で起きた不具合を机の上で何度も再現できるため、<strong>実機を動かすときは必ず記録する</strong>ことをおすすめします。</p>
+<pre><code>ros2 bag record -o test1 --topics /scan /cmd_vel /tf /tf_static   # 選んで記録
+ros2 bag record --all-topics                                      # すべてのトピックを記録
+ros2 bag info test1                                               # 中身の確認
+ros2 bag play test1 --clock                                       # 再生（時刻も出す）
+
+# 容量を抑えて記録し続ける（1ファイル約100 MB、古いものから消して5個まで。Lyrical の新機能）
+ros2 bag record --all-topics --max-bag-size 100000000 --max-bag-files 5</code></pre>
+<ul>
+<li>標準の保存形式は <strong>MCAP</strong>（ロボットのデータ記録向けのファイル形式）です。</li>
+<li>再生時は、本物のセンサーのノードを止めてください。同じトピックに2つのデータが混ざります。</li>
+<li>再生で動かすノードには <code>use_sim_time:=true</code> を設定します。</li>
+<li>カメラ画像はすぐに数十 GB になります。必要なトピックだけを選びます。</li>
+</ul>
+<h2 id="s13">13. 実践：障害物の手前で止まる移動ロボット<span class="lv lv3">実務</span></h2>
+<h3>13.1 作るもの</h3>
+<p>LiDAR（レーザーで距離を測るセンサー）を載せた2輪のロボットが、壁に近づくと減速し、手前で止まる仕組みを作ります。走行の指令と安全の判断を<strong>別のノードに分ける</strong>のがポイントです。指令を出す側が手動操作でも Nav2 でも、同じ安全ノードを使えます。</p>
+<div class="fig"><svg viewBox="0 0 900 210" role="img" aria-label="走行の指令は safety_stop を通り、ros_gz_bridge を経由して Gazebo に届く。LiDAR のデータは逆向きに safety_stop へ戻る">
+<defs><marker id="ar2" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#0b5cad"/></marker></defs>
+<g font-size="15" fill="#1f2328" text-anchor="middle">
+<rect x="10" y="40" width="150" height="64" rx="6" fill="#f3f6fa" stroke="#8c959f"/><text x="85" y="68">操作・走行ノード</text><text x="85" y="90" font-size="12" fill="#59636e">手動でも Nav2 でも</text>
+<rect x="290" y="40" width="140" height="64" rx="6" fill="#0b5cad"/><text x="360" y="68" fill="#fff" font-weight="700">safety_stop</text><text x="360" y="90" font-size="12" fill="#fff">今回作るノード</text>
+<rect x="540" y="40" width="140" height="64" rx="6" fill="#fff8e6" stroke="#d4a017"/><text x="610" y="68">ros_gz_bridge</text><text x="610" y="90" font-size="12" fill="#59636e">中継</text>
+<rect x="760" y="40" width="130" height="64" rx="6" fill="#d6e6f7" stroke="#0b5cad"/><text x="825" y="68">Gazebo</text><text x="825" y="90" font-size="12" fill="#59636e">ロボットと壁</text>
+<g stroke="#0b5cad" stroke-width="2" fill="none" marker-end="url(#ar2)"><path d="M160,72 L284,72"/><path d="M430,72 L534,72"/><path d="M680,60 L754,60"/><path d="M760,86 L686,86"/><path d="M610,104 L610,160 L360,160 L360,110"/></g>
+<text x="222" y="62" font-size="13">/cmd_vel_raw</text><text x="482" y="62" font-size="13">/cmd_vel</text><text x="485" y="180" font-size="13">/scan（LiDAR の距離）</text>
+</g></svg>
+</div>
+<table>
+<thead><tr><th>要件</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>R1</td><td>前方 1.5 m 以内に物があれば、距離に応じて減速する</td></tr>
+<tr><td>R2</td><td>前方 0.5 m 以内に物があれば、前進を止める（後退と回転はできる）</td></tr>
+<tr><td>R3</td><td>LiDAR のデータが 0.5 秒来なければ、すべて止める</td></tr>
+<tr><td>R4</td><td>走行の指令が 0.5 秒来なければ止める</td></tr>
+</tbody></table>
+<div class="note">注意：これは学習用の例です。実機では、ソフトウェアとは別に<strong>非常停止ボタンなどの独立した停止手段</strong>を必ず用意してください。</div>
+<h3>13.2 パッケージを作る</h3>
+<pre><code>sudo apt install -y ros-lyrical-ros-gz
+cd ~/ros2_ws/src
+ros2 pkg create --build-type ament_python --license Apache-2.0 \
+  --dependencies rclpy geometry_msgs sensor_msgs \
+  --node-name safety_stop safety_robot
+cd safety_robot
+mkdir -p config launch worlds</code></pre>
+<pre><code>safety_robot/
+├── config/
+│   ├── bridge.yaml          ← Gazebo と ROS 2 の中継の設定
+│   └── safety.yaml          ← 停止距離など
+├── launch/sim_launch.xml
+├── worlds/wall.sdf          ← 仮想の世界（ロボットと壁）
+├── safety_robot/
+│   ├── safety_logic.py      ← 計算だけ（ROS に依存しない）
+│   ├── safety_stop.py       ← 安全ノード
+│   └── fake_scan.py         ← 偽の LiDAR（Gazebo なしで試す用）
+├── test/test_safety_logic.py
+├── package.xml
+└── setup.py</code></pre>
+<h3>13.3 計算部分を書く</h3>
+<p>判断の計算を ROS から切り離すと、<strong>ロボットもシミュレーターもなしでテストできます</strong>。<code>safety_robot/safety_logic.py</code> を作ります。</p>
+<pre class="long"><code>import math
+
+
+def min_front_distance(ranges, angle_min, angle_increment, range_min, half_angle):
+    # 前方（±half_angle）で最も近い距離を返す。
+    # 有効なデータが1つもなければ 0.0（＝止まる側）を返す。
+    nearest = math.inf
+    seen = False
+    for i, r in enumerate(ranges):
+        angle = angle_min + i * angle_increment
+        if abs(angle) &gt; half_angle or math.isnan(r):
+            continue
+        seen = True
+        if r &lt; range_min:        # 近すぎて測れない（-inf も含む）→ 接触寸前とみなす
+            return 0.0
+        nearest = min(nearest, r)   # +inf は「測れる範囲に何もない」の意味
+    return nearest if seen else 0.0
+
+
+def limit_speed(requested, distance, stop_distance, slow_distance):
+    # 前方の距離に応じて、前進の速度を制限する。
+    if requested &lt;= 0.0:         # 後退と停止は制限しない
+        return requested
+    if distance &lt;= stop_distance:
+        return 0.0
+    if distance &gt;= slow_distance:
+        return requested
+    ratio = (distance - stop_distance) / (slow_distance - stop_distance)
+    return requested * ratio</code></pre>
+<p><strong>迷ったら止まる側に倒す</strong>のが安全設計の基本です。データが全部無効なら 0.0 を返すのは、そのためです。なお、センサーによっては「反射なし」を 0.0 で返す機種があり、このコードでは止まったままになります。その場合は、ドライバーの設定か、この関数で読み替えてください。</p>
+<h3>13.4 安全ノードを書く</h3>
+<p><code>safety_robot/safety_stop.py</code> を次の内容にします。</p>
+<pre class="long"><code>import math
+
+from geometry_msgs.msg import Twist
+import rclpy
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
+from sensor_msgs.msg import LaserScan
+
+from safety_robot.safety_logic import limit_speed, min_front_distance
+
+
+class SafetyStop(Node):
+
+    def __init__(self):
+        super().__init__('safety_stop')
+        self.declare_parameter('stop_distance', 0.5)
+        self.declare_parameter('slow_distance', 1.5)
+        self.declare_parameter('front_half_angle_deg', 30.0)
+        self.declare_parameter('timeout', 0.5)
+
+        self.cmd = None
+        self.cmd_time = None
+        self.scan = None
+        self.scan_time = None
+
+        self.create_subscription(Twist, 'cmd_vel_raw', self.on_cmd, 10)
+        self.create_subscription(LaserScan, 'scan', self.on_scan, qos_profile_sensor_data)
+        self.pub = self.create_publisher(Twist, 'cmd_vel', 10)
+        self.create_timer(0.05, self.on_timer)          # 毎秒20回、必ず指令を出す
+
+    def on_cmd(self, msg):
+        self.cmd = msg
+        self.cmd_time = self.get_clock().now()
+
+    def on_scan(self, msg):
+        self.scan = msg
+        self.scan_time = self.get_clock().now()
+
+    def is_fresh(self, stamp):
+        if stamp is None:
+            return False
+        age = (self.get_clock().now() - stamp).nanoseconds * 1e-9
+        return age &lt;= self.get_parameter('timeout').value
+
+    def on_timer(self):
+        out = Twist()                                   # 初期値は全部 0（停止）
+        if not self.is_fresh(self.scan_time):           # R3
+            self.get_logger().warning('LiDAR のデータが来ないため停止', throttle_duration_sec=2.0)
+        elif self.is_fresh(self.cmd_time):              # R4
+            distance = min_front_distance(
+                self.scan.ranges, self.scan.angle_min, self.scan.angle_increment,
+                self.scan.range_min,
+                math.radians(self.get_parameter('front_half_angle_deg').value))
+            out.linear.x = limit_speed(                 # R1、R2
+                self.cmd.linear.x, distance,
+                self.get_parameter('stop_distance').value,
+                self.get_parameter('slow_distance').value)
+            out.angular.z = self.cmd.angular.z
+            self.get_logger().info(
+                f'前方 {distance:.2f} m  速度 {out.linear.x:.2f} m/s',
+                throttle_duration_sec=1.0)
+        self.pub.publish(out)
+
+
+def main(args=None):
+    try:
+        with rclpy.init(args=args):
+            rclpy.spin(SafetyStop())
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+
+
+if __name__ == '__main__':
+    main()</code></pre>
+<h3>13.5 偽の LiDAR で先に試す</h3>
+<p>いきなりシミュレーターを使うと、問題の場所が分かりにくくなります。まず小さなノードで確かめます。<code>safety_robot/fake_scan.py</code> を作ります。</p>
+<pre class="long"><code>import math
+
+import rclpy
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
+from sensor_msgs.msg import LaserScan
+
+
+class FakeScan(Node):
+
+    def __init__(self):
+        super().__init__('fake_scan')
+        self.declare_parameter('distance', 3.0)
+        self.pub = self.create_publisher(LaserScan, 'scan', qos_profile_sensor_data)
+        self.create_timer(0.1, self.on_timer)
+
+    def on_timer(self):
+        msg = LaserScan()
+        msg.header.stamp = self.get_clock().now().to_msg()
+        msg.header.frame_id = 'base_link'
+        msg.angle_min = -math.pi / 2
+        msg.angle_max = math.pi / 2
+        msg.angle_increment = math.pi / 180
+        msg.range_min = 0.1
+        msg.range_max = 10.0
+        msg.ranges = [self.get_parameter('distance').value] * 181
+        self.pub.publish(msg)
+
+
+def main(args=None):
+    try:
+        with rclpy.init(args=args):
+            rclpy.spin(FakeScan())
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+
+
+if __name__ == '__main__':
+    main()</code></pre>
+<p><code>setup.py</code> の <code>data_files</code> と <code>entry_points</code> を次のようにします。ほかの部分は自動で作られたままで構いません。</p>
+<pre class="long"><code>import os
+from glob import glob
+
+from setuptools import find_packages, setup
+
+package_name = 'safety_robot'
+
+setup(
+    # …（name、version、packages などは変更なし）…
+    data_files=[
+        ('share/ament_index/resource_index/packages', ['resource/' + package_name]),
+        ('share/' + package_name, ['package.xml']),
+        (os.path.join('share', package_name, 'config'), glob('config/*')),
+        (os.path.join('share', package_name, 'launch'), glob('launch/*')),
+        (os.path.join('share', package_name, 'worlds'), glob('worlds/*')),
+    ],
+    # …（変更なし）…
+    entry_points={
+        'console_scripts': [
+            'safety_stop = safety_robot.safety_stop:main',
+            'fake_scan = safety_robot.fake_scan:main',
+        ],
+    },
+)</code></pre>
+<p>ビルドして、端末を4つ使って動かします。どの端末でも <code>source ~/ros2_ws/install/setup.bash</code> を先に実行します。</p>
+<pre><code>cd ~/ros2_ws &amp;&amp; colcon build --symlink-install --packages-select safety_robot
+source install/setup.bash
+
+ros2 run safety_robot fake_scan                 # 端末1
+ros2 run safety_robot safety_stop               # 端末2
+ros2 topic pub --rate 10 /cmd_vel_raw geometry_msgs/msg/Twist "{linear: {x: 0.3}}"   # 端末3
+
+# 端末4：距離を変えて、端末2の速度表示を見る
+ros2 param set /fake_scan distance 1.0
+ros2 param set /fake_scan distance 0.4</code></pre>
+<table>
+<thead><tr><th>操作</th><th>期待する結果</th></tr></thead>
+<tbody>
+<tr><td>距離 3.0 m（最初）</td><td>0.30 m/s のまま</td></tr>
+<tr><td>距離 1.0 m</td><td>0.15 m/s（半分に減速）</td></tr>
+<tr><td>距離 0.4 m</td><td>0.00 m/s（停止）</td></tr>
+<tr><td>端末1を止める</td><td>「LiDAR のデータが来ないため停止」と出る</td></tr>
+<tr><td>端末3を止める</td><td><code>ros2 topic echo /cmd_vel</code> の値がすべて 0 になる</td></tr>
+</tbody></table>
+<h3>13.6 自動テストを書く</h3>
+<p><code>test/test_safety_logic.py</code> を作ります。</p>
+<pre class="long"><code>import math
+
+import pytest
+
+from safety_robot.safety_logic import limit_speed, min_front_distance
+
+
+def front(ranges, half_angle=0.5):
+    # 3本の光線：右（-1 rad）、正面（0 rad）、左（+1 rad）
+    return min_front_distance(
+        ranges, angle_min=-1.0, angle_increment=1.0, range_min=0.1, half_angle=half_angle)
+
+
+@pytest.mark.parametrize('distance, expected', [
+    (3.0, 0.3),       # 遠い：そのまま
+    (1.0, 0.15),      # 中間：半分
+    (0.5, 0.0),       # 境界：停止
+    (0.2, 0.0),       # 近い：停止
+])
+def test_limit_speed(distance, expected):
+    assert limit_speed(0.3, distance, 0.5, 1.5) == pytest.approx(expected)
+
+
+def test_reverse_is_allowed():
+    assert limit_speed(-0.2, 0.1, 0.5, 1.5) == -0.2
+
+
+def test_side_obstacle_is_ignored():
+    assert front([0.3, 2.0, 0.3]) == 2.0
+
+
+def test_nothing_in_range():
+    assert front([math.inf] * 3) == math.inf
+
+
+def test_too_close_means_zero():
+    assert front([5.0, -math.inf, 5.0]) == 0.0
+
+
+def test_all_invalid_means_stop():
+    assert front([math.nan] * 3) == 0.0</code></pre>
+<pre><code>cd ~/ros2_ws
+colcon test --packages-select safety_robot --event-handlers console_cohesion+ --pytest-args -k safety_logic
+colcon test-result --verbose</code></pre>
+<div class="note">注：<code>ros2 pkg create</code> は、書き方を点検するテスト（flake8、pep257）も自動で作ります。<code>-k safety_logic</code> は自分のテストだけを動かす指定です。チームで使うときは、点検のテストも通る書き方にそろえてください。</div>
+<h3>13.7 Gazebo の世界を作る</h3>
+<p><code>worlds/wall.sdf</code> を作ります。<strong>SDF</strong> は Gazebo の世界やロボットを書く形式です。ロボットの4 m 先に壁を置きます。</p>
+<pre class="long"><code>&lt;?xml version="1.0"?&gt;
+&lt;sdf version="1.10"&gt;
+  &lt;world name="wall_world"&gt;
+    &lt;physics name="1ms" type="ignored"&gt;
+      &lt;max_step_size&gt;0.001&lt;/max_step_size&gt;
+      &lt;real_time_factor&gt;1.0&lt;/real_time_factor&gt;
+    &lt;/physics&gt;
+    &lt;plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics" /&gt;
+    &lt;plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors"&gt;
+      &lt;render_engine&gt;ogre2&lt;/render_engine&gt;
+    &lt;/plugin&gt;
+    &lt;plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster" /&gt;
+    &lt;plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands" /&gt;
+
+    &lt;light type="directional" name="sun"&gt;
+      &lt;pose&gt;0 0 10 0 0 0&lt;/pose&gt;
+      &lt;direction&gt;-0.5 0.1 -0.9&lt;/direction&gt;
+    &lt;/light&gt;
+
+    &lt;model name="ground"&gt;
+      &lt;static&gt;true&lt;/static&gt;
+      &lt;link name="link"&gt;
+        &lt;collision name="c"&gt;&lt;geometry&gt;&lt;plane&gt;&lt;normal&gt;0 0 1&lt;/normal&gt;&lt;size&gt;50 50&lt;/size&gt;&lt;/plane&gt;&lt;/geometry&gt;&lt;/collision&gt;
+        &lt;visual name="v"&gt;&lt;geometry&gt;&lt;plane&gt;&lt;normal&gt;0 0 1&lt;/normal&gt;&lt;size&gt;50 50&lt;/size&gt;&lt;/plane&gt;&lt;/geometry&gt;&lt;/visual&gt;
+      &lt;/link&gt;
+    &lt;/model&gt;
+
+    &lt;model name="wall"&gt;
+      &lt;static&gt;true&lt;/static&gt;
+      &lt;pose&gt;4 0 0.5 0 0 0&lt;/pose&gt;
+      &lt;link name="link"&gt;
+        &lt;collision name="c"&gt;&lt;geometry&gt;&lt;box&gt;&lt;size&gt;0.2 4 1&lt;/size&gt;&lt;/box&gt;&lt;/geometry&gt;&lt;/collision&gt;
+        &lt;visual name="v"&gt;
+          &lt;geometry&gt;&lt;box&gt;&lt;size&gt;0.2 4 1&lt;/size&gt;&lt;/box&gt;&lt;/geometry&gt;
+          &lt;material&gt;&lt;diffuse&gt;0.8 0.3 0.2 1&lt;/diffuse&gt;&lt;/material&gt;
+        &lt;/visual&gt;
+      &lt;/link&gt;
+    &lt;/model&gt;
+
+    &lt;model name="robot"&gt;
+      &lt;!-- 車体：幅0.3 m、長さ0.4 m。後ろの球は滑らせて支える --&gt;
+      &lt;link name="base_link"&gt;
+        &lt;inertial&gt;
+          &lt;pose&gt;0 0 0.12 0 0 0&lt;/pose&gt;
+          &lt;mass&gt;5.0&lt;/mass&gt;
+          &lt;inertia&gt;&lt;ixx&gt;0.042&lt;/ixx&gt;&lt;iyy&gt;0.071&lt;/iyy&gt;&lt;izz&gt;0.104&lt;/izz&gt;&lt;/inertia&gt;
+        &lt;/inertial&gt;
+        &lt;collision name="body_c"&gt;&lt;pose&gt;0 0 0.12 0 0 0&lt;/pose&gt;&lt;geometry&gt;&lt;box&gt;&lt;size&gt;0.4 0.3 0.1&lt;/size&gt;&lt;/box&gt;&lt;/geometry&gt;&lt;/collision&gt;
+        &lt;visual name="body_v"&gt;
+          &lt;pose&gt;0 0 0.12 0 0 0&lt;/pose&gt;
+          &lt;geometry&gt;&lt;box&gt;&lt;size&gt;0.4 0.3 0.1&lt;/size&gt;&lt;/box&gt;&lt;/geometry&gt;
+          &lt;material&gt;&lt;diffuse&gt;0.2 0.4 0.8 1&lt;/diffuse&gt;&lt;/material&gt;
+        &lt;/visual&gt;
+        &lt;collision name="caster_c"&gt;
+          &lt;pose&gt;-0.15 0 0.05 0 0 0&lt;/pose&gt;
+          &lt;geometry&gt;&lt;sphere&gt;&lt;radius&gt;0.05&lt;/radius&gt;&lt;/sphere&gt;&lt;/geometry&gt;
+          &lt;surface&gt;&lt;friction&gt;&lt;ode&gt;&lt;mu&gt;0&lt;/mu&gt;&lt;mu2&gt;0&lt;/mu2&gt;&lt;/ode&gt;&lt;/friction&gt;&lt;/surface&gt;
+        &lt;/collision&gt;
+        &lt;visual name="caster_v"&gt;&lt;pose&gt;-0.15 0 0.05 0 0 0&lt;/pose&gt;&lt;geometry&gt;&lt;sphere&gt;&lt;radius&gt;0.05&lt;/radius&gt;&lt;/sphere&gt;&lt;/geometry&gt;&lt;/visual&gt;
+
+        &lt;sensor name="lidar" type="gpu_lidar"&gt;
+          &lt;pose&gt;0.1 0 0.25 0 0 0&lt;/pose&gt;
+          &lt;topic&gt;scan&lt;/topic&gt;
+          &lt;frame_id&gt;base_link&lt;/frame_id&gt;
+          &lt;update_rate&gt;10&lt;/update_rate&gt;
+          &lt;lidar&gt;
+            &lt;scan&gt;
+              &lt;horizontal&gt;&lt;samples&gt;181&lt;/samples&gt;&lt;min_angle&gt;-1.5708&lt;/min_angle&gt;&lt;max_angle&gt;1.5708&lt;/max_angle&gt;&lt;/horizontal&gt;
+            &lt;/scan&gt;
+            &lt;range&gt;&lt;min&gt;0.1&lt;/min&gt;&lt;max&gt;10.0&lt;/max&gt;&lt;/range&gt;
+          &lt;/lidar&gt;
+          &lt;visualize&gt;true&lt;/visualize&gt;
+        &lt;/sensor&gt;
+      &lt;/link&gt;
+
+      &lt;link name="left_wheel"&gt;
+        &lt;pose&gt;0.1 0.18 0.1 -1.5708 0 0&lt;/pose&gt;
+        &lt;inertial&gt;&lt;mass&gt;0.5&lt;/mass&gt;&lt;inertia&gt;&lt;ixx&gt;0.0013&lt;/ixx&gt;&lt;iyy&gt;0.0013&lt;/iyy&gt;&lt;izz&gt;0.0025&lt;/izz&gt;&lt;/inertia&gt;&lt;/inertial&gt;
+        &lt;collision name="c"&gt;&lt;geometry&gt;&lt;cylinder&gt;&lt;radius&gt;0.1&lt;/radius&gt;&lt;length&gt;0.04&lt;/length&gt;&lt;/cylinder&gt;&lt;/geometry&gt;&lt;/collision&gt;
+        &lt;visual name="v"&gt;&lt;geometry&gt;&lt;cylinder&gt;&lt;radius&gt;0.1&lt;/radius&gt;&lt;length&gt;0.04&lt;/length&gt;&lt;/cylinder&gt;&lt;/geometry&gt;&lt;/visual&gt;
+      &lt;/link&gt;
+      &lt;link name="right_wheel"&gt;
+        &lt;pose&gt;0.1 -0.18 0.1 -1.5708 0 0&lt;/pose&gt;
+        &lt;inertial&gt;&lt;mass&gt;0.5&lt;/mass&gt;&lt;inertia&gt;&lt;ixx&gt;0.0013&lt;/ixx&gt;&lt;iyy&gt;0.0013&lt;/iyy&gt;&lt;izz&gt;0.0025&lt;/izz&gt;&lt;/inertia&gt;&lt;/inertial&gt;
+        &lt;collision name="c"&gt;&lt;geometry&gt;&lt;cylinder&gt;&lt;radius&gt;0.1&lt;/radius&gt;&lt;length&gt;0.04&lt;/length&gt;&lt;/cylinder&gt;&lt;/geometry&gt;&lt;/collision&gt;
+        &lt;visual name="v"&gt;&lt;geometry&gt;&lt;cylinder&gt;&lt;radius&gt;0.1&lt;/radius&gt;&lt;length&gt;0.04&lt;/length&gt;&lt;/cylinder&gt;&lt;/geometry&gt;&lt;/visual&gt;
+      &lt;/link&gt;
+
+      &lt;joint name="left_wheel_joint" type="revolute"&gt;
+        &lt;parent&gt;base_link&lt;/parent&gt;&lt;child&gt;left_wheel&lt;/child&gt;
+        &lt;axis&gt;&lt;xyz&gt;0 0 1&lt;/xyz&gt;&lt;/axis&gt;
+      &lt;/joint&gt;
+      &lt;joint name="right_wheel_joint" type="revolute"&gt;
+        &lt;parent&gt;base_link&lt;/parent&gt;&lt;child&gt;right_wheel&lt;/child&gt;
+        &lt;axis&gt;&lt;xyz&gt;0 0 1&lt;/xyz&gt;&lt;/axis&gt;
+      &lt;/joint&gt;
+
+      &lt;!-- 速度指令を左右の車輪の回転に変える --&gt;
+      &lt;plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive"&gt;
+        &lt;left_joint&gt;left_wheel_joint&lt;/left_joint&gt;
+        &lt;right_joint&gt;right_wheel_joint&lt;/right_joint&gt;
+        &lt;wheel_separation&gt;0.36&lt;/wheel_separation&gt;
+        &lt;wheel_radius&gt;0.1&lt;/wheel_radius&gt;
+        &lt;topic&gt;cmd_vel&lt;/topic&gt;
+        &lt;odom_topic&gt;odom&lt;/odom_topic&gt;
+        &lt;frame_id&gt;odom&lt;/frame_id&gt;
+        &lt;child_frame_id&gt;base_link&lt;/child_frame_id&gt;
+      &lt;/plugin&gt;
+    &lt;/model&gt;
+  &lt;/world&gt;
+&lt;/sdf&gt;</code></pre>
+<div class="note">Jazzy（Gazebo Harmonic）の場合：センサーの <code>&lt;frame_id&gt;</code> を <code>&lt;gz_frame_id&gt;</code> に替えてください。Jetty では <code>&lt;gz_frame_id&gt;</code> は非推奨です。</div>
+<h3>13.8 中継と起動の設定</h3>
+<p><code>config/bridge.yaml</code>：</p>
+<pre class="long"><code>- ros_topic_name: "/clock"
+  gz_topic_name: "/clock"
+  ros_type_name: "rosgraph_msgs/msg/Clock"
+  gz_type_name: "gz.msgs.Clock"
+  direction: GZ_TO_ROS
+- ros_topic_name: "/scan"
+  gz_topic_name: "/scan"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
+  direction: GZ_TO_ROS
+- ros_topic_name: "/odom"
+  gz_topic_name: "/odom"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+- ros_topic_name: "/cmd_vel"
+  gz_topic_name: "/cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "gz.msgs.Twist"
+  direction: ROS_TO_GZ</code></pre>
+<p><code>config/safety.yaml</code>：</p>
+<pre><code>safety_stop:
+  ros__parameters:
+    stop_distance: 0.5
+    slow_distance: 1.5
+    front_half_angle_deg: 30.0
+    timeout: 0.5</code></pre>
+<p><code>launch/sim_launch.xml</code>：</p>
+<pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;launch&gt;
+  &lt;include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py"&gt;
+    &lt;arg name="gz_args" value="-r $(find-pkg-share safety_robot)/worlds/wall.sdf" /&gt;
+    &lt;arg name="on_exit_shutdown" value="true" /&gt;
+  &lt;/include&gt;
+
+  &lt;node pkg="ros_gz_bridge" exec="parameter_bridge" name="bridge"&gt;
+    &lt;param name="config_file" value="$(find-pkg-share safety_robot)/config/bridge.yaml" /&gt;
+  &lt;/node&gt;
+
+  &lt;node pkg="safety_robot" exec="safety_stop" name="safety_stop" output="screen"&gt;
+    &lt;param from="$(find-pkg-share safety_robot)/config/safety.yaml" /&gt;
+    &lt;param name="use_sim_time" value="true" /&gt;
+  &lt;/node&gt;
+&lt;/launch&gt;</code></pre>
+<p><code>package.xml</code> に、起動時だけ必要なパッケージを足します。</p>
+<pre><code>&lt;exec_depend&gt;ros2launch&lt;/exec_depend&gt;
+&lt;exec_depend&gt;ros_gz_sim&lt;/exec_depend&gt;
+&lt;exec_depend&gt;ros_gz_bridge&lt;/exec_depend&gt;</code></pre>
+<h3>13.9 動かして確かめる</h3>
+<pre><code>cd ~/ros2_ws &amp;&amp; colcon build --symlink-install --packages-select safety_robot
+source install/setup.bash
+
+ros2 launch safety_robot sim_launch.xml         # 端末1
+ros2 topic pub --rate 10 /cmd_vel_raw geometry_msgs/msg/Twist "{linear: {x: 0.3}}"   # 端末2
+rviz2                                           # 端末3：Fixed Frame を base_link、LaserScan に /scan
+ros2 bag record -o run1 --topics /scan /cmd_vel /cmd_vel_raw /odom                  # 端末4</code></pre>
+<p><strong>確認すること</strong></p>
+<ol>
+<li>ロボットが前進し、壁の約1.5 m 手前から減速して、LiDAR から壁まで約0.5 m のところで止まる。距離に比例して遅くなるため、最後はゆっくり近づく。</li>
+<li><code>ros2 topic hz /scan</code> が約10 Hz になっている。PC が遅くシミュレーションの進みが遅い場合は、これより低く表示される。</li>
+<li>指令を <code>{linear: {x: -0.3}}</code> に変えると後退できる。</li>
+</ol>
+<table>
+<thead><tr><th>動かないとき</th><th>見る場所</th></tr></thead>
+<tbody>
+<tr><td>「LiDAR のデータが来ない」と出続ける</td><td><code>ros2 topic hz /scan</code>。来ていなければ <code>gz topic -l</code> で Gazebo 側に <code>/scan</code> があるか</td></tr>
+<tr><td>画面は出るが動かない</td><td>Gazebo 左下の再生ボタン、<code>ros2 topic echo /cmd_vel</code></td></tr>
+<tr><td>画面が真っ黒、すぐ落ちる</td><td>グラフィックの問題。ドライバーを更新し、起動引数を <code>-r --render-engine ogre</code> に変えて試す</td></tr>
+</tbody></table>
+<h3>13.10 発展の課題</h3>
+<ol>
+<li>停止距離を速度に応じて変える（速いほど長くする）。</li>
+<li>幅の狭い障害物や、LiDAR の高さより低い物が検出できるか試し、限界を書き出す。</li>
+<li>後方の LiDAR を足し、後退も制限する。</li>
+<li>操作側を <code>teleop_twist_keyboard</code>（キーボード操作のパッケージ）に替える。<code>--ros-args -r cmd_vel:=cmd_vel_raw</code> でつなぐ。</li>
+</ol>
+<h2 id="s14">14. 主要パッケージ：ros2_control・Nav2・MoveIt 2<span class="lv lv3">実務</span></h2>
+<h3>14.1 ros2_control：モーターとの橋渡し</h3>
+<p><strong>ros2_control</strong> は、制御の計算（コントローラー）と、機器ごとの通信（ハードウェア部品）を分ける枠組みです。モーターを替えてもコントローラーを、制御を変えても機器の部分を使い回せます。</p>
+<table>
+<thead><tr><th>部品</th><th>役割</th></tr></thead>
+<tbody>
+<tr><td>Controller Manager</td><td>一定の周期で「読む → 計算する → 書く」を繰り返し、コントローラーの起動と停止を管理する</td></tr>
+<tr><td>コントローラー</td><td>計算を担当する。例：<code>diff_drive_controller</code>（2輪）、<code>joint_trajectory_controller</code>（アーム）</td></tr>
+<tr><td>ハードウェア部品</td><td>機器との通信を担当する。System（複数の軸）、Actuator（1軸）、Sensor（読むだけ）の3種類</td></tr>
+<tr><td>state / command interface</td><td>読み取る値（位置や速度）と、書き込む値の受け渡し口。URDF の <code>&lt;ros2_control&gt;</code> タグに書く</td></tr>
+</tbody></table>
+<pre><code>sudo apt install -y ros-lyrical-ros2-control ros-lyrical-ros2-controllers
+ros2 control list_controllers            # コントローラーと状態
+ros2 control list_hardware_interfaces    # 受け渡し口の一覧
+ros2 control switch_controllers --activate A --deactivate B</code></pre>
+<p>学ぶときは、公式の例題集 <code>ros2_control_demos</code> の <code>example_1</code>（2軸のアーム）か <code>example_2</code>（2輪のロボット）から始めます。実機がなくても、模擬のハードウェアで動きます。apt では配布されていないため、GitHub から取得してビルドします。</p>
+<p><strong>Lyrical での主な変更</strong>（Jazzy から移る人向け）：機器側の <code>export_state_interfaces()</code> と <code>export_command_interfaces()</code> が削除されました。切り替えの判定は、既定で <code>strict</code>（1つでも失敗したら全体を失敗にする）になっています。自作のハードウェア部品がある場合は、公式の移行ガイドを先に読んでください。</p>
+<h3>14.2 Nav2：自律移動</h3>
+<p><strong>Nav2</strong> は、移動ロボットを目的地まで自動で走らせるパッケージ群です。</p>
+<table>
+<thead><tr><th>部品</th><th>役割</th></tr></thead>
+<tbody>
+<tr><td>SLAM（slam_toolbox）</td><td>走りながら地図を作る</td></tr>
+<tr><td>AMCL</td><td>地図の中の現在位置を推定する</td></tr>
+<tr><td>Planner</td><td>目的地までの経路を計算する</td></tr>
+<tr><td>Controller</td><td>経路に沿うように速度指令を出す</td></tr>
+<tr><td>Costmap</td><td>障害物の近さを表す地図。ロボットの大きさを考えて余白を取る</td></tr>
+<tr><td>Behavior Tree</td><td>「経路を作る → 走る → だめなら回転してやり直す」などの流れを管理する</td></tr>
+<tr><td>Collision Monitor</td><td>最後の段階で速度を制限する。13章の安全ノードに近い役割</td></tr>
+</tbody></table>
+<pre><code>sudo apt install -y ros-lyrical-navigation2 ros-lyrical-nav2-bringup
+
+# シミュレーションのデモ（headless:=False で Gazebo の画面も出す）
+ros2 launch nav2_bringup tb3_simulation_launch.py headless:=False
+
+# 地図を作りながら走る
+ros2 launch nav2_bringup tb3_simulation_launch.py slam:=True headless:=False
+ros2 run nav2_map_server map_saver_cli -f ~/map    # 地図を保存</code></pre>
+<p>操作は RViz2 で行います。</p>
+<ol>
+<li>自動で始まらなければ、左下の <strong>Startup</strong> を押す。</li>
+<li><strong>2D Pose Estimate</strong> を押し、地図の上でロボットのいる場所をクリックして、向いている方向へドラッグする。</li>
+<li>Nav2 用のゴールのボタンを押し、目的地を同じ方法で指定する。</li>
+</ol>
+<p><strong>自分のロボットに載せる前に必要なもの</strong></p>
+<table>
+<thead><tr><th>必要なもの</th><th>確認方法</th></tr></thead>
+<tbody>
+<tr><td><code>odom → base_link</code> の tf2 と <code>/odom</code></td><td>1 m 走らせて、値も約1 m 進むか</td></tr>
+<tr><td><code>base_link → laser</code> の tf2</td><td>RViz2 で、壁の点が実際の壁の位置に出るか</td></tr>
+<tr><td><code>/scan</code></td><td>約10 Hz で届いているか</td></tr>
+<tr><td><code>/cmd_vel</code> で動く車体</td><td><strong>Lyrical の Nav2 は既定で <code>TwistStamped</code> を送る</strong>。車体側が <code>Twist</code> なら、<code>enable_stamped_cmd_vel</code> を <code>false</code> にする</td></tr>
+<tr><td>ロボットの大きさ（footprint）</td><td>実寸より少し大きく設定したか</td></tr>
+</tbody></table>
+<div class="note">コツ：Nav2 の不調の多くは、Nav2 の設定ではなくオドメトリ（車輪の回転から求めた位置）と tf2 のずれが原因です。パラメータを調整する前に、上の表を順に確かめてください。</div>
+<h3>14.3 MoveIt 2：アームの動作計画</h3>
+<p><strong>MoveIt 2</strong> は、ロボットアームが障害物や自分自身にぶつからない動きを計算するパッケージです。</p>
+<table>
+<thead><tr><th>機能</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>逆運動学</td><td>手先の位置から、各関節の角度を求める</td></tr>
+<tr><td>動作計画</td><td>今の姿勢から目標まで、ぶつからない動きを探す</td></tr>
+<tr><td>衝突判定</td><td>周りの物と自分自身との接触を調べる</td></tr>
+<tr><td>実行</td><td>計算した軌道を ros2_control のコントローラーに渡す</td></tr>
+<tr><td>MoveIt Servo</td><td>操作に合わせて、手先をその場で動かす</td></tr>
+</tbody></table>
+<pre><code>sudo apt install -y ros-lyrical-moveit ros-lyrical-moveit-resources
+
+# 模擬のアーム（Panda）で試す
+ros2 launch moveit_resources_panda_moveit_config demo.launch.py</code></pre>
+<p>RViz2 の MotionPlanning パネルで、手先の目印を動かして <strong>Plan &amp; Execute</strong> を押すと、計算した動きが再生されます。公式のインストールページでは Cyclone DDS の使用が推奨されています（10.4節）。自作のアームで使うときは <strong>MoveIt Setup Assistant</strong> で URDF から設定ファイルを作ります。</p>
+<h3>14.4 よく使うその他のパッケージ</h3>
+<table>
+<thead><tr><th>パッケージ</th><th>用途</th></tr></thead>
+<tbody>
+<tr><td>robot_localization</td><td>車輪、IMU（加速度・角速度センサー）、GPS を組み合わせて位置を推定する</td></tr>
+<tr><td>image_transport、cv_bridge</td><td>画像の圧縮送信、OpenCV との変換</td></tr>
+<tr><td>apriltag_ros</td><td>目印の札を使った位置合わせ</td></tr>
+<tr><td>foxglove_bridge</td><td>ブラウザーやアプリからデータを見る</td></tr>
+<tr><td>PlotJuggler</td><td>値の変化をグラフで見る</td></tr>
+<tr><td>micro-ROS</td><td>マイコンを ROS 2 につなぐ（17章）</td></tr>
+</tbody></table>
+<p>AI モデルとの組み合わせ（LeRobot、Isaac など）は <a href="physical-ai.html">フィジカルAI学習ガイド</a> の7章を見てください。</p>
+<h2 id="s15">15. テスト・CI・デバッグ<span class="lv lv3">実務</span></h2>
+<h3>15.1 テストの4段階</h3>
+<table>
+<thead><tr><th>段階</th><th>対象</th><th>道具</th><th>頻度</th></tr></thead>
+<tbody>
+<tr><td>① 単体</td><td>計算だけの関数</td><td>pytest、GoogleTest</td><td>変更のたび</td></tr>
+<tr><td>② 結合</td><td>ノードどうしの通信</td><td>launch_testing</td><td>変更のたび</td></tr>
+<tr><td>③ シミュレーション</td><td>システム全体の動き</td><td>Gazebo（画面なし）</td><td>毎日、リリース前</td></tr>
+<tr><td>④ 実機</td><td>本物のセンサーと環境</td><td>チェックリスト、rosbag2</td><td>リリース前</td></tr>
+</tbody></table>
+<p><strong>①を増やすのが最も効果的</strong>です。13章のように計算を ROS から切り離しておくと、速くて安定したテストが書けます。</p>
+<p>結合テストの例です。<code>safety_stop</code> を実際に起動し、LiDAR がない状態でも停止の指令を出し続けることを確かめます。</p>
+<pre class="long"><code># test/test_safety_stop_launch.py
+import unittest
+
+from geometry_msgs.msg import Twist
+import launch
+import launch_ros.actions
+import launch_testing.actions
+import launch_testing.markers
+from launch_testing_ros import WaitForTopics
+import pytest
+
+
+@pytest.mark.launch_test
+@launch_testing.markers.keep_alive
+def generate_test_description():
+    return launch.LaunchDescription([
+        launch_ros.actions.Node(package='safety_robot', executable='safety_stop'),
+        launch_testing.actions.ReadyToTest(),
+    ])
+
+
+class TestSafetyStop(unittest.TestCase):
+
+    def test_stops_without_scan(self):
+        with WaitForTopics([('cmd_vel', Twist)], timeout=10.0) as waiter:
+            for msg in waiter.received_messages('cmd_vel'):
+                self.assertEqual(msg.linear.x, 0.0)
+                self.assertEqual(msg.angular.z, 0.0)</code></pre>
+<p><code>package.xml</code> に <code>&lt;test_depend&gt;launch_testing&lt;/test_depend&gt;</code> と <code>&lt;test_depend&gt;launch_testing_ros&lt;/test_depend&gt;</code> を足します。</p>
+<h3>15.2 GitHub Actions で自動化する</h3>
+<p><strong>CI</strong>（変更のたびに自動でビルドとテストをする仕組み）の例です。リポジトリの直下にパッケージを置いている場合の設定です。</p>
+<pre class="long"><code># .github/workflows/ros2.yml
+name: ros2
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    container: ros:lyrical-ros-base
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: ws/src/my_repo
+      - name: 依存パッケージを入れる
+        working-directory: ws
+        run: |
+          apt-get update
+          rosdep update
+          rosdep install --from-paths src --ignore-src -y
+      - name: ビルド
+        working-directory: ws
+        run: |
+          source /opt/ros/lyrical/setup.bash
+          colcon build
+      - name: テスト
+        working-directory: ws
+        run: |
+          source install/setup.bash
+          colcon test
+          colcon test-result --verbose</code></pre>
+<div class="note">注意：<code>colcon test</code> は、テストが失敗しても正常終了することがあります。<strong><code>colcon test-result</code> まで実行して初めて、失敗が CI に伝わります</strong>。</div>
+<h3>15.3 デバッグの進め方</h3>
+<p>「動かない」ときは、上から順に確かめると原因を絞れます。</p>
+<table>
+<thead><tr><th>順番</th><th>確かめること</th><th>コマンド</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>ノードは動いているか</td><td><code>ros2 node list</code></td></tr>
+<tr><td>2</td><td>トピックの名前と型は合っているか</td><td><code>ros2 topic list -t</code>、<code>rqt_graph</code></td></tr>
+<tr><td>3</td><td>データは流れているか、頻度は正しいか</td><td><code>ros2 topic echo</code>、<code>ros2 topic hz</code></td></tr>
+<tr><td>4</td><td>QoS は合っているか</td><td><code>ros2 topic info /scan --verbose</code></td></tr>
+<tr><td>5</td><td>座標系はつながっているか</td><td><code>ros2 run tf2_tools view_frames</code></td></tr>
+<tr><td>6</td><td>時刻はそろっているか</td><td><code>ros2 param get use_sim_time</code>（Lyrical）</td></tr>
+<tr><td>7</td><td>環境に問題はないか</td><td><code>ros2 doctor --report</code></td></tr>
+</tbody></table>
+<ul>
+<li><strong>記録の詳しさを変える</strong>：<code>ros2 run パッケージ ノード --ros-args --log-level debug</code></li>
+<li><strong>C++ が落ちる</strong>：<code>colcon build --cmake-args -DCMAKE_BUILD_TYPE=RelWithDebInfo</code> でビルドし、<code>ros2 run --prefix 'gdb -ex run --args' パッケージ ノード</code> で止まった場所を調べる。</li>
+<li><strong>再現が難しい</strong>：rosbag2 の記録を再生し、対象のノードだけを動かす。</li>
+</ul>
+<h2 id="s16">16. 性能・運用・セキュリティ<span class="lv lv3">実務</span></h2>
+<h3>16.1 エグゼキューターとコールバックグループ</h3>
+<p><strong>エグゼキューター</strong>は、受信やタイマーのコールバックをどの順番、どのスレッドで実行するかを決める部品です。</p>
+<table>
+<thead><tr><th>種類</th><th>動き</th><th>使う場面</th></tr></thead>
+<tbody>
+<tr><td>SingleThreadedExecutor</td><td>1つずつ順番（<code>spin()</code> の既定）</td><td>まずこれ。考えやすい</td></tr>
+<tr><td>MultiThreadedExecutor</td><td>複数を同時に</td><td>重い処理と、急ぐ処理が混ざるとき</td></tr>
+<tr><td>EventsCBGExecutor（C++、Lyrical から）</td><td>待ち方を改良し、CPU の使用を減らす</td><td>CPU に余裕がないとき。公式の説明では10〜15％の削減</td></tr>
+</tbody></table>
+<p>複数スレッドでも、既定では同時に動きません。<strong>コールバックグループ</strong>を分ける必要があります。</p>
+<pre><code>from rclpy.callback_groups import MutuallyExclusiveCallbackGroup
+from rclpy.executors import MultiThreadedExecutor
+
+# __init__ の中：グループを分けると、別々のスレッドで動ける
+self.heavy_group = MutuallyExclusiveCallbackGroup()
+self.control_group = MutuallyExclusiveCallbackGroup()
+self.create_subscription(Image, 'image', self.on_image, 10, callback_group=self.heavy_group)
+self.create_timer(0.02, self.on_control, callback_group=self.control_group)
+
+# main の中
+executor = MultiThreadedExecutor()
+executor.add_node(node)
+executor.spin()</code></pre>
+<div class="note">注意：Python は通常版では GIL（同時に1つのスレッドだけが動く制約）があるため、計算の重い処理は並列にしても速くなりません。別のノードに分けるか、C++ で書きます。</div>
+<h3>16.2 通信を軽くする</h3>
+<table>
+<thead><tr><th>方法</th><th>効果</th></tr></thead>
+<tbody>
+<tr><td>センサーの QoS を BEST_EFFORT、件数を少なくする</td><td>遅れの積み重なりを防ぐ</td></tr>
+<tr><td>画像を圧縮する、解像度や頻度を下げる</td><td>通信量を減らす</td></tr>
+<tr><td><strong>コンポーネント化</strong>（複数のノードを1つのプロセスに入れる。C++）</td><td>大きなデータのコピーを減らす</td></tr>
+<tr><td><code>rosidl::Buffer</code>（Lyrical から）</td><td>GPU にあるデータを、コピーせずに受け渡す</td></tr>
+</tbody></table>
+<p>測るときは <code>ros2 topic hz</code>（頻度）、<code>ros2 topic bw</code>（通信量）、<code>ros2 topic delay</code>（遅れ）を使います。<strong>測ってから直す</strong>のが鉄則です。</p>
+<h3>16.3 ライフサイクルノード</h3>
+<p>起動の順番が大事な機器には、状態を持つ<strong>ライフサイクルノード</strong>を使います。</p>
+<pre><code>Unconfigured ──configure──▶ Inactive ──activate──▶ Active
+ （起動直後）                （準備完了・停止中）   （動作中）
+       ◀────── cleanup ──────      ◀── deactivate ──</code></pre>
+<p>「全部のセンサーの準備ができてから、まとめて動かす」「異常のときに安全に止める」という管理ができます。Nav2 の多くのノードもこの仕組みです。状態は <code>ros2 lifecycle get /ノード名</code> で確認し、<code>ros2 lifecycle set /ノード名 activate</code> で変えます。</p>
+<h3>16.4 ロボットに載せる</h3>
+<table>
+<thead><tr><th>項目</th><th>推奨</th></tr></thead>
+<tbody>
+<tr><td>環境の固定</td><td>Docker のイメージにし、版を付けて管理する</td></tr>
+<tr><td>自動起動</td><td>systemd（Linux の常駐サービスの管理機能）から launch を起動する</td></tr>
+<tr><td>異常終了への備え</td><td>launch の <code>respawn="true"</code> で再起動する。再起動しても危なくない設計にする</td></tr>
+<tr><td>記録</td><td>rosbag2 の容量上限つき記録を常に動かす（12.4節）</td></tr>
+<tr><td>設定</td><td>コードに書かず、ロボットごとの YAML に分ける</td></tr>
+<tr><td>更新</td><td>テスト機 → 1台 → 全台の順。前の版へ戻す手順を先に試す</td></tr>
+</tbody></table>
+<p>本番用のイメージは、ビルド用と実行用を分けて小さくします。</p>
+<pre><code># Dockerfile（ワークスペースの一番上に置く）
+FROM ros:lyrical-ros-base AS build
+WORKDIR /ws
+COPY src src
+RUN apt-get update &amp;&amp; rosdep update \
+ &amp;&amp; rosdep install --from-paths src --ignore-src -y
+RUN . /opt/ros/lyrical/setup.sh &amp;&amp; colcon build
+
+FROM ros:lyrical-ros-base
+WORKDIR /ws
+COPY --from=build /ws/src src
+RUN apt-get update &amp;&amp; rosdep update \
+ &amp;&amp; rosdep install --from-paths src --ignore-src -y --dependency-types=exec \
+ &amp;&amp; rm -rf /var/lib/apt/lists/* src
+COPY --from=build /ws/install install
+CMD ["bash", "-c", "source install/setup.bash &amp;&amp; exec ros2 launch safety_robot sim_launch.xml"]</code></pre>
+<div class="note">注：最後の <code>sim_launch.xml</code> は13章の例です。実機では、Gazebo を含まない実機用の launch ファイルを用意して指定します。</div>
+<h3>16.5 セキュリティ</h3>
+<p><strong>既定の ROS 2 は、通信の暗号化も相手の確認もしません</strong>。同じネットワークに入れる人は、データを見ることも、ロボットに指令を送ることもできます。</p>
+<table>
+<thead><tr><th>優先度</th><th>対策</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>ロボット用のネットワークを分け、インターネットに直接つながない</td></tr>
+<tr><td>2</td><td><code>ROS_AUTOMATIC_DISCOVERY_RANGE</code> や <code>ROS_STATIC_PEERS</code> で、つながる範囲を絞る</td></tr>
+<tr><td>3</td><td>遠隔からの操作は VPN（暗号化した専用の通り道）を経由する</td></tr>
+<tr><td>4</td><td><strong>SROS2</strong> で、認証、暗号化、アクセス制御を有効にする</td></tr>
+<tr><td>5</td><td>サポート中の版を使い、更新を続ける</td></tr>
+</tbody></table>
+<div class="note">注意：<code>ROS_DOMAIN_ID</code> は混線を防ぐためのもので、<strong>セキュリティの機能ではありません</strong>。番号を合わせれば誰でも入れます。</div>
+<p>SROS2 を試す手順です。</p>
+<pre><code>mkdir -p ~/sros2_demo &amp;&amp; cd ~/sros2_demo
+ros2 security create_keystore demo_keystore
+ros2 security create_enclave demo_keystore /talker_listener/talker
+ros2 security create_enclave demo_keystore /talker_listener/listener
+
+# 使う端末すべてで設定する
+export ROS_SECURITY_KEYSTORE=~/sros2_demo/demo_keystore
+export ROS_SECURITY_ENABLE=true
+export ROS_SECURITY_STRATEGY=Enforce      # 鍵のないノードは起動させない
+
+ros2 run demo_nodes_cpp talker --ros-args --enclave /talker_listener/talker</code></pre>
+<p>鍵のフォルダ（keystore）には秘密鍵が入ります。Git に入れないでください。</p>
+<h2 id="s17">17. 車載と組み込みでの利用<span class="lv lv3">実務</span></h2>
+<h3>17.1 自動車の開発での位置づけ</h3>
+<table>
+<thead><tr><th>用途</th><th>ROS 2 の適性</th></tr></thead>
+<tbody>
+<tr><td>先行開発、研究、実証実験</td><td><strong>向いている</strong>。センサーの統合と可視化が速く進む</td></tr>
+<tr><td>データの収集と再生</td><td><strong>向いている</strong>。rosbag2 と MCAP を使う</td></tr>
+<tr><td>シミュレーションとの接続</td><td><strong>向いている</strong>。Gazebo のほか、MATLAB / Simulink とも ROS Toolbox でつなげる</td></tr>
+<tr><td>量産車の安全に関わる制御</td><td><strong>そのままでは向かない</strong>。機能安全の認証と、時間の保証が必要</td></tr>
+</tbody></table>
+<h3>17.2 量産との違い</h3>
+<table>
+<thead><tr><th>項目</th><th>ROS 2</th><th>AUTOSAR Adaptive（車載用の標準基盤）</th></tr></thead>
+<tbody>
+<tr><td>主な目的</td><td>ロボットの研究と開発</td><td>量産車の高性能な制御装置</td></tr>
+<tr><td>通信</td><td>DDS、Zenoh</td><td>SOME/IP、DDS など</td></tr>
+<tr><td>機能安全</td><td>標準の ROS 2 は認証なし</td><td>規格に沿った開発を前提とする</td></tr>
+<tr><td>入手</td><td>オープンソース、無料</td><td>有償の製品が中心</td></tr>
+</tbody></table>
+<ul>
+<li><strong>機能安全（ISO 26262）</strong>：Apex.AI 社は、ROS 2 をもとにした製品（Apex.Grace、旧 Apex.OS）について、ASIL D（自動車の安全水準で最も厳しい段階）の認証を取得したと発表しています。これは<strong>その製品の認証であり、通常の ROS 2 が認証されたわけではありません</strong>。また、部品としての認証（SEooC：使われ方を仮定した単体での評価）なので、車両としての安全の証明は別に必要です。</li>
+<li><strong>現実的な進め方</strong>：先行開発は ROS 2 で進め、量産では、確定した計算部分を認証済みの基盤に移します。13章のように<strong>計算を ROS から切り離しておく</strong>と、この移行が楽になります。</li>
+</ul>
+<p>機能安全の詳細は <a href="https://fmon98.github.io/car-study/functional-safety/note.html">機能安全学習ノート</a>、自動運転の全体像は <a href="https://fmon98.github.io/car-study/adas/note.html">ADAS・自動運転学習ノート</a> を見てください。</p>
+<h3>17.3 Autoware</h3>
+<p><strong>Autoware</strong> は、ROS 2 の上で動くオープンソースの自動運転ソフトウェアです。認識、位置推定、計画、制御が一式そろっています。</p>
+<p>公式の移行計画では、Humble から Jazzy への切り替えが進められています。2026年4月に Jazzy へ全面対応、2027年1月に Humble の通常サポートを終了、2027年5月から Jazzy だけにする、という予定です。<strong>2026年12月に始めるなら Jazzy を選びます</strong>（Lyrical への対応予定は確認できませんでした）。必要な性能の GPU と大きな地図データが必要なため、入門には向きません。13章と Nav2 を終えてから取り組んでください。</p>
+<h3>17.4 micro-ROS：マイコンをつなぐ</h3>
+<p><strong>micro-ROS</strong> は、ESP32 などのマイコンを ROS 2 のノードにする仕組みです。PC 側の <strong>Agent</strong>（仲介プログラム）を経由してつながります。</p>
+<pre><code>[マイコン：micro-ROS] ──USB・シリアル・Wi-Fi──▶ [PC：micro-ROS Agent] ──▶ [ほかの ROS 2 ノード]</code></pre>
+<ul>
+<li>モーターの細かい制御や非常停止はマイコン側に置き、<strong>通信が切れたら自分で止まる</strong>ようにします。</li>
+<li>Agent、マイコン側の部品、PC の ROS 2 は、同じ版にそろえます。情報が多いのは Jazzy で、Agent は公式の Docker イメージ <code>microros/micro-ros-agent:jazzy</code> で動かせます。Lyrical は、ESP32 用の部品には対応版がありますが、2026-12-12 の時点で Agent の Lyrical 用イメージは見当たりませんでした。</li>
+<li>独自のシリアル通信を PC 側の ROS 2 ノードで受ける方法もあります。つなぐ値が数個なら、こちらが簡単です。</li>
+</ul>
+<h2 id="s18">18. 学習ロードマップ</h2>
+<p>1日1時間を目安にした、10週間の計画例です。</p>
+<table>
+<thead><tr><th>週</th><th>やること</th><th>到達の目安</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>3〜5章：環境づくりと turtlesim</td><td>亀をコマンドで動かせる</td></tr>
+<tr><td>2</td><td>6〜7章：通信と Python のノード</td><td>亀に四角形を描かせるノードを書ける</td></tr>
+<tr><td>3</td><td>9章：型、パラメータ、launch</td><td>1つのコマンドで全部起動できる</td></tr>
+<tr><td>4</td><td>10章：QoS</td><td>BEST_EFFORT と RELIABLE の不一致をわざと起こし、直せる</td></tr>
+<tr><td>5</td><td>11章：tf2 と URDF</td><td>自分で考えたロボットを RViz2 に表示できる</td></tr>
+<tr><td>6</td><td>12章：Gazebo と rosbag2</td><td>記録を再生して、同じ動きを確認できる</td></tr>
+<tr><td>7〜8</td><td>13章：ハンズオン</td><td>発展の課題を1つ以上追加できる</td></tr>
+<tr><td>9</td><td>14章：Nav2 か MoveIt 2 のどちらか1つ</td><td>デモを動かし、設定を1つ変えて違いを説明できる</td></tr>
+<tr><td>10</td><td>15〜16章：テストと CI</td><td>自分のパッケージを GitHub で自動テストできる</td></tr>
+</tbody></table>
+<p><strong>次の一歩</strong></p>
+<ul>
+<li><strong>移動ロボットを作りたい</strong>：TurtleBot3 などの教材用の機体 → Nav2 → 自作の車体</li>
+<li><strong>アームを使いたい</strong>：MoveIt 2 → ros2_control → 実機</li>
+<li><strong>AI と組み合わせたい</strong>：<a href="physical-ai.html">フィジカルAI学習ガイド</a></li>
+<li><strong>制御を深めたい</strong>：<code>../../CarStudy/ControlEngineering/</code> の各ノート</li>
+</ul>
+<p><strong>上達のコツ</strong></p>
+<ul>
+<li>公式チュートリアルは、使っている版のページを見る（画面で <code>Lyrical</code> か <code>Jazzy</code> を確かめる）。</li>
+<li>記事のコードを使う前に、日付と対象の版を見る。</li>
+<li>質問するときは、<code>ros2 doctor --report</code> の結果、使ったコマンド、エラーの全文を付ける。</li>
+</ul>
+<h2 id="s19">付録A コマンド早見表</h2>
+<table>
+<thead><tr><th>やりたいこと</th><th>コマンド</th></tr></thead>
+<tbody>
+<tr><td>環境を読み込む</td><td><code>source /opt/ros/lyrical/setup.bash</code></td></tr>
+<tr><td>ノードを起動する</td><td><code>ros2 run パッケージ 実行ファイル</code></td></tr>
+<tr><td>まとめて起動する</td><td><code>ros2 launch パッケージ ファイル名</code></td></tr>
+<tr><td>ノードの一覧 / 詳細</td><td><code>ros2 node list</code> / <code>ros2 node info /名前</code></td></tr>
+<tr><td>トピックの一覧（型つき）</td><td><code>ros2 topic list -t</code></td></tr>
+<tr><td>データを見る / 頻度を測る</td><td><code>ros2 topic echo /名前</code> / <code>ros2 topic hz /名前</code></td></tr>
+<tr><td>通信量 / 遅れを測る</td><td><code>ros2 topic bw /名前</code> / <code>ros2 topic delay /名前</code></td></tr>
+<tr><td>QoS を確認する</td><td><code>ros2 topic info /名前 --verbose</code></td></tr>
+<tr><td>データを送る</td><td><code>ros2 topic pub --rate 10 /名前 型 "{...}"</code></td></tr>
+<tr><td>型の中身を見る</td><td><code>ros2 interface show 型</code></td></tr>
+<tr><td>サービスを呼ぶ</td><td><code>ros2 service call /名前 型 "{...}"</code></td></tr>
+<tr><td>アクションを送る</td><td><code>ros2 action send_goal /名前 型 "{...}" --feedback</code></td></tr>
+<tr><td>パラメータを見る / 変える</td><td><code>ros2 param get /ノード 名前</code> / <code>ros2 param set /ノード 名前 値</code></td></tr>
+<tr><td>名前をつなぎ替えて起動</td><td><code>ros2 run パッケージ ノード --ros-args -r 元:=先</code></td></tr>
+<tr><td>パッケージを作る</td><td><code>ros2 pkg create --build-type ament_python 名前</code></td></tr>
+<tr><td>依存パッケージを入れる</td><td><code>rosdep install --from-paths src --ignore-src -y</code></td></tr>
+<tr><td>ビルドする（全部 / 1つだけ）</td><td><code>colcon build --symlink-install</code> / <code>colcon build --packages-select 名前</code></td></tr>
+<tr><td>テストする</td><td><code>colcon test</code> の後に <code>colcon test-result --verbose</code></td></tr>
+<tr><td>記録 / 再生</td><td><code>ros2 bag record --topics /名前</code> / <code>ros2 bag play フォルダ</code></td></tr>
+<tr><td>座標系の関係を見る</td><td><code>ros2 run tf2_ros tf2_echo 親 子</code></td></tr>
+<tr><td>環境を診断する</td><td><code>ros2 doctor --report</code></td></tr>
+</tbody></table>
+<h2 id="s20">付録B よくあるエラーと対処</h2>
+<table>
+<thead><tr><th>症状</th><th>主な原因</th><th>対処</th></tr></thead>
+<tbody>
+<tr><td><code>ros2: command not found</code></td><td>source していない</td><td><code>source /opt/ros/lyrical/setup.bash</code></td></tr>
+<tr><td><code>Package 'xxx' not found</code></td><td>ビルド後に source していない、入っていない</td><td><code>source install/setup.bash</code>。なければ <code>sudo apt install ros-lyrical-xxx</code>（名前の <code>_</code> は <code>-</code> にする）</td></tr>
+<tr><td><code>No executable found</code></td><td><code>setup.py</code> や <code>CMakeLists.txt</code> への登録漏れ</td><td><code>console_scripts</code> や <code>install(TARGETS ...)</code> を確認して再ビルド</td></tr>
+<tr><td><code>No module named 'turtlesim.msg'</code></td><td>Lyrical で型の場所が変わった</td><td><code>turtlesim_msgs.msg</code> に替える</td></tr>
+<tr><td>トピックは見えるがデータが来ない</td><td>QoS の不一致</td><td><code>ros2 topic info /名前 --verbose</code> で比べる</td></tr>
+<tr><td>トピックが見えない</td><td><code>ROS_DOMAIN_ID</code> や通信の実装の違い</td><td>両方の環境変数をそろえる。<code>ros2 daemon stop</code> の後にもう一度確認する</td></tr>
+<tr><td>直したはずなのに変わらない</td><td>再ビルド忘れ、古い <code>install</code> が残っている</td><td>再ビルドする。だめなら <code>build</code>、<code>install</code>、<code>log</code> を削除してビルドし直す</td></tr>
+<tr><td>tf2 の <code>extrapolation into the future</code></td><td>時刻のずれ、<code>use_sim_time</code> の設定漏れ</td><td>全ノードの <code>use_sim_time</code> をそろえる。PC 間なら時刻を合わせる</td></tr>
+<tr><td>tf2 の <code>frame does not exist</code></td><td>座標系の名前の間違い、まだ出ていない</td><td><code>view_frames</code> で木を確認する</td></tr>
+<tr><td>パラメータの型のエラー</td><td>小数に整数を渡した</td><td><code>1</code> ではなく <code>1.0</code> と書く</td></tr>
+<tr><td>ノードが固まる</td><td>コールバックの中で返事を待っている</td><td><code>call_async()</code> と <code>add_done_callback()</code> を使う</td></tr>
+<tr><td>ビルド中に PC が固まる</td><td>メモリ不足</td><td><code>colcon build --executor sequential</code> で1つずつビルドする</td></tr>
+<tr><td>Nav2 は動くが車体が動かない</td><td><code>Twist</code> と <code>TwistStamped</code> の違い</td><td><code>enable_stamped_cmd_vel</code> を車体側に合わせる</td></tr>
+</tbody></table>
+<h2 id="s21">付録C 用語集</h2>
+<table>
+<thead><tr><th>用語</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td>ノード</td><td>1つの役割を持つプログラムの単位</td></tr>
+<tr><td>トピック</td><td>データを流し続ける通り道</td></tr>
+<tr><td>サービス</td><td>1回の依頼と返事の通信</td></tr>
+<tr><td>アクション</td><td>途中経過とキャンセルのある、長い処理用の通信</td></tr>
+<tr><td>パラメータ</td><td>ノードの外から変えられる設定値</td></tr>
+<tr><td>インターフェース</td><td>通信でやり取りするデータの型（msg、srv、action）</td></tr>
+<tr><td>パッケージ</td><td>コードや設定をまとめて配る単位</td></tr>
+<tr><td>ワークスペース</td><td>複数のパッケージをまとめてビルドする作業フォルダ</td></tr>
+<tr><td>ディストリビューション</td><td>対応を確認済みのパッケージをまとめた ROS 2 の版</td></tr>
+<tr><td>LTS</td><td>長期サポート版</td></tr>
+<tr><td>colcon</td><td>ワークスペースをまとめてビルド、テストするツール</td></tr>
+<tr><td>ament</td><td>ROS 2 のビルドの仕組み。ament_cmake と ament_python がある</td></tr>
+<tr><td>rosdep</td><td>必要な依存パッケージを調べて入れるツール</td></tr>
+<tr><td>rclpy / rclcpp</td><td>Python 用 / C++ 用の ROS 2 ライブラリ</td></tr>
+<tr><td>rmw</td><td>通信の実装を差し替えるための共通の口</td></tr>
+<tr><td>DDS</td><td>ROS 2 が標準で使う通信の規格</td></tr>
+<tr><td>Zenoh</td><td>DDS の代わりに選べる、ルーターを使う通信方式</td></tr>
+<tr><td>QoS</td><td>通信品質の設定</td></tr>
+<tr><td>コールバック</td><td>データの受信やタイマーで呼ばれる関数</td></tr>
+<tr><td>エグゼキューター</td><td>コールバックの実行の順番とスレッドを決める部品</td></tr>
+<tr><td>tf2</td><td>座標系どうしの関係を時刻つきで管理する仕組み</td></tr>
+<tr><td>クォータニオン</td><td>4つの数で回転を表す方法</td></tr>
+<tr><td>URDF / xacro</td><td>ロボットの形を書く形式 / それに変数や部品化を足した書き方</td></tr>
+<tr><td>SDF</td><td>Gazebo の世界やロボットを書く形式</td></tr>
+<tr><td>オドメトリ</td><td>車輪の回転などから求めた移動量と位置</td></tr>
+<tr><td>SLAM</td><td>自分の位置を推定しながら地図を作る技術</td></tr>
+<tr><td>LiDAR</td><td>レーザーで距離を測るセンサー</td></tr>
+<tr><td>MCAP</td><td>rosbag2 が標準で使う記録の形式</td></tr>
+<tr><td>SROS2</td><td>ROS 2 の認証、暗号化、アクセス制御の仕組み</td></tr>
+</tbody></table>
+<h2 id="s22">付録D 出典</h2>
+<p><strong>公式文書とソースコード（本文を確認したもの）</strong></p>
+<ul class="sources">
+<li>ROS 2 Documentation「Releases」<a href="https://docs.ros.org/en/lyrical/Releases.html">https://docs.ros.org/en/lyrical/Releases.html</a></li>
+<li>ROS 2 Documentation「Lyrical Luth」<a href="https://docs.ros.org/en/lyrical/Releases/Release-Lyrical-Luth.html">https://docs.ros.org/en/lyrical/Releases/Release-Lyrical-Luth.html</a></li>
+<li>ROS 2 Documentation「Lyrical Luth Supported Platforms」<a href="https://docs.ros.org/en/lyrical/Releases/lyrical/supported-platforms.html">https://docs.ros.org/en/lyrical/Releases/lyrical/supported-platforms.html</a></li>
+<li>ROS 2 Documentation の原文（Lyrical。導入手順、チュートリアル、QoS、エグゼキューター、テスト、SROS2 など）<a href="https://github.com/ros2/ros2_documentation/tree/lyrical">https://github.com/ros2/ros2_documentation/tree/lyrical</a></li>
+<li>ROS の配布一覧（各パッケージの版）<a href="https://github.com/ros/rosdistro">https://github.com/ros/rosdistro</a></li>
+<li>turtlesim のソースコード <a href="https://github.com/ros/ros_tutorials">https://github.com/ros/ros_tutorials</a></li>
+<li>Nav2 のソースコード（起動の引数、速度指令の型の既定値）<a href="https://github.com/ros-navigation/navigation2">https://github.com/ros-navigation/navigation2</a></li>
+<li>Nav2 Docs「Quickstart」（Jazzy）<a href="https://docs.nav2.org/jazzy/getting_started/quickstart/quickstart/">https://docs.nav2.org/jazzy/getting_started/quickstart/quickstart/</a></li>
+<li>Nav2 Docs「Navigating while Mapping」<a href="https://docs.nav2.org/jazzy/tutorials/general_tutorials/navigation2_with_slam/navigation2_with_slam/">https://docs.nav2.org/jazzy/tutorials/general_tutorials/navigation2_with_slam/navigation2_with_slam/</a></li>
+<li>MoveIt「Binary Install」<a href="https://moveit.ai/install-moveit2/binary/">https://moveit.ai/install-moveit2/binary/</a></li>
+<li>MoveIt Resources（Panda のデモ）<a href="https://github.com/moveit/moveit_resources">https://github.com/moveit/moveit_resources</a></li>
+<li>ros2_control「Getting Started」<a href="https://control.ros.org/jazzy/doc/getting_started/getting_started.html">https://control.ros.org/jazzy/doc/getting_started/getting_started.html</a></li>
+<li>ros2_control「Command Line Interface」<a href="https://control.ros.org/jazzy/doc/ros2_control/ros2controlcli/doc/userdoc.html">https://control.ros.org/jazzy/doc/ros2_control/ros2controlcli/doc/userdoc.html</a></li>
+<li>Open Robotics Discourse「ros2_control in Lyrical Luth: what's new」<a href="https://discourse.openrobotics.org/t/ros2-control-in-lyrical-luth-whats-new/59593">https://discourse.openrobotics.org/t/ros2-control-in-lyrical-luth-whats-new/59593</a></li>
+<li>ros_gz（対応する Gazebo の版、中継の設定）<a href="https://github.com/gazebosim/ros_gz">https://github.com/gazebosim/ros_gz</a></li>
+<li>Gazebo Sim のソースコード（DiffDrive、LiDAR の例）<a href="https://github.com/gazebosim/gz-sim">https://github.com/gazebosim/gz-sim</a></li>
+<li>Microsoft Learn「WSL のインストール」<a href="https://learn.microsoft.com/windows/wsl/install">https://learn.microsoft.com/windows/wsl/install</a></li>
+<li>Microsoft Learn「WSL の詳細設定」<a href="https://learn.microsoft.com/windows/wsl/wsl-config">https://learn.microsoft.com/windows/wsl/wsl-config</a></li>
+<li>Autoware「Support ROS 2 Jazzy Jalisco」（移行計画）<a href="https://github.com/autowarefoundation/autoware/issues/6695">https://github.com/autowarefoundation/autoware/issues/6695</a></li>
+</ul>
+<p><strong>検索結果の要約で確認したもの（本文は未確認）</strong></p>
+<ul class="sources">
+<li>Gazebo「Releases」<a href="https://gazebosim.org/docs/all/releases">https://gazebosim.org/docs/all/releases</a></li>
+<li>Apex.AI「Apex.Grace」<a href="https://www.apex.ai/apexgrace">https://www.apex.ai/apexgrace</a></li>
+<li>Espressif「micro-ROS component」<a href="https://developer.espressif.com/blog/2026/11/introducing-micro-ros-component/">https://developer.espressif.com/blog/2026/11/introducing-micro-ros-component/</a></li>
+</ul>
+<p><strong>一般的な知識で書いた部分</strong>：2.5節と14.4節、17.2節の AUTOSAR Adaptive との比較、16.4節の運用の推奨、各章の「おすすめ」と「コツ」は、特定の出典ではなく一般的な開発の慣行にもとづく整理です。</p>
+<div class="note">注：版の番号は更新が速いため、使う前に公式サイトで確認してください。3.2節の版は、2026-12-12 に公式の配布一覧で確認したものです。</div>
+</main>
+</body>
+</html>

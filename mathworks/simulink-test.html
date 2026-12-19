@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulink Test による要求ベーステストの手順</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; font-family:Consolas,"MS Gothic",monospace; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; font-family:inherit; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  .rec td { background:#eaf4ff !important; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>Simulink Test による要求ベーステストの手順</h1>
+<p class="date">作成日：2026-12-08（最新リリース：R2026b 時点）　関連資料：<a href="simulink-traceability.html">Simulink_トレーサビリティ構築方法</a></p>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">結論（3行まとめ）</a></li>
+<li><a href="#s2">要求ベーステストとは</a></li>
+<li><a href="#s3">必要な製品</a></li>
+<li><a href="#s4">全体の流れ</a></li>
+<li><a href="#s5">各ステップの手順</a></li>
+<li><a href="#s6">CI での自動実行</a></li>
+<li><a href="#s7">R2026b の新しい Test Manager</a></li>
+<li><a href="#s8">よくある失敗と注意点</a></li>
+<li><a href="#s9">出典</a></li>
+</ol>
+</nav>
+
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary"><ul>
+<li>要求ベーステスト（要求仕様の1つ1つに対してテストを作り、要求どおりに動くかを確かめるテスト）は、Simulink Test で <strong>①テストハーネスを作る → ②入力を作る → ③合否の判定条件を書く → ④テストを要求にリンクする → ⑤実行してカバレッジを測る → ⑥レポートとダッシュボードで漏れを確認する</strong> の6ステップで進めます。</li>
+<li>合否の判定は、<strong>要求の文章をそのまま判定条件に置き換える</strong>のがコツです。「〜になったら、○秒以内に〜になる」という時間の条件は、Test Manager の<strong>時間の条件つき判定（Temporal Assessment）</strong>で、画面の項目を埋めるだけで書けます。</li>
+<li>カバレッジの不足は、まず「要求の抜け」か「不要な設計」かを見極めます。そのうえで Simulink Design Verifier でテストを自動で作って補います。最後に CI（変更のたびに自動でテストする仕組み）で毎回実行できるようにします。</li>
+</ul></div>
+
+<h2 id="s2">2. 要求ベーステストとは</h2>
+<table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody>
+<tr><td>考え方</td><td>テストは「モデルの中身」ではなく<strong>「要求仕様」から作る</strong>。モデルを見てテストを作ると、モデルの誤りをそのまま正解にしてしまうため</td></tr>
+<tr><td>規格での位置づけ</td><td>ISO 26262-6 の 9.4.3（要求からテストを導く）、DO-178C などで求められる</td></tr>
+<tr><td>完了の条件</td><td>①すべての要求にテストがある、②すべてのテストが要求にリンクされている、③すべてのテストが合格している、④カバレッジ（テストでモデルのどの分岐を通ったかの割合）が目標に達している（足りない箇所は理由を説明できる）</td></tr>
+</tbody></table>
+
+<h2 id="s3">3. 必要な製品</h2>
+<table><thead><tr><th>製品</th><th>役割</th><th>必須か</th></tr></thead><tbody>
+<tr><td>Simulink Test</td><td>テストハーネス、Test Sequence / Test Assessment ブロック、Test Manager</td><td>必須</td></tr>
+<tr><td>Requirements Toolbox</td><td>要求の管理と、テストへのリンク</td><td>要求とリンクするなら必須</td></tr>
+<tr><td>Simulink Coverage</td><td>カバレッジの測定（判定・条件・MC/DC（複数の条件がそれぞれ結果に影響することを確かめる網羅基準）など）</td><td>カバレッジを測るなら必須</td></tr>
+<tr><td>Simulink Design Verifier</td><td>カバレッジ不足を補うテストの自動作成</td><td>任意</td></tr>
+<tr><td>Simulink Check</td><td>Model Testing Dashboard（R2026b から Test Dashboards は Simulink Test に移動）</td><td>任意</td></tr>
+<tr><td>Embedded Coder</td><td>SIL / PIL テスト（生成コードでのテスト）</td><td>任意</td></tr>
+</tbody></table>
+
+<h2 id="s4">4. 全体の流れ</h2>
+<pre><code>[要求 SWR-001] ──Verify リンク──┐
+                                ▼
+ (1)テストハーネス ─ (2)入力（Test Sequence）─▶ [テスト対象] ─▶ (3)判定（verify / Temporal Assessment）
+                                                                   │
+ (6)レポート・ダッシュボード ◀── (5)実行・カバレッジ測定 ◀── (4)テストケース（Test Manager）</code></pre>
+<p><strong>例題として使う要求</strong></p>
+<table><thead><tr><th>ID</th><th>要求</th></tr></thead><tbody>
+<tr><td>SWR-001</td><td>車速（Speed）が 100 km/h を超えた状態が 0.5 秒続いたら、警告（Warning）を 1 にする</td></tr>
+<tr><td>SWR-002</td><td>車速が 95 km/h 未満になったら、警告を 0.2 秒以内に 0 に戻す</td></tr>
+</tbody></table>
+
+<h2 id="s5">5. 各ステップの手順</h2>
+<h3>ステップ1：テストハーネスを作る</h3>
+<p>テストハーネスとは、テストしたい部分だけを切り出した<strong>テスト用の外枠モデル</strong>です。元のモデルは変更されず、元のモデルを直すとハーネスにも自動で反映されます。</p>
+<ul>
+<li><strong>画面での操作</strong>：テストしたいサブシステムを右クリック →「Test Harness」→「Create for ‘SpeedWarning’」。入力（Source）に <strong>Test Sequence</strong>、出力（Sink）に <strong>Test Assessment</strong> を選びます。</li>
+<li><strong>プログラムでの操作</strong>：</li>
+</ul>
+<pre><code>sltest.harness.create('cruise_ctrl/SpeedWarning', ...
+    'Name',   'SWR001_Harness', ...
+    'Source', 'Test Sequence', ...      % 入力を Test Sequence ブロックで作る
+    'Sink',   'Test Assessment');       % 出力を Test Assessment ブロックで判定する
+sltest.harness.open('cruise_ctrl/SpeedWarning', 'SWR001_Harness');</code></pre>
+<table><thead><tr><th>保存方法</th><th>特徴</th></tr></thead><tbody>
+<tr><td>内部（モデルの中に保存）</td><td>ファイルが増えない。ただし、ハーネスを変えるたびにモデルのファイルも変わる</td></tr>
+<tr><td>外部（別ファイルに保存）</td><td>モデルを変えずにハーネスだけ更新できるので、Git などでの変更管理に向く（<code>sltest.harness.convert</code> で切り替え）</td></tr>
+</tbody></table>
+
+<h3>ステップ2：入力を作る（Test Sequence ブロック）</h3>
+<p>Test Sequence ブロックでは、「ステップ」（ある時間帯にどんな入力を出すか）と「遷移」（いつ次のステップに進むか）を表で書きます。</p>
+<table><thead><tr><th>ステップ</th><th>動作（Action）</th><th>次へ進む条件（Transition）</th><th>次のステップ</th></tr></thead><tbody>
+<tr><td>Init</td><td><code>Speed = 80;</code></td><td><code>after(1, sec)</code></td><td>OverLimit</td></tr>
+<tr><td>OverLimit</td><td><code>Speed = 105;</code></td><td><code>after(1, sec)</code></td><td>Recover</td></tr>
+<tr><td>Recover</td><td><code>Speed = 90;</code></td><td><code>after(1, sec)</code></td><td>（終了）</td></tr>
+</tbody></table>
+<p><strong>よく使う書き方</strong></p>
+<table><thead><tr><th>書き方</th><th>意味</th></tr></thead><tbody>
+<tr><td><code>after(n, sec)</code></td><td>このステップに入ってから n 秒たったら</td></tr>
+<tr><td><code>duration(条件, sec)</code></td><td>条件が続いている時間（秒）</td></tr>
+<tr><td><code>et</code> / <code>t</code></td><td>このステップに入ってからの時間 / シミュレーション開始からの時間</td></tr>
+<tr><td><code>ramp(et)</code>、<code>square(et)</code>、<code>sin(et)</code> など</td><td>傾き・矩形波・正弦波などの信号を作る</td></tr>
+<tr><td><code>latch(x)</code></td><td>ステップに入った瞬間の値を保持</td></tr>
+</tbody></table>
+<ul>
+<li><strong>シナリオ機能</strong>：1つの Test Sequence ブロックに複数のシナリオ（入力パターン）を入れ、Test Manager から切り替えて実行できます。</li>
+<li><strong>ほかの入力方法</strong>：Excel / MAT ファイル、Signal Editor ブロック、Simulink Design Verifier が作った入力も使えます。</li>
+</ul>
+
+<h3>ステップ3：合否の判定条件を書く</h3>
+<p>判定条件の書き方は3つあります。</p>
+<table><thead><tr><th>方法</th><th>書く場所</th><th>向いている要求</th></tr></thead><tbody>
+<tr><td>A. <code>verify</code> 文</td><td>Test Assessment ブロック（または Test Sequence ブロック）</td><td>状態ごとに「このときはこうなっているはず」を書く</td></tr>
+<tr class="rec"><td>B. 時間の条件つき判定（Temporal Assessment）</td><td>Test Manager の「Logical and Temporal Assessments」</td><td>「〜になったら、○秒以内に〜になる」という時間の要求（<strong>おすすめ</strong>）</td></tr>
+<tr><td>C. 正解データとの比較（ベースライン）</td><td>Test Manager の「Baseline Criteria」</td><td>回帰テスト（変更前と結果が変わっていないかの確認）</td></tr>
+</tbody></table>
+<p>このほか、MATLAB で自由に判定を書く <strong>Custom Criteria</strong> もあります。</p>
+
+<p><strong>A. <code>verify</code> 文の例（Test Assessment ブロック、When 分解）</strong></p>
+<p>When 分解（条件が成り立つステップだけが有効になる書き方。switch 文に近い）を使い、状態ごとに確かめることを書きます。</p>
+<table><thead><tr><th>ステップ（When 条件）</th><th>動作</th></tr></thead><tbody>
+<tr><td><code>duration(Speed &gt; 100, sec) &gt;= 0.6</code></td><td><code>verify(Warning == 1, 'SWR:001', '0.5秒超過後に警告が出ていない');</code></td></tr>
+<tr><td><code>duration(Speed &lt; 95, sec) &gt;= 0.2</code></td><td><code>verify(Warning == 0, 'SWR:002', '車速低下後に警告が消えていない');</code></td></tr>
+</tbody></table>
+<ul>
+<li><code>verify</code> の結果は、時刻ごとに <strong>合格 / 不合格 / 未テスト</strong>（そのステップが有効でなかった）で記録され、Test Manager に表示されます。</li>
+<li>判定のタイミングにはゆとりを持たせます（上の例では 0.5 秒ではなく 0.6 秒）。ちょうどの時刻で判定すると、計算の刻み幅の影響で不合格になることがあります。</li>
+</ul>
+
+<p><strong>B. 時間の条件つき判定（Temporal Assessment）の例</strong></p>
+<p>Test Manager でテストケースを開き →「Logical and Temporal Assessments」→「Add Assessment」→ テンプレートを選びます。</p>
+<table><thead><tr><th>テンプレート</th><th>使い方</th></tr></thead><tbody>
+<tr><td>Trigger-Response（きっかけと反応）</td><td>「whenever（〜になったら）」＋「with a delay of at most（○秒以内に）」＋「must stay true for at least（○秒以上続く）」の3つを埋める</td></tr>
+<tr><td>Bounds Check（範囲の確認）</td><td>信号が上限・下限の範囲に収まっているか</td></tr>
+<tr><td>Custom（自由記述）</td><td>常に成り立つべき論理式</td></tr>
+</tbody></table>
+<p>SWR-002 の場合の書き方：</p>
+<table><thead><tr><th>項目</th><th>入力する内容</th></tr></thead><tbody>
+<tr><td>Trigger（〜になったら）</td><td><code>Speed &lt; 95</code></td></tr>
+<tr><td>Delay（○秒以内に）</td><td>max-time = <code>0.2</code></td></tr>
+<tr><td>Response（〜になり、続く）</td><td><code>Warning == 0</code>、min-time = <code>0</code></td></tr>
+</tbody></table>
+<ul>
+<li>式の中の <code>Speed</code>、<code>Warning</code> などの記号は、モデルの信号・パラメーター、または MATLAB の式に結びつけます。<code>t</code> は自動でシミュレーション時刻になります。</li>
+<li>判定は<strong>シミュレーションが終わったあと</strong>に、記録した信号を使って行われます。</li>
+<li><strong>小数の <code>==</code> に注意</strong>：小数の値に <code>==</code> や <code>~=</code> を使うと誤判定することがあります。<code>abs(x - 5) &lt; 0.001</code> のように幅を持たせます。</li>
+<li>結果画面では、期待値と実際の値をグラフで並べて見られ、不合格になった時刻へ移動できます。</li>
+<li>「Requirements」列で、判定条件そのものを要求にリンクできます（Requirements Toolbox が必要）。</li>
+</ul>
+<p><strong>C. ベースラインの例</strong>：一度正しく動いた結果を「Capture」で正解データとして保存し、以後の結果を許容誤差（絶対・相対）つきで比べます。</p>
+
+<h3>ステップ4：テストケースを作り、要求にリンクする</h3>
+<ol>
+<li>Test Manager を開きます（<code>sltest.testmanager.view</code>）。</li>
+<li>「New」→「Test File」で、テストファイル（<code>.mldatx</code>）を作ります。</li>
+<li>テストケースの「System Under Test」で、モデルとハーネス（<code>SWR001_Harness</code>）を指定します。</li>
+<li><strong>要求とのリンク</strong>：Requirements Editor で SWR-001 を選んだ状態で、テストケースの「Requirements」欄 →「Add」の横の矢印 →「Link to Selected Requirement」を選びます。リンクの種類は <strong>Verify（検証）</strong> になります。</li>
+</ol>
+<pre><code>tf = sltest.testmanager.TestFile('SpeedWarningTests.mldatx');   % テストファイルを作成
+ts = getTestSuites(tf);
+tc = createTestCase(ts(1), 'simulation', 'SWR-001 警告の発生');
+setProperty(tc, 'Model', 'cruise_ctrl', ...
+    'HarnessOwner', 'cruise_ctrl/SpeedWarning', 'HarnessName', 'SWR001_Harness');
+saveToFile(tf);
+
+req = slreq.find('Type', 'Requirement', 'Id', 'SWR-001');      % 要求を探す
+lnk = slreq.createLink(tc, req);  lnk.Type = 'Verify';          % テスト → 要求（検証）</code></pre>
+<p><strong>テストの型の使い分け</strong></p>
+<table><thead><tr><th>型</th><th>合否の決め方</th><th>使う場面</th></tr></thead><tbody>
+<tr class="rec"><td>Simulation（シミュレーション）</td><td>判定条件（ステップ3の A・B）</td><td>要求ベーステストの基本</td></tr>
+<tr><td>Baseline（ベースライン）</td><td>正解データとの比較</td><td>回帰テスト</td></tr>
+<tr><td>Equivalence（等価性）</td><td>2つのシミュレーション結果の比較（例：通常のシミュレーションと SIL（生成コードを PC で実行））</td><td>バック・トゥ・バックテスト（モデルとコードの結果が同じかの確認。ISO 26262-6 9.4.5）</td></tr>
+</tbody></table>
+<ul><li><strong>繰り返し（イテレーション）と掃引</strong>：パラメーターや入力シナリオを変えて同じテストを繰り返せます。境界値（99.9 km/h、100.1 km/h など）を確かめるのに便利です。</li></ul>
+
+<h3>ステップ5：実行してカバレッジを測る</h3>
+<ol>
+<li>テストファイルの「Coverage Settings」で「Record coverage for system under test」をオンにし、測る種類（Decision、Condition、MC/DC など）を選びます。</li>
+<li>「Run」で実行します。結果は「Results and Artifacts」に、合否・判定のグラフ・カバレッジとして表示されます。</li>
+</ol>
+<pre><code>cs = getCoverageSettings(tf);
+cs.RecordCoverage = true;
+cs.MetricSettings = 'dcm';            % d=判定、c=条件、m=MC/DC
+results = sltest.testmanager.run;     % 読み込んでいるテストをすべて実行</code></pre>
+<p><strong>カバレッジが足りないときの考え方</strong></p>
+<table><thead><tr><th>原因</th><th>対応</th></tr></thead><tbody>
+<tr><td>要求に書かれていない動作がモデルにある</td><td>要求を追加する、または不要な設計なら削除する</td></tr>
+<tr><td>要求はあるが、テストが足りない</td><td>テストケースを追加する（境界値、異常系など）</td></tr>
+<tr><td>構造上、通れない分岐（防御用の処理など）</td><td>理由を書いてカバレッジの対象から外す（フィルター）</td></tr>
+<tr><td>自動で補いたい</td><td>Simulink Design Verifier でテストを自動作成（結果画面の「Add Tests for Missing Coverage」、または <code>sltest.testmanager.addTestsForMissingCoverage</code>）</td></tr>
+</tbody></table>
+<div class="note">自動で作ったテストは「通っただけ」で、正しさの判定条件を持ちません。<strong>要求とのつながりと判定条件を、人が見直してから</strong>採用します。</div>
+
+<h3>ステップ6：レポートとダッシュボードで確認する</h3>
+<table><thead><tr><th>出力物</th><th>内容</th><th>出し方</th></tr></thead><tbody>
+<tr><td>テスト結果レポート</td><td>合否、判定のグラフ、カバレッジ、要求へのリンク</td><td>結果を右クリック →「Create Report」、または <code>sltest.testmanager.report</code></td></tr>
+<tr><td>テスト仕様書</td><td>テストケースの内容（入力、判定条件、リンクした要求）</td><td><code>sltest.testmanager.TestSpecReport</code></td></tr>
+<tr><td>Model Testing Dashboard</td><td>要求にテストがあるか、テストが要求にリンクされているか、合否、カバレッジを数値で表示（ISO 26262 の観点に対応）</td><td>Project タブ →「Model Testing」</td></tr>
+</tbody></table>
+<pre><code>sltest.testmanager.report(results, 'SpeedWarning_TestReport.pdf', ...
+    'Title', 'SpeedWarning 要求ベーステスト結果', ...
+    'IncludeTestRequirement', true, 'IncludeCoverageResult', true);</code></pre>
+
+<h2 id="s6">6. CI での自動実行</h2>
+<p>Simulink Test のテストは、MATLAB のテストの仕組み（<code>matlab.unittest</code>）からも実行できます。Jenkins や GitLab などの CI で、変更のたびに自動で実行できます。</p>
+<pre><code>import matlab.unittest.TestRunner
+import matlab.unittest.plugins.XMLPlugin
+import sltest.plugins.ModelCoveragePlugin
+import sltest.plugins.coverage.CoverageMetrics
+
+suite  = testsuite('SpeedWarningTests.mldatx');                 % Simulink Test のテストファイルを読み込む
+runner = TestRunner.withTextOutput;
+runner.addPlugin(XMLPlugin.producingJUnitFormat('results.xml')); % CI が読める形式（JUnit）で結果を出力
+runner.addPlugin(ModelCoveragePlugin('Collecting', ...
+    CoverageMetrics('Decision', true, 'Condition', true, 'MCDC', true)));
+results = run(runner, suite);
+assertSuccess(results);                                          % 不合格があれば CI を失敗にする</code></pre>
+<ul>
+<li><code>sltest.plugins.TestManagerResultsPlugin</code> を追加すると、結果を Test Manager でも見られます。</li>
+<li>MATLAB のビルドツール（<code>buildtool</code>）を使う場合は、テストタスクに <code>addModelCoverage</code>（R2024a〜）でカバレッジを追加できます。</li>
+<li>MATLAB のコードでテストを書きたい場合は、<code>sltest.TestCase</code> クラス（<code>simulate</code>、<code>verifySignalsMatch</code> など）も使えます。</li>
+</ul>
+
+<h2 id="s7">7. R2026b の新しい Test Manager（技術プレビュー）</h2>
+<table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody>
+<tr><td>開き方</td><td><code>sltest.stmv2.open</code>、または今の Test Manager の「New Test Manager」ボタン</td></tr>
+<tr><td>ファイル</td><td>1つの <code>.mldatx</code> から、テキスト形式の3種類に分割：テストファイル（<code>.sltest</code>）、実行設定（<code>.sltestr</code>）、実行リスト（<code>.sltestrl</code>）。Git で差分を見やすい</td></tr>
+<tr><td>判定</td><td>判定条件のないテストは「合格」ではなく<strong>「未テスト」</strong>と表示（今の Test Manager では合格扱い）</td></tr>
+<tr><td>その他</td><td>高速再実行（Fast Restart）が既定でオン、並列実行、結果の専用アプリ、<code>.mldatx</code> からの移行機能（<code>sltest.stmv2.migrate.importFile</code>）</td></tr>
+<tr><td>まだできないこと</td><td><strong>要求とのリンク</strong>、Simulink Design Verifier によるテストの追加、リアルタイムテスト、規格の認定キット、レポートのカスタマイズ。移行するとき、要求のリンクは引き継がれない</td></tr>
+</tbody></table>
+<div class="note"><strong>要求ベーステストで使うのは、当面は今の Test Manager</strong> です。新しい Test Manager は、要求とのリンクに対応するまで試用にとどめるのが安全です。</div>
+
+<h2 id="s8">8. よくある失敗と注意点</h2>
+<table><thead><tr><th>よくある失敗</th><th>対策</th></tr></thead><tbody>
+<tr><td>モデルを見てテストを作り、モデルの誤りを正解にしてしまう</td><td>テストは要求仕様から作る。可能なら、モデルを作った人とは別の人がテストを作る</td></tr>
+<tr><td>判定条件のないテストが「合格」になっている</td><td>すべてのテストケースに <code>verify</code> か Temporal Assessment を入れる（R2026b の新しい Test Manager では「未テスト」になる）</td></tr>
+<tr><td>境界ちょうどの時刻・値で判定して、たまに不合格になる</td><td>時間と値に幅を持たせる（0.5 秒 → 0.6 秒、<code>==</code> → <code>abs(...) &lt; 許容値</code>）</td></tr>
+<tr><td>要求があいまいで、判定条件が書けない</td><td>要求を直す（「すぐに」→「0.2 秒以内に」）。判定条件が書けない要求は、テストできない要求</td></tr>
+<tr><td>ダッシュボードの数字が古い</td><td>テストファイルを保存してから集計する（保存したファイルだけが対象）</td></tr>
+<tr><td>リンクのファイルが失われる</td><td><code>.slmx</code>（リンク）、<code>.slreqx</code>（要求）、<code>.mldatx</code>（テスト）をモデルと一緒に Git で管理する</td></tr>
+<tr><td>カバレッジ100%を目指して、自動作成のテストを無条件に追加する</td><td>足りない理由を先に調べる（要求の抜け、不要な設計、通れない分岐）</td></tr>
+</tbody></table>
+
+<h2 id="s9">9. 出典</h2>
+<ul class="sources">
+<li>Simulink Test（製品の機能一覧）：<a href="https://www.mathworks.com/products/simulink-test/features.html">https://www.mathworks.com/products/simulink-test/features.html</a></li>
+<li>Simulink Test ドキュメント：<a href="https://www.mathworks.com/help/sltest/index.html">https://www.mathworks.com/help/sltest/index.html</a></li>
+<li>Test Sequence Basics：<a href="https://www.mathworks.com/help/sltest/ug/test-sequence-basics.html">https://www.mathworks.com/help/sltest/ug/test-sequence-basics.html</a></li>
+<li>Assess Temporal Logic by Using Temporal Assessments：<a href="https://www.mathworks.com/help/sltest/ug/assess-temporal-logic-by-using-temporal-assessments.html">https://www.mathworks.com/help/sltest/ug/assess-temporal-logic-by-using-temporal-assessments.html</a></li>
+<li>Test Harnesses：<a href="https://www.mathworks.com/help/sltest/test-harnesses.html">https://www.mathworks.com/help/sltest/test-harnesses.html</a></li>
+<li>Check Test Coverage：<a href="https://www.mathworks.com/help/sltest/check-test-coverage.html">https://www.mathworks.com/help/sltest/check-test-coverage.html</a></li>
+<li>Test Scripts（プログラムでの操作）：<a href="https://www.mathworks.com/help/sltest/automation.html">https://www.mathworks.com/help/sltest/automation.html</a></li>
+<li>Continuous Integration：<a href="https://www.mathworks.com/help/sltest/continuous-integration.html">https://www.mathworks.com/help/sltest/continuous-integration.html</a></li>
+<li>Redesigned Simulink Test Manager（Tech Preview）：<a href="https://www.mathworks.com/help/sltest/tech-preview.html">https://www.mathworks.com/help/sltest/tech-preview.html</a></li>
+<li>Redesigned Simulink Test Manager User Interface：<a href="https://www.mathworks.com/help/sltest/ug/test-manager-user-interface.html">https://www.mathworks.com/help/sltest/ug/test-manager-user-interface.html</a></li>
+<li>Requirements-Based Testing Workflow Example（GitHub、保守終了）：<a href="https://github.com/mathworks/requirements-based-testing-example">https://github.com/mathworks/requirements-based-testing-example</a></li>
+<li>Resolve Missing Coverage（要求ベーステストの例題）：<a href="https://www.mathworks.com/help/slcoverage/ug/resolve-missing-coverage-rbt-example.html">https://www.mathworks.com/help/slcoverage/ug/resolve-missing-coverage-rbt-example.html</a></li>
+<li>Fix Requirements-Based Testing Issues：<a href="https://www.mathworks.com/help/slrequirements/ug/fix-rbt-artifacts.html">https://www.mathworks.com/help/slrequirements/ug/fix-rbt-artifacts.html</a></li>
+<li>Assess Requirements-Based Testing for ISO 26262：<a href="https://www.mathworks.com/help/slcheck/ug/assess-standards-compliance-of-simulink-model-testing-artifacts-with-iso-26262.html">https://www.mathworks.com/help/slcheck/ug/assess-standards-compliance-of-simulink-model-testing-artifacts-with-iso-26262.html</a></li>
+</ul>
+<div class="note"><strong>確認のお願い</strong>：<code>verify</code> 文や時間の演算子（<code>after</code>、<code>duration</code>、<code>et</code> など）の細かい書き方、各関数の引数は、公式ドキュメントの本文を取得できなかったため、作成者の知識にもとづいて書いています。使う前に「Test Sequence and Assessment Syntax」「Logical and Temporal Assessment Syntax」と各関数のリファレンスで確認してください。</div>
+</main>
+</body>
+</html>

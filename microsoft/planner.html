@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planner学習ガイド：入門から実践まで</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; font-family:Consolas,"MS Gothic",monospace; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; font-family:inherit; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; list-style:none; padding-left:6px; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  .lv { display:inline-block; font-size:0.62em; font-weight:700; padding:1px 9px; border-radius:10px; margin-left:8px; vertical-align:middle; color:#fff; }
+  .lv1 { background:#1a7f37; } .lv2 { background:#c77700; } .lv3 { background:#0b5cad; }
+  .legend { color:var(--muted); font-size:0.93em; }
+  .fig { margin:14px 0 20px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .fig svg { width:100%; height:auto; display:block; font-family:"Yu Gothic UI","Meiryo",sans-serif; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre, .fig { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+  h4 { font-size:1.02em; margin-top:1.3em; }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>Planner学習ガイド：入門から実践まで</h1>
+<p class="date">作成日：2026-12-14（2026年12月時点の情報）　対象：入門〜実務　関連資料：<a href="project-plan.html">ProjectPlan学習ガイド</a>（Planner の有料機能と Microsoft Project）、<a href="power-bi.html">PowerBI学習ガイド</a>、<a href="power-apps.html">PowerApps学習ガイド</a>、<a href="power-automate.html">PowerAutomate学習ガイド</a>、<a href="copilot-studio.html">CopilotStudio学習ガイド</a>、<a href="power-pages.html">PowerPages学習ガイド</a></p>
+<p class="legend">各章のタイトルにレベルを付けています。<strong><span class="lv lv1">入門</span></strong> 全体像をつかむ／<strong><span class="lv lv2">基礎</span></strong> 仕組みを理解する／<strong><span class="lv lv3">実務</span></strong> チームの運用で使う。入門だけ読む場合は1〜5章で全体像がつかめます。手を動かして覚えたい場合は、4章の手順で練習用のプランを1つ作ってから読み進めてください。</p>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">1. 結論（3行まとめ）</a></li>
+<li><a href="#s2">2. Planner とは<span class="lv lv1">入門</span></a></li>
+<li><a href="#s3">3. Planner の部品：プラン・バケット・タスク<span class="lv lv1">入門</span></a></li>
+<li><a href="#s4">4. ハンズオン：最初のプランを作る<span class="lv lv1">入門</span></a></li>
+<li><a href="#s5">5. ビュー：同じタスクを違う角度で見る<span class="lv lv1">入門</span></a></li>
+<li><a href="#s6">6. 個人のタスク管理：マイデイ・マイタスク・To Do<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s7">7. Teams・Outlook・Loop との連携<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s8">8. ベーシックプランとプレミアムプランの違い<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s9">9. ライセンスと料金<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s10">10. Copilot と Planner エージェント<span class="lv lv3">実務</span></a></li>
+<li><a href="#s11">11. チーム運用の型：バケット設計とルール<span class="lv lv3">実務</span></a></li>
+<li><a href="#s12">12. Power Automate で自動化する<span class="lv lv3">実務</span></a></li>
+<li><a href="#s13">13. Power BI でタスクを集計・可視化する<span class="lv lv3">実務</span></a></li>
+<li><a href="#s14">14. 権限・ゲスト・ガバナンス<span class="lv lv3">実務</span></a></li>
+<li><a href="#s15">15. 4製品の使い分けと組み合わせ方<span class="lv lv3">実務</span></a></li>
+<li><a href="#s16">16. 2026年の動向<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s17">17. 学習ロードマップ</a></li>
+<li><a href="#s18">付録A 早見表</a></li>
+<li><a href="#s19">付録B 用語集</a></li>
+<li><a href="#s20">付録C 出典</a></li>
+</ol>
+</nav>
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary">
+<ul>
+<li>Microsoft Planner は、<strong>チームの「だれが・何を・いつまでに」をカードで管理するタスク管理ツール</strong> です。Microsoft 365 の多くのプランに含まれ、Teams の中からそのまま使えます。覚える部品は <strong>プラン（計画の箱）・バケット（列）・タスク（カード）</strong> の3つだけです。</li>
+<li>2025年に「Project for the web」が Planner に統合され、Planner は <strong>無料で使える「ベーシックプラン」</strong> と、<strong>ガントチャートや依存関係が使える有料の「プレミアムプラン」</strong> の2段構えになりました。小さなチームの ToDo 管理ならベーシックで十分です。</li>
+<li>実務では、<strong>バケットの切り方とルール（期限・担当者・完了の定義）を最初に決めること</strong>、<strong>Power Automate で通知や登録を自動化すること</strong>、<strong>Power BI で進み具合を集計すること</strong> の3点が要になります。</li>
+</ul>
+</div>
+<h2 id="s2">2. Planner とは<span class="lv lv1">入門</span></h2>
+<h3>2.1 一言でいうと</h3>
+<p>Planner は、付せんを貼ったホワイトボード（かんばん方式：作業をカードにして「未着手 → 作業中 → 完了」と列を移動させる管理方法）を、ブラウザや Teams の中で使えるようにしたものです。カード1枚が1つのタスクで、担当者・期限・進み具合・チェックリスト・添付ファイルを付けられます。</p>
+<h3>2.2 Microsoft のタスク管理製品の関係</h3>
+<p>Microsoft には似た製品が複数あり、混乱しやすいので最初に整理します。</p>
+<table><thead><tr><th>製品</th><th>向いている用途</th><th>規模の目安</th><th>2026年の位置づけ</th></tr></thead><tbody>
+<tr><td>Microsoft To Do</td><td>自分だけの ToDo</td><td>1人</td><td>Planner の「マイタスク」と同期する</td></tr>
+<tr><td>Planner（ベーシックプラン）</td><td>チームの ToDo・かんばん</td><td>数人〜数十人</td><td>Microsoft 365 の多くのプランに含まれる</td></tr>
+<tr><td>Planner（プレミアムプラン）</td><td>依存関係のある小〜中規模プロジェクト</td><td>数十〜数百タスク</td><td>旧 Project for the web。Planner Plan 1 以上が必要</td></tr>
+<tr><td>Microsoft Project（デスクトップ）</td><td>大規模で厳密なスケジュール管理</td><td>数百〜数千タスク</td><td>Planner and Project Plan 3 以上に含まれる</td></tr>
+<tr><td>Project Online</td><td>複数プロジェクトの全社管理</td><td>全社</td><td>2026年9月30日で提供終了</td></tr>
+</tbody></table>
+<div class="note">ポイント：迷ったら「まず Planner のベーシックプランで始め、日付の依存関係やガントチャートが必要になったらプレミアムプランに上げる」と考えれば大きく外しません。Project デスクトップについては ProjectPlan学習ガイドで扱います。</div>
+<h3>2.3 どこから使えるか</h3>
+<ul>
+<li><strong>Web</strong>：<code>https://planner.cloud.microsoft</code>（以前の tasks.office.com からも移動します）</li>
+<li><strong>Teams</strong>：左のアプリバーの「Planner」アプリ。チャネルに「タブ」として追加することもできます</li>
+<li><strong>スマホ</strong>：Planner アプリ（iOS・Android）。外出先での状態更新に便利です</li>
+<li><strong>Outlook・To Do</strong>：自分に割り当てられたタスクが表示されます</li>
+</ul>
+<h2 id="s3">3. Planner の部品：プラン・バケット・タスク<span class="lv lv1">入門</span></h2>
+<div class="fig"><svg viewBox="0 0 900 330" role="img" aria-label="プランの中にバケット（列）があり、各バケットにタスク（カード）が並ぶPlannerの構造">
+<rect x="10" y="10" width="880" height="310" rx="14" fill="#f3f6fa" stroke="#0b5cad" stroke-width="2"/>
+<text x="30" y="42" font-size="18" font-weight="700" fill="#0b5cad">プラン：社内勉強会 準備（Microsoft 365 グループ＝メンバー）</text>
+<g font-size="14">
+<rect x="30" y="60" width="200" height="205" rx="10" fill="#fff" stroke="#59636e"/><text x="130" y="85" text-anchor="middle" font-weight="700">バケット：企画</text>
+<rect x="45" y="100" width="170" height="80" rx="8" fill="#e8f1fb" stroke="#0b5cad"/><text x="55" y="122" font-weight="700">テーマと講師を決める</text><text x="55" y="144" font-size="12" fill="#59636e">担当：自分　期限：1週目</text><rect x="55" y="155" width="60" height="16" rx="8" fill="#b42318"/><text x="85" y="167" font-size="11" fill="#fff" text-anchor="middle">要確認</text>
+<rect x="45" y="192" width="170" height="60" rx="8" fill="#e8f1fb" stroke="#0b5cad"/><text x="55" y="214" font-weight="700">開催日を決める</text><text x="55" y="236" font-size="12" fill="#59636e">担当：自分</text>
+<rect x="245" y="60" width="200" height="205" rx="10" fill="#fff" stroke="#59636e"/><text x="345" y="85" text-anchor="middle" font-weight="700">バケット：会場・機材</text>
+<rect x="260" y="100" width="170" height="60" rx="8" fill="#e8f1fb" stroke="#0b5cad"/><text x="270" y="122" font-weight="700">会議室を予約する</text><text x="270" y="144" font-size="12" fill="#59636e">担当：Aさん</text>
+<rect x="460" y="60" width="200" height="205" rx="10" fill="#fff" stroke="#59636e"/><text x="560" y="85" text-anchor="middle" font-weight="700">バケット：集客</text>
+<rect x="475" y="100" width="170" height="60" rx="8" fill="#e8f1fb" stroke="#0b5cad"/><text x="485" y="122" font-weight="700">案内文を作る</text><text x="485" y="144" font-size="12" fill="#59636e">担当：Bさん</text>
+<rect x="675" y="60" width="200" height="205" rx="10" fill="#fff" stroke="#59636e"/><text x="775" y="85" text-anchor="middle" font-weight="700">バケット：当日・振り返り</text>
+<rect x="690" y="100" width="170" height="80" rx="8" fill="#e8f1fb" stroke="#0b5cad"/><text x="700" y="122" font-weight="700">アンケートを作る</text><text x="700" y="144" font-size="12" fill="#59636e">チェックリスト 1/3</text><rect x="700" y="155" width="150" height="8" rx="4" fill="#d0d7de"/><rect x="700" y="155" width="50" height="8" rx="4" fill="#1a7f37"/>
+<text x="130" y="298" text-anchor="middle" font-size="12" fill="#59636e">← 列＝バケット</text><text x="560" y="298" text-anchor="middle" font-size="12" fill="#59636e">カード＝タスク（担当・期限・ラベル・チェックリスト）</text>
+</g></svg></div>
+<h3>3.1 プラン（Plan）</h3>
+<p>プランは「1つのプロジェクトやチームの作業をまとめる箱」です。ベーシックプランは <strong>Microsoft 365 グループ</strong>（メンバー・メールボックス・SharePoint サイト・Teams チームなどを共有するためのまとまり）に結び付きます。そのため、<strong>グループのメンバー＝プランのメンバー</strong> になります。</p>
+<ul>
+<li>Teams のチームで作ったプランは、そのチームのメンバー全員が見られます</li>
+<li>個人用のプラン（「マイプラン」から作るグループなしのプラン）も作れます</li>
+</ul>
+<h3>3.2 バケット（Bucket）</h3>
+<p>バケットはボード上の <strong>列</strong> です。「フェーズ」「担当分野」「週」など、チームが作業を分けたい単位で自由に作ります。1つのタスクは1つのバケットにだけ入ります。</p>
+<h3>3.3 タスク（Task）</h3>
+<p>タスクはボード上の <strong>カード</strong> です。付けられる主な情報は次のとおりです。</p>
+<table><thead><tr><th>項目</th><th>内容</th><th>使い方のコツ</th></tr></thead><tbody>
+<tr><td>タイトル</td><td>作業の名前</td><td>「〇〇を作る」「〇〇を決める」のように動詞で終える</td></tr>
+<tr><td>担当者</td><td>1人または複数</td><td>責任者は原則1人に絞る</td></tr>
+<tr><td>進行状況</td><td>未開始・進行中・完了</td><td>完了にしたタスクは「完了済み」に折りたたまれる</td></tr>
+<tr><td>優先度</td><td>緊急・重要・中・低</td><td>「緊急」を多用しない</td></tr>
+<tr><td>開始日・期限</td><td>日付</td><td>期限を過ぎると赤く表示される</td></tr>
+<tr><td>ラベル</td><td>色付きのタグ（最大25個）</td><td>「顧客A」「バグ」など横断的な分類に使う</td></tr>
+<tr><td>メモ</td><td>説明文</td><td>完了の条件（何ができたら完了か）を書く</td></tr>
+<tr><td>チェックリスト</td><td>小さな手順の一覧</td><td>カードに表示すると進み具合が一目でわかる</td></tr>
+<tr><td>添付ファイル</td><td>ファイルやリンク</td><td>SharePoint のファイルを添付すると共同編集できる</td></tr>
+<tr><td>繰り返し</td><td>毎日・毎週・毎月など</td><td>定例の報告や点検に使う</td></tr>
+<tr><td>タスクチャット（コメント）</td><td>タスクごとの会話</td><td>@メンションで相手に通知する</td></tr>
+</tbody></table>
+<div class="note">注意：ベーシックプランのタスクのチェックリストは1タスクあたり20項目までです。手順が多い場合は、タスクを分けるか、プレミアムプランのサブタスクを使います。</div>
+<h2 id="s4">4. ハンズオン：最初のプランを作る<span class="lv lv1">入門</span></h2>
+<p>ここでは、練習として「社内勉強会の開催準備」のプランを作ります。所要時間は15分ほどです。</p>
+<h3>4.1 手順1：プランを作る</h3>
+<ol>
+<li>Teams を開き、左のアプリバーから <strong>Planner</strong> を開く（ない場合は「…」→ Planner を検索して追加）</li>
+<li><strong>「新しいプラン」</strong> を選び、<strong>「ベーシックプラン」</strong> を選ぶ</li>
+<li>名前を「社内勉強会 準備」にし、保存先として既存のチーム（または新しいグループ）を選ぶ</li>
+<li>作成すると、空のボードが表示される</li>
+</ol>
+<h3>4.2 手順2：バケットを作る</h3>
+<p>「バケットの追加」から、次の4つを作ります。</p>
+<ul>
+<li>企画</li>
+<li>会場・機材</li>
+<li>集客</li>
+<li>当日・振り返り</li>
+</ul>
+<h3>4.3 手順3：タスクを入れる</h3>
+<table><thead><tr><th>バケット</th><th>タスク</th><th>担当</th><th>期限</th></tr></thead><tbody>
+<tr><td>企画</td><td>テーマと講師を決める</td><td>自分</td><td>1週目</td></tr>
+<tr><td>企画</td><td>開催日を決めて予定を押さえる</td><td>自分</td><td>1週目</td></tr>
+<tr><td>会場・機材</td><td>会議室を予約する</td><td>Aさん</td><td>2週目</td></tr>
+<tr><td>会場・機材</td><td>プロジェクターとマイクを確認する</td><td>Aさん</td><td>3週目</td></tr>
+<tr><td>集客</td><td>案内文を作る</td><td>Bさん</td><td>2週目</td></tr>
+<tr><td>集客</td><td>Teams と メールで告知する</td><td>Bさん</td><td>2週目</td></tr>
+<tr><td>当日・振り返り</td><td>アンケートを作る</td><td>自分</td><td>3週目</td></tr>
+<tr><td>当日・振り返り</td><td>振り返り会を開く</td><td>全員</td><td>4週目</td></tr>
+</tbody></table>
+<h3>4.4 手順4：タスクを育てる</h3>
+<ol>
+<li>「アンケートを作る」を開き、チェックリストに「質問を決める」「Forms で作る」「URL を QR コードにする」を入れ、<strong>「カードに表示する」</strong> をオンにする</li>
+<li>ラベルに「要確認」（赤）を作り、まだ決まっていないタスクに付ける</li>
+<li>「会議室を予約する」に予約画面の URL を添付する</li>
+<li>タスクチャットで <code>@Aさん</code> とメンションし、「来週火曜までにお願いします」と書く</li>
+</ol>
+<h3>4.5 手順5：ボードを動かす</h3>
+<ul>
+<li>タスクをドラッグしてバケット間を移動させる</li>
+<li>「グループ化」を <strong>進行状況</strong> に切り替えると「未開始・進行中・完了」の列に並び替わる（かんばんの基本形）</li>
+<li>「グループ化」を <strong>担当者</strong> に切り替えると、だれに作業が偏っているかがわかる</li>
+</ul>
+<div class="note">ポイント：Planner のボードは「バケット」「進行状況」「担当者」「期限」「優先度」「ラベル」でグループ化を切り替えられます。バケットの設計で迷ったら、まず「進行状況」でグループ化して使い始めるのが簡単です。</div>
+<h2 id="s5">5. ビュー：同じタスクを違う角度で見る<span class="lv lv1">入門</span></h2>
+<table><thead><tr><th>ビュー</th><th>見え方</th><th>向いている場面</th></tr></thead><tbody>
+<tr><td>グリッド</td><td>表形式（一覧）</td><td>期限や担当者をまとめて直す、抜け漏れを探す</td></tr>
+<tr><td>ボード</td><td>かんばん（カードの列）</td><td>日々の状況確認、朝会</td></tr>
+<tr><td>スケジュール</td><td>カレンダー（週・月）</td><td>期限が特定の日に集中していないかを見る</td></tr>
+<tr><td>グラフ（チャート）</td><td>状態・バケット・担当者ごとの集計グラフ</td><td>週次の振り返り、遅れの把握</td></tr>
+<tr><td>タイムライン（プレミアム）</td><td>ガントチャート</td><td>依存関係のある日程を引く</td></tr>
+<tr><td>ユーザー（プレミアム）</td><td>メンバーごとの作業量</td><td>作業の偏りの調整</td></tr>
+<tr><td>目標・スプリント（プレミアム）</td><td>目標との結び付け、期間ごとの作業</td><td>アジャイル開発、成果の管理</td></tr>
+</tbody></table>
+<div class="note">ポイント：週1回は「グラフ」ビューで「遅延」の数と担当者ごとの件数を見ます。数字で見ると、カードを眺めるだけでは気付かない偏りが見えます。</div>
+<h2 id="s6">6. 個人のタスク管理：マイデイ・マイタスク・To Do<span class="lv lv2">基礎</span></h2>
+<p>Planner アプリの左側には、プランをまたいで自分の作業を見る画面があります。</p>
+<table><thead><tr><th>画面</th><th>中身</th><th>使い方</th></tr></thead><tbody>
+<tr><td>マイデイ</td><td>今日やると決めたタスク</td><td>朝に「今日やること」を選んで入れる。毎晩リセットされる</td></tr>
+<tr><td>マイタスク</td><td>自分に割り当てられた全タスク、To Do のタスク、Outlook のフラグ付きメール、Loop のタスク</td><td>自分の作業の全体を一か所で見る</td></tr>
+<tr><td>マイプラン</td><td>自分が参加しているプランの一覧</td><td>よく使うプランをピン留めする</td></tr>
+</tbody></table>
+<p>To Do・Outlook・Planner のタスクは同じ仕組みでつながっているため、<strong>どこで完了にしても他の画面に反映されます</strong>。個人の作業は To Do、チームの作業は Planner と分けつつ、毎日見るのは「マイタスク」の1か所にすると管理が楽になります。</p>
+<h2 id="s7">7. Teams・Outlook・Loop との連携<span class="lv lv2">基礎</span></h2>
+<h3>7.1 Teams</h3>
+<ul>
+<li><strong>チャネルのタブ</strong>：チャネルの「＋」から Planner を追加すると、チャネルの話題とプランを並べて扱えます。1つのチャネルに1つのプランを紐付けると迷いません</li>
+<li><strong>通知</strong>：タスクを割り当てられたとき、期限が近いときなどに Teams のアクティビティに通知が届きます</li>
+<li><strong>会議</strong>：会議のメモ（Loop コンポーネント）で作ったタスクを Planner に送れます</li>
+</ul>
+<h3>7.2 Outlook</h3>
+<ul>
+<li>Planner の期限をグループの Outlook カレンダーに表示できます（プランの「…」→「予定表に追加」）</li>
+<li>メールにフラグを付けると To Do と マイタスクに表示されます</li>
+</ul>
+<h3>7.3 Loop</h3>
+<ul>
+<li>Loop（共同編集できるページ。Teams のチャットやメールに貼れる）の「タスクリスト」は Planner のプランとして扱われ、Planner 側でも進み具合を確認できます</li>
+</ul>
+<h2 id="s8">8. ベーシックプランとプレミアムプランの違い<span class="lv lv2">基礎</span></h2>
+<p>2025年8月に Project for the web が Planner に統合され、旧 Project for the web のプロジェクトは Planner の <strong>プレミアムプラン</strong> になりました。プレミアムプランのデータは Dataverse（Power Platform のデータベース）に保存されます。</p>
+<table><thead><tr><th>機能</th><th>ベーシックプラン</th><th>プレミアムプラン</th></tr></thead><tbody>
+<tr><td>ボード・グリッド・スケジュール・グラフ</td><td>○</td><td>○</td></tr>
+<tr><td>チェックリスト・ラベル・添付・繰り返し</td><td>○</td><td>○</td></tr>
+<tr><td>テンプレート</td><td>○（カスタムテンプレートも可）</td><td>○</td></tr>
+<tr><td>タイムライン（ガントチャート）</td><td>×</td><td>○</td></tr>
+<tr><td>依存関係（先行タスク）</td><td>×</td><td>○</td></tr>
+<tr><td>クリティカルパス（遅れると全体が遅れる作業の流れ）・マイルストーン</td><td>×</td><td>○</td></tr>
+<tr><td>サブタスク（階層構造）・作業時間（工数）・カスタム列</td><td>×</td><td>○</td></tr>
+<tr><td>条件に応じた色分け</td><td>×</td><td>○</td></tr>
+<tr><td>目標（Goals）・スプリント</td><td>×</td><td>○</td></tr>
+<tr><td>ユーザービュー（作業量）</td><td>×</td><td>○</td></tr>
+<tr><td>独自の稼働日カレンダー</td><td>×</td><td>○</td></tr>
+<tr><td>必要なライセンス</td><td>Microsoft 365 の多くのプランに含まれる</td><td>Planner Plan 1 以上（作成・編集）</td></tr>
+</tbody></table>
+<div class="note">注意：2026年12月時点で、ベーシックプランをプレミアムプランに「変換」する機能はまだ提供されていません（予定はあり）。最初から依存関係やガントチャートが必要とわかっている場合は、プレミアムプランで作り始めてください。</div>
+<h3>8.1 プレミアムプランで覚える用語</h3>
+<ul>
+<li><strong>依存関係</strong>：「A が終わってから B を始める」のような前後関係。A の期限がずれると B も自動でずれます</li>
+<li><strong>マイルストーン</strong>：期間ゼロの「節目」（例：リリース日）</li>
+<li><strong>クリティカルパス</strong>：依存関係でつながった作業のうち、1日でも遅れると全体の終わりが遅れる流れ</li>
+<li><strong>目標（Goals）</strong>：プランで達成したい成果。タスクを目標に結び付けて、目標ごとの進み具合を見る</li>
+<li><strong>スプリント</strong>：2週間などの決まった期間に区切って作業を進める単位（アジャイル開発の考え方）</li>
+</ul>
+<p>詳しい使い方は ProjectPlan学習ガイドの5章で扱います。</p>
+<h2 id="s9">9. ライセンスと料金<span class="lv lv2">基礎</span></h2>
+<p>金額は米国の年払いの参考価格（1ユーザー・1か月あたり）です。日本円の価格や契約条件は変わるので、購入前に Microsoft の公式ページか販売代理店で確認してください。</p>
+<table><thead><tr><th>ライセンス</th><th>参考価格</th><th>Planner でできること</th></tr></thead><tbody>
+<tr><td>Microsoft 365 Business Basic／Standard／Premium、E3／E5 など</td><td>各プランの料金に含まれる</td><td>ベーシックプラン一式、プレミアムプランの閲覧</td></tr>
+<tr><td>Planner Plan 1（旧 Project Plan 1）</td><td>約10ドル</td><td>プレミアムプランの作成・編集</td></tr>
+<tr><td>Planner and Project Plan 3（旧 Project Plan 3）</td><td>約30ドル</td><td>Plan 1 の内容＋Project デスクトップ、リソース管理など</td></tr>
+<tr><td>Planner and Project Plan 5（旧 Project Plan 5）</td><td>2026年5月1日で新規販売終了</td><td>既存契約のみ。ポートフォリオ管理</td></tr>
+<tr><td>Microsoft 365 Copilot</td><td>別料金の追加ライセンス</td><td>Planner エージェント（10章）</td></tr>
+</tbody></table>
+<div class="note">ポイント：チーム全員にプレミアム用ライセンスを買う必要はありません。プランを組み立てる人（プロジェクトマネージャー）だけに Planner Plan 1 を割り当て、メンバーは自分のタスクの更新や閲覧を Microsoft 365 のライセンスで行う、という配り方が一般的です。メンバーが編集できる範囲は公式の FAQ で確認してください。</div>
+<h2 id="s10">10. Copilot と Planner エージェント<span class="lv lv3">実務</span></h2>
+<h3>10.1 Planner エージェントとは</h3>
+<p><strong>Planner エージェント</strong>（2026年3月に「Project Manager エージェント」から名称変更）は、Copilot（Microsoft の生成 AI アシスタント）がプランの作業を手伝う機能です。ベーシックプランとプレミアムプランの両方で使えます。利用には <strong>Microsoft 365 Copilot ライセンス</strong> が必要で、Planner のライセンスの種類とは別です。</p>
+<h3>10.2 できること</h3>
+<table><thead><tr><th>機能</th><th>例</th></tr></thead><tbody>
+<tr><td>プランの下書き</td><td>「社内勉強会の準備を4週間で進めるプランを作って」と頼むと、バケットとタスクの案が作られる</td></tr>
+<tr><td>タスクの追加・分解</td><td>「アンケート作成をもっと細かい手順に分けて」</td></tr>
+<tr><td>目標の作成（プレミアム）</td><td>「参加者満足度4.0以上」のような目標を作り、タスクと結び付ける</td></tr>
+<tr><td>状況報告の作成</td><td>「今週の進み具合を報告書にまとめて」と頼むと、完了・遅延・リスクを要約する</td></tr>
+</tbody></table>
+<h3>10.3 上手な使い方</h3>
+<ol>
+<li><strong>目的・期限・メンバー・制約を最初に伝える</strong>（例：「3人で、来月15日までに、予算5万円で」）</li>
+<li>出てきた案は <strong>必ず人が見直す</strong>。担当者と期限は AI 任せにせず、本人と合意して決める</li>
+<li>状況報告は <strong>下書きとして使い</strong>、数字（完了数・遅延数）はグラフビューで確かめてから送る</li>
+</ol>
+<div class="note">注意：組織によっては管理者が Planner エージェントを無効にしている場合があります。使えないときは社内の Microsoft 365 管理者に確認してください。</div>
+<h2 id="s11">11. チーム運用の型：バケット設計とルール<span class="lv lv3">実務</span></h2>
+<h3>11.1 バケットの切り方：代表的な4パターン</h3>
+<table><thead><tr><th>パターン</th><th>バケットの例</th><th>向いているチーム</th><th>注意点</th></tr></thead><tbody>
+<tr><td>進行状況型</td><td>未着手／作業中／確認待ち／完了</td><td>定常業務、サポート窓口</td><td>「確認待ち」で止まりやすいので、毎日見る</td></tr>
+<tr><td>フェーズ型</td><td>企画／設計／開発／テスト／展開</td><td>プロジェクト</td><td>期限の管理は日付で行う</td></tr>
+<tr><td>担当分野型</td><td>営業／技術／広報</td><td>部署横断の取り組み</td><td>担当分野をまたぐタスクの置き場所を決める</td></tr>
+<tr><td>期間型</td><td>今週／来週／いつか</td><td>少人数の雑務管理</td><td>毎週バケットを入れ替える運用が必要</td></tr>
+</tbody></table>
+<p>フェーズ型でバケットを切り、日々の状況は「進行状況」でグループ化して見る、のように <strong>バケットとグループ化を組み合わせる</strong> と、1つのプランで2つの見方ができます。</p>
+<h3>11.2 最初に決める5つのルール</h3>
+<ol>
+<li><strong>担当者は1人</strong>（複数人でやる場合も、責任者を1人決める）</li>
+<li><strong>期限を必ず入れる</strong>（期限がないタスクは「いつか」バケットへ）</li>
+<li><strong>完了の定義をメモに書く</strong>（何ができたら完了か）</li>
+<li><strong>ラベルの意味を決める</strong>（色ごとの意味をプランの最初のタスク「運用ルール」に書いておく）</li>
+<li><strong>完了したタスクは消さずに完了にする</strong>（後で振り返り・集計に使う）</li>
+</ol>
+<h3>11.3 会議での使い方</h3>
+<ul>
+<li><strong>朝会（10分）</strong>：ボードを「担当者」でグループ化して、各自が「昨日やったこと・今日やること・困っていること」を話す</li>
+<li><strong>週次の定例（30分）</strong>：グラフビューで遅延を確認 → 遅延タスクだけを開いて対策を決める → 来週の期限のタスクを確認する</li>
+<li><strong>月次の振り返り</strong>：完了したタスクの数と、遅れたタスクの原因を集計する（13章）</li>
+</ul>
+<h3>11.4 テンプレートを作る</h3>
+<p>繰り返し発生するプロジェクト（新人受け入れ、イベント開催、月次決算など）は、一度作ったプランを <strong>テンプレート</strong> として保存します。プランの「…」から「プランをコピー」するか、カスタムテンプレートとして保存すると、バケット・ラベル・タスクを再利用できます。</p>
+<h2 id="s12">12. Power Automate で自動化する<span class="lv lv3">実務</span></h2>
+<p>Power Automate（クラウドフロー：きっかけ（トリガー）と操作（アクション）を組み合わせて自動化する Microsoft のサービス）には Planner 用のコネクタ（他のサービスとつなぐ部品）があります。Planner コネクタは標準コネクタなので、Microsoft 365 のライセンスの範囲で使えます。</p>
+<h3>12.1 よく使うトリガーとアクション</h3>
+<table><thead><tr><th>種類</th><th>名前</th><th>用途</th></tr></thead><tbody>
+<tr><td>トリガー</td><td>タスクが作成されたとき</td><td>新しいタスクを Teams に投稿する</td></tr>
+<tr><td>トリガー</td><td>タスクが割り当てられたとき</td><td>担当者にメールで知らせる</td></tr>
+<tr><td>トリガー</td><td>タスクが完了したとき</td><td>完了記録を Excel や SharePoint リストに残す</td></tr>
+<tr><td>アクション</td><td>タスクの作成</td><td>Forms・メール・Power Apps からタスクを登録する</td></tr>
+<tr><td>アクション</td><td>タスクの詳細の更新</td><td>チェックリストや説明を書き込む</td></tr>
+<tr><td>アクション</td><td>タスクの一覧表示</td><td>期限切れタスクを集めて通知する</td></tr>
+</tbody></table>
+<h3>12.2 例1：Forms の依頼をタスクにする</h3>
+<pre><code>トリガー：Microsoft Forms「新しい応答が送信されるとき」（依頼フォーム）
+  ↓
+アクション：Forms「応答の詳細を取得する」
+  ↓
+アクション：Planner「タスクの作成」
+    プラン：依頼対応、バケット：受付
+    タイトル：[依頼] ＋ フォームの件名
+    期限：フォームの希望日
+  ↓
+アクション：Planner「タスクの詳細の更新」
+    説明：依頼者名・依頼内容
+  ↓
+アクション：Teams「チャネルにメッセージを投稿する」（新しい依頼が来たことを知らせる）</code></pre>
+<h3>12.3 例2：期限切れのタスクを毎朝知らせる</h3>
+<pre><code>トリガー：スケジュール「繰り返し」（平日の毎朝9時）
+  ↓
+アクション：Planner「タスクの一覧表示」（対象のプラン）
+  ↓
+アクション：データ操作「アレイのフィルター処理」
+    条件：percentComplete が 100 ではない かつ dueDateTime が utcNow() より前
+  ↓
+アクション：Teams「チャットまたはチャネルでメッセージを投稿する」
+    本文：期限切れタスクの一覧</code></pre>
+<p>フィルターの条件を「詳細モード」で書く場合は次のようになります。</p>
+<pre><code>@and(
+  less(item()?['percentComplete'], 100),
+  less(item()?['dueDateTime'], utcNow())
+)</code></pre>
+<div class="note">注意：Planner の内部では進行状況を percentComplete（0＝未開始、50＝進行中、100＝完了）で持っています。担当者は名前ではなくユーザー ID で返るので、名前を表示したい場合は Office 365 ユーザーコネクタの「ユーザー プロフィールの取得」を組み合わせます。</div>
+<h2 id="s13">13. Power BI でタスクを集計・可視化する<span class="lv lv3">実務</span></h2>
+<p>Planner のグラフビューは1プランごとの集計です。複数プランをまとめて見たい場合や、過去からの推移を見たい場合は Power BI を使います。</p>
+<h3>13.1 データの取り出し方</h3>
+<table><thead><tr><th>方法</th><th>対象</th><th>難しさ</th><th>特徴</th></tr></thead><tbody>
+<tr><td>Excel にエクスポート</td><td>ベーシック・プレミアム</td><td>易しい</td><td>プランの「…」→「プランを Excel にエクスポート」。手作業で最新化する</td></tr>
+<tr><td>Power Automate で SharePoint リストに書き出す</td><td>ベーシック</td><td>普通</td><td>毎日フローで書き出し、Power BI はリストを読む。履歴を残せる</td></tr>
+<tr><td>Microsoft Graph API（Microsoft 365 のデータを読み書きする API）</td><td>ベーシック</td><td>難しい</td><td>開発者向け。大量のプランをまとめて扱える</td></tr>
+<tr><td>Dataverse に直接つなぐ</td><td>プレミアム</td><td>普通</td><td>プレミアムプランのデータは Dataverse にあるため、Power BI から直接読める。公式のレポートテンプレートもある</td></tr>
+</tbody></table>
+<h3>13.2 作ると便利なレポート</h3>
+<ul>
+<li><strong>プラン横断の遅延一覧</strong>：期限切れ・今週期限のタスクを担当者別に並べる</li>
+<li><strong>完了数の推移</strong>：週ごとの完了タスク数（作業の速さの目安）</li>
+<li><strong>バケット別の残数</strong>：どのフェーズで作業が滞っているか</li>
+<li><strong>担当者別の負荷</strong>：未完了タスク数と期限の分布</li>
+</ul>
+<p>DAX（Power BI の計算式の言語）での集計の例は PowerBI学習ガイドの7章を参照してください。</p>
+<h2 id="s14">14. 権限・ゲスト・ガバナンス<span class="lv lv3">実務</span></h2>
+<h3>14.1 権限の考え方</h3>
+<ul>
+<li>ベーシックプランの権限は <strong>Microsoft 365 グループのメンバーかどうか</strong> で決まります。メンバーは基本的にすべてのタスクを編集できます（細かい権限設定はありません）</li>
+<li><strong>グループやチームを削除するとプランも消えます</strong>。Teams のチームを片付けるときは、必要なプランを先にエクスポートしてください</li>
+<li>グループの所有者は2人以上にしておくと、異動や退職で管理者不在になるのを防げます</li>
+</ul>
+<h3>14.2 ゲスト（社外の人）</h3>
+<ul>
+<li>組織の設定でゲストアクセスが許可されていれば、社外の人をグループのゲストとして招待し、プランを共有できます</li>
+<li>ゲストはモバイルアプリなど一部の機能に制限があります。機密情報を含むプランは、社外の人を入れない別のプランに分けてください</li>
+</ul>
+<h3>14.3 管理者が見ておくこと</h3>
+<table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody>
+<tr><td>グループ作成の制限</td><td>だれでもグループを作れると、似たプランが乱立する。命名規則（例：PRJ-部署-名称）を決める</td></tr>
+<tr><td>有効期限ポリシー</td><td>使われないグループを自動で期限切れにして整理する</td></tr>
+<tr><td>秘密度ラベル</td><td>機密のチームやグループにラベルを付けてゲスト追加を禁止する</td></tr>
+<tr><td>Copilot・エージェントの設定</td><td>Planner エージェントを使える人を制御する</td></tr>
+<tr><td>保持とアーカイブ</td><td>完了したプロジェクトのプランを読み取り専用にする（アーカイブ機能）</td></tr>
+</tbody></table>
+<h2 id="s15">15. 4製品の使い分けと組み合わせ方<span class="lv lv3">実務</span></h2>
+<p>この4製品は、組み合わせると「計画 → 実行 → 入力 → 可視化」の流れを作れます。</p>
+<div class="fig"><svg viewBox="0 0 900 250" role="img" aria-label="Power Appsで入力し、Power Automateでつなぎ、PlannerとProjectで実行管理し、Power BIで可視化する流れ">
+<defs><marker id="arc" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b5cad"/></marker></defs>
+<g font-size="15" text-anchor="middle">
+<rect x="15" y="80" width="160" height="90" rx="12" fill="#f3e8fb" stroke="#742774" stroke-width="2"/><text x="95" y="118" font-weight="700">Power Apps</text><text x="95" y="142" font-size="12">入力（申請・報告）</text>
+<rect x="235" y="80" width="160" height="90" rx="12" fill="#e8f1fb" stroke="#0b5cad" stroke-width="2"/><text x="315" y="118" font-weight="700">Power Automate</text><text x="315" y="142" font-size="12">つなぐ・通知する</text>
+<rect x="455" y="20" width="190" height="90" rx="12" fill="#e9f7ef" stroke="#1a7f37" stroke-width="2"/><text x="550" y="58" font-weight="700">Planner</text><text x="550" y="82" font-size="12">チームのタスクを実行</text>
+<rect x="455" y="140" width="190" height="90" rx="12" fill="#e9f7ef" stroke="#1a7f37" stroke-width="2"/><text x="550" y="178" font-weight="700">Project（Plan 3）</text><text x="550" y="202" font-size="12">日程と要員を計画</text>
+<rect x="715" y="80" width="170" height="90" rx="12" fill="#fff8e6" stroke="#c77700" stroke-width="2"/><text x="800" y="118" font-weight="700">Power BI</text><text x="800" y="142" font-size="12">集計・可視化</text>
+<line x1="175" y1="125" x2="230" y2="125" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#arc)"/>
+<line x1="395" y1="110" x2="450" y2="75" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#arc)"/>
+<line x1="395" y1="140" x2="450" y2="175" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#arc)"/>
+<line x1="645" y1="70" x2="710" y2="110" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#arc)"/>
+<line x1="645" y1="180" x2="710" y2="140" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#arc)"/>
+<text x="550" y="128" font-size="12" fill="#59636e">プレミアムプラン・Project のデータは Dataverse</text>
+</g></svg></div>
+<table><thead><tr><th>製品</th><th>役割</th><th>一言でいうと</th></tr></thead><tbody>
+<tr><td>Planner</td><td>チームのタスクを管理する</td><td>「だれが何をいつまでに」</td></tr>
+<tr><td>Project（Plan 3）</td><td>厳密な日程と要員の計画</td><td>「いつ終わるか、人は足りるか」</td></tr>
+<tr><td>Power Apps</td><td>業務の入力画面を作る</td><td>「現場の入力を楽にする」</td></tr>
+<tr><td>Power BI</td><td>データを集計して見せる</td><td>「状況を数字とグラフで見る」</td></tr>
+</tbody></table>
+<p>組み合わせの例を3つ挙げます。</p>
+<ol>
+<li><strong>設備の不具合報告</strong>：現場が Power Apps で写真付きの報告を送る → Power Automate が Planner に修理タスクを作る → Power BI で設備ごとの不具合件数と対応日数を見る</li>
+<li><strong>新製品の立ち上げ</strong>：Project（または Planner のプレミアムプラン）で全体日程を引く → 各チームの細かい作業はベーシックプランで管理 → Power BI でマイルストーンの達成状況を経営層に見せる</li>
+<li><strong>問い合わせ対応</strong>：Forms で依頼を受ける → Planner の「受付」バケットに自動登録 → 毎週 Power BI で件数と対応時間を報告する</li>
+</ol>
+<h2 id="s16">16. 2026年の動向<span class="lv lv2">基礎</span></h2>
+<table><thead><tr><th>時期</th><th>出来事</th></tr></thead><tbody>
+<tr><td>2025年8月</td><td>Project for the web と Teams の Project・Roadmap アプリが終了し、Planner のプレミアムプランに統合</td></tr>
+<tr><td>2026年3月</td><td>Project Manager エージェントが「Planner エージェント」に名称変更され、ベーシック・プレミアムの両方で一般提供</td></tr>
+<tr><td>2026年</td><td>ベーシックプランに新しい「タスクチャット」（スレッド形式の会話、@メンション）とカスタムテンプレートが登場</td></tr>
+<tr><td>2026年5月1日</td><td>Planner and Project Plan 5 の新規販売終了</td></tr>
+<tr><td>2026年9月30日</td><td>Project Online の提供終了</td></tr>
+<tr><td>2026年11月〜</td><td>To Do・ベーシックプラン・プレミアムプランの共通基盤への移行が始まる（ライセンス体系は変わらない）</td></tr>
+<tr><td>予定</td><td>ベーシックからプレミアムへの変換、作業量（キャパシティ）ビュー、タスク履歴など</td></tr>
+</tbody></table>
+<p>プレミアムプランでは、ホワイトボード連携（付せんからタスクを作る機能）が廃止されました。古い手順書を見るときは注意してください。</p>
+<h2 id="s17">17. 学習ロードマップ</h2>
+<table><thead><tr><th>週</th><th>やること</th><th>到達目標</th></tr></thead><tbody>
+<tr><td>1週目</td><td>2〜5章を読み、4章のハンズオンでプランを1つ作る</td><td>プラン・バケット・タスクを自由に操作できる</td></tr>
+<tr><td>2週目</td><td>自分の実務のタスクを Planner に移し、毎日マイデイを使う</td><td>6章の個人管理の流れが習慣になる</td></tr>
+<tr><td>3週目</td><td>チームで11章のルールを決め、朝会と週次定例でボードとグラフを使う</td><td>チームで運用が回る</td></tr>
+<tr><td>4週目</td><td>12章のフローを1つ作る（Forms → Planner など）</td><td>手作業の登録や通知を自動化できる</td></tr>
+<tr><td>5週目以降</td><td>Power BI で横断レポートを作る（13章）、プレミアムプランを試す（ProjectPlan学習ガイド）</td><td>複数プランを数字で管理できる</td></tr>
+</tbody></table>
+<p>関連する認定資格として、Microsoft 365 全体の基礎を問う <strong>MS-900（Microsoft 365 Fundamentals）</strong> があります。Planner 単体の資格はないため、Power Platform 側の <strong>PL-900</strong> と合わせて学ぶと、12章・13章の自動化と可視化の理解が深まります。</p>
+<h2 id="s18">付録A 早見表</h2>
+<table><thead><tr><th>やりたいこと</th><th>操作</th></tr></thead><tbody>
+<tr><td>列の見方を変える</td><td>「グループ化」で バケット／進行状況／担当者／期限／優先度／ラベル を選ぶ</td></tr>
+<tr><td>絞り込む</td><td>「フィルター」で期限・担当者・ラベル・優先度を指定する</td></tr>
+<tr><td>タスクを別のプランへ移す</td><td>タスクを開く →「…」→「タスクの移動」</td></tr>
+<tr><td>タスクを複製する</td><td>タスクを開く →「…」→「タスクのコピー」</td></tr>
+<tr><td>プランを丸ごと複製する</td><td>プランの「…」→「プランのコピー」</td></tr>
+<tr><td>Excel に書き出す</td><td>プランの「…」→「プランを Excel にエクスポート」</td></tr>
+<tr><td>予定表に期限を出す</td><td>プランの「…」→「予定表に追加」</td></tr>
+<tr><td>通知の設定</td><td>Planner の設定（歯車）→「通知」</td></tr>
+<tr><td>Teams のチャネルに置く</td><td>チャネルの「＋」→ Planner → 既存のプランを選ぶ</td></tr>
+</tbody></table>
+<h2 id="s19">付録B 用語集</h2>
+<table><thead><tr><th>用語</th><th>意味</th></tr></thead><tbody>
+<tr><td>プラン</td><td>タスクをまとめる箱。ベーシックプランは Microsoft 365 グループに結び付く</td></tr>
+<tr><td>バケット</td><td>ボードの列。タスクの分類</td></tr>
+<tr><td>タスク</td><td>1つの作業。カードとして表示される</td></tr>
+<tr><td>かんばん</td><td>作業をカードにして列を移動させる管理方法</td></tr>
+<tr><td>Microsoft 365 グループ</td><td>メンバー・メール・ファイル・プランを共有するまとまり</td></tr>
+<tr><td>ベーシックプラン</td><td>Microsoft 365 に含まれる標準の Planner</td></tr>
+<tr><td>プレミアムプラン</td><td>旧 Project for the web。依存関係やガントチャートが使える</td></tr>
+<tr><td>Dataverse</td><td>Power Platform のデータベース。プレミアムプランのデータの保存先</td></tr>
+<tr><td>依存関係</td><td>タスクの前後関係</td></tr>
+<tr><td>クリティカルパス</td><td>遅れると全体が遅れる作業の流れ</td></tr>
+<tr><td>マイルストーン</td><td>期間ゼロの節目</td></tr>
+<tr><td>スプリント</td><td>決まった期間で区切った作業のまとまり</td></tr>
+<tr><td>Planner エージェント</td><td>Copilot がプランの作成や報告を手伝う機能</td></tr>
+<tr><td>コネクタ</td><td>Power Automate や Power Apps から他のサービスにつなぐ部品</td></tr>
+<tr><td>Microsoft Graph</td><td>Microsoft 365 のデータを読み書きする API</td></tr>
+</tbody></table>
+<h2 id="s20">付録C 出典</h2>
+<ul class="sources">
+<li>Microsoft サポート「Frequently asked questions about Microsoft Planner」<a href="https://support.microsoft.com/en-US/Planner/frequently-asked-questions-about-microsoft-planner">https://support.microsoft.com/en-US/Planner/frequently-asked-questions-about-microsoft-planner</a></li>
+<li>Microsoft サポート「Advanced capabilities with premium plans in Planner」<a href="https://support.microsoft.com/en-us/planner/teams/advanced-capabilities-with-premium-plans-in-planner">https://support.microsoft.com/en-us/planner/teams/advanced-capabilities-with-premium-plans-in-planner</a></li>
+<li>Microsoft Tech Community「Introducing a refreshed design, task chat, and more in Microsoft Planner」<a href="https://techcommunity.microsoft.com/blog/plannerblog/introducing-a-refreshed-design-task-chat-and-more-in-microsoft-planner/4495440">https://techcommunity.microsoft.com/blog/plannerblog/introducing-a-refreshed-design-task-chat-and-more-in-microsoft-planner/4495440</a></li>
+<li>Microsoft Tech Community「What's new in Microsoft Planner」<a href="https://techcommunity.microsoft.com/blog/plannerblog/what%E2%80%99s-new-in-microsoft-planner-%E2%80%93-august-2025/4449301">https://techcommunity.microsoft.com/blog/plannerblog/what%E2%80%99s-new-in-microsoft-planner-%E2%80%93-august-2025/4449301</a></li>
+<li>Microsoft Learn「Planner コネクタ（Power Automate）」<a href="https://learn.microsoft.com/en-us/connectors/planner/">https://learn.microsoft.com/en-us/connectors/planner/</a></li>
+<li>Microsoft Planner の料金 <a href="https://www.microsoft.com/en-us/microsoft-365/planner/microsoft-planner-plans-and-pricing">https://www.microsoft.com/en-us/microsoft-365/planner/microsoft-planner-plans-and-pricing</a></li>
+<li>Sourcepass「Microsoft Planner 2026 New and Retired Features」<a href="https://blog.sourcepass.com/sourcepass-blog/microsoft-planner-2026-new-and-retired-features-sourcepass-mcoe">https://blog.sourcepass.com/sourcepass-blog/microsoft-planner-2026-new-and-retired-features-sourcepass-mcoe</a></li>
+<li>nBold「Planner Premium Licensing: Plans, Costs and Planner Agent」<a href="https://nbold.com/planner-premium-licensing-guide-use-project-manager-agent-in-shared-plans/">https://nbold.com/planner-premium-licensing-guide-use-project-manager-agent-in-shared-plans/</a></li>
+<li>A Guide to Cloud「The Planner Agent (formerly Project Manager Agent)」<a href="https://www.aguidetocloud.com/blog/microsoft-365-project-manager-agent/">https://www.aguidetocloud.com/blog/microsoft-365-project-manager-agent/</a></li>
+<li>o365hq「Planner Plan 1 vs Plan 3 vs Plan 5 Licensing 2026」<a href="https://o365hq.com/blog/planner-plan-1-vs-plan-3-vs-plan-5-formerly-project-plans-licensing-2026">https://o365hq.com/blog/planner-plan-1-vs-plan-3-vs-plan-5-formerly-project-plans-licensing-2026</a></li>
+</ul>
+<div class="note">注：Planner は更新が速く、機能・画面の名前・ライセンスの内容は変わることがあります。使う前に公式ドキュメントで最新の情報を確認してください。この資料は 2026年12月時点の情報をもとにしています。</div>
+</main>
+</body>
+</html>

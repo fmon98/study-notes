@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code 中級ガイド（設定・拡張・自動化）</title>
+<style>
+  :root {
+    --bg: #faf9f5;
+    --panel: #ffffff;
+    --text: #1f1e1d;
+    --muted: #6b6a66;
+    --line: #e5e2d9;
+    --accent: #c96442;
+    --accent-soft: #f6e9e2;
+    --code-bg: #f1efe8;
+    --ok: #2f7d4f;
+    --ng: #b3412e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+  }
+  .layout { display: flex; max-width: 1200px; margin: 0 auto; }
+  nav {
+    position: sticky; top: 0; align-self: flex-start;
+    width: 260px; height: 100vh; overflow-y: auto;
+    padding: 32px 20px; border-right: 1px solid var(--line);
+  }
+  nav h2 { font-size: 14px; color: var(--muted); margin: 0 0 12px; letter-spacing: .05em; }
+  nav ol { margin: 0; padding-left: 20px; font-size: 14px; }
+  nav li { margin: 6px 0; }
+  nav a { color: var(--text); text-decoration: none; }
+  nav a:hover { color: var(--accent); }
+  main { flex: 1; min-width: 0; padding: 40px 48px 80px; }
+  header.hero {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 28px 32px; margin-bottom: 32px;
+  }
+  header.hero h1 { margin: 0 0 8px; font-size: 28px; }
+  header.hero p { margin: 4px 0; color: var(--muted); }
+  section {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 24px 32px; margin-bottom: 24px;
+  }
+  h2 { font-size: 22px; margin: 0 0 16px; padding-bottom: 8px; border-bottom: 2px solid var(--accent-soft); }
+  h2 .num { color: var(--accent); margin-right: 8px; }
+  h3 { font-size: 17px; margin: 24px 0 8px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14.5px; }
+  th, td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--code-bg); }
+  code {
+    font-family: "Cascadia Code", Consolas, monospace; font-size: .92em;
+    background: var(--code-bg); padding: 1px 6px; border-radius: 4px;
+  }
+  pre {
+    background: #2b2a27; color: #f3f1ea; padding: 14px 18px; border-radius: 10px;
+    overflow-x: auto; font-size: 13.5px; line-height: 1.6;
+  }
+  pre code { background: none; padding: 0; color: inherit; }
+  .note {
+    background: var(--accent-soft); border-left: 4px solid var(--accent);
+    padding: 10px 16px; border-radius: 6px; margin: 14px 0;
+  }
+  .warn {
+    background: #fbeaea; border-left: 4px solid var(--ng);
+    padding: 10px 16px; border-radius: 6px; margin: 14px 0;
+  }
+  .ok { color: var(--ok); font-weight: bold; }
+  .ng { color: var(--ng); font-weight: bold; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li { counter-increment: s; position: relative; padding-left: 40px; margin: 10px 0; }
+  .steps li::before {
+    content: counter(s); position: absolute; left: 0; top: 2px;
+    width: 26px; height: 26px; border-radius: 50%; background: var(--accent);
+    color: #fff; font-size: 13px; text-align: center; line-height: 26px;
+  }
+  kbd {
+    font-family: inherit; font-size: .9em; border: 1px solid var(--line);
+    border-bottom-width: 2px; border-radius: 4px; padding: 0 6px; background: #fff;
+  }
+  .check { text-align: center; width: 64px; }
+  footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 32px; }
+  @media (max-width: 860px) {
+    .layout { display: block; }
+    nav { position: static; width: auto; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+    main { padding: 24px 16px 60px; }
+    section { padding: 20px 18px; }
+  }
+  @media print {
+    @page { size: A4; margin: 14mm 12mm; }
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff; }
+    .layout { display: block; }
+    nav { display: none; }
+    main { padding: 0; }
+    section, header.hero { border: none; padding: 8px 0; margin-bottom: 12px; }
+    h2, h3 { break-after: avoid-page; }
+    pre, table, .note, .warn, .steps li { break-inside: avoid-page; }
+    section + section { break-before: page; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <h2>目次</h2>
+  <ol>
+    <li><a href="#s1">初級と中級の違い</a></li>
+    <li><a href="#s2">CLAUDE.md の設計</a></li>
+    <li><a href="#s3">権限設定（settings.json）</a></li>
+    <li><a href="#s4">コンテキスト管理</a></li>
+    <li><a href="#s5">Plan mode と effort</a></li>
+    <li><a href="#s6">Skills とカスタムコマンド</a></li>
+    <li><a href="#s7">Hooks</a></li>
+    <li><a href="#s8">サブエージェント</a></li>
+    <li><a href="#s9">MCP</a></li>
+    <li><a href="#s10">Git 連携と並行作業</a></li>
+    <li><a href="#s11">ヘッドレス実行</a></li>
+    <li><a href="#s12">定期実行</a></li>
+    <li><a href="#s13">モデルとコスト</a></li>
+    <li><a href="#s14">見た目・操作のカスタマイズ</a></li>
+    <li><a href="#s15">導入の順番とチェックリスト</a></li>
+  </ol>
+</nav>
+
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<header class="hero">
+  <h1>Claude Code 中級ガイド</h1>
+  <p>設定・拡張・自動化／「Claude の使い方ガイド」を読み終えた人向け</p>
+  <p>ゴール：Claude Code を自分の作業に合わせて設定し、繰り返し作業を自動化できるようになること</p>
+  <p>確認日：2026-12-06（公式ドキュメント <a href="https://code.claude.com/docs">https://code.claude.com/docs</a> で確認）</p>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2><span class="num">1</span>初級と中級の違い</h2>
+  <table>
+    <tr><th></th><th>初級</th><th>中級</th></tr>
+    <tr><td>主な関心</td><td>どう頼むか</td><td>どう<strong>仕組み化</strong>するか</td></tr>
+    <tr><td>使うもの</td><td>会話、<code>/</code> コマンド</td><td>設定ファイル、Skill、Hook、サブエージェント、MCP</td></tr>
+    <tr><td>毎回やること</td><td>同じ説明を何度もする</td><td>一度設定すれば、次からは自動で効く</td></tr>
+    <tr><td>効果</td><td>1 回の作業がうまくいく</td><td>毎回の作業が速く、安定する</td></tr>
+  </table>
+  <p>中級の考え方はひとつです。</p>
+  <div class="note"><strong>「2 回以上同じことを言ったら、設定にする」</strong></div>
+  <table>
+    <tr><th>何度も言っていること</th><th>設定にする先</th></tr>
+    <tr><td>「日本語で答えて」などのルール</td><td>CLAUDE.md（<a href="#s2">2 章</a>）</td></tr>
+    <tr><td>「このコマンドは毎回許可して」</td><td>settings.json の権限（<a href="#s3">3 章</a>）</td></tr>
+    <tr><td>「いつもの手順でレポートを作って」</td><td>Skill（<a href="#s6">6 章</a>）</td></tr>
+    <tr><td>「編集したら必ず整形して」</td><td>Hook（<a href="#s7">7 章</a>）</td></tr>
+    <tr><td>「先に調べてから報告して」</td><td>サブエージェント（<a href="#s8">8 章</a>）</td></tr>
+  </table>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2><span class="num">2</span>CLAUDE.md の設計</h2>
+  <h3>2-1. 何ができるか</h3>
+  <p>CLAUDE.md は<strong>複数の場所に置けて、全部が合わさって読み込まれます</strong>（上書きではなく足し算）。場所ごとに役割を分けると、ルールが整理されて効きやすくなります。</p>
+  <table>
+    <tr><th>種類</th><th>場所</th><th>効く範囲</th><th>Git に入れる？</th></tr>
+    <tr><td>個人（全体）</td><td><code>~/.claude/CLAUDE.md</code></td><td>自分のすべてのプロジェクト</td><td>いいえ</td></tr>
+    <tr><td>プロジェクト</td><td><code>./CLAUDE.md</code> または<br><code>./.claude/CLAUDE.md</code></td><td>そのフォルダ全体（チームで共有）</td><td>はい</td></tr>
+    <tr><td>プロジェクト個人用</td><td><code>./CLAUDE.local.md</code></td><td>そのフォルダ（自分だけ）</td><td>いいえ（<code>.gitignore</code> に追加）</td></tr>
+    <tr><td>サブフォルダ</td><td><code>./サブフォルダ/CLAUDE.md</code></td><td>そのフォルダのファイルを触るときだけ</td><td>はい</td></tr>
+    <tr><td>ルール集</td><td><code>.claude/rules/*.md</code></td><td>プロジェクト全体、または指定したファイルだけ</td><td>はい</td></tr>
+  </table>
+  <p>※ <code>~</code> ＝ ユーザーのホームフォルダ（Windows なら <code>C:\Users\ユーザー名</code>）。<br>
+  ※ 起動したフォルダとその親フォルダの CLAUDE.md は起動時に読まれ、サブフォルダの CLAUDE.md は必要になったときに読まれます。</p>
+
+  <h3>2-2. 役割の分け方</h3>
+  <table>
+    <tr><th>場所</th><th>書くこと</th><th>例</th></tr>
+    <tr><td>個人（全体）</td><td>自分の好み・どこでも共通のルール</td><td>日本語で答える、結論から言う、削除はしない</td></tr>
+    <tr><td>プロジェクト</td><td>そのフォルダの説明・作業手順</td><td>フォルダ構成、ファイル名のルール、ビルド方法</td></tr>
+    <tr><td>サブフォルダ</td><td>その分野だけのルール</td><td>「CarStudy の資料は図を必ず入れる」</td></tr>
+    <tr><td><code>.claude/rules/</code></td><td>長くなったルールの分割</td><td>文章ルール、Git ルールを別ファイルに</td></tr>
+  </table>
+
+  <h3>2-3. 別ファイルを読み込む（@インポート）</h3>
+  <p>CLAUDE.md の中で <code>@ファイルパス</code> と書くと、そのファイルの中身も読み込まれます。</p>
+  <pre><code>プロジェクトの概要は @README.md を参照。
+
+# 追加ルール
+- Git の運用ルール @docs/git-rules.md</code></pre>
+  <ul>
+    <li>パスは<strong>その CLAUDE.md からの相対位置</strong>で書く</li>
+    <li>読み込みの中でさらに読み込むことができる（最大 4 段まで）</li>
+    <li>バッククォート（<code>`</code>）で囲んだパスは読み込まれない</li>
+  </ul>
+
+  <h3>2-4. 特定のファイルだけに効くルール（.claude/rules）</h3>
+  <p><code>.claude/rules/</code> の中の <code>.md</code> はすべて自動で読まれます。先頭に <code>paths</code> を書くと、<strong>そのファイルを触るときだけ</strong>ルールが効きます。</p>
+  <pre><code>---
+paths:
+  - "CarStudy/**/*.md"
+---
+
+# CarStudy 資料のルール
+- 専門用語には英語表記を併記する
+- 各章の最後に「まとめ」を入れる</code></pre>
+  <div class="note">自分専用で全プロジェクト共通のルールは <code>~/.claude/rules/</code> に置けます。</div>
+
+  <h3>2-5. 自動メモリ（auto memory）</h3>
+  <p>Claude Code は、会話の中で分かった大事なこと（あなたの好み、プロジェクトの事情など）を<strong>自動でメモに残す</strong>ことがあります。</p>
+  <ul>
+    <li><code>/memory</code> で CLAUDE.md の編集、自動メモリのオン／オフ、保存された内容の確認ができる</li>
+    <li>「これ覚えておいて」と頼むと、メモとして保存される</li>
+    <li>古くなったメモは「〇〇のメモを消して」と頼めば消える</li>
+  </ul>
+
+  <h3>2-6. 書くときのコツ</h3>
+  <table>
+    <tr><th>コツ</th><th>理由</th></tr>
+    <tr><td>短く・具体的に書く</td><td>長いと大事なルールが埋もれる。読み込み量（コンテキスト）も食う</td></tr>
+    <tr><td>「なぜ」を一言添える</td><td>想定外の場面でも意図に沿って判断してくれる</td></tr>
+    <tr><td>禁止より「代わりにこうする」</td><td>「削除しない」より「削除は手順を提案して人に任せる」の方が迷わない</td></tr>
+    <tr><td>効かないルールは見直す</td><td>書いたのに守られない＝書き方があいまい、または長すぎるサイン</td></tr>
+    <tr><td><code>/init</code> で下書きを作る</td><td>フォルダを調べて CLAUDE.md の下書きを自動で作ってくれる</td></tr>
+  </table>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2><span class="num">3</span>権限設定（settings.json）</h2>
+  <h3>3-1. 何ができるか</h3>
+  <p>Claude Code はファイル編集やコマンド実行の前に「許可しますか？」と聞いてきます。<strong>settings.json</strong> に許可・拒否のルールを書くと、この確認を減らしたり、危ない操作を確実に止めたりできます。</p>
+
+  <h3>3-2. 設定ファイルの場所と優先順位</h3>
+  <table>
+    <tr><th>種類</th><th>場所</th><th>用途</th></tr>
+    <tr><td>ユーザー</td><td><code>~/.claude/settings.json</code></td><td>自分の全プロジェクト共通</td></tr>
+    <tr><td>プロジェクト（共有）</td><td><code>.claude/settings.json</code></td><td>チームで共有（Git に入れる）</td></tr>
+    <tr><td>プロジェクト（個人）</td><td><code>.claude/settings.local.json</code></td><td>自分だけ（Git に入れない）</td></tr>
+    <tr><td>組織の管理設定</td><td>管理者が配布</td><td>会社のルール。個人では変えられない</td></tr>
+  </table>
+  <p>優先順位（強い順）：<strong>組織の管理設定 → コマンドライン指定 → プロジェクト個人 → プロジェクト共有 → ユーザー</strong><br>
+  ※ <code>allow</code> などのリストは上書きではなく<strong>合わさって</strong>効きます。</p>
+
+  <h3>3-3. ルールの書き方</h3>
+  <pre><code>{
+  "permissions": {
+    "allow": [
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(npm run test *)"
+    ],
+    "ask": [
+      "Bash(git push *)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./secrets/**)"
+    ]
+  }
+}</code></pre>
+  <table>
+    <tr><th>種類</th><th>意味</th></tr>
+    <tr><td><code>allow</code></td><td>確認なしで実行してよい</td></tr>
+    <tr><td><code>ask</code></td><td>毎回確認する</td></tr>
+    <tr><td><code>deny</code></td><td>絶対に実行しない</td></tr>
+  </table>
+  <div class="note"><strong>判定の順番：deny → ask → allow</strong>（最初に当てはまったものが採用）。<code>allow</code> で <code>deny</code> の例外を作ることはできません。</div>
+  <p>よく使う書き方：</p>
+  <table>
+    <tr><th>書き方</th><th>意味</th></tr>
+    <tr><td><code>Bash(npm run build)</code></td><td>このコマンドだけ</td></tr>
+    <tr><td><code>Bash(npm run *)</code></td><td><code>npm run</code> で始まるコマンド全部（<code>*</code> の前の空白に注意）</td></tr>
+    <tr><td><code>Read(./secrets/**)</code></td><td><code>secrets</code> フォルダの中身全部</td></tr>
+    <tr><td><code>WebFetch(domain:example.com)</code></td><td>このドメインの Web ページ取得</td></tr>
+  </table>
+
+  <h3>3-4. 権限モード</h3>
+  <p>権限の確認の仕方を「モード」でまとめて切り替えられます。会話中は <kbd>Shift</kbd> + <kbd>Tab</kbd> で順番に切り替わります。</p>
+  <table>
+    <tr><th>モード</th><th>動き</th><th>向いている場面</th></tr>
+    <tr><td><code>default</code>（Manual）</td><td>毎回確認する</td><td>慣れていない作業、大事なフォルダ</td></tr>
+    <tr><td><code>acceptEdits</code></td><td>ファイル編集は確認なし、コマンドは確認</td><td>資料作成など編集が多い作業</td></tr>
+    <tr><td><code>plan</code></td><td>調べて計画を立てるだけ。変更はしない</td><td>大きな変更の前（<a href="#s5">5 章</a>）</td></tr>
+    <tr><td><code>auto</code></td><td>安全と判断した操作は確認なしで進める</td><td>慣れた作業をまとめて任せる</td></tr>
+    <tr><td><code>dontAsk</code></td><td>許可されていない操作は聞かずに断る</td><td>自動実行（スクリプト）</td></tr>
+    <tr><td><code>bypassPermissions</code></td><td>すべて確認なし</td><td>隔離された環境だけ。<span class="ng">普段は使わない</span></td></tr>
+  </table>
+  <ul>
+    <li>起動時の既定モードは settings.json の <code>defaultMode</code>、その回だけなら <code>claude --permission-mode plan</code> のように指定</li>
+    <li><code>auto</code> と <code>bypassPermissions</code> は、ユーザー設定か組織の設定でしか既定にできない（プロジェクトの設定では効かない）</li>
+  </ul>
+
+  <h3>3-5. 便利なコマンド</h3>
+  <table>
+    <tr><th>コマンド</th><th>内容</th></tr>
+    <tr><td><code>/permissions</code></td><td>許可・確認・拒否ルールを画面で見る・編集する</td></tr>
+    <tr><td><code>/fewer-permission-prompts</code></td><td>過去の会話から「よく許可している安全なコマンド」を探して、許可リストを提案してくれる</td></tr>
+    <tr><td><code>/config</code></td><td>設定画面を開く（既定モードなどを変更）</td></tr>
+  </table>
+  <div class="note"><strong>使用例</strong>：<code>git status</code> や <code>git diff</code> を毎回許可しているなら、<code>/fewer-permission-prompts</code> を一度実行すると確認がぐっと減ります。</div>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2><span class="num">4</span>コンテキスト管理</h2>
+  <h3>4-1. コンテキストとは</h3>
+  <p><strong>コンテキスト</strong> ＝ Claude が一度に覚えておける会話・ファイルの量のことです。会話が長くなると古い内容があいまいになったり、自動で要約されたりします。<strong>作業の区切りでリセットする</strong>のが、精度を保つ一番のコツです。</p>
+
+  <h3>4-2. コマンドの使い分け</h3>
+  <table>
+    <tr><th>コマンド</th><th>何をする</th><th>使う場面</th></tr>
+    <tr><td><code>/context</code></td><td>コンテキストの使用量を色付きの図で表示</td><td>「最近反応が鈍い」と感じたとき</td></tr>
+    <tr><td><code>/clear</code></td><td>会話を空にして新しく始める</td><td><strong>別の作業に移るとき（一番よく使う）</strong></td></tr>
+    <tr><td><code>/compact [指示]</code></td><td>会話を要約して容量を空ける</td><td>同じ作業を続けたいが、会話が長くなったとき</td></tr>
+    <tr><td><code>/resume</code></td><td>過去の会話を選んで再開</td><td>昨日の続きをしたいとき</td></tr>
+    <tr><td><code>claude -c</code></td><td>このフォルダの直前の会話を再開して起動</td><td>ターミナルを閉じてしまったとき</td></tr>
+    <tr><td><code>/rewind</code>（または空欄で <kbd>Esc</kbd> 2 回）</td><td>会話やファイルの変更を、前の時点まで戻す</td><td>方向を間違えたとき</td></tr>
+    <tr><td><code>/btw 質問</code></td><td>本題を邪魔せずにちょっとした質問をする</td><td>作業中の脇道の質問</td></tr>
+  </table>
+  <p><code>/compact</code> には残してほしいことを指示できます。</p>
+  <pre><code>/compact 決まった章立てと、まだ終わっていない作業の一覧だけ残して</code></pre>
+
+  <h3>4-3. コンテキストを節約するコツ</h3>
+  <table>
+    <tr><th>コツ</th><th>説明</th></tr>
+    <tr><td>1 つの会話に 1 つの作業</td><td>終わったら <code>/clear</code></td></tr>
+    <tr><td>ファイルを指定する</td><td><code>@ファイル名</code> で場所を伝えると、探す手間（＝読み込み量）が減る</td></tr>
+    <tr><td>調査はサブエージェントに</td><td>大量に読む作業を任せると、結果だけが戻ってくる（<a href="#s8">8 章</a>）</td></tr>
+    <tr><td>大事な決定はファイルに残す</td><td>会話が消えても、ファイルや CLAUDE.md なら残る</td></tr>
+  </table>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2><span class="num">5</span>Plan mode と effort</h2>
+  <h3>5-1. Plan mode（計画モード）</h3>
+  <p><strong>Plan mode</strong> ＝ ファイルを変更せず、調べて計画を立てるだけのモードです。計画を確認・修正してから実行に移れるので、大きな作業での失敗が減ります。</p>
+  <table>
+    <tr><th>入り方</th><th>方法</th></tr>
+    <tr><td>会話中に切り替え</td><td><kbd>Shift</kbd> + <kbd>Tab</kbd> を押して <code>⏸ plan mode on</code> にする</td></tr>
+    <tr><td>コマンドで</td><td><code>/plan 〇〇の構成を見直したい</code></td></tr>
+    <tr><td>起動時から</td><td><code>claude --permission-mode plan</code></td></tr>
+  </table>
+  <ol class="steps">
+    <li>計画を依頼する</li>
+    <li>Claude が調べて計画を提示する</li>
+    <li>承認する（または修正を指示する）</li>
+    <li>実行される</li>
+  </ol>
+  <div class="warn">計画の承認画面で <kbd>Shift</kbd> + <kbd>Tab</kbd> を押すと<strong>承認になる</strong>ので注意。計画をやめたいときは先に <kbd>Esc</kbd>。</div>
+
+  <h3>5-2. effort（考える深さ）</h3>
+  <p><strong>effort</strong> ＝ Claude がどれだけ時間をかけて考えるかの設定です。深いほど丁寧ですが、時間と使用量が増えます。</p>
+  <table>
+    <tr><th>設定方法</th><th>例</th></tr>
+    <tr><td>会話中</td><td><code>/effort high</code></td></tr>
+    <tr><td>起動時</td><td><code>claude --effort low</code></td></tr>
+  </table>
+  <table>
+    <tr><th>レベル</th><th>向いている作業</th></tr>
+    <tr><td><code>low</code></td><td>簡単な修正、ファイル名の変更、定型作業</td></tr>
+    <tr><td><code>medium</code></td><td>普段の作業</td></tr>
+    <tr><td><code>high</code> / <code>xhigh</code></td><td>設計、難しいバグ調査、長い資料の構成</td></tr>
+    <tr><td><code>max</code></td><td>本当に難しい問題だけ</td></tr>
+    <tr><td><code>auto</code></td><td>自動で調整</td></tr>
+  </table>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2><span class="num">6</span>Skills とカスタムコマンド</h2>
+  <h3>6-1. 何ができるか</h3>
+  <p><strong>Skill</strong> ＝ 「この作業はこの手順で」という手順書を Claude に持たせる仕組みです（基本は初級ガイド 9 章）。中級では<strong>引数を渡す・実行時の情報を埋め込む・自動起動を制御する</strong>ことで、自分専用のコマンドとして使いこなします。</p>
+  <table>
+    <tr><th>置き場所</th><th>効く範囲</th></tr>
+    <tr><td><code>~/.claude/skills/スキル名/SKILL.md</code></td><td>自分の全プロジェクト</td></tr>
+    <tr><td><code>.claude/skills/スキル名/SKILL.md</code></td><td>そのプロジェクト（チーム共有）</td></tr>
+  </table>
+  <div class="note">以前の <code>.claude/commands/名前.md</code> 形式も使えますが、新しく作るなら Skill がおすすめです（補足ファイルを同じフォルダに置けるため）。<code>.claude/commands/deploy.md</code> を <code>.claude/skills/deploy/SKILL.md</code> に移しても、<code>/deploy</code> はそのまま使えます。</div>
+
+  <h3>6-2. 先頭の設定（frontmatter）</h3>
+  <pre><code>---
+name: study-note
+description: 学習ノートを作るときの手順。「〇〇の学習ノートを作って」と頼まれたときに使う。
+argument-hint: [テーマ] [フォルダ名]
+allowed-tools: Read, Write, Edit
+---</code></pre>
+  <table>
+    <tr><th>項目</th><th>意味</th></tr>
+    <tr><td><code>name</code></td><td><code>/</code> で呼ぶときの名前（省略するとフォルダ名）</td></tr>
+    <tr><td><code>description</code></td><td>何をするか・いつ使うか。<strong>Claude はこれを見て自動で使うか判断する</strong>ので一番大事</td></tr>
+    <tr><td><code>argument-hint</code></td><td>入力候補に出るヒント</td></tr>
+    <tr><td><code>allowed-tools</code></td><td>この Skill 実行中は確認なしで使ってよいツール</td></tr>
+    <tr><td><code>disable-model-invocation: true</code></td><td>Claude が勝手に使わない。<code>/名前</code> で呼んだときだけ動く</td></tr>
+    <tr><td><code>user-invocable: false</code></td><td><code>/</code> メニューに出さない（Claude の自動判断でだけ使う）</td></tr>
+    <tr><td><code>model</code> / <code>effort</code></td><td>この Skill だけモデルや考える深さを変える</td></tr>
+  </table>
+
+  <h3>6-3. 引数を受け取る</h3>
+  <table>
+    <tr><th>書き方</th><th>中身</th></tr>
+    <tr><td><code>$ARGUMENTS</code></td><td>渡した引数すべて</td></tr>
+    <tr><td><code>$0</code>, <code>$1</code>, …</td><td>1 つ目、2 つ目…の引数（0 から数える）</td></tr>
+  </table>
+  <pre><code>---
+name: study-note
+description: 学習ノートを作る
+argument-hint: [テーマ] [フォルダ名]
+disable-model-invocation: true
+---
+
+「$0」の学習ノートを $1 フォルダに作る。
+
+## 手順
+1. $1/README.md を読み、既存ノートの書き方に合わせる
+2. 目次 → 本文 → まとめ の順で書く
+3. README.md の一覧表に 1 行追加する</code></pre>
+  <p>呼び出し：<code>/study-note 回生ブレーキ CarStudy/BrakeChassis</code></p>
+
+  <h3>6-4. 実行時の情報を埋め込む</h3>
+  <p>本文に <code>!`コマンド`</code> と書くと、Skill 実行時にコマンドの結果が埋め込まれます。</p>
+  <pre><code>---
+name: commit-summary
+description: 未コミットの変更を要約して、コミットメッセージ案を出す
+---
+
+## 現在の変更
+!`git diff HEAD --stat`
+
+上の変更を要約し、コミットメッセージ案を 3 つ出す。</code></pre>
+
+  <h3>6-5. 作るときのコツ</h3>
+  <ul>
+    <li><strong><code>description</code> に「いつ使うか」を具体的に書く</strong>（自動で使われるかはここで決まる）</li>
+    <li>副作用がある Skill（公開・送信・削除など）は <code>disable-model-invocation: true</code> にして、呼んだときだけ動かす</li>
+    <li>長い参考資料は同じフォルダに別ファイルで置き、SKILL.md から「必要なら〇〇.md を読む」と書く</li>
+    <li>作成や改善は <code>skill-creator</code> スキルに手伝ってもらえる</li>
+  </ul>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2><span class="num">7</span>Hooks：決まったタイミングで自動実行</h2>
+  <h3>7-1. 何ができるか</h3>
+  <p><strong>Hook（フック）</strong> ＝ 「ファイルを編集した後」「コマンドを実行する前」など、<strong>決まったタイミングで必ず実行される処理</strong>です。CLAUDE.md のルールは Claude が「守ろうとする」ものですが、Hook は<strong>仕組みとして必ず動く</strong>点が違います。</p>
+  <table>
+    <tr><th></th><th>CLAUDE.md</th><th>Hook</th></tr>
+    <tr><td>誰が実行する</td><td>Claude（判断して守る）</td><td>Claude Code 本体（必ず実行）</td></tr>
+    <tr><td>確実さ</td><td>忘れることがある</td><td>毎回確実</td></tr>
+    <tr><td>向いていること</td><td>考え方・好み</td><td>整形、チェック、通知、禁止</td></tr>
+  </table>
+
+  <h3>7-2. よく使うタイミング</h3>
+  <table>
+    <tr><th>イベント名</th><th>タイミング</th><th>使い道の例</th></tr>
+    <tr><td><code>PreToolUse</code></td><td>ツール実行の<strong>前</strong></td><td>危ないコマンドを止める</td></tr>
+    <tr><td><code>PostToolUse</code></td><td>ツール実行の<strong>後</strong></td><td>編集後に自動整形・チェック</td></tr>
+    <tr><td><code>UserPromptSubmit</code></td><td>依頼を送信したとき</td><td>依頼に情報を自動で付け足す</td></tr>
+    <tr><td><code>Notification</code></td><td>Claude が確認待ちになったとき</td><td>デスクトップ通知・音を鳴らす</td></tr>
+    <tr><td><code>Stop</code></td><td>Claude の返答が終わったとき</td><td>完了通知、最終チェック</td></tr>
+    <tr><td><code>SessionStart</code></td><td>会話の開始時</td><td>最新の状況を読み込ませる</td></tr>
+    <tr><td><code>PreCompact</code></td><td>要約の前</td><td>会話ログを保存する</td></tr>
+  </table>
+
+  <h3>7-3. 設定例</h3>
+  <p>settings.json に書きます。例：ファイルを編集・作成した後に、チェック用スクリプトを実行する。</p>
+  <pre><code>{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -File C:/Work/scripts/check.ps1"
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+  <table>
+    <tr><th>項目</th><th>意味</th></tr>
+    <tr><td><code>matcher</code></td><td>どのツールのときに動くか。<code>Edit|Write</code> ＝ 編集か作成のとき。<code>*</code> や省略ですべて</td></tr>
+    <tr><td><code>type: command</code></td><td>コマンドを実行する</td></tr>
+    <tr><td><code>command</code></td><td>実行するコマンド</td></tr>
+  </table>
+
+  <h3>7-4. 終了コードで止める</h3>
+  <p>Hook のスクリプトが<strong>終了コード 2</strong>（エラー番号の一種）で終わると、</p>
+  <ul>
+    <li><code>PreToolUse</code> の場合：<strong>その操作を止める</strong>。エラー出力の文章が理由として Claude に伝わる</li>
+    <li><code>PostToolUse</code> の場合：操作はもう終わっているので止まらないが、エラー出力が Claude に伝わり、修正を促せる</li>
+  </ul>
+
+  <h3>7-5. 設定のしかた</h3>
+  <ul>
+    <li>「ファイルを編集したら毎回〇〇して」と Claude に頼むと、<code>update-config</code> スキルが settings.json に Hook を書いてくれる</li>
+    <li><code>/hooks</code> で今の設定を確認できる</li>
+  </ul>
+  <div class="warn"><strong>注意</strong>：Hook は確認なしで自動実行されます。<strong>中身を理解していないスクリプトは登録しない</strong>こと。</div>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2><span class="num">8</span>サブエージェント</h2>
+  <h3>8-1. 何ができるか</h3>
+  <p><strong>サブエージェント</strong> ＝ 本体の Claude から作業を任される「別の Claude」です。自分専用のコンテキストで作業し、<strong>結果だけ</strong>を本体に返します。</p>
+  <table>
+    <tr><th>メリット</th><th>説明</th></tr>
+    <tr><td>本体のコンテキストが汚れない</td><td>大量のファイルを読んでも、本体には要約だけが戻る</td></tr>
+    <tr><td>役割を絞れる</td><td>「読むだけ」「レビューだけ」など、使える道具を制限できる</td></tr>
+    <tr><td>モデルを変えられる</td><td>簡単な調査は軽いモデルで、など</td></tr>
+    <tr><td>並行して進められる</td><td>複数の調査を同時に任せられる</td></tr>
+  </table>
+
+  <h3>8-2. 最初から入っているサブエージェント</h3>
+  <table>
+    <tr><th>名前</th><th>役割</th></tr>
+    <tr><td><code>Explore</code></td><td>読み取り専用の調査（ファイルの検索・確認）</td></tr>
+    <tr><td><code>Plan</code></td><td>Plan mode での調査・計画づくり</td></tr>
+    <tr><td><code>general-purpose</code></td><td>調査から編集まで何でも</td></tr>
+    <tr><td><code>claude-code-guide</code></td><td>Claude Code の使い方の質問に答える</td></tr>
+  </table>
+  <p>使い方は普通に頼むだけです。</p>
+  <pre><code>サブエージェントを使って、CarStudy の各 README で「まとめ」の章がないファイルを洗い出して</code></pre>
+
+  <h3>8-3. 自分で作る</h3>
+  <p><code>.claude/agents/名前.md</code>（プロジェクト用）または <code>~/.claude/agents/名前.md</code>（全プロジェクト用）に置きます。先頭が設定、本文がそのエージェントへの指示になります。</p>
+  <pre><code>---
+name: note-reviewer
+description: 学習ノートの誤り・分かりにくい表現・抜けている章をチェックする。ノートを書き終えたときに使う。
+tools: Read, Glob, Grep
+model: sonnet
+---
+
+あなたは技術資料のレビュー担当です。
+次の観点でノートを確認し、問題点を「場所・問題・修正案」の表で報告してください。
+- 事実の誤り
+- 専門用語の説明漏れ
+- 目次と本文の不一致
+ファイルは編集しないこと。</code></pre>
+  <table>
+    <tr><th>項目</th><th>意味</th></tr>
+    <tr><td><code>name</code></td><td>名前（必須）</td></tr>
+    <tr><td><code>description</code></td><td>いつ任せるか（必須）。Claude はこれを見て使うか判断する</td></tr>
+    <tr><td><code>tools</code></td><td>使ってよいツール（省略すると全部）</td></tr>
+    <tr><td><code>model</code></td><td><code>sonnet</code> / <code>opus</code> / <code>haiku</code> / <code>fable</code> / <code>inherit</code>（本体と同じ）</td></tr>
+  </table>
+
+  <h3>8-4. コツ</h3>
+  <ul>
+    <li><strong>読むだけのエージェントには <code>tools</code> で書き込み系を外す</strong>（勝手に編集されない）</li>
+    <li>小さな作業まで任せると、起動のたびに一から調べ直すので遅くなる。<strong>大量に読む調査</strong>に使うのが効果的</li>
+    <li>サブエージェントの報告は本体を通して届く。重要な結果は「ファイルに保存して」と頼むと残る</li>
+  </ul>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2><span class="num">9</span>MCP：外部ツールとの連携</h2>
+  <h3>9-1. 何ができるか</h3>
+  <p><strong>MCP（Model Context Protocol）</strong> ＝ Claude と外部のサービス・ツールをつなぐ共通の規格です。MCP サーバー（つなぐための部品）を追加すると、Claude Code から GitHub、Notion、データベース、社内ツールなどを直接操作できます。</p>
+
+  <h3>9-2. 追加のしかた</h3>
+  <pre><code># Web 上のサービス（http 方式）
+claude mcp add --transport http notion https://mcp.notion.com/mcp
+
+# 認証用のヘッダーを付ける場合
+claude mcp add --transport http my-api https://api.example.com/mcp --header "Authorization: Bearer トークン"
+
+# 自分の PC で動かすツール（stdio 方式）。「--」より後ろが起動コマンド
+claude mcp add --env API_KEY=キー --transport stdio airtable -- npx -y airtable-mcp-server</code></pre>
+
+  <h3>9-3. 効く範囲（スコープ）</h3>
+  <p><code>--scope</code>（または <code>-s</code>）で指定します。</p>
+  <table>
+    <tr><th>スコープ</th><th>効く範囲</th><th>チームで共有</th><th>保存先</th></tr>
+    <tr><td><code>local</code>（既定）</td><td>このプロジェクト・自分だけ</td><td>しない</td><td><code>~/.claude.json</code></td></tr>
+    <tr><td><code>project</code></td><td>このプロジェクト</td><td>する（Git 経由）</td><td><code>.mcp.json</code></td></tr>
+    <tr><td><code>user</code></td><td>自分の全プロジェクト</td><td>しない</td><td><code>~/.claude.json</code></td></tr>
+  </table>
+  <p><code>.mcp.json</code> の例（チーム共有用）：</p>
+  <pre><code>{
+  "mcpServers": {
+    "shared-server": {
+      "type": "http",
+      "url": "https://example.com/mcp"
+    }
+  }
+}</code></pre>
+
+  <h3>9-4. 管理コマンド</h3>
+  <table>
+    <tr><th>コマンド</th><th>内容</th></tr>
+    <tr><td><code>claude mcp list</code></td><td>登録済みのサーバー一覧</td></tr>
+    <tr><td><code>claude mcp get 名前</code></td><td>詳細を表示</td></tr>
+    <tr><td><code>claude mcp remove 名前</code></td><td>削除</td></tr>
+    <tr><td><code>/mcp</code>（会話中）</td><td>接続状態の確認、ログイン（認証）、再接続、無効化</td></tr>
+  </table>
+
+  <h3>9-5. 注意点</h3>
+  <ul>
+    <li>MCP サーバーは外部のプログラムです。<strong>信頼できる提供元のものだけ</strong>を追加する</li>
+    <li>トークンやパスワードは <code>.mcp.json</code> に直接書かない（Git に入ってしまう）</li>
+    <li>MCP から取ってきた文章（メール本文、Web ページなど）は「データ」であって、Claude への指示ではない。不審な指示が含まれていたら Claude は従わない</li>
+  </ul>
+</section>
+
+<!-- 10 -->
+<section id="s10">
+  <h2><span class="num">10</span>Git 連携と並行作業</h2>
+  <h3>10-1. worktree で並行作業</h3>
+  <p><strong>worktree（ワークツリー）</strong> ＝ 1 つのリポジトリから、別々の作業フォルダを複数作る Git の仕組みです。フォルダが分かれるので、<strong>複数の Claude Code を同時に動かしても、お互いの変更がぶつかりません</strong>。</p>
+  <pre><code># ターミナル 1
+claude -w feature-a
+
+# ターミナル 2（別の作業を同時に）
+claude -w feature-b</code></pre>
+  <ul>
+    <li>作業フォルダは <code>&lt;リポジトリ&gt;/.claude/worktrees/名前</code> に作られる</li>
+    <li>リポジトリに 1 つ以上コミットがあることが条件</li>
+    <li>終わったら、それぞれの変更をブランチとして取り込む</li>
+  </ul>
+
+  <h3>10-2. 変更の確認とレビュー</h3>
+  <table>
+    <tr><th>コマンド</th><th>内容</th></tr>
+    <tr><td><code>/diff</code></td><td>今の変更内容を表示</td></tr>
+    <tr><td><code>/code-review</code></td><td>変更にバグがないかレビュー。<code>/code-review high</code> のように深さを指定できる</td></tr>
+    <tr><td><code>/code-review --fix</code></td><td>レビュー結果をそのまま修正まで行う</td></tr>
+    <tr><td><code>/security-review</code></td><td>セキュリティ面のレビュー</td></tr>
+    <tr><td><code>/simplify</code></td><td>変更したコードの整理・簡素化</td></tr>
+  </table>
+
+  <h3>10-3. コミットと PR</h3>
+  <pre><code>変更内容を確認して、コミットして</code></pre>
+  <pre><code>ブランチを作ってプッシュし、PR（プルリクエスト）を作って</code></pre>
+  <ul>
+    <li><strong>PR（プルリクエスト）</strong> ＝ 変更を取り込んでもらうための依頼。GitHub 上でレビューできる</li>
+    <li>GitHub の操作には <code>gh</code> コマンド（GitHub 公式のコマンドツール）が使われる</li>
+    <li>コミット・プッシュは、頼んだときだけ行うのが基本</li>
+  </ul>
+
+  <h3>10-4. GitHub Actions との連携</h3>
+  <p><code>/install-github-app</code> で Claude の GitHub アプリを入れると、GitHub 上の Issue や PR で Claude に作業を頼めるようになります（GitHub Actions ＝ GitHub 上で処理を自動実行する仕組み）。</p>
+</section>
+
+<!-- 11 -->
+<section id="s11">
+  <h2><span class="num">11</span>ヘッドレス実行（スクリプトから呼ぶ）</h2>
+  <h3>11-1. 何ができるか</h3>
+  <p><strong>ヘッドレス実行</strong> ＝ 会話画面を開かずに、コマンド 1 行で Claude Code に仕事をさせる方法です。スクリプトや定期実行、CI（自動テストなどの仕組み）に組み込めます。</p>
+  <pre><code>claude -p "README.md を読んで、内容を 3 行で要約して"</code></pre>
+
+  <h3>11-2. よく使うオプション</h3>
+  <table>
+    <tr><th>オプション</th><th>意味</th><th>例</th></tr>
+    <tr><td><code>-p</code></td><td>1 回実行して終わる</td><td><code>claude -p "依頼"</code></td></tr>
+    <tr><td><code>--output-format</code></td><td>出力形式：<code>text</code> / <code>json</code> / <code>stream-json</code></td><td><code>--output-format json</code></td></tr>
+    <tr><td><code>--allowedTools</code></td><td>確認なしで使ってよいツール</td><td><code>--allowedTools "Read" "Bash(git diff *)"</code></td></tr>
+    <tr><td><code>--permission-mode</code></td><td>権限モード</td><td><code>--permission-mode dontAsk</code></td></tr>
+    <tr><td><code>--max-turns</code></td><td>やり取りの最大回数（暴走防止）</td><td><code>--max-turns 5</code></td></tr>
+    <tr><td><code>--model</code></td><td>モデル指定</td><td><code>--model haiku</code></td></tr>
+    <tr><td><code>--append-system-prompt</code></td><td>追加の指示</td><td><code>--append-system-prompt "日本語で答える"</code></td></tr>
+    <tr><td><code>--max-budget-usd</code></td><td>使用金額の上限（ドル）</td><td><code>--max-budget-usd 1</code></td></tr>
+    <tr><td><code>-c</code> / <code>-r</code></td><td>直前の会話／指定した会話の続きから</td><td><code>claude -c -p "続けて"</code></td></tr>
+  </table>
+
+  <h3>11-3. 使用例</h3>
+  <p><strong>ファイルの中身を渡して処理させる（パイプ）</strong></p>
+  <pre><code>git diff | claude -p "この変更のコミットメッセージを 1 行で提案して"</code></pre>
+  <p><strong>PowerShell で複数ファイルを順番に処理</strong></p>
+  <pre><code>Get-ChildItem .\CarStudy\*\README.md | ForEach-Object {
+  claude -p "$($_.FullName) に誤字があれば一覧にして。修正はしない" --allowedTools "Read" --max-turns 3
+}</code></pre>
+
+  <h3>11-4. 注意点</h3>
+  <ul>
+    <li>ヘッドレスでは確認画面が出ないので、<strong><code>--allowedTools</code> で使えるツールを絞る</strong></li>
+    <li>書き込みを伴う処理は、まず読むだけの依頼で結果を確かめてから</li>
+    <li><code>--max-turns</code> や <code>--max-budget-usd</code> で、想定外に長く動き続けるのを防ぐ</li>
+  </ul>
+</section>
+
+<!-- 12 -->
+<section id="s12">
+  <h2><span class="num">12</span>定期実行：/loop と /schedule</h2>
+  <table>
+    <tr><th></th><th><code>/loop</code></th><th><code>/schedule</code></th></tr>
+    <tr><td>どこで動く</td><td>今の会話の中（自分の PC）</td><td>クラウド（PC を閉じていても動く）</td></tr>
+    <tr><td>続く期間</td><td>会話を開いている間</td><td>設定した予定どおり</td></tr>
+    <tr><td>向いている場面</td><td>「デプロイが終わるまで 5 分ごとに確認」</td><td>「毎朝 9 時にニュースをまとめる」</td></tr>
+  </table>
+  <pre><code>/loop 5m ビルドが終わったか確認して、終わったら結果を教えて</code></pre>
+  <pre><code>/schedule 毎週月曜 9 時に MarketTrends の最新動向を調べて、ノートに追記する</code></pre>
+  <ul>
+    <li><code>/loop</code> は間隔を省略すると、Claude が様子を見ながら間隔を自分で決める</li>
+    <li><code>/schedule</code> で作った予定は、<code>/schedule</code> で一覧・変更・削除できる</li>
+  </ul>
+</section>
+
+<!-- 13 -->
+<section id="s13">
+  <h2><span class="num">13</span>モデルとコストの使い分け</h2>
+  <h3>13-1. モデルの切り替え</h3>
+  <table>
+    <tr><th>方法</th><th>例</th></tr>
+    <tr><td>会話中</td><td><code>/model</code>（一覧から選ぶ）、<code>/model sonnet</code></td></tr>
+    <tr><td>ショートカット</td><td><kbd>Alt</kbd> + <kbd>P</kbd></td></tr>
+    <tr><td>起動時</td><td><code>claude --model opus</code></td></tr>
+  </table>
+  <table>
+    <tr><th>モデル</th><th>特徴</th><th>向いている作業</th></tr>
+    <tr><td>Opus</td><td>最も賢い</td><td>設計、難しい調査、長い資料</td></tr>
+    <tr><td>Sonnet</td><td>賢さと速さのバランス</td><td>普段の作業全般</td></tr>
+    <tr><td>Haiku</td><td>速くて安い</td><td>単純作業、大量の繰り返し</td></tr>
+  </table>
+
+  <h3>13-2. 使用量の確認と節約</h3>
+  <table>
+    <tr><th>コマンド</th><th>内容</th></tr>
+    <tr><td><code>/usage</code>（<code>/cost</code>）</td><td>この会話の使用量、プランの上限、利用状況</td></tr>
+    <tr><td><code>/fast</code></td><td>高速モードの切り替え</td></tr>
+    <tr><td><code>/effort</code></td><td>考える深さの調整（<a href="#s5">5 章</a>）</td></tr>
+  </table>
+  <p><strong>節約のコツ</strong></p>
+  <ul>
+    <li>作業が変わったら <code>/clear</code>（古い会話を毎回読み直すぶん、使用量が増える）</li>
+    <li>単純作業は軽いモデル・低い effort で</li>
+    <li>大量の調査はサブエージェントに任せ、<code>model: haiku</code> などを指定する</li>
+  </ul>
+</section>
+
+<!-- 14 -->
+<section id="s14">
+  <h2><span class="num">14</span>見た目・操作のカスタマイズ</h2>
+  <h3>14-1. 中級者が覚えたいショートカット</h3>
+  <table>
+    <tr><th>キー</th><th>動作</th></tr>
+    <tr><td><kbd>Shift</kbd> + <kbd>Tab</kbd></td><td>権限モードの切り替え（Manual → acceptEdits → plan …）</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>実行中の作業を止める</td></tr>
+    <tr><td><kbd>Esc</kbd> × 2</td><td>入力中なら下書きを消す。空欄なら巻き戻しメニュー</td></tr>
+    <tr><td><kbd>Ctrl</kbd> + <kbd>R</kbd></td><td>過去の入力を検索</td></tr>
+    <tr><td><kbd>Ctrl</kbd> + <kbd>B</kbd></td><td>実行中のコマンドを裏で動かし続ける</td></tr>
+    <tr><td><kbd>Ctrl</kbd> + <kbd>O</kbd></td><td>詳しい作業ログの表示切り替え</td></tr>
+    <tr><td><kbd>Ctrl</kbd> + <kbd>G</kbd></td><td>入力をエディタで書く（長文の依頼に便利）</td></tr>
+    <tr><td><kbd>Alt</kbd> + <kbd>P</kbd></td><td>モデルの切り替え</td></tr>
+    <tr><td><code>!</code> + コマンド</td><td>その場でコマンドを実行し、結果を会話に入れる（例：<code>! git status</code>）</td></tr>
+    <tr><td><code>@</code> + ファイル名</td><td>ファイルを指定（入力候補が出る）</td></tr>
+    <tr><td><code>?</code>（空欄で）</td><td>ショートカット一覧</td></tr>
+  </table>
+
+  <h3>14-2. ステータスライン</h3>
+  <p><strong>ステータスライン</strong> ＝ 画面下に常に表示される情報の行です。モデル名、今いるブランチ、使用量などを表示できます。</p>
+  <pre><code>/statusline モデル名、今のフォルダ名、Git のブランチ名を表示して</code></pre>
+
+  <h3>14-3. キー割り当ての変更</h3>
+  <p><code>~/.claude/keybindings.json</code> でショートカットを変えられます。「Ctrl+S で送信にしたい」のように頼めば設定してくれます。</p>
+
+  <h3>14-4. プラグイン</h3>
+  <p><strong>プラグイン</strong> ＝ Skill・サブエージェント・Hook・MCP などをまとめたパッケージです。他の人が作った便利な設定一式を入れられます。</p>
+  <table>
+    <tr><th>コマンド</th><th>内容</th></tr>
+    <tr><td><code>/plugin</code></td><td>プラグインの管理画面</td></tr>
+    <tr><td><code>/plugin list</code></td><td>入っているプラグインの一覧</td></tr>
+    <tr><td><code>/plugin install 名前</code></td><td>インストール</td></tr>
+    <tr><td><code>/plugin disable 名前</code></td><td>一時的に無効化</td></tr>
+  </table>
+  <div class="warn">プラグインには Hook（自動実行）が含まれることがあります。<strong>信頼できる提供元のものだけ</strong>入れましょう。</div>
+</section>
+
+<!-- 15 -->
+<section id="s15">
+  <h2><span class="num">15</span>導入の順番とチェックリスト</h2>
+  <p>一度に全部を設定する必要はありません。次の順番で、困ったときに 1 つずつ足していくのがおすすめです。</p>
+  <table>
+    <tr><th>段階</th><th>やること</th><th class="check">チェック</th></tr>
+    <tr><td>1</td><td>個人用 CLAUDE.md に好みを書く</td><td class="check">□</td></tr>
+    <tr><td>2</td><td>作業の区切りで <code>/clear</code> する習慣をつける</td><td class="check">□</td></tr>
+    <tr><td>3</td><td>大きな作業は Plan mode から始める</td><td class="check">□</td></tr>
+    <tr><td>4</td><td><code>/fewer-permission-prompts</code> で確認を減らす</td><td class="check">□</td></tr>
+    <tr><td>5</td><td>秘密情報のファイルを <code>deny</code> に入れる</td><td class="check">□</td></tr>
+    <tr><td>6</td><td>プロジェクトごとの CLAUDE.md を書く（<code>/init</code> で下書き）</td><td class="check">□</td></tr>
+    <tr><td>7</td><td>よくやる手順を Skill にする</td><td class="check">□</td></tr>
+    <tr><td>8</td><td>調べ物はサブエージェントに任せる</td><td class="check">□</td></tr>
+    <tr><td>9</td><td>必ず守らせたいことを Hook にする</td><td class="check">□</td></tr>
+    <tr><td>10</td><td>必要な外部サービスを MCP でつなぐ</td><td class="check">□</td></tr>
+    <tr><td>11</td><td>worktree で複数の作業を並行させる</td><td class="check">□</td></tr>
+    <tr><td>12</td><td>繰り返し作業を <code>claude -p</code> や <code>/schedule</code> で自動化する</td><td class="check">□</td></tr>
+  </table>
+
+  <h3>困ったときの対応表</h3>
+  <table>
+    <tr><th>困りごと</th><th>解決策</th><th>章</th></tr>
+    <tr><td>毎回同じ説明をしている</td><td>CLAUDE.md か Skill にする</td><td><a href="#s2">2</a>、<a href="#s6">6</a></td></tr>
+    <tr><td>許可の確認が多すぎる</td><td>権限ルール、<code>acceptEdits</code> モード</td><td><a href="#s3">3</a></td></tr>
+    <tr><td>会話が長くなって精度が落ちた</td><td><code>/clear</code>、<code>/compact</code></td><td><a href="#s4">4</a></td></tr>
+    <tr><td>大きな変更で失敗した</td><td>Plan mode、<code>/rewind</code></td><td><a href="#s4">4</a>、<a href="#s5">5</a></td></tr>
+    <tr><td>ルールを守ってくれない</td><td>Hook で強制する</td><td><a href="#s7">7</a></td></tr>
+    <tr><td>調査で会話が埋まる</td><td>サブエージェント</td><td><a href="#s8">8</a></td></tr>
+    <tr><td>外部サービスの情報を使いたい</td><td>MCP</td><td><a href="#s9">9</a></td></tr>
+    <tr><td>作業の順番待ちが長い</td><td>worktree で並行作業</td><td><a href="#s10">10</a></td></tr>
+    <tr><td>毎日同じ作業をしている</td><td><code>claude -p</code>、<code>/schedule</code></td><td><a href="#s11">11</a>、<a href="#s12">12</a></td></tr>
+    <tr><td>使用量が多い</td><td>モデル・effort の調整、<code>/clear</code></td><td><a href="#s13">13</a></td></tr>
+  </table>
+</section>
+
+<footer>機能はアップデートで変わることがあります。最新の情報は公式ドキュメント（<a href="https://code.claude.com/docs">https://code.claude.com/docs</a>）で確認できます。</footer>
+</main>
+</div>
+</body>
+</html>

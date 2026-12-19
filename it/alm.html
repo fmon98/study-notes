@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALM学習ガイド：入門から実践まで</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; font-family:Consolas,"MS Gothic",monospace; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; font-family:inherit; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; list-style:none; padding-left:6px; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  .lv { display:inline-block; font-size:0.62em; font-weight:700; padding:1px 9px; border-radius:10px; margin-left:8px; vertical-align:middle; color:#fff; }
+  .lv1 { background:#1a7f37; } .lv2 { background:#c77700; } .lv3 { background:#0b5cad; }
+  .legend { color:var(--muted); font-size:0.93em; }
+  .fig { margin:14px 0 20px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .fig svg { width:100%; height:auto; display:block; font-family:"Yu Gothic UI","Meiryo",sans-serif; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre, .fig { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>ALM学習ガイド：入門から実践まで</h1>
+<p class="date">作成日：2026-12-12（2026年12月時点の情報）　対象：入門〜実務　関連資料：<a href="python.html">Python学習ガイド</a>（テスト・CI の詳細）、<a href="https://fmon98.github.io/car-study/functional-safety/note.html">機能安全学習ノート</a>（ISO 26262）</p>
+<p class="legend">各章のタイトルにレベルを付けています。<strong><span class="lv lv1">入門</span></strong> 全体像をつかむ／<strong><span class="lv lv2">基礎</span></strong> 仕組みを理解する／<strong><span class="lv lv3">実務</span></strong> 仕事で使う。入門だけ読む場合は1〜4章で全体像がつかめます。手を動かして覚えたい場合は、5章のトレーサビリティを読んでから11章のハンズオンに進んでください。</p>
+<div class="note">注：この資料の ALM は <strong>Application Lifecycle Management（アプリケーションライフサイクル管理）</strong> です。金融の ALM（Asset Liability Management：資産・負債の総合管理）とは別の言葉です。</div>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">1. 結論（3行まとめ）</a></li>
+<li><a href="#s2">2. ALMとは：全体像と必要な理由<span class="lv lv1">入門</span></a></li>
+<li><a href="#s3">3. 似た言葉との違い：SDLC・DevOps・PLM<span class="lv lv1">入門</span></a></li>
+<li><a href="#s4">4. ライフサイクルの流れと役割分担<span class="lv lv1">入門</span></a></li>
+<li><a href="#s5">5. 要件管理とトレーサビリティ<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s6">6. 構成管理と変更管理<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s7">7. テスト管理と不具合管理<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s8">8. リリース・運用・廃止<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s9">9. 開発の進め方への当てはめ：ウォーターフォール・アジャイル・V字<span class="lv lv3">実務</span></a></li>
+<li><a href="#s10">10. ツールの比較と選び方<span class="lv lv3">実務</span></a></li>
+<li><a href="#s11">11. 実践：GitHub で小さな ALM を作る<span class="lv lv3">実務</span></a></li>
+<li><a href="#s12">12. 指標：何を測り、どう使うか<span class="lv lv3">実務</span></a></li>
+<li><a href="#s13">13. 導入の進め方とよくある失敗<span class="lv lv3">実務</span></a></li>
+<li><a href="#s14">14. 車載開発での ALM<span class="lv lv3">実務</span></a></li>
+<li><a href="#s15">15. AI とセキュリティ規制の動き<span class="lv lv3">実務</span></a></li>
+<li><a href="#s16">16. 学習ロードマップ</a></li>
+<li><a href="#aA">付録A チェックリスト</a></li>
+<li><a href="#aB">付録B 理解度クイズ</a></li>
+<li><a href="#aC">付録C 用語集</a></li>
+<li><a href="#aD">付録D 出典</a></li>
+</ol>
+</nav>
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary">
+<ul>
+<li>ALM は、<strong>ソフトウェアの企画から開発・運用・廃止までを、人・プロセス・ツールの組み合わせで一貫して管理する考え方</strong>です。特定のツールの名前ではありません。</li>
+<li>中心になるのは <strong>トレーサビリティ（追跡できること）</strong> です。「この要件は、どのコードで実現し、どのテストで確かめ、どの版で出荷したか」に、すぐ答えられる状態を目指します。</li>
+<li>始めるときは、高価なツールより先に <strong>①要件に番号を付ける、②変更を必ずチケットに結び付ける、③テスト結果を要件に結び付ける</strong> の3つを決めます。GitHub だけでも小さく始められます（11章）。</li>
+</ul>
+</div>
+<h2 id="s2">2. ALMとは：全体像と必要な理由<span class="lv lv1">入門</span></h2>
+<h3>2.1 定義</h3>
+<p>Red Hat は ALM を「アプリケーションの構想から終了までのライフサイクルを管理する、人・ツール・プロセスの組み合わせ」と説明しています。AWS の説明も「使われなくなるまでの、作成と保守」で、どちらも <strong>作って終わりではない</strong> 点が共通しています。</p>
+<p>ALM の活動は、次の3つに分けると理解しやすくなります。</p>
+<table>
+<thead><tr><th>領域</th><th>何をするか</th><th>続く期間</th></tr></thead>
+<tbody>
+<tr><td>ガバナンス（統制）</td><td>目的、予算、リスク、優先順位を決め、続けるかやめるかを判断する</td><td>企画から廃止まで</td></tr>
+<tr><td>開発</td><td>要件定義、設計、実装、テスト、リリース</td><td>最初の開発と、その後の改良のたび</td></tr>
+<tr><td>運用</td><td>監視、問い合わせ対応、不具合修正、更新</td><td>最初のリリースから廃止まで</td></tr>
+</tbody>
+</table>
+<div class="fig"><svg viewBox="0 0 900 235" role="img" aria-label="ALMの3つの領域と時間の流れ"><text x="62" y="47" font-size="14" font-weight="700" text-anchor="middle" fill="#0b5cad">ガバナンス</text><text x="62" y="107" font-size="14" font-weight="700" text-anchor="middle" fill="#0b5cad">開発</text><text x="62" y="167" font-size="14" font-weight="700" text-anchor="middle" fill="#0b5cad">運用</text><rect x="130" y="20" width="740" height="42" rx="7" fill="#dbeafe" stroke="#59636e"/><text x="500" y="46" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">目的・予算・リスクの判断（企画から廃止まで続く）</text><rect x="200" y="80" width="220" height="42" rx="7" fill="#fef3c7" stroke="#59636e"/><text x="310" y="106" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">最初の開発</text><rect x="530" y="80" width="90" height="42" rx="7" fill="#fef3c7" stroke="#59636e"/><text x="575" y="106" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">改良</text><rect x="690" y="80" width="90" height="42" rx="7" fill="#fef3c7" stroke="#59636e"/><text x="735" y="106" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">改良</text><rect x="420" y="140" width="450" height="42" rx="7" fill="#dcfce7" stroke="#59636e"/><text x="645" y="166" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">監視・保守・問い合わせ対応</text><g stroke="#0b5cad" stroke-width="2" fill="#0b5cad"><path d="M130 200H860"/><path d="M872 200l-12-6v12z" stroke="none"/></g><text x="150" y="222" font-size="13" text-anchor="middle" fill="#59636e">企画</text><text x="420" y="222" font-size="13" text-anchor="middle" fill="#59636e">最初のリリース</text><text x="850" y="222" font-size="13" text-anchor="middle" fill="#59636e">廃止</text></svg></div>
+<h3>2.2 ALM がないと何が起きるか</h3>
+<table>
+<thead><tr><th>困りごと</th><th>原因</th><th>ALM での対策</th></tr></thead>
+<tbody>
+<tr><td>「この機能はなぜあるのか」に誰も答えられない</td><td>要件とコードがつながっていない</td><td>要件番号をコードの変更に結び付ける</td></tr>
+<tr><td>仕様変更の影響範囲が分からない</td><td>関係する設計やテストをたどれない</td><td>トレーサビリティで影響分析をする</td></tr>
+<tr><td>テストしたはずの機能で不具合が出る</td><td>要件に対するテスト漏れに気付けない</td><td>要件ごとのテスト有無を自動で点検する</td></tr>
+<tr><td>出荷した版のソースを再現できない</td><td>版の記録がない</td><td>構成管理とベースライン（基準となる版の固定）</td></tr>
+<tr><td>監査のたびに資料作りで徹夜する</td><td>証拠が後付け</td><td>日々の作業がそのまま記録に残る流れを作る</td></tr>
+</tbody>
+</table>
+<h3>2.3 身近な例で考える</h3>
+<p>家を建てる場合に置き換えると、次のようになります。</p>
+<ul>
+<li><strong>要件</strong>：「家族4人で住む」「地震に強い」</li>
+<li><strong>設計</strong>：間取り図、構造計算書</li>
+<li><strong>実装</strong>：工事</li>
+<li><strong>テスト</strong>：検査</li>
+<li><strong>運用</strong>：点検、修理、リフォーム</li>
+<li><strong>廃止</strong>：解体</li>
+</ul>
+<p>ALM は、この全期間の図面・検査記録・修理履歴を、1冊のファイルのようにつなげて管理することに当たります。10年後に壁を壊すとき、構造計算書と過去の工事記録がすぐ見つかれば、安全に判断できます。</p>
+<h2 id="s3">3. 似た言葉との違い：SDLC・DevOps・PLM<span class="lv lv1">入門</span></h2>
+<table>
+<thead><tr><th>用語</th><th>意味</th><th>ALM との関係</th></tr></thead>
+<tbody>
+<tr><td>SDLC（ソフトウェア開発ライフサイクル）</td><td>要件からリリースまでの開発の工程</td><td>ALM の一部。1つのアプリが SDLC を何回も回す</td></tr>
+<tr><td>DevOps（デブオプス）</td><td>開発と運用が協力し、自動化で速く安全に届ける文化と実践</td><td>ALM を速く回すための方法。対立しない</td></tr>
+<tr><td>PLM（製品ライフサイクル管理）</td><td>機械や電気も含めた製品全体の、設計から製造・販売までの管理</td><td>主に物理的な製品が対象。組み込み製品では ALM とつなぐ</td></tr>
+<tr><td>ITSM（IT サービス管理）</td><td>問い合わせ、障害、変更などの運用業務の管理</td><td>ALM の運用部分と重なる</td></tr>
+<tr><td>プロジェクト管理</td><td>期限のある仕事の計画と進み具合の管理</td><td>ALM の中で何度も行う。プロジェクトは終わるが、ALM は廃止まで続く</td></tr>
+</tbody>
+</table>
+<div class="note">注：言葉の範囲は、会社やツールによって少しずつ違います。会議で使うときは「ここでの ALM は要件からテストまでを指す」のように、範囲を最初に確認してください。</div>
+<p><strong>覚え方</strong>：SDLC は「作る」、DevOps は「速く安全に届ける」、ALM は「生まれてから終わるまで面倒を見る」です。</p>
+<h2 id="s4">4. ライフサイクルの流れと役割分担<span class="lv lv1">入門</span></h2>
+<h3>4.1 8つの段階と成果物</h3>
+<table>
+<thead><tr><th>段階</th><th>主な活動</th><th>残すもの</th><th>次へ進む条件の例</th></tr></thead>
+<tbody>
+<tr><td>1. 企画</td><td>目的、効果、予算を決める</td><td>企画書、ビジネスケース</td><td>責任者が実施を承認した</td></tr>
+<tr><td>2. 要件定義</td><td>必要なことを文にして合意する</td><td>要件一覧</td><td>全要件に番号と合格条件がある</td></tr>
+<tr><td>3. 設計</td><td>実現方法を決める</td><td>設計書、設計判断の記録</td><td>全要件が設計に割り当てられた</td></tr>
+<tr><td>4. 実装</td><td>コードを書き、レビューする</td><td>コード、レビュー記録</td><td>自動テストとレビューを通った</td></tr>
+<tr><td>5. テスト</td><td>要件どおりかを確かめる</td><td>テストケース、結果</td><td>未テストの要件がない</td></tr>
+<tr><td>6. リリース</td><td>版を固定して届ける</td><td>リリースノート、版の一覧</td><td>戻す手順を確認した</td></tr>
+<tr><td>7. 運用・保守</td><td>監視、修正、改良</td><td>障害記録、変更記録</td><td>（繰り返し）</td></tr>
+<tr><td>8. 廃止</td><td>利用者の移行、データの保管と消去</td><td>廃止計画、完了記録</td><td>データの扱いと契約を整理した</td></tr>
+</tbody>
+</table>
+<p>アジャイル開発では、2〜6を1〜4週間程度の短い周期で繰り返します。段階がなくなるのではなく、<strong>小さく何度も通る</strong>と考えてください。</p>
+<h3>4.2 誰が何をするか</h3>
+<table>
+<thead><tr><th>役割</th><th>ALM での主な責任</th></tr></thead>
+<tbody>
+<tr><td>プロダクトオーナー／企画</td><td>要件の優先順位と受け入れの判断</td></tr>
+<tr><td>開発者</td><td>設計、実装、変更と要件の結び付け</td></tr>
+<tr><td>テスト担当／QA（品質保証）</td><td>テスト設計、結果の記録、出荷判断の材料作り</td></tr>
+<tr><td>構成管理担当</td><td>版、ベースライン、アクセス権の管理</td></tr>
+<tr><td>運用担当／SRE（信頼性を担う技術者）</td><td>監視、障害対応、運用からの改善要望</td></tr>
+<tr><td>変更管理の会議体（CCB）</td><td>大きな変更の承認・却下・延期の判断</td></tr>
+</tbody>
+</table>
+<p>小さなチームでは1人が複数の役割を持ちます。その場合も、<strong>書いた人と承認する人は分ける</strong>のが基本です。</p>
+<h2 id="s5">5. 要件管理とトレーサビリティ<span class="lv lv2">基礎</span></h2>
+<h3>5.1 良い要件の書き方</h3>
+<p>要件は「テストできる文」にします。合格か不合格かを判断できない文は、後で必ず解釈が割れます。</p>
+<table>
+<thead><tr><th>悪い例</th><th>問題</th><th>良い例</th></tr></thead>
+<tbody>
+<tr><td>検索は速いこと</td><td>「速い」の基準がない</td><td>商品1万件の検索結果を、95%の場合で2秒以内に表示する</td></tr>
+<tr><td>エラーを適切に処理する</td><td>「適切」が人によって違う</td><td>価格が負の値のとき、登録せずにエラーメッセージを表示する</td></tr>
+<tr><td>登録と削除と出力ができる</td><td>1文に3つの要件が入っている</td><td>登録、削除、出力を別々の要件に分ける</td></tr>
+<tr><td>最新のデータベースを使う</td><td>要件ではなく実現手段</td><td>同時に100人が更新しても、データの欠落がない</td></tr>
+</tbody>
+</table>
+<p>1件の要件に持たせる項目は、次の6つから始めれば十分です。</p>
+<table>
+<thead><tr><th>項目</th><th>例</th></tr></thead>
+<tbody>
+<tr><td>ID</td><td>REQ-001（一度使った番号は再利用しない）</td></tr>
+<tr><td>要件文</td><td>税抜価格と税率から税込価格を計算する</td></tr>
+<tr><td>理由</td><td>店頭表示を税込に統一するため</td></tr>
+<tr><td>合格条件</td><td>99円、税率8%のとき106円（1円未満は切り捨て）</td></tr>
+<tr><td>優先度</td><td>必須</td></tr>
+<tr><td>状態</td><td>下書き → 承認済み → 実装済み → 確認済み</td></tr>
+</tbody>
+</table>
+<h3>5.2 トレーサビリティとは</h3>
+<p><strong>トレーサビリティ</strong>は、要件・設計・コード・テスト・リリースのつながりを、両方向にたどれることです。</p>
+<div class="fig"><svg viewBox="0 0 900 175" role="img" aria-label="要件からリリースまでのトレーサビリティ"><rect x="15" y="55" width="140" height="62" rx="8" fill="#dbeafe" stroke="#59636e"/><text x="85" y="82" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2328">要件</text><text x="85" y="104" font-size="13" text-anchor="middle" fill="#59636e">REQ-001</text><g fill="#0b5cad"><path d="M165 86H187" stroke="#0b5cad" stroke-width="2"/><path d="M193 86l-9-5v10z"/><path d="M159 86l9-5v10z"/></g><rect x="197" y="55" width="140" height="62" rx="8" fill="#e0e7ff" stroke="#59636e"/><text x="267" y="82" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2328">設計</text><text x="267" y="104" font-size="13" text-anchor="middle" fill="#59636e">DES-003</text><g fill="#0b5cad"><path d="M347 86H369" stroke="#0b5cad" stroke-width="2"/><path d="M375 86l-9-5v10z"/><path d="M341 86l9-5v10z"/></g><rect x="379" y="55" width="140" height="62" rx="8" fill="#fef3c7" stroke="#59636e"/><text x="449" y="82" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2328">コード変更</text><text x="449" y="104" font-size="13" text-anchor="middle" fill="#59636e">PR #12</text><g fill="#0b5cad"><path d="M529 86H551" stroke="#0b5cad" stroke-width="2"/><path d="M557 86l-9-5v10z"/><path d="M523 86l9-5v10z"/></g><rect x="561" y="55" width="140" height="62" rx="8" fill="#dcfce7" stroke="#59636e"/><text x="631" y="82" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2328">テスト</text><text x="631" y="104" font-size="13" text-anchor="middle" fill="#59636e">TC-001</text><g fill="#0b5cad"><path d="M711 86H733" stroke="#0b5cad" stroke-width="2"/><path d="M739 86l-9-5v10z"/><path d="M705 86l9-5v10z"/></g><rect x="743" y="55" width="140" height="62" rx="8" fill="#f3f6fa" stroke="#59636e"/><text x="813" y="82" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2328">リリース</text><text x="813" y="104" font-size="13" text-anchor="middle" fill="#59636e">v1.0.0</text><g stroke-width="2"><path d="M30 30H858" stroke="#1a7f37"/><path d="M870 30l-12-6v12z" fill="#1a7f37"/><path d="M42 142H870" stroke="#c77700"/><path d="M30 142l12-6v12z" fill="#c77700"/></g><text x="450" y="20" font-size="13" font-weight="700" text-anchor="middle" fill="#1a7f37">前向き：実装漏れ・テスト漏れを見つける</text><text x="450" y="164" font-size="13" font-weight="700" text-anchor="middle" fill="#9a5b00">後ろ向き：根拠のない機能を見つける、原因を調べる</text></svg></div>
+<table>
+<thead><tr><th>方向</th><th>答えられる質問</th><th>見つかる問題</th></tr></thead>
+<tbody>
+<tr><td>前向き（要件 → テスト）</td><td>この要件は実装され、テストされたか</td><td>実装漏れ、テスト漏れ</td></tr>
+<tr><td>後ろ向き（コード・テスト → 要件）</td><td>このコードは何のためにあるか</td><td>根拠のない機能、不要になったテスト</td></tr>
+</tbody>
+</table>
+<h3>5.3 トレーサビリティ・マトリクス</h3>
+<p>つながりを表にしたものが<strong>トレーサビリティ・マトリクス（追跡表）</strong>です。</p>
+<table>
+<thead><tr><th>要件</th><th>設計</th><th>変更（PR）</th><th>テスト</th><th>結果</th><th>判定</th></tr></thead>
+<tbody>
+<tr><td>REQ-001 税込計算</td><td>DES-001</td><td>#12</td><td>TC-001、TC-002</td><td>合格</td><td>OK</td></tr>
+<tr><td>REQ-002 負の価格を拒否</td><td>DES-001</td><td>#13</td><td>TC-003</td><td>合格</td><td>OK</td></tr>
+<tr><td>REQ-003 税率の制限</td><td>DES-002</td><td>—</td><td>—</td><td>—</td><td><strong>未実装・未テスト</strong></td></tr>
+</tbody>
+</table>
+<p><strong>コツ</strong>：Excel で手作業の表を作ると、すぐに実態とずれます。ID を使って<strong>ツールやスクリプトに自動で作らせる</strong>のが長続きする方法です（11章で実際に作ります）。</p>
+<h3>5.4 トレーサビリティと一貫性は別のもの</h3>
+<p>リンクがあるだけでは不十分です。「REQ-001 と TC-001 がつながっている」ことと、「TC-001 が REQ-001 の内容を正しく確かめている」ことは別だからです。</p>
+<ul>
+<li><strong>トレーサビリティ</strong>：つながりがあるか。ツールで自動点検できる</li>
+<li><strong>一貫性（consistency）</strong>：中身が合っているか。<strong>人のレビューが必要</strong></li>
+</ul>
+<h3>5.5 どこまで細かくつなぐか</h3>
+<p>細かいほど安心ですが、維持の手間も増えます。リスクに合わせて決めます。</p>
+<table>
+<thead><tr><th>対象</th><th>おすすめの細かさ</th></tr></thead>
+<tbody>
+<tr><td>社内の小さなツール</td><td>要件 ↔ PR ↔ リリース</td></tr>
+<tr><td>一般の業務システム</td><td>要件 ↔ PR ↔ テスト ↔ リリース</td></tr>
+<tr><td>車載・医療・航空など安全に関わるもの</td><td>上位要件 ↔ 下位要件 ↔ 設計 ↔ コード ↔ 各レベルのテスト</td></tr>
+</tbody>
+</table>
+<h2 id="s6">6. 構成管理と変更管理<span class="lv lv2">基礎</span></h2>
+<h3>6.1 構成管理：何がどの版かを確かにする</h3>
+<p><strong>構成管理</strong>は、成果物の版を識別し、いつでも同じ状態を再現できるようにする活動です。対象はコードだけではありません。</p>
+<table>
+<thead><tr><th>対象</th><th>管理方法の例</th></tr></thead>
+<tbody>
+<tr><td>ソースコード</td><td>Git</td></tr>
+<tr><td>要件・設計書</td><td>Git、または ALM ツールの版管理</td></tr>
+<tr><td>ライブラリ</td><td>ロックファイル（正確な版の記録）</td></tr>
+<tr><td>ビルド環境</td><td>コンテナの定義ファイル、CI の設定ファイル</td></tr>
+<tr><td>設定値</td><td>Git。パスワードなどの秘密情報は専用の保管庫に分ける</td></tr>
+<tr><td>テスト結果</td><td>CI の成果物、リリースへの添付</td></tr>
+</tbody>
+</table>
+<p><strong>ベースライン</strong>は、合意した時点の版のまとまりを固定したものです。Git では「タグ」で表せます。</p>
+<pre><code>git tag -a v1.0.0 -m "Release 1.0.0"
+git push origin v1.0.0</code></pre>
+<h3>6.2 版番号の付け方</h3>
+<p>よく使われるのは<strong>セマンティック バージョニング</strong>（<code>メジャー.マイナー.パッチ</code>）です。</p>
+<table>
+<thead><tr><th>変更の種類</th><th>上げる番号</th><th>例</th></tr></thead>
+<tbody>
+<tr><td>互換性がなくなる変更</td><td>メジャー</td><td>1.4.2 → 2.0.0</td></tr>
+<tr><td>互換性を保った機能追加</td><td>マイナー</td><td>1.4.2 → 1.5.0</td></tr>
+<tr><td>不具合の修正だけ</td><td>パッチ</td><td>1.4.2 → 1.4.3</td></tr>
+</tbody>
+</table>
+<h3>6.3 変更管理：変更を記録し、判断し、確かめる</h3>
+<ol>
+<li><strong>起票</strong>：変更の内容と理由をチケットに書く</li>
+<li><strong>影響分析</strong>：関係する要件、設計、コード、テスト、納期、費用を洗い出す</li>
+<li><strong>判断</strong>：承認、却下、延期のどれかを決め、理由を残す</li>
+<li><strong>実施</strong>：チケット番号を付けて変更する</li>
+<li><strong>確認</strong>：テストとレビューを行う</li>
+<li><strong>完了</strong>：関係する文書を更新し、チケットを閉じる</li>
+</ol>
+<p>すべての変更を会議にかけると開発が止まります。リスクで分けてください。</p>
+<table>
+<thead><tr><th>区分</th><th>例</th><th>承認方法</th></tr></thead>
+<tbody>
+<tr><td>標準</td><td>文言の修正、手順が決まっている更新</td><td>レビュー1名と自動テスト</td></tr>
+<tr><td>通常</td><td>機能の追加や変更</td><td>担当責任者の承認</td></tr>
+<tr><td>重大</td><td>外部仕様、安全、個人情報に関わる変更</td><td>CCB（変更管理の会議体）で判断</td></tr>
+<tr><td>緊急</td><td>障害の復旧</td><td>先に対応し、記録とレビューは後から必ず行う</td></tr>
+</tbody>
+</table>
+<h2 id="s7">7. テスト管理と不具合管理<span class="lv lv2">基礎</span></h2>
+<h3>7.1 テストの階層</h3>
+<table>
+<thead><tr><th>レベル</th><th>確かめる相手</th><th>主な担当</th><th>自動化</th></tr></thead>
+<tbody>
+<tr><td>単体テスト</td><td>関数やクラスの詳細設計</td><td>開発者</td><td>しやすい</td></tr>
+<tr><td>統合テスト</td><td>部品どうしのつなぎ目（構造設計）</td><td>開発者、QA</td><td>しやすい</td></tr>
+<tr><td>システムテスト</td><td>システム全体の要件</td><td>QA</td><td>一部</td></tr>
+<tr><td>受け入れテスト</td><td>利用者の目的、業務</td><td>利用者、企画</td><td>一部</td></tr>
+</tbody>
+</table>
+<p><strong>検証（Verification）</strong> は「仕様どおりに作ったか」、<strong>妥当性確認（Validation）</strong> は「利用者に役立つ正しいものを作ったか」です。検証に全部合格しても、要件そのものが間違っていれば役に立ちません。</p>
+<h3>7.2 テストケースに残す項目</h3>
+<table>
+<thead><tr><th>項目</th><th>例</th></tr></thead>
+<tbody>
+<tr><td>ID と対象の要件</td><td>TC-002 → REQ-001</td></tr>
+<tr><td>前提</td><td>税率は8%</td></tr>
+<tr><td>手順と入力</td><td>99円を渡す</td></tr>
+<tr><td>期待結果</td><td>106円</td></tr>
+<tr><td>実行結果</td><td>合格／不合格、日付、対象の版、実行者または CI の番号</td></tr>
+</tbody>
+</table>
+<p><strong>対象の版を必ず残します</strong>。「合格した」だけでは、どの版が合格したのか分からず、証拠になりません。</p>
+<h3>7.3 不具合の流れ</h3>
+<pre><code>新規 → 確認済み → 修正中 → レビュー → 修正確認 → 完了
+          └→ 重複・再現せず・仕様どおり（理由を書いて閉じる）</code></pre>
+<p><strong>重大度</strong>（影響の大きさ）と<strong>優先度</strong>（直す順番）は分けて付けます。トップページの社名の誤字は、重大度は低くても優先度は高い、という場合があるためです。</p>
+<p>良い不具合報告には、次の5つがあります。</p>
+<ol>
+<li>発生した版と環境</li>
+<li>再現手順</li>
+<li>期待した結果</li>
+<li>実際の結果</li>
+<li>発生頻度と証拠（ログ、画面）</li>
+</ol>
+<h3>7.4 再発を防ぐ</h3>
+<p>不具合を直すときは、<strong>先に「失敗するテスト」を追加し、修正後に合格することを確認</strong>します。重大なものは、「なぜ混入したか」と「なぜテストで見つからなかったか」を分けて調べると、対策が具体的になります。</p>
+<h2 id="s8">8. リリース・運用・廃止<span class="lv lv2">基礎</span></h2>
+<h3>8.1 リリース管理</h3>
+<table>
+<thead><tr><th>用語</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td>CI（継続的インテグレーション）</td><td>変更のたびに、自動でビルドとテストをする</td></tr>
+<tr><td>CD（継続的デリバリー）</td><td>いつでもリリースできる状態を、自動化で保つ</td></tr>
+<tr><td>デプロイ</td><td>プログラムを動く環境に置くこと</td></tr>
+<tr><td>リリース</td><td>利用者が使える状態にすること</td></tr>
+<tr><td>ロールバック</td><td>問題が起きたとき、前の版に戻すこと</td></tr>
+</tbody>
+</table>
+<p>影響を抑える出し方には、一部の利用者から広げる<strong>カナリアリリース</strong>、新旧2つの環境を切り替える<strong>ブルーグリーンデプロイ</strong>、機能の有効・無効を設定で切り替える<strong>フィーチャーフラグ</strong>があります。</p>
+<p><strong>出荷判断の材料</strong>は、次の5つを1ページにまとめると会議が短くなります。</p>
+<ul>
+<li>未テストの要件の数</li>
+<li>残っている不具合と、出荷してよい理由</li>
+<li>既知の制限事項</li>
+<li>戻す手順と、判断する人</li>
+<li>含まれる変更の一覧</li>
+</ul>
+<h3>8.2 運用から開発へ戻す</h3>
+<p>運用で得た情報を要件に戻して、ライフサイクルの輪が閉じます。</p>
+<table>
+<thead><tr><th>運用で分かること</th><th>戻し先</th></tr></thead>
+<tbody>
+<tr><td>障害、監視の警報</td><td>不具合チケット → 再発防止のテスト</td></tr>
+<tr><td>問い合わせの傾向</td><td>要件の追加、説明書の改善</td></tr>
+<tr><td>使われていない機能</td><td>廃止の候補</td></tr>
+<tr><td>部品の脆弱性（安全上の弱点）</td><td>更新の変更チケット</td></tr>
+</tbody>
+</table>
+<h3>8.3 廃止：忘れられやすい最後の段階</h3>
+<ol>
+<li>利用者と、連携している他のシステムを洗い出す</li>
+<li>代わりの手段と終了日を知らせる</li>
+<li>保管が必要なデータを、決められた期間だけ保管する</li>
+<li>不要なデータ、アカウント、鍵、証明書、契約を整理する</li>
+<li>ソースと記録を読み取り専用で保管し、完了を記録する</li>
+</ol>
+<p>放置されたシステムは、更新されないまま攻撃の入り口になります。<strong>廃止も計画された作業</strong>として扱ってください。</p>
+<h2 id="s9">9. 開発の進め方への当てはめ：ウォーターフォール・アジャイル・V字<span class="lv lv3">実務</span></h2>
+<h3>9.1 3つの進め方と ALM</h3>
+<table>
+<thead><tr><th>観点</th><th>ウォーターフォール</th><th>アジャイル</th><th>V字モデル</th></tr></thead>
+<tbody>
+<tr><td>特徴</td><td>工程を順番に進める</td><td>短い周期で作って見直す</td><td>左の設計と右のテストを対応させる</td></tr>
+<tr><td>要件の単位</td><td>要件定義書の項目</td><td>ユーザーストーリー</td><td>階層化した要件</td></tr>
+<tr><td>ベースライン</td><td>工程の完了ごと</td><td>リリースごと</td><td>各レベルの完了ごと</td></tr>
+<tr><td>変更の扱い</td><td>変更要求として審査</td><td>優先順位の付いた一覧に追加</td><td>影響分析をして審査</td></tr>
+<tr><td>向いている例</td><td>要件が固まっている、契約で範囲が決まる</td><td>反応を見ながら育てるサービス</td><td>車載、医療、産業機器</td></tr>
+</tbody>
+</table>
+<div class="fig"><svg viewBox="0 0 900 385" role="img" aria-label="V字モデルの設計とテストの対応"><path d="M200 55H700" stroke="#8c959f" stroke-width="1.6" stroke-dasharray="6 5"/><rect x="20" y="35" width="175" height="40" rx="7" fill="#dbeafe" stroke="#59636e"/><text x="107.5" y="60" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">システム要件</text><rect x="705" y="35" width="175" height="40" rx="7" fill="#dcfce7" stroke="#59636e"/><text x="792.5" y="60" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">システム検証</text><path d="M252 112H648" stroke="#8c959f" stroke-width="1.6" stroke-dasharray="6 5"/><rect x="72" y="92" width="175" height="40" rx="7" fill="#dbeafe" stroke="#59636e"/><text x="159.5" y="117" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">システム構造設計</text><rect x="653" y="92" width="175" height="40" rx="7" fill="#dcfce7" stroke="#59636e"/><text x="740.5" y="117" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">システム統合検証</text><path d="M304 169H596" stroke="#8c959f" stroke-width="1.6" stroke-dasharray="6 5"/><rect x="124" y="149" width="175" height="40" rx="7" fill="#dbeafe" stroke="#59636e"/><text x="211.5" y="174" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">ソフト要件</text><rect x="601" y="149" width="175" height="40" rx="7" fill="#dcfce7" stroke="#59636e"/><text x="688.5" y="174" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">ソフト検証</text><path d="M356 226H544" stroke="#8c959f" stroke-width="1.6" stroke-dasharray="6 5"/><rect x="176" y="206" width="175" height="40" rx="7" fill="#dbeafe" stroke="#59636e"/><text x="263.5" y="231" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">ソフト構造設計</text><rect x="549" y="206" width="175" height="40" rx="7" fill="#dcfce7" stroke="#59636e"/><text x="636.5" y="231" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">ソフト統合検証</text><path d="M408 283H492" stroke="#8c959f" stroke-width="1.6" stroke-dasharray="6 5"/><rect x="228" y="263" width="175" height="40" rx="7" fill="#dbeafe" stroke="#59636e"/><text x="315.5" y="288" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">詳細設計</text><rect x="497" y="263" width="175" height="40" rx="7" fill="#dcfce7" stroke="#59636e"/><text x="584.5" y="288" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">単体検証</text><rect x="362" y="325" width="176" height="42" rx="7" fill="#fef3c7" stroke="#59636e"/><text x="450" y="351" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">実装</text><path d="M315 305V346H352" fill="none" stroke="#0b5cad" stroke-width="2"/><path d="M361 346l-11-6v12z" fill="#0b5cad"/><path d="M539 346H585V314" fill="none" stroke="#0b5cad" stroke-width="2"/><path d="M585 304l-6 11h12z" fill="#0b5cad"/><text x="107" y="22" font-size="14" font-weight="700" text-anchor="middle" fill="#0b5cad">決める（設計）</text><text x="792" y="22" font-size="14" font-weight="700" text-anchor="middle" fill="#1a7f37">確かめる（テスト）</text><text x="450" y="22" font-size="13" text-anchor="middle" fill="#59636e">点線：同じ高さどうしが対応</text></svg></div>
+<p>V字は「文書を全部書いてからコードを書く」という意味ではありません。<strong>どの設計を、どのテストで確かめるか</strong>の対応関係です。小さなV字をアジャイルの周期で繰り返す方法も使えます。</p>
+<h3>9.2 アジャイルでトレーサビリティを保つ</h3>
+<table>
+<thead><tr><th>ALM の考え方</th><th>アジャイルでの実現方法</th></tr></thead>
+<tbody>
+<tr><td>要件</td><td>ユーザーストーリーと受け入れ条件</td></tr>
+<tr><td>要件の階層</td><td>エピック（大きな目的）→ ストーリー → タスク</td></tr>
+<tr><td>変更の承認</td><td>プロダクトオーナーによる優先順位付けと、PR の承認</td></tr>
+<tr><td>完了の条件</td><td>完了の定義（DoD）に「テストと要件が結び付いている」を入れる</td></tr>
+<tr><td>記録</td><td>チケット、PR、CI の履歴がそのまま証拠になる</td></tr>
+</tbody>
+</table>
+<p><strong>注意</strong>：「アジャイルだから文書は不要」は誤解です。減らすのは<strong>使われない文書</strong>で、判断の理由と合格条件は残します。</p>
+<h2 id="s10">10. ツールの比較と選び方<span class="lv lv3">実務</span></h2>
+<h3>10.1 主なツール</h3>
+<table>
+<thead><tr><th>ツール</th><th>特徴</th><th>向いているチーム</th><th>注意点</th></tr></thead>
+<tbody>
+<tr><td>GitHub</td><td>Issues、Projects、PR、Actions でコード中心に管理。Issue の種類、親子関係、依存関係も使える</td><td>小〜中規模、すでに GitHub を使っている</td><td>専用の要件管理・テスト管理機能はなく、運用ルールや拡張で補う</td></tr>
+<tr><td>Azure DevOps</td><td>Boards、Repos、Pipelines、Test Plans がそろう。要件とテストのリンクが標準機能</td><td>Microsoft 製品が中心の会社、手動テストも管理したい</td><td>Test Plans を含むプランは高め</td></tr>
+<tr><td>Jira と周辺製品</td><td>チケット管理が柔軟で、拡張機能が豊富</td><td>複数の部署で使う、既存の Jira がある</td><td>テスト管理などは拡張機能で補うことが多い。自社サーバー版は終了予定（10.3）</td></tr>
+<tr><td>GitLab</td><td>計画からコード、CI、セキュリティまで1つの製品</td><td>ツールを1つにまとめたい、自社サーバーに置きたい</td><td>要件管理は最上位の Ultimate プランが必要</td></tr>
+<tr><td>Polarion（Siemens）</td><td>要件、テスト、変更を強く結び付ける。文書形式で要件を編集できる</td><td>規格対応が必要な車載・医療など</td><td>導入設計と教育が必要</td></tr>
+<tr><td>Codebeamer（PTC）</td><td>要件、リスク、テストを管理。製品の派生版（バリアント）にも対応</td><td>複雑な製品、規格対応が必要な組織</td><td>同上</td></tr>
+</tbody>
+</table>
+<h3>10.2 料金の目安（2026年12月に確認）</h3>
+<table>
+<thead><tr><th>ツール</th><th>無料の範囲</th><th>有料の例</th></tr></thead>
+<tbody>
+<tr><td>Azure DevOps Services</td><td>Basic は最初の5人まで無料。閲覧や起票が中心の Stakeholder（関係者）も無料</td><td>Basic は月6ドル／人、Basic + Test Plans は月52ドル／人</td></tr>
+<tr><td>Jira Cloud</td><td>10人まで無料（容量2GB）</td><td>公式の料金ページで確認</td></tr>
+<tr><td>GitHub</td><td>個人・小規模なら無料プランで始められる</td><td>ルールの強制を非公開リポジトリで使うには有料プランが必要（11.6）</td></tr>
+<tr><td>Polarion、Codebeamer</td><td>—</td><td>見積もり</td></tr>
+</tbody>
+</table>
+<div class="note">注：料金は米ドルの掲載価格で、契約、地域、為替によって変わります。契約前に公式ページで確認してください。</div>
+<h3>10.3 Jira の自社サーバー版を使っている場合</h3>
+<p>Atlassian は、自社サーバーに置く <strong>Data Center 版の終了</strong>を発表しています。</p>
+<table>
+<thead><tr><th>日付</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>2026-03-30</td><td>新規の顧客への販売を終了（実施済みの日付）</td></tr>
+<tr><td>2028-03-30</td><td>既存の顧客へのライセンス販売を終了</td></tr>
+<tr><td>2029-03-28</td><td>製品の終了（サポート終了）</td></tr>
+</tbody>
+</table>
+<p><strong>やること</strong>：今から、①使っている拡張機能の一覧、②データを社外（クラウド）に置けるかの確認、③移行先の候補比較、の3つを始めてください。要件とテストのリンクは移行で切れやすいため、<strong>少量のデータで試験移行</strong>をして確かめます。</p>
+<h3>10.4 選び方の手順</h3>
+<ol>
+<li><strong>困りごとを3つに絞る</strong>（例：テスト漏れ、影響分析に時間がかかる、監査資料の作成が重い）</li>
+<li><strong>必須条件を決める</strong>（データの置き場所、規格対応、人数、予算、既存ツールとの連携）</li>
+<li>候補を2〜3個に絞り、<strong>同じ題材で2週間試す</strong></li>
+<li>次の表で採点する</li>
+<li><strong>データを取り出せるか</strong>を必ず試す（CSV、API、標準の交換形式である ReqIF）</li>
+</ol>
+<table>
+<thead><tr><th>評価項目</th><th>重み（例）</th><th>確かめ方</th></tr></thead>
+<tbody>
+<tr><td>要件からテストまでたどれるか</td><td>30</td><td>要件10件で追跡表を出してみる</td></tr>
+<tr><td>毎日の入力が楽か</td><td>25</td><td>開発者が起票から PR までを試す</td></tr>
+<tr><td>既存ツールとつながるか</td><td>15</td><td>Git、CI、チャットと接続する</td></tr>
+<tr><td>権限、履歴、電子承認</td><td>15</td><td>監査担当に見てもらう</td></tr>
+<tr><td>5年間の総費用</td><td>15</td><td>ライセンス、運用、教育、移行を合計する</td></tr>
+</tbody>
+</table>
+<p><strong>おすすめ</strong>：迷ったら、<strong>今コードを置いている場所の標準機能</strong>から始めます。規格対応や派生製品の管理で限界が来てから、専用ツールを検討しても遅くありません。</p>
+<h2 id="s11">11. 実践：GitHub で小さな ALM を作る<span class="lv lv3">実務</span></h2>
+<p>「税込価格の計算」を題材に、要件 → コード → テスト → 追跡表 → リリースを1周します。追加のインストールが要らない PowerShell（Windows に標準で入っているコマンド環境）を使います。</p>
+<div class="note">注：11.2〜11.4 のスクリプトは、この資料を作成した PC の Windows PowerShell 5.1 で<strong>実行して確認しました</strong>。11.5〜11.8 の GitHub 側の設定は公式文書をもとに書いたもので、<strong>実際のリポジトリでは実行していません</strong>。</div>
+<h3>11.1 全体の流れとフォルダ</h3>
+<pre><code>Issue（要件・変更） → ブランチ → PR → CI（テスト＋追跡チェック） → レビュー → マージ → タグとリリース
+
+mini-alm/
+├─ docs/requirements.csv          要件の一覧
+├─ src/Price.ps1                  製品のコード
+├─ tests/run-tests.ps1            テスト（要件の番号付き）
+├─ tools/check-trace.ps1          追跡表を作るスクリプト
+├─ out/                           自動で作られる結果（Git では管理しない）
+└─ .github/
+   ├─ ISSUE_TEMPLATE/requirement.yml
+   ├─ pull_request_template.md
+   ├─ release.yml
+   └─ workflows/alm-check.yml</code></pre>
+<p><code>.gitignore</code> に <code>out/</code> と書いておきます。</p>
+<h3>11.2 要件とコード</h3>
+<p><code>docs/requirements.csv</code>（文字コードは UTF-8）</p>
+<pre><code>ReqId,Title,Status
+REQ-001,税抜価格と税率から税込価格を計算する（1円未満は切り捨て）,Approved
+REQ-002,負の価格はエラーにする,Approved
+REQ-003,税率は8%と10%だけを受け付ける,Approved</code></pre>
+<p><code>src/Price.ps1</code>（最初は、わざと REQ-003 を実装していません）</p>
+<pre><code>function Get-TaxIncluded {
+    param([int]$Price, [int]$Rate = 10)
+    if ($Price -lt 0) { throw "Price must be 0 or more" }
+    [int][math]::Floor([decimal]($Price * (100 + $Rate)) / 100)
+}</code></pre>
+<h3>11.3 要件番号付きのテスト</h3>
+<p><code>tests/run-tests.ps1</code></p>
+<pre><code>$ErrorActionPreference = "Stop"
+$root = Split-Path $PSScriptRoot -Parent
+. (Join-Path $root "src/Price.ps1")
+$results = @()
+
+function Test-Case($TestId, $ReqId, [scriptblock]$Body) {
+    try   { $ok = [bool](&amp; $Body) }
+    catch { $ok = $false }
+    $result = if ($ok) { "Pass" } else { "Fail" }
+    $script:results += [pscustomobject]@{ TestId = $TestId; ReqId = $ReqId; Result = $result }
+}
+
+Test-Case "TC-001" "REQ-001" { (Get-TaxIncluded 100 10) -eq 110 }
+Test-Case "TC-002" "REQ-001" { (Get-TaxIncluded 99 8) -eq 106 }
+Test-Case "TC-003" "REQ-002" {
+    try { Get-TaxIncluded -1 | Out-Null; $false } catch { $true }
+}
+
+$out = Join-Path $root "out"
+New-Item -ItemType Directory -Force $out | Out-Null
+$results | Export-Csv (Join-Path $out "test-results.csv") -NoTypeInformation -Encoding UTF8
+$results | Format-Table | Out-String | Write-Host
+if ($results.Result -contains "Fail") { exit 1 }
+exit 0</code></pre>
+<p>ポイントは、<code>"TC-001" "REQ-001"</code> のように<strong>テストに要件の番号を書く</strong>ことです。これが自動追跡の鍵になります。</p>
+<h3>11.4 追跡表を自動で作る</h3>
+<p><code>tools/check-trace.ps1</code></p>
+<pre><code>$ErrorActionPreference = "Stop"
+$root  = Split-Path $PSScriptRoot -Parent
+$reqs  = @(Import-Csv (Join-Path $root "docs/requirements.csv") -Encoding UTF8)
+$tests = @(Import-Csv (Join-Path $root "out/test-results.csv") -Encoding UTF8)
+
+$matrix = foreach ($q in $reqs | Where-Object Status -eq "Approved") {
+    $hit = @($tests | Where-Object ReqId -eq $q.ReqId)
+    $verdict = if ($hit.Count -eq 0) { "NO TEST" }
+               elseif ($hit.Result -contains "Fail") { "FAIL" }
+               else { "OK" }
+    [pscustomobject]@{ ReqId = $q.ReqId; Tests = ($hit.TestId -join " "); Verdict = $verdict }
+}
+$orphans = @($tests | Where-Object { $_.ReqId -notin $reqs.ReqId })
+
+$matrix | Export-Csv (Join-Path $root "out/trace-matrix.csv") -NoTypeInformation -Encoding UTF8
+$matrix | Format-Table | Out-String | Write-Host
+foreach ($o in $orphans) { Write-Host "ORPHAN TEST: $($o.TestId) -&gt; $($o.ReqId)" }
+
+$bad = @($matrix | Where-Object Verdict -ne "OK").Count + $orphans.Count
+Write-Host "Problems: $bad"
+if ($bad -gt 0) { exit 1 }
+exit 0</code></pre>
+<p><code>mini-alm</code> フォルダで実行します。</p>
+<pre><code>powershell -NoProfile -ExecutionPolicy Bypass -File tests\run-tests.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\check-trace.ps1</code></pre>
+<div class="note">注：<code>-ExecutionPolicy Bypass</code> は、スクリプトの実行制限をその1回だけ外す指定です。自分で中身を確認したスクリプトにだけ使ってください。</div>
+<p>実行結果です。<strong>テストは全部合格しているのに、追跡チェックは失敗</strong>します。</p>
+<pre><code>ReqId   Tests         Verdict
+-----   -----         -------
+REQ-001 TC-001 TC-002 OK
+REQ-002 TC-003        OK
+REQ-003               NO TEST
+
+Problems: 1</code></pre>
+<p>これが ALM の効果です。「テストが全部合格」だけでは、<strong>REQ-003 を誰も確かめていない</strong>ことに気付けません。次の2か所を直すと <code>Problems: 0</code> になります（<code>#</code> で始まる説明の行は貼り付けないでください）。</p>
+<pre><code># src/Price.ps1：価格チェックの次の行に追加
+if ($Rate -notin 8, 10) { throw "Rate must be 8 or 10" }
+
+# tests/run-tests.ps1：TC-003 の下に追加
+Test-Case "TC-004" "REQ-003" {
+    try { Get-TaxIncluded 100 5 | Out-Null; $false } catch { $true }
+}</code></pre>
+<p>要件一覧にない番号（例：REQ-999）をテストに書いた場合は、<code>ORPHAN TEST</code>（根拠のないテスト）として検出します。</p>
+<h3>11.5 Issue と PR の型を決める</h3>
+<p><code>.github/ISSUE_TEMPLATE/requirement.yml</code></p>
+<pre><code>name: 要件・変更
+description: 新しい要件、または要件の変更を提案する
+title: "[REQ] "
+labels: ["requirement"]
+body:
+  - type: textarea
+    id: statement
+    attributes:
+      label: 要件文
+      description: 合格か不合格かを判断できる文で書く
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: 理由
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 合格条件
+      placeholder: 99円、税率8%のとき106円
+    validations:
+      required: true
+  - type: dropdown
+    id: risk
+    attributes:
+      label: リスク
+      options: ["標準", "通常", "重大"]</code></pre>
+<p><code>requirement</code> ラベルは、先にリポジトリに作っておきます。入力フォームは公開プレビュー中の機能で、今後変わる可能性があります。また、必須入力（<code>required</code>）が効くのは<strong>公開リポジトリだけ</strong>です。</p>
+<p><code>.github/pull_request_template.md</code></p>
+<pre><code>## 関連する Issue
+Closes #
+
+## 対象の要件
+REQ-
+
+## 確認したこと
+- [ ] 要件の番号を付けたテストを追加、または更新した
+- [ ] requirements.csv を更新した（要件が変わる場合）
+- [ ] 影響する機能を書いた
+- [ ] 元に戻す方法を書いた</code></pre>
+<p>PR の説明に <code>Closes #12</code> と書くと、PR が<strong>既定のブランチ（通常は main）</strong>に取り込まれたときに、Issue が自動で閉じます。別のブランチに向けた PR では働きません。</p>
+<h3>11.6 CI で強制する</h3>
+<p><code>.github/workflows/alm-check.yml</code></p>
+<pre><code>name: alm-check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run tests
+        shell: pwsh
+        run: ./tests/run-tests.ps1
+      - name: Check traceability
+        if: always()
+        shell: pwsh
+        run: ./tools/check-trace.ps1
+      - name: Keep evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: alm-evidence
+          path: out/</code></pre>
+<p>次に、リポジトリの設定（Settings → Rules → Rulesets）で main ブランチに次のルールを付けます。</p>
+<ul>
+<li>取り込みの前に PR を必須にする</li>
+<li>承認を1名以上必須にする</li>
+<li>ステータスチェック <code>check</code> の合格を必須にする</li>
+</ul>
+<div class="note">注：ルールの強制（ルールセット）は、無料プランでは公開リポジトリで使えます。非公開リポジトリで使うには Pro、Team などの有料プランが必要です。また、自分の PR は自分で承認できないため、1人で試すときは承認の必須を外してください。</div>
+<h3>11.7 リリースと証拠を残す</h3>
+<p><code>.github/release.yml</code>（リリースノートの自動分類）</p>
+<pre><code>changelog:
+  categories:
+    - title: 要件の追加・変更
+      labels: ["requirement"]
+    - title: 不具合の修正
+      labels: ["bug"]
+    - title: その他
+      labels: ["*"]</code></pre>
+<p>分類に使われるのは Issue ではなく <strong>PR に付けたラベル</strong>です。PR にも忘れずに付けてください。</p>
+<pre><code># 1. 出荷する版を固定する
+git switch main
+git pull
+git tag -a v0.1.0 -m "Release 0.1.0"
+git push origin v0.1.0
+
+# 2. 固定した版でテストと追跡チェックを実行する
+powershell -NoProfile -ExecutionPolicy Bypass -File tests\run-tests.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\check-trace.ps1
+
+# 3. 結果を添付してリリースする（GitHub CLI を使用）
+gh release create v0.1.0 --verify-tag --generate-notes out/test-results.csv out/trace-matrix.csv</code></pre>
+<p>2 で問題が見つかったら、3 へ進まずに修正し、新しい番号で出し直します。CI の成果物には保存期限があるため、<strong>長く残す証拠はリリースに添付</strong>します。</p>
+<h3>11.8 チームに広げるとき</h3>
+<table>
+<thead><tr><th>足りなくなること</th><th>次の一手</th></tr></thead>
+<tbody>
+<tr><td>要件の階層を表したい</td><td>親子の Issue（サブ Issue）を使う。1つの親に100件、8階層まで</td></tr>
+<tr><td>要件・不具合・作業を区別したい</td><td>Issue の種類（Issue types）を使う</td></tr>
+<tr><td>進み具合を見たい</td><td>GitHub Projects で状態、担当、リリース予定を一覧にする</td></tr>
+<tr><td>1つのテストで複数の要件を確かめたい</td><td>番号を区切って書けるようにスクリプトを拡張する（今の版は1テストにつき1要件）</td></tr>
+<tr><td>手動テストや電子承認が必要</td><td>Azure DevOps や専用の ALM ツールを検討する</td></tr>
+</tbody>
+</table>
+<h2 id="s12">12. 指標：何を測り、どう使うか<span class="lv lv3">実務</span></h2>
+<h3>12.1 ALM の健康状態を見る指標</h3>
+<table>
+<thead><tr><th>指標</th><th>計算式</th><th>使い方</th></tr></thead>
+<tbody>
+<tr><td>要件のテスト率</td><td>テストがある承認済み要件 ÷ 承認済み要件</td><td>11章の最初の状態なら 2 ÷ 3 = 約67%。出荷時は100%を目指す</td></tr>
+<tr><td>根拠のない変更の割合</td><td>Issue と結び付いていない PR ÷ 全 PR</td><td>増えたら運用が形だけになっている合図</td></tr>
+<tr><td>要件の変動率</td><td>期間中に追加・変更・削除した要件 ÷ 期間初めの要件</td><td>高いときは、要件の合意方法を見直す</td></tr>
+<tr><td>不具合の流出率</td><td>リリース後に見つかった不具合 ÷ 全不具合</td><td>どのテストで見つけるべきだったかを調べる</td></tr>
+<tr><td>変更の滞留日数</td><td>起票から完了までの日数（中央値）</td><td>どの段階で止まっているかを見る</td></tr>
+</tbody>
+</table>
+<h3>12.2 DORA の5指標</h3>
+<p>DORA（ソフトウェアを届ける力を調べている Google の研究チーム）は、次の5つを使っています。以前の「4つの指標（Four Keys）」から変わっているので注意してください。</p>
+<table>
+<thead><tr><th>分類</th><th>指標</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td>速さ（スループット）</td><td>変更のリードタイム</td><td>コミットから本番で動くまでの時間</td></tr>
+<tr><td>速さ（スループット）</td><td>デプロイの頻度</td><td>一定期間に本番へ出した回数、または間隔</td></tr>
+<tr><td>速さ（スループット）</td><td>失敗したデプロイの復旧時間</td><td>すぐ対応が必要な失敗から回復するまでの時間</td></tr>
+<tr><td>不安定さ</td><td>変更の失敗率</td><td>巻き戻しや緊急修正など、すぐ対応が必要になったデプロイの割合</td></tr>
+<tr><td>不安定さ</td><td>デプロイの手戻り率</td><td>本番の問題が原因で行った、計画外のデプロイの割合</td></tr>
+</tbody>
+</table>
+<h3>12.3 指標の落とし穴</h3>
+<ul>
+<li><strong>目標にしない</strong>：「テスト率100%」だけを目標にすると、中身のないテストが増える</li>
+<li><strong>1つで判断しない</strong>：速さと安定は必ず一緒に見る</li>
+<li><strong>チーム間で競わせない</strong>：製品の性質が違えば数字も違う。過去の自分たちと比べる</li>
+<li><strong>測ることを目的にしない</strong>：見た後に何を変えるかを決めていない指標は、やめてよい</li>
+</ul>
+<h2 id="s13">13. 導入の進め方とよくある失敗<span class="lv lv3">実務</span></h2>
+<h3>13.1 90日の導入計画</h3>
+<table>
+<thead><tr><th>期間</th><th>やること</th><th>できあがるもの</th><th>次へ進む目安</th></tr></thead>
+<tbody>
+<tr><td>1〜2週</td><td>現状の流れを1枚に描き、困りごとを3つに絞る</td><td>現状図、目標</td><td>責任者と合意した</td></tr>
+<tr><td>3〜4週</td><td>ID の付け方、状態の名前、完了の定義を決める</td><td>2ページ以内のルール</td><td>開発者が説明なしで使える</td></tr>
+<tr><td>5〜8週</td><td><strong>1チーム・1製品</strong>で試す。新しい変更だけを対象にする</td><td>要件一覧、追跡表</td><td>変更の90%以上が Issue と結び付いた</td></tr>
+<tr><td>9〜10週</td><td>CI で自動点検し、違反を止める</td><td>自動の追跡表</td><td>手作業の集計がなくなった</td></tr>
+<tr><td>11〜12週</td><td>効果を測り、やめるルールも決める</td><td>振り返り、展開計画</td><td>次の2チームが決まった</td></tr>
+</tbody>
+</table>
+<div class="note">注：期間と「90%」は目安です。組織の大きさに合わせて調整してください。</div>
+<h3>13.2 よくある失敗と対策</h3>
+<table>
+<thead><tr><th>失敗</th><th>何が起きるか</th><th>対策</th></tr></thead>
+<tbody>
+<tr><td>ツールを買えば解決すると考える</td><td>古い流れのまま、入力だけが増える</td><td>流れとルールを先に決め、小さく試す</td></tr>
+<tr><td>過去の資料を全部つなごうとする</td><td>移行作業で疲れて止まる</td><td>新しい変更と、重要な機能から始める</td></tr>
+<tr><td>入力項目を増やしすぎる</td><td>空欄と「その他」だらけになる</td><td>使い道を言えない項目は消す</td></tr>
+<tr><td>同じ情報を2か所で管理する</td><td>どちらが正しいか分からなくなる</td><td>情報ごとに正本（正しい置き場所）を1つ決める</td></tr>
+<tr><td>出荷直前に追跡表を作る</td><td>漏れが見つかっても直せない</td><td>PR のたびに自動で点検する</td></tr>
+<tr><td>例外の手順がない</td><td>緊急対応で、こっそりルールが破られる</td><td>緊急用の手順と、事後レビューの期限を決める</td></tr>
+<tr><td>管理者だけが得をする</td><td>現場が入力しなくなる</td><td>影響分析や資料作りが楽になる例を、現場に見せる</td></tr>
+</tbody>
+</table>
+<h3>13.3 最初に決めるルールの例</h3>
+<ol>
+<li>要件には <code>REQ-</code> と3桁の番号を付け、番号は再利用しない</li>
+<li>Issue のない変更は取り込まない（緊急時は翌営業日までに起票する）</li>
+<li>テストには、対象の要件の番号を書く</li>
+<li>書いた人以外の1名が承認する</li>
+<li>出荷した版には必ずタグを付け、テスト結果と追跡表を添付する</li>
+</ol>
+<h2 id="s14">14. 車載開発での ALM<span class="lv lv3">実務</span></h2>
+<p>車載ソフトは、安全、セキュリティ、派生車種、長い保守期間が重なるため、ALM の必要性が特に高い分野です。</p>
+<h3>14.1 関係する規格と法規</h3>
+<table>
+<thead><tr><th>名前</th><th>何を求めるか</th><th>ALM で支える部分</th></tr></thead>
+<tbody>
+<tr><td>Automotive SPICE（A-SPICE）</td><td>開発プロセスの能力を評価するモデル</td><td>プロセスの実施、追跡、記録</td></tr>
+<tr><td>ISO 26262（機能安全）</td><td>電気・電子システムの故障などによる危険を減らす</td><td>安全要件の管理、構成管理、変更管理、検証の証拠</td></tr>
+<tr><td>ISO/SAE 21434</td><td>車両のサイバーセキュリティ活動</td><td>脅威 → 対策 → テストの追跡、脆弱性への対応</td></tr>
+<tr><td>UN R155</td><td>車両のサイバーセキュリティの管理体制と認可</td><td>リスク対応の証拠</td></tr>
+<tr><td>UN R156</td><td>ソフトウェア更新の管理体制（SUMS）と認可</td><td>どの車両に、どの版が入っているかの追跡</td></tr>
+</tbody>
+</table>
+<p>ISO 26262 は現行が2018年の第2版で、第3版を策定中です（2026年12月時点で未発行）。R156 の <strong>RXSWIN</strong> は、型式認可に関わるソフトウェアを識別するための番号です。更新がどの認可に影響するかをたどるために使います。</p>
+<h3>14.2 A-SPICE と V字の対応</h3>
+<p>A-SPICE 4.0 の主なプロセスは、V字の左右で次のように対応します。</p>
+<table>
+<thead><tr><th>左側（決める）</th><th>右側（確かめる）</th></tr></thead>
+<tbody>
+<tr><td>SYS.2 システム要件分析</td><td>SYS.5 システム検証</td></tr>
+<tr><td>SYS.3 システムアーキテクチャ設計</td><td>SYS.4 システム統合・統合検証</td></tr>
+<tr><td>SWE.1 ソフトウェア要件分析</td><td>SWE.6 ソフトウェア検証</td></tr>
+<tr><td>SWE.2 ソフトウェアアーキテクチャ設計</td><td>SWE.5 コンポーネント検証・統合検証</td></tr>
+<tr><td>SWE.3 詳細設計・ユニット構築</td><td>SWE.4 ユニット検証</td></tr>
+</tbody>
+</table>
+<p>ALM を横から支えるのが、<strong>SUP.8（構成管理）、SUP.9（問題解決管理）、SUP.10（変更要求管理）</strong> です。日本語のプロセス名は説明用の訳です。正式な名前は規格の本文で確認してください。</p>
+<p>能力レベルは0〜5の6段階です。</p>
+<table>
+<thead><tr><th>レベル</th><th>状態</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>不完全。目的を達成できていない</td></tr>
+<tr><td>1</td><td>実施できている。成果物がそろう</td></tr>
+<tr><td>2</td><td>管理されている。計画し、監視し、成果物を管理している</td></tr>
+<tr><td>3</td><td>確立している。組織の標準に沿って進めている</td></tr>
+<tr><td>4</td><td>予測できる。数値で管理している</td></tr>
+<tr><td>5</td><td>革新している。継続的に改善している</td></tr>
+</tbody>
+</table>
+<p><strong>誤解しやすい点</strong>：A-SPICE の評価では、ツールを入れたこと自体は評価されません。追跡表があっても、<strong>内容が合っていることをレビューした記録</strong>がなければ、一貫性の説明ができません（5.4）。</p>
+<div class="note">注：A-SPICE は、2026年に次の版（4.1）のプレビューが公開されています。契約や評価で使う版は、顧客に確認してください。</div>
+<h3>14.3 追跡の例：シフト操作の安全</h3>
+<table>
+<thead><tr><th>レベル</th><th>例</th></tr></thead>
+<tbody>
+<tr><td>安全目標</td><td>走行中に、意図しない後退ギアへの切り替えを防ぐ</td></tr>
+<tr><td>システム要件</td><td>前進中の車速がしきい値以上のとき、後退への切り替え要求を拒否する</td></tr>
+<tr><td>ソフト要件</td><td>車速が <code>V_REV_MAX</code> 以上なら、R 要求を無効にし、診断情報を記録する</td></tr>
+<tr><td>設計</td><td>シフト要求判定の部品</td></tr>
+<tr><td>コード</td><td>判定関数（変更は CR-045 と PR に結び付く）</td></tr>
+<tr><td>単体検証</td><td>しきい値の直前、ちょうど、直後の3点で判定する</td></tr>
+<tr><td>ソフト検証</td><td>車速信号が途絶えた場合も安全側に動く</td></tr>
+<tr><td>システム検証</td><td>実機または HIL（実物の制御装置を模擬車両につなぐ試験）で確認する</td></tr>
+</tbody>
+</table>
+<p>しきい値を変えるときは、この鎖をたどれば、再実行するテストと見直す安全分析がすぐ分かります。これは学習用に単純化した例で、実際の安全目標や値は製品ごとの分析で決めます。</p>
+<h3>14.4 派生車種（バリアント）の管理</h3>
+<p>車種や仕向け地ごとにファイルを丸ごとコピーすると、不具合の修正漏れが起きます。</p>
+<ul>
+<li>共通の要件と、差分の要件を分ける</li>
+<li>要件とテストに「適用する車種」の属性を付ける</li>
+<li>出荷ごとに、ハード、ソフト、校正データ（車種ごとの調整値）、要件の版の組み合わせを、ベースラインとして固定する</li>
+</ul>
+<p>関連資料：<a href="https://fmon98.github.io/car-study/functional-safety/note.html">機能安全学習ノート</a>、<a href="https://fmon98.github.io/car-study/cybersecurity/note.html">サイバーセキュリティ学習ノート</a></p>
+<h2 id="s15">15. AI とセキュリティ規制の動き<span class="lv lv3">実務</span></h2>
+<h3>15.1 AI で何が変わるか</h3>
+<p>ALM ツールにも AI 機能が入り始めています。</p>
+<ul>
+<li><strong>Codebeamer AI 1.0</strong>（2026年1月）：要件作成の支援と、要件からのテストケース作成の支援</li>
+<li><strong>Polarion 2512 以降</strong>：有料の追加機能 Polarion Copilot。似た作業項目を探す機能などがある</li>
+</ul>
+<p>一方、DORA の2025年の調査は、AI を「増幅器」と表現しています。<strong>今ある良さも悪さも大きくする</strong>という意味です。AI の利用は、届ける速さとは良い関係、<strong>安定性とは悪い関係</strong>がありました。つまり、AI で速く書けるほど、追跡・テスト・レビューの仕組みが重要になります。</p>
+<table>
+<thead><tr><th>作業</th><th>AI に任せやすい</th><th>人が必ず確認する</th></tr></thead>
+<tbody>
+<tr><td>要件</td><td>あいまいな表現の指摘、書き直しの案</td><td>本当に必要な要件か、優先順位</td></tr>
+<tr><td>テスト</td><td>境界値や異常系の案出し</td><td>期待結果が要件と合っているか</td></tr>
+<tr><td>影響分析</td><td>関係しそうな箇所の候補出し</td><td>漏れがないか、安全への影響</td></tr>
+<tr><td>追跡</td><td>リンクの候補の提案</td><td>リンクの確定（承認）</td></tr>
+</tbody>
+</table>
+<p><strong>ルールの例</strong>：①AI が作った要件とテストは「下書き」で登録する、②承認は人が行う、③機密情報を入力してよい AI を決める、④AI が書いたコードも同じ CI とレビューを通す。</p>
+<h3>15.2 EU サイバーレジリエンス法（CRA）と SBOM</h3>
+<p>EU で売るデジタル製品の多くに、セキュリティの義務がかかります。日本の会社でも、EU 市場に出す製品は対象になり得ます。</p>
+<table>
+<thead><tr><th>日付</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>2026-09-11</td><td>報告義務の開始。悪用されている脆弱性と重大な事故が対象（<strong>すでに適用中</strong>）</td></tr>
+<tr><td>2027-12-11</td><td>主な義務の適用開始</td></tr>
+</tbody>
+</table>
+<p>報告の期限は、気付いてから<strong>24時間以内に早期警告、72時間以内に通知</strong>です。最終報告は、脆弱性なら対策の提供後14日以内、重大な事故なら72時間の通知から1か月以内です。</p>
+<p>また、製造者には <strong>SBOM（ソフトウェア部品表：使っている部品の一覧）</strong> の作成が求められます。一般的な機械可読形式で、少なくとも直接使っている部品を含める必要があります。形式は SPDX や CycloneDX がよく使われます。</p>
+<p><strong>ALM でやること</strong>：出荷した版ごとに SBOM を作り、ベースラインと一緒に保管します。脆弱性が見つかったとき「どの製品の、どの版が影響を受けるか」を24時間以内に答えられるかが、実力の試験になります。</p>
+<div class="note">注：EU の車両の型式認可の規則（Regulation (EU) 2019/2144）が適用される製品は、CRA の対象外です。ただし、単体で売る後付け部品などは扱いが変わる場合があります。法的な判断は、条文と専門家で確認してください。</div>
+<h3>15.3 国際規格の更新</h3>
+<p>ソフトウェアのライフサイクルの国際規格 <strong>ISO/IEC/IEEE 12207</strong> は、2026年に新しい版が発行され、2017年版を置き換えました。特定の開発手法は指定していません。社内の標準が2017年版を参照している場合は、次の見直しのときに差分を確認してください。</p>
+<h2 id="s16">16. 学習ロードマップ</h2>
+<table>
+<thead><tr><th>週</th><th>学ぶこと</th><th>手を動かすこと</th><th>できるようになること</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1〜4章</td><td>身近なアプリを、8つの段階に当てはめて書く</td><td>ALM と SDLC の違いを説明できる</td></tr>
+<tr><td>2</td><td>5〜6章</td><td>良い要件を10件書き、番号を付ける</td><td>あいまいな要件を直せる</td></tr>
+<tr><td>3</td><td>7〜8章</td><td>不具合報告とテストケースを3件ずつ書く</td><td>要件とテストを結び付けられる</td></tr>
+<tr><td>4</td><td>11章の前半</td><td><code>mini-alm</code> を作り、REQ-003 の漏れを直す</td><td>追跡表を自動で作れる</td></tr>
+<tr><td>5</td><td>11章の後半</td><td>GitHub で PR、CI、リリースを1周する</td><td>証拠が残る流れを作れる</td></tr>
+<tr><td>6</td><td>9、10、12、13章</td><td>自分のチームの90日計画を1枚にまとめる</td><td>導入を提案できる</td></tr>
+<tr><td>7〜</td><td>14〜15章</td><td>自分の分野の規格を1つ選び、追跡の例を作る</td><td>規格対応の話ができる</td></tr>
+</tbody>
+</table>
+<p><strong>最初の一歩</strong>：今日は、担当しているアプリの機能を3つ選び、「要件・テスト・出荷した版」を5分で答えられるか試してください。答えられなかったところが、最初の改善点です。</p>
+<h2 id="aA">付録A チェックリスト</h2>
+<h3>要件</h3>
+<ul>
+<li>番号があり、重複していない</li>
+<li>合格か不合格かを判断できる</li>
+<li>1文に1つの要件だけが書かれている</li>
+<li>理由と承認者が分かる</li>
+</ul>
+<h3>変更</h3>
+<ul>
+<li>Issue と結び付いている</li>
+<li>影響する要件、設計、テストを書いた</li>
+<li>書いた人以外が承認した</li>
+<li>元に戻す方法がある</li>
+</ul>
+<h3>リリース</h3>
+<ul>
+<li>未テストの承認済み要件がない</li>
+<li>残っている不具合に、出荷してよい理由がある</li>
+<li>タグを付け、同じものを再現できる</li>
+<li>テスト結果、追跡表、SBOM を版と一緒に保管した</li>
+<li>戻す手順と、判断する人を決めた</li>
+</ul>
+<h3>運用・廃止</h3>
+<ul>
+<li>障害が、不具合チケットと再発防止のテストにつながっている</li>
+<li>部品の脆弱性を定期的に確認している</li>
+<li>サポートの終了日と、データの扱いが決まっている</li>
+</ul>
+<h2 id="aB">付録B 理解度クイズ</h2>
+<ol>
+<li>ALM と SDLC の違いを一言で説明してください。</li>
+<li>テストが全部合格していても安心できないのはなぜですか。</li>
+<li>トレーサビリティと一貫性の違いは何ですか。</li>
+<li>ベースラインとは何ですか。Git では何で表せますか。</li>
+<li>重大度と優先度を分けるのはなぜですか。</li>
+<li>DORA の5指標のうち、不安定さを表す2つは何ですか。</li>
+<li>ALM の導入で、最初にツールを買うのが危険なのはなぜですか。</li>
+</ol>
+<p><strong>答え</strong></p>
+<ol>
+<li>SDLC は開発の工程、ALM は企画から廃止までの全体。SDLC は ALM の一部です。</li>
+<li>テストが存在しない要件があっても、合格の表示からは分からないためです（11.4 の REQ-003）。</li>
+<li>トレーサビリティは「つながりがあるか」、一貫性は「中身が合っているか」です。一貫性には人のレビューが要ります。</li>
+<li>合意した時点の版のまとまりを固定したもの。Git ではタグで表せます。</li>
+<li>影響の大きさと、直す順番は一致しないことがあるためです。</li>
+<li>変更の失敗率と、デプロイの手戻り率です。</li>
+<li>流れとルールが決まっていないと、古いやり方のまま入力の手間だけが増えるためです。</li>
+</ol>
+<h2 id="aC">付録C 用語集</h2>
+<table>
+<thead><tr><th>用語</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td>ALM</td><td>ソフトウェアの企画から廃止までを、一貫して管理する考え方</td></tr>
+<tr><td>SDLC</td><td>ソフトウェアを開発する工程のまとまり</td></tr>
+<tr><td>PLM</td><td>機械や電気を含む製品全体のライフサイクル管理</td></tr>
+<tr><td>要件</td><td>製品が満たすべきこと。合否を判断できる文で書く</td></tr>
+<tr><td>トレーサビリティ</td><td>要件、設計、コード、テスト、版のつながりをたどれること</td></tr>
+<tr><td>マトリクス</td><td>つながりを表にしたもの。追跡表</td></tr>
+<tr><td>一貫性</td><td>つながった成果物どうしの内容が合っていること</td></tr>
+<tr><td>構成管理</td><td>成果物の版を識別し、再現できるようにする活動</td></tr>
+<tr><td>ベースライン</td><td>合意した時点で固定した版のまとまり</td></tr>
+<tr><td>CCB</td><td>重要な変更を判断する会議体</td></tr>
+<tr><td>PR（プルリクエスト）</td><td>コードの変更を、取り込む前に確認してもらう仕組み</td></tr>
+<tr><td>CI / CD</td><td>ビルド、テスト、配布の自動化</td></tr>
+<tr><td>検証</td><td>仕様どおりに作ったかの確認</td></tr>
+<tr><td>妥当性確認</td><td>利用者の目的に合うかの確認</td></tr>
+<tr><td>DoD</td><td>完了の定義。作業を「終わった」と言える条件</td></tr>
+<tr><td>ReqIF</td><td>要件をツール間で交換するための標準形式</td></tr>
+<tr><td>SBOM</td><td>ソフトウェアに使われている部品の一覧</td></tr>
+<tr><td>SUMS</td><td>車両のソフトウェア更新の管理体制（UN R156）</td></tr>
+<tr><td>RXSWIN</td><td>型式認可に関わるソフトウェアを識別する番号</td></tr>
+<tr><td>HIL</td><td>実物の制御装置を、模擬した車両につないで行う試験</td></tr>
+<tr><td>バリアント</td><td>車種や仕向け地などによる製品の派生版</td></tr>
+</tbody>
+</table>
+<h2 id="aD">付録D 出典</h2>
+<p><strong>ページの本文を読んで確認したもの</strong></p>
+<ul class="sources">
+<li>Red Hat「What is application lifecycle management (ALM)?」<a href="https://www.redhat.com/en/topics/devops/what-is-application-lifecycle-management-alm">https://www.redhat.com/en/topics/devops/what-is-application-lifecycle-management-alm</a></li>
+<li>AWS「What is Application Lifecycle Management?」<a href="https://aws.amazon.com/what-is/application-lifecycle-management/">https://aws.amazon.com/what-is/application-lifecycle-management/</a></li>
+<li>DORA「DORA's software delivery performance metrics」<a href="https://dora.dev/guides/dora-metrics/">https://dora.dev/guides/dora-metrics/</a></li>
+<li>Google Cloud「Announcing the 2025 DORA Report」<a href="https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report">https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report</a></li>
+<li>Microsoft Learn「End-to-end traceability」<a href="https://learn.microsoft.com/en-us/azure/devops/cross-service/end-to-end-traceability?view=azure-devops">https://learn.microsoft.com/en-us/azure/devops/cross-service/end-to-end-traceability?view=azure-devops</a></li>
+<li>Microsoft Azure「Azure DevOps Services pricing」<a href="https://azure.microsoft.com/en-us/pricing/details/devops/azure-devops-services/">https://azure.microsoft.com/en-us/pricing/details/devops/azure-devops-services/</a></li>
+<li>GitLab Docs「Requirements management」<a href="https://docs.gitlab.com/user/project/requirements/">https://docs.gitlab.com/user/project/requirements/</a></li>
+<li>GitHub Docs「Adding sub-issues」<a href="https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/adding-sub-issues">https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/adding-sub-issues</a></li>
+<li>GitHub Docs「Managing issue types」<a href="https://docs.github.com/en/issues/tracking-your-work-with-issues/configuring-issues/managing-issue-types-in-an-organization">https://docs.github.com/en/issues/tracking-your-work-with-issues/configuring-issues/managing-issue-types-in-an-organization</a></li>
+<li>GitHub Docs「Syntax for issue forms」<a href="https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms">https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms</a></li>
+<li>GitHub Docs「Syntax for GitHub's form schema」<a href="https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-githubs-form-schema">https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-githubs-form-schema</a></li>
+<li>GitHub Docs「Linking a pull request to an issue」<a href="https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue">https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue</a></li>
+<li>GitHub Docs「Automatically generated release notes」<a href="https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes">https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes</a></li>
+<li>Siemens「Polarion」<a href="https://www.siemens.com/en-us/products/polarion/">https://www.siemens.com/en-us/products/polarion/</a></li>
+<li>UL Solutions「SWE.1」<a href="https://www.ul.com/sis/resources/process-swe-1">https://www.ul.com/sis/resources/process-swe-1</a></li>
+<li>UL Solutions「SWE.6」<a href="https://www.ul.com/sis/resources/process-swe-6">https://www.ul.com/sis/resources/process-swe-6</a></li>
+<li>欧州委員会「CRA reporting」<a href="https://digital-strategy.ec.europa.eu/en/policies/cra-reporting">https://digital-strategy.ec.europa.eu/en/policies/cra-reporting</a></li>
+</ul>
+<p><strong>検索結果の要約で確認したもの（重要な判断の前に、本文を確認してください）</strong></p>
+<ul class="sources">
+<li>Atlassian「Data Center end of life」<a href="https://www.atlassian.com/licensing/data-center-end-of-life">https://www.atlassian.com/licensing/data-center-end-of-life</a></li>
+<li>Atlassian「Cloud migration」（2028年の日付）<a href="https://www.atlassian.com/migration">https://www.atlassian.com/migration</a></li>
+<li>Atlassian Support「Jira Cloud plans」<a href="https://support.atlassian.com/jira-cloud-administration/docs/explore-jira-cloud-plans/">https://support.atlassian.com/jira-cloud-administration/docs/explore-jira-cloud-plans/</a></li>
+<li>GitHub Docs「Managing rulesets」（プランごとの利用範囲）<a href="https://docs.github.com/en/enterprise-server@3.21/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets">https://docs.github.com/en/enterprise-server@3.21/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets</a></li>
+<li>MONOist「要件定義を AI で支援する ALM 製品の最新版」<a href="https://monoist.itmedia.co.jp/mn/articles/2602/13/news048.html">https://monoist.itmedia.co.jp/mn/articles/2602/13/news048.html</a></li>
+<li>Siemens「Polarion ALM 2512 – What's new」<a href="https://blogs.sw.siemens.com/polarion/polarion-alm-2512-whats-new-and-noteworthy/">https://blogs.sw.siemens.com/polarion/polarion-alm-2512-whats-new-and-noteworthy/</a></li>
+<li>VDA QMC「Automotive SPICE PAM 4.0」<a href="https://vda-qmc.de/wp-content/uploads/2023/12/Automotive-SPICE-PAM-v40.pdf">https://vda-qmc.de/wp-content/uploads/2023/12/Automotive-SPICE-PAM-v40.pdf</a></li>
+<li>VDA QMC「Automotive SPICE PAM 4.1 Preview」<a href="https://vda-qmc.de/wp-content/uploads/2026/04/Automotive-SPICE-PAM-4.1_Preview.pdf">https://vda-qmc.de/wp-content/uploads/2026/04/Automotive-SPICE-PAM-4.1_Preview.pdf</a></li>
+<li>ISO「ISO 26262-8:2018」<a href="https://www.iso.org/standard/68390.html">https://www.iso.org/standard/68390.html</a></li>
+<li>ISO「ISO/IEC/IEEE 12207:2026」<a href="https://www.iso.org/standard/90219.html">https://www.iso.org/standard/90219.html</a></li>
+<li>EUR-Lex「UN Regulation No 156」<a href="https://eur-lex.europa.eu/eli/reg/2021/388/oj">https://eur-lex.europa.eu/eli/reg/2021/388/oj</a></li>
+<li>EUR-Lex「Regulation (EU) 2024/2847（CRA）」<a href="https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng">https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng</a></li>
+</ul>
+<div class="note">注：家の例え、要件の例、90日計画、評価の重み、車載の追跡例は、この資料のために作った説明用の例です。特定の会社の実績ではありません。料金、版、規格の状況は変わるため、使う前に公式サイトで確認してください。</div>
+</main>
+</body>
+</html>

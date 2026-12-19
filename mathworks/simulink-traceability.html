@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulink 開発のトレーサビリティ構築方法（要求仕様・設計書・モデル・テスト）</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; font-family:Consolas,"MS Gothic",monospace; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; font-family:inherit; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  .rec td { background:#eaf4ff !important; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>Simulink 開発のトレーサビリティ構築方法（要求仕様・設計書・モデル・テスト）</h1>
+<p class="date">作成日：2026-12-08（最新リリース：R2026b 時点）　関連資料：<a href="simulink-ai.html">Simulink_AI連携ガイド</a>、<a href="simulink-test.html">SimulinkTest_要求ベーステスト手順</a>（テストの詳しい手順）</p>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">結論（3行まとめ）</a></li>
+<li><a href="#s2">何と何をつなぐか</a></li>
+<li><a href="#s3">5つの方法の比較</a></li>
+<li><a href="#s4">方法1：MathWorks 製品で完結</a></li>
+<li><a href="#s5">方法2：外部の要求管理ツール</a></li>
+<li><a href="#s6">方法3：Word / Excel を取り込む</a></li>
+<li><a href="#s7">方法4：専用製品なし</a></li>
+<li><a href="#s8">方法5：AI で補助</a></li>
+<li><a href="#s9">状況別のおすすめ</a></li>
+<li><a href="#s10">導入ステップ</a></li>
+<li><a href="#s11">注意事項</a></li>
+<li><a href="#s12">出典</a></li>
+</ol>
+</nav>
+
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary"><ul>
+<li><strong>ツールのライセンスがあるなら、Requirements Toolbox を中心に MathWorks 製品でつなぐ方法（方法1）がいちばん確実</strong>です。要求とモデル・テストを「リンク」で結ぶと、漏れの確認、変更の影響の洗い出し、ISO 26262 向けの根拠資料（エビデンス）の作成まで、ほぼ自動でできます。</li>
+<li><strong>社内ですでに要求管理ツール（DOORS Next、Polarion、Codebeamer など）を使っているなら、そちらを正本（マスター）にして Simulink とつなぐ方法（方法2）</strong>を選びます。Word / Excel の要求書を活かしたい場合は、取り込んでリンクする方法（方法3）が手軽です。</li>
+<li>どの方法でも、<strong>①要求に ID を付ける、②リンクの種類（実装・検証・派生）を決める、③漏れを定期的に確認する</strong>、の3つのルールを最初に決めることが成功の条件です。AI（方法5）はリンク作成と漏れ探しの補助に使えます。</li>
+</ul></div>
+
+<h2 id="s2">2. 何と何をつなぐか</h2>
+<p>トレーサビリティ（追跡可能性）とは、「どの要求を、どの設計・モデルで実現し、どのテストで確認したか」を、<strong>上から下へも、下から上へも（双方向に）たどれる</strong>状態のことです。ISO 26262（車の機能安全規格）や ASPICE（車載ソフト開発プロセスの評価基準）で求められます。</p>
+<pre><code> [システム要求] ──派生──▶ [ソフトウェア要求] ◀──検証── [テストケース] ──▶ [テスト結果・カバレッジ]
+        │                        │
+     実装│                     実装│
+        ▼                        ▼
+ [設計書：システム構成図] ──▶ [Simulink モデル] ──コード生成──▶ [C コード]
+   （System Composer）        （ブロック・Stateflow）           （要求 ID のコメント付き）</code></pre>
+<table><thead><tr><th>成果物</th><th>MathWorks での置き場所</th><th>つなぐ相手</th></tr></thead><tbody>
+<tr><td>システム要求・ソフトウェア要求</td><td>要求セット（<code>.slreqx</code> ファイル）</td><td>上位要求 ⇔ 下位要求（派生）</td></tr>
+<tr><td>設計書（構成・インターフェース）</td><td>System Composer のアーキテクチャモデル、データディクショナリ（<code>.sldd</code>）</td><td>要求 → 構成要素（実装）</td></tr>
+<tr><td>詳細設計＝実装</td><td>Simulink モデル（<code>.slx</code>）のブロック、サブシステム、Stateflow</td><td>要求 → ブロック（実装）</td></tr>
+<tr><td>テスト</td><td>Simulink Test のテストファイル（<code>.mldatx</code>）</td><td>テスト → 要求（検証）</td></tr>
+<tr><td>生成コード</td><td>Embedded Coder の生成コードとレポート</td><td>モデル ⇔ コード（自動）</td></tr>
+</tbody></table>
+
+<h2 id="s3">3. 5つの方法の比較</h2>
+<table><thead><tr><th>方法</th><th>要求の正本</th><th>必要な製品</th><th>手間</th><th>ISO 26262 対応のしやすさ</th><th>向いているケース</th></tr></thead><tbody>
+<tr class="rec"><td>1. MathWorks 製品で完結（推奨）</td><td>Requirements Toolbox</td><td>Requirements Toolbox、Simulink Test、Simulink Check、（System Composer、Simulink Report Generator、Embedded Coder）</td><td>最初の設定は中程度、運用は少ない</td><td>◎（指標とレポートが揃う）</td><td>ライセンスがあり、エビデンスまで自動化したい</td></tr>
+<tr><td>2. 外部の要求管理ツールを正本にする</td><td>DOORS Next / Polarion / Codebeamer / Jama</td><td>Requirements Toolbox＋各ツールのコネクター</td><td>中〜大（サーバー側の設定が必要）</td><td>◎</td><td>全社でツールが決まっている。機械・電気など他分野と要求を共有する</td></tr>
+<tr><td>3. Word / Excel の要求書を取り込む</td><td>Word / Excel</td><td>Requirements Toolbox</td><td>少ない</td><td>○</td><td>要求書は今の形式のまま書き続けたい</td></tr>
+<tr><td>4. 専用製品なしで手作業</td><td>Excel など</td><td>なし（MATLAB / Simulink のみ）</td><td>運用が大きい（人が保守）</td><td>△（抜け漏れの証明が難しい）</td><td>小規模、試作、ライセンスがない</td></tr>
+<tr><td>5. AI で補助する</td><td>方法1〜3と同じ</td><td>方法1〜3＋Simulink Agentic Toolkit</td><td>リンク作成の手間が減る</td><td>○（人のレビューが前提）</td><td>リンクの数が多く、作業負荷を下げたい</td></tr>
+</tbody></table>
+
+<h2 id="s4">4. 方法1：MathWorks 製品で完結させる（推奨）</h2>
+<h3>4.1 使う製品と役割</h3>
+<table><thead><tr><th>製品</th><th>役割</th></tr></thead><tbody>
+<tr><td>Requirements Toolbox（旧 Simulink Requirements）</td><td>要求の作成・取り込み、リンクの作成、トレーサビリティマトリクス（要求と設計・テストの対応表）、変更の影響確認、要求レポート</td></tr>
+<tr><td>Simulink Test</td><td>テストケースとテストハーネス（テスト用の外枠モデル）の作成・実行。テストケースを要求にリンク</td></tr>
+<tr><td>Simulink Coverage</td><td>モデルのカバレッジ（テストでモデルのどの分岐を通ったかの割合）を測定</td></tr>
+<tr><td>Simulink Check</td><td>Model Testing Dashboard（要求ベーステストの進み具合を数値で示す画面）、Model Advisor（規約チェック）</td></tr>
+<tr><td>System Composer（任意）</td><td>設計書にあたるシステム構成図。要求を構成要素にリンク</td></tr>
+<tr><td>Simulink Report Generator（任意）</td><td>設計書（System Design Description）とトレーサビリティレポートの自動作成</td></tr>
+<tr><td>Embedded Coder（任意）</td><td>生成コードに要求のコメントを入れ、コードとモデルを相互にたどれるレポートを作成</td></tr>
+<tr><td>Simulink Design Verifier（任意）</td><td>要求（Requirements Table ブロック）からテストを自動作成</td></tr>
+</tbody></table>
+
+<h3>4.2 手順</h3>
+<p><strong>手順1：要求を作る（または取り込む）</strong></p>
+<ul>
+<li>Requirements Editor（<code>slreq.editor</code> で開く）で要求セットを作り、要求ごとに <strong>ID・概要・説明・理由</strong> を書きます。階層（親子関係）や独自の属性（安全度 ASIL など）も持たせられます。</li>
+<li>既存の Word / Excel / ReqIF からの取り込みもできます（→ 方法3）。</li>
+</ul>
+<pre><code>rs  = slreq.new('SoftwareReqs');                       % 要求セット（SoftwareReqs.slreqx）を作成
+req = add(rs, 'Id', 'SWR-001', 'Summary', '車速が上限を超えたら警告を出す', ...
+          'Description', '車速 &gt; 100 km/h が 0.5 秒続いたら Warning を 1 にする');
+save(rs);</code></pre>
+
+<p><strong>手順2：リンクの種類を決めて、つなぐ</strong></p>
+<table><thead><tr><th>リンクの種類</th><th>意味</th><th>使う場面</th></tr></thead><tbody>
+<tr><td>Implement（実装する）</td><td>モデル要素が要求を実現している</td><td>要求 ← ブロック・サブシステム・構成要素（モデル要素とつなぐと既定でこの種類）</td></tr>
+<tr><td>Verify（検証する）</td><td>テストが要求を確認している</td><td>要求 ← テストケース</td></tr>
+<tr><td>Derive（派生する）</td><td>下位の要求が上位の要求から導かれた</td><td>システム要求 ← ソフトウェア要求</td></tr>
+<tr><td>Refine（詳細化する）</td><td>要求をより詳しく書いた</td><td>要求 ← 詳細要求</td></tr>
+<tr><td>Relate（関連する）</td><td>上のどれにも当てはまらない関係</td><td>参考情報、補足</td></tr>
+<tr><td>Confirm（確認する）</td><td>要求の正しさ（妥当性）を確認する</td><td>要求 ← 妥当性確認の資料</td></tr>
+</tbody></table>
+<ul>
+<li><strong>画面での操作</strong>：Simulink の「Requirements Manager」（要求パースペクティブ）を開き、要求をブロックにドラッグ＆ドロップするとリンクができます。モデル自体は変更されず、リンクは別ファイル（<code>.slmx</code>）に保存されます。</li>
+<li><strong>テストとのリンク</strong>：Simulink Test の Test Manager で、テストケースの「Requirements」欄から「Link to Selected Requirement」を選びます。</li>
+<li><strong>プログラムでの操作</strong>：</li>
+</ul>
+<pre><code>blk  = 'cruise_ctrl/SpeedWarning';                    % 実装しているブロック
+lnk1 = slreq.createLink(blk, req);                    % 既定で Implement
+tc   = sltest.testmanager.load('SpeedTests.mldatx').getTestSuites().getTestCases();
+lnk2 = slreq.createLink(tc(1), req);  lnk2.Type = 'Verify';   % テスト → 要求（検証）</code></pre>
+<div class="note"><strong>注意</strong>：見出しだけの要求（Container）や参考情報の要求（Informational）に Implement リンクを付けると、集計から外れ、ダッシュボードで「Unexpected Implementation Links」と指摘されます。その場合は Relate などに変えます。</div>
+
+<p><strong>手順3：漏れと変更を確認する</strong></p>
+<table><thead><tr><th>機能</th><th>わかること</th></tr></thead><tbody>
+<tr><td>実装状況・検証状況のバー</td><td>Requirements Editor で、要求ごとに「実装済みか」「テストが合格しているか」を色付きのバーで表示</td></tr>
+<tr><td>トレーサビリティマトリクス</td><td>要求セット・モデル・テスト・データディクショナリ・MATLAB ファイルを縦横に並べた対応表。「Missing Expected Links」で、リンクのないブロックや要求を抽出（R2026a から Polyspace Test の成果物にも対応）</td></tr>
+<tr><td>トレーサビリティダイアグラム</td><td>1つの要求から、上流（上位要求）と下流（モデル・テスト）のつながりを図で表示</td></tr>
+<tr><td>変更の追跡</td><td>要求やテストケースが変わると、リンク先に「変更あり」の印が付く。確認したら印を消す</td></tr>
+</tbody></table>
+
+<p><strong>手順4：テストして、指標で確認する（Model Testing Dashboard）</strong></p>
+<p>ISO 26262-6（9.4.3、9.4.4）の要求ベーステストに対応した指標が、ボタン1つで集計されます。</p>
+<table><thead><tr><th>指標（ウィジェット）</th><th>確認すること</th></tr></thead><tbody>
+<tr><td>Tests Linked to Requirements</td><td>すべてのテストが要求にリンクされているか</td></tr>
+<tr><td>Requirements Linked to Tests</td><td>すべての要求にテストがあるか</td></tr>
+<tr><td>Requirements per Test Case</td><td>1つのテストが確認する要求の数は適切か</td></tr>
+<tr><td>Test Case Info</td><td>テストの種類、合否の判定基準</td></tr>
+<tr><td>Model Test Status</td><td>合格・不合格・未実行の件数</td></tr>
+<tr><td>Model Coverage</td><td>判定・条件・MC/DC（複数の条件がそれぞれ結果に影響することを確かめる網羅基準）のカバレッジ</td></tr>
+</tbody></table>
+<ul>
+<li>「Trace Issues」フォルダに、リンクの問題（未解決のリンク、要求に結びついていないテストや結果など）がまとめて表示されます。</li>
+<li>指標は<strong>保存済みのファイル</strong>だけを対象にするので、集計の前にテストファイルを保存します。</li>
+<li>R2026b からは <strong>Model Design Dashboard</strong>（設計の規模、複雑さ、要求へのトレーサビリティを評価する画面）も追加されました。</li>
+</ul>
+
+<p><strong>手順5：設計書とレポートを出力する</strong></p>
+<table><thead><tr><th>出力物</th><th>内容</th><th>出し方</th></tr></thead><tbody>
+<tr><td>System Design Description（設計書）</td><td>モデルの構成図、インターフェース信号、サブシステム、変数、Stateflow。詳細版ではブロックのパラメーター、実行順序、状態遷移表（R2026a〜）なども含む</td><td>Simulink Report Generator の定型レポート</td></tr>
+<tr><td>System Requirements Traceability（トレーサビリティレポート）</td><td>モデルとその要素に付いている要求の一覧</td><td>Requirements タブ → Share → Generate Model Traceability Report</td></tr>
+<tr><td>要求レポート</td><td>要求セットの内容、リンク、変更情報、状況</td><td><code>slreq.generateReport(rs)</code></td></tr>
+<tr><td>コード生成レポート</td><td>生成コード ⇔ モデルの双方向リンク。要求へのリンクも表示</td><td>Embedded Coder（設定 <code>ReqsInCode</code> をオンにすると、生成コードのコメントに要求が入る）</td></tr>
+</tbody></table>
+
+<p><strong>手順6（任意）：要求からテストを自動で作る</strong></p>
+<p>Requirements Table ブロック（要求を「条件 → 動作」の表で書くブロック）で要求を書くと、矛盾や抜けがないかを分析できます。さらに Simulink Design Verifier を使うと、要求にリンクされたテストを自動で作れます。</p>
+
+<h3>4.3 設計書の扱い方（おすすめ）</h3>
+<table><thead><tr><th>設計書の種類</th><th>おすすめの作り方</th></tr></thead><tbody>
+<tr><td>システム構成・インターフェース</td><td>System Composer で構成図を作り、要求をリンクする。インターフェースはデータディクショナリで管理する</td></tr>
+<tr><td>機能の詳細設計</td><td><strong>Simulink モデルそのものを設計書とする</strong>（モデルベース開発の考え方）。説明は DocBlock ブロックやブロックの Description 欄に書く</td></tr>
+<tr><td>提出用の文書</td><td>Report Generator で、モデルから自動作成する（手で書かないので、モデルとずれない）</td></tr>
+</tbody></table>
+
+<h2 id="s5">5. 方法2：外部の要求管理ツールを正本にする</h2>
+<table><thead><tr><th>ツール</th><th>つなぎ方</th><th>ポイント</th></tr></thead><tbody>
+<tr><td>IBM DOORS Next</td><td><strong>A. 取り込み</strong>：要求を参照用のコピー（<code>.slreqx</code>）として取り込む。実装状況・検証状況・変更の追跡が使える。<br><strong>B. 直接リンク</strong>：コピーを作らずに DOORS Next の要求に直接リンクする</td><td>B では Requirements Toolbox の集計（実装・検証状況、変更追跡）が使えません。B を使うには DOORS Next のサーバーに MathWorks の部品（ウィジェット）を入れる必要があります。ストリーム（版の系列）や変更セットにも対応しています</td></tr>
+<tr><td>IBM DOORS（旧版）</td><td>取り込み、または直接リンク</td><td>Requirements Toolbox が標準で対応</td></tr>
+<tr><td>Siemens Polarion</td><td><strong>A. Polarion Connector for Simulink</strong>（Siemens 製）<br><strong>B. ReqIF</strong> でファイルを受け渡す</td><td>コネクターは Siemens が開発・保守。テスト結果の連携にも対応</td></tr>
+<tr><td>PTC Codebeamer</td><td><strong>Codebeamer Toolbox / Matlab Modeling Connector</strong>（PTC 製）</td><td>Codebeamer の要求を Simulink / System Composer にリンクし、Simulink Test の結果を Codebeamer に自動で戻せます。Codebeamer 側に専用の管理表（トラッカー）が必要。REST API 経由で CI（自動ビルド・テスト）からも登録できます</td></tr>
+<tr><td>Jama Connect、PREEvision など</td><td><strong>ReqIF</strong> でファイルを受け渡す</td><td>Requirements Toolbox の ReqIF 出力に、各ツール用の設定（マッピング）が用意されています</td></tr>
+</tbody></table>
+<p><strong>選び方のポイント</strong></p>
+<ul>
+<li>要求の<strong>正本は1か所</strong>にします。Simulink 側で要求を書き換えず、変更は ALM ツール側で行って取り込み直します。</li>
+<li>実装・検証状況を Simulink 側で集計したい場合は、直接リンクより<strong>取り込み（参照要求）</strong>を選びます。</li>
+</ul>
+
+<h2 id="s6">6. 方法3：Word / Excel の要求書を取り込む</h2>
+<ol>
+<li>Requirements Editor の「Import」、または <code>slreq.import</code> で Word / Excel を取り込みます。Excel では、どの列を ID・概要・説明にするかを指定します。</li>
+<li>取り込んだ要求は「参照要求」として扱われ、モデルやテストへのリンク、実装・検証状況の集計、変更の追跡ができます。</li>
+<li>元の文書を更新したら、要求セットの「Update」で取り込み直します。変わった要求のリンクには「変更あり」の印が付きます。</li>
+</ol>
+<pre><code>slreq.import('SoftwareReqs.xlsx', 'ReqSet', 'SWReqs', ...
+             'idColumn', 1, 'summaryColumn', 2, 'descriptionColumn', 3);</code></pre>
+<ul><li><strong>注意</strong>：要求書の書式（見出しの付け方、ID の列）をそろえておかないと、取り込みがうまくいきません。最初にテンプレートを決めます。</li></ul>
+
+<h2 id="s7">7. 方法4：専用製品なしで手作業で行う</h2>
+<ol>
+<li>要求書（Excel）で要求に ID（例：<code>SWR-001</code>）を付けます。</li>
+<li>Simulink のブロックやサブシステムの <strong>Description 欄</strong>（または DocBlock）に、実現している要求 ID を書きます。</li>
+<li>テストスクリプトのテスト名やコメントにも要求 ID を書きます。</li>
+<li>MATLAB のスクリプトで ID を集め、Excel の対応表を自動で作ります。</li>
+</ol>
+<pre><code>blks = find_system('cruise_ctrl', 'Type', 'Block');
+ids  = cellfun(@(b) string(regexp(get_param(b,'Description'), 'SWR-\d+', 'match')), blks, 'UniformOutput', false);
+% → ブロック名と要求 ID の対応表を作って writetable で Excel に出力</code></pre>
+<ul>
+<li><strong>長所</strong>：追加の費用がかかりません。</li>
+<li><strong>短所</strong>：要求の変更が自動では伝わりません。リンク切れや抜けの確認も人が行うため、規模が大きくなると維持が難しく、規格の審査で網羅性を示しにくくなります。</li>
+</ul>
+
+<h2 id="s8">8. 方法5：AI で補助する</h2>
+<ul>
+<li>Simulink Agentic Toolkit（詳しくは <a href="simulink-ai.html">Simulink_AI連携ガイド</a>）を使うと、Claude Code などの AI が Requirements Toolbox の API を操作できます。
+<ul><li>例：「要求セットとモデルを読んで、各要求を実装しているブロックの候補を挙げて」「テストがない要求を一覧にして」「要求の下書きを作って」</li></ul></li>
+<li>MathWorks のブログでは、AI が要求の取り込み、要求間のリンク、構成図と要件のリンク作成まで行った例が紹介されています。</li>
+<li><strong>注意</strong>：AI が作ったリンクは<strong>必ず人がレビュー</strong>します。誤ったリンクは「トレースできているように見えて実は検証していない」状態を生み、漏れより危険です。AI は候補を出し、人が承認する形にします。</li>
+</ul>
+
+<h2 id="s9">9. 状況別のおすすめ</h2>
+<table><thead><tr><th>状況</th><th>おすすめ</th></tr></thead><tbody>
+<tr><td>量産開発で ISO 26262 / ASPICE の審査がある</td><td>方法1（＋全社の ALM があれば方法2）。Model Testing Dashboard の指標とレポートをエビデンスにする</td></tr>
+<tr><td>全社で DOORS Next / Polarion / Codebeamer を使っている</td><td>方法2。要求は ALM 側を正本にし、Simulink 側は「取り込み＋リンク」</td></tr>
+<tr><td>要求書は Word / Excel で、ライセンスは Requirements Toolbox だけ</td><td>方法3から始め、Simulink Test を追加したら方法1へ広げる</td></tr>
+<tr><td>試作・研究で、まずは小さく始めたい</td><td>方法4（ID のルールだけは最初から方法1と同じにしておくと、移行が楽）</td></tr>
+<tr><td>リンクの数が多く、作業負荷が大きい</td><td>方法1〜3に方法5を足す（AI が候補を出し、人が承認）</td></tr>
+</tbody></table>
+
+<h2 id="s10">10. 導入ステップ（方法1の場合の例）</h2>
+<table><thead><tr><th>ステップ</th><th>やること</th><th>完了の目安</th></tr></thead><tbody>
+<tr><td>1. ルール決め</td><td>要求 ID の付け方、要求の階層（システム → ソフト）、使うリンクの種類、ファイルの置き場所（MATLAB Project（関連ファイルをまとめて管理する仕組み）＋Git）を決める</td><td>ルール表ができた</td></tr>
+<tr><td>2. 要求の準備</td><td>要求セットを作る、または Word / Excel / ALM から取り込む</td><td>要求に ID が付いている</td></tr>
+<tr><td>3. 設計とのリンク</td><td>System Composer の構成要素、Simulink のサブシステムに Implement リンク</td><td>実装状況のバーが埋まる</td></tr>
+<tr><td>4. テストとのリンク</td><td>Simulink Test のテストケースに Verify リンク</td><td>検証状況のバーが埋まる</td></tr>
+<tr><td>5. 確認</td><td>トレーサビリティマトリクスと Model Testing Dashboard で、漏れとカバレッジを確認</td><td>リンクのない要求・テストが 0 件</td></tr>
+<tr><td>6. 出力</td><td>設計書、トレーサビリティレポート、コード生成レポートを出力</td><td>審査用の資料が揃う</td></tr>
+<tr><td>7. 自動化</td><td>CI（変更のたびに自動でテスト・集計する仕組み）や Process Advisor（開発・検証の作業を順番どおりに管理・実行する機能）で、変更のたびに指標を自動更新</td><td>毎回の手作業がない</td></tr>
+</tbody></table>
+
+<h2 id="s11">11. 注意事項</h2>
+<div class="note"><ul>
+<li><strong>リンクの保存先</strong>：Simulink モデルへのリンクは、既定ではモデルとは別のファイル（<code>.slmx</code>）に保存されます。<strong>モデルと一緒に Git などで管理</strong>しないと、リンクが失われます。</li>
+<li><strong>「リンクがある」＝「検証できた」ではない</strong>：テストが要求の中身を本当に確認しているかは、人のレビューが必要です。</li>
+<li><strong>指標はモデルのレベルまで</strong>：Model Testing Dashboard のカバレッジはモデル上のものです。コードのカバレッジや、モデルと生成コードの結果比較（バック・トゥ・バック テスト）は、別の手順で行います（ISO 26262-6 9.4.5）。</li>
+<li><strong>ツールの認定</strong>：IEC Certification Kit（ISO 26262、IEC 61508）や DO Qualification Kit（DO-178C）で、ツールを認定する資料が用意されています。製品を使えば規格に自動で適合するわけではありません。</li>
+<li><strong>外部ツールとの連携は版の組み合わせに注意</strong>：コネクターは各ツールの開発元が提供していることが多く、対応する MATLAB のバージョンが限られます。導入前に確認してください。</li>
+</ul></div>
+
+<h2 id="s12">12. 出典</h2>
+<ul class="sources">
+<li>Requirements Toolbox（製品ページ）：<a href="https://www.mathworks.com/products/requirements-toolbox.html">https://www.mathworks.com/products/requirements-toolbox.html</a></li>
+<li>Fix Requirements-Based Testing Issues：<a href="https://www.mathworks.com/help/slrequirements/ug/fix-rbt-artifacts.html">https://www.mathworks.com/help/slrequirements/ug/fix-rbt-artifacts.html</a></li>
+<li>Assess Requirements-Based Testing for ISO 26262：<a href="https://www.mathworks.com/help/slcheck/ug/assess-standards-compliance-of-simulink-model-testing-artifacts-with-iso-26262.html">https://www.mathworks.com/help/slcheck/ug/assess-standards-compliance-of-simulink-model-testing-artifacts-with-iso-26262.html</a></li>
+<li>Model and Code Testing Metrics：<a href="https://www.mathworks.com/help/slcheck/model-testing-metrics.html">https://www.mathworks.com/help/slcheck/model-testing-metrics.html</a></li>
+<li>Simulink Check Release Notes：<a href="https://www.mathworks.com/help/slcheck/release-notes-content.html">https://www.mathworks.com/help/slcheck/release-notes-content.html</a></li>
+<li>Review Requirement Implementation Status：<a href="https://www.mathworks.com/help/slrequirements/ug/review-requirement-implementation-status-metrics-data.html">https://www.mathworks.com/help/slrequirements/ug/review-requirement-implementation-status-metrics-data.html</a></li>
+<li>Three Ways to Analyze Requirements Traceability in MATLAB（動画）：<a href="https://www.mathworks.com/videos/three-ways-to-analyze-requirements-traceability-in-matlab-1718597312605.html">https://www.mathworks.com/videos/three-ways-to-analyze-requirements-traceability-in-matlab-1718597312605.html</a></li>
+<li>System Design Description（Simulink Report Generator）：<a href="https://www.mathworks.com/help/rptgenext/ug/the-system-design-description-report.html">https://www.mathworks.com/help/rptgenext/ug/the-system-design-description-report.html</a></li>
+<li>Link and Trace Requirements with IBM DOORS Next：<a href="https://www.mathworks.com/help/slrequirements/ug/requirements-traceability-with-ibm-doors-next.html">https://www.mathworks.com/help/slrequirements/ug/requirements-traceability-with-ibm-doors-next.html</a></li>
+<li>Export Requirements to ReqIF Files：<a href="https://www.mathworks.com/help/slrequirements/ug/export-requirements-to-reqif-files.html">https://www.mathworks.com/help/slrequirements/ug/export-requirements-to-reqif-files.html</a></li>
+<li>How can I integrate Polarion software with MATLAB/Simulink and Requirements Toolbox?：<a href="https://www.mathworks.com/matlabcentral/answers/496283-how-can-i-integrate-polarion-software-with-simulink-requirements">https://www.mathworks.com/matlabcentral/answers/496283-how-can-i-integrate-polarion-software-with-simulink-requirements</a></li>
+<li>The new Polarion Connector for Simulink（Siemens）：<a href="https://blogs.sw.siemens.com/polarion/the-new-polarion-connector-for-simulink-is-now-available-for-download/">https://blogs.sw.siemens.com/polarion/the-new-polarion-connector-for-simulink-is-now-available-for-download/</a></li>
+<li>Codebeamer - Simulink Integration（PTC）：<a href="https://codebeamer.com/cb/wiki/34733147">https://codebeamer.com/cb/wiki/34733147</a></li>
+<li>Codebeamer Integrations（PTC）：<a href="https://www.ptc.com/en/products/codebeamer/integrations">https://www.ptc.com/en/products/codebeamer/integrations</a></li>
+<li>Model-Based Systems Engineering and Agentic AI（MathWorks Blog）：<a href="https://blogs.mathworks.com/simulink/2026/04/26/model-based-systems-engineering-and-agentic-ai/">https://blogs.mathworks.com/simulink/2026/04/26/model-based-systems-engineering-and-agentic-ai/</a></li>
+</ul>
+</main>
+</body>
+</html>

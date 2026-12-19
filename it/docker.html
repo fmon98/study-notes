@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docker学習ガイド：入門から実践まで</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; font-family:Consolas,"MS Gothic",monospace; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; font-family:inherit; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; list-style:none; padding-left:6px; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  .lv { display:inline-block; font-size:0.62em; font-weight:700; padding:1px 9px; border-radius:10px; margin-left:8px; vertical-align:middle; color:#fff; }
+  .lv1 { background:#1a7f37; } .lv2 { background:#c77700; } .lv3 { background:#0b5cad; }
+  .legend { color:var(--muted); font-size:0.93em; }
+  .fig { margin:14px 0 20px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .fig svg { width:100%; height:auto; display:block; font-family:"Yu Gothic UI","Meiryo",sans-serif; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre, .fig { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>Docker学習ガイド：入門から実践まで</h1>
+<p class="date">作成日：2026-12-10（2026年12月時点の情報）　対象：入門〜実務　関連資料：<a href="physical-ai.html">フィジカルAI学習ガイド</a>（ROS 2 の開発環境で Docker を使う）</p>
+<p class="legend">各章のタイトルにレベルを付けています。<strong><span class="lv lv1">入門</span></strong> 全体像をつかむ／<strong><span class="lv lv2">基礎</span></strong> 仕組みを理解する／<strong><span class="lv lv3">実務</span></strong> 開発で使う。入門だけ読む場合は1〜4章と14章で全体像がつかめます。手を動かして覚えたい場合は、4章と10章のコマンドを上から順に試してください。</p>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">1. 結論（3行まとめ）</a></li>
+<li><a href="#s2">2. Dockerとは：仮想マシンとの違い<span class="lv lv1">入門</span></a></li>
+<li><a href="#s3">3. インストール（Windows：Docker Desktop と WSL2）<span class="lv lv1">入門</span></a></li>
+<li><a href="#s4">4. 基本コマンド：コンテナを動かして片付ける<span class="lv lv1">入門</span></a></li>
+<li><a href="#s5">5. イメージと Dockerfile の書き方<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s6">6. データの保存：ボリュームとバインドマウント<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s7">7. ネットワークとポート公開<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s8">8. Docker Compose で複数のコンテナを動かす<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s9">9. イメージを配る：レジストリとタグ<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s10">10. 実践：Python の Web アプリをコンテナ化する<span class="lv lv3">実務</span></a></li>
+<li><a href="#s11">11. イメージを小さく速くする：マルチステージビルドとキャッシュ<span class="lv lv3">実務</span></a></li>
+<li><a href="#s12">12. セキュリティ：安全なイメージと実行方法<span class="lv lv3">実務</span></a></li>
+<li><a href="#s13">13. 開発と運用での使い方：Dev Containers・CI/CD・本番・トラブル対処<span class="lv lv3">実務</span></a></li>
+<li><a href="#s14">14. 学習ロードマップ</a></li>
+<li><a href="#s15">付録A コマンド早見表</a></li>
+<li><a href="#s16">付録B 用語集</a></li>
+<li><a href="#s17">付録C 出典</a></li>
+</ol>
+</nav>
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary">
+<ul>
+<li>Docker は、<strong>アプリと、アプリが動くのに必要なもの（ライブラリ、設定、OS の一部）を「コンテナ」という箱にまとめて、どの PC やサーバーでも同じように動かす</strong>ための道具です。「自分の PC では動くのに、ほかの環境では動かない」という問題をなくせます。</li>
+<li>覚えることの中心は <strong>3つの言葉（イメージ・コンテナ・レジストリ）</strong> と <strong>2つのファイル（Dockerfile・compose.yaml）</strong> です。Dockerfile で設計図を書き、<code>docker build</code> でイメージを作り、<code>docker run</code> か <code>docker compose up</code> で動かします。</li>
+<li>実務では、動かせるようになった後が本番です。<strong>イメージを小さくする、root で動かさない、秘密情報をイメージに入れない、CI でビルドと脆弱性スキャンを自動化する</strong>、の4点を押さえると、現場で使えるレベルになります。</li>
+</ul>
+</div>
+<h2 id="s2">2. Dockerとは：仮想マシンとの違い<span class="lv lv1">入門</span></h2>
+<h3>2.1 何を解決するのか</h3>
+<p>ソフトウェア開発では、次のような問題がよく起きます。</p>
+<ul>
+<li>新しく参加した人の開発環境づくりに1日かかる（Python のバージョン、DB のインストール、環境変数の設定…）</li>
+<li>開発用 PC では動くのに、テスト用のサーバーや本番環境で動かない</li>
+<li>1台のサーバーで複数のアプリを動かすと、必要なライブラリのバージョンがぶつかる</li>
+</ul>
+<p>Docker は、アプリが動くのに必要なものを<strong>まるごと1つの箱（コンテナ）に入れて持ち運ぶ</strong>ことで、これらを解決します。箱の中身が同じなら、どこで開けても同じように動きます。港の「輸送コンテナ」が、中身に関係なく同じ大きさの箱で船・トラック・鉄道に載せられるのと同じ発想です。</p>
+<h3>2.2 仮想マシンとの違い</h3>
+<div class="fig"><svg viewBox="0 0 900 330" role="img" aria-label="仮想マシンとコンテナの構造の比較">
+<defs><style>.b{stroke:#59636e;stroke-width:1.2}.t{font-size:14px;fill:#1f2328;text-anchor:middle}.h{font-size:16px;font-weight:700;fill:#0b5cad;text-anchor:middle}.s{font-size:12px;fill:#59636e;text-anchor:middle}</style></defs>
+<text x="215" y="24" class="h">仮想マシン（VM）</text>
+<text x="665" y="24" class="h">コンテナ（Docker）</text>
+<g><rect x="30" y="40" width="110" height="40" rx="6" fill="#dbeafe" class="b"/><text x="85" y="65" class="t">アプリA</text>
+<rect x="160" y="40" width="110" height="40" rx="6" fill="#dbeafe" class="b"/><text x="215" y="65" class="t">アプリB</text>
+<rect x="290" y="40" width="110" height="40" rx="6" fill="#dbeafe" class="b"/><text x="345" y="65" class="t">アプリC</text>
+<rect x="30" y="85" width="110" height="34" rx="6" fill="#e0f2e9" class="b"/><text x="85" y="107" class="t">ライブラリ</text>
+<rect x="160" y="85" width="110" height="34" rx="6" fill="#e0f2e9" class="b"/><text x="215" y="107" class="t">ライブラリ</text>
+<rect x="290" y="85" width="110" height="34" rx="6" fill="#e0f2e9" class="b"/><text x="345" y="107" class="t">ライブラリ</text>
+<rect x="30" y="124" width="110" height="44" rx="6" fill="#fde2e1" class="b"/><text x="85" y="151" class="t">ゲストOS</text>
+<rect x="160" y="124" width="110" height="44" rx="6" fill="#fde2e1" class="b"/><text x="215" y="151" class="t">ゲストOS</text>
+<rect x="290" y="124" width="110" height="44" rx="6" fill="#fde2e1" class="b"/><text x="345" y="151" class="t">ゲストOS</text>
+<rect x="30" y="176" width="370" height="38" rx="6" fill="#fff3cd" class="b"/><text x="215" y="200" class="t">ハイパーバイザー（VMを動かす仕組み）</text>
+<rect x="30" y="220" width="370" height="38" rx="6" fill="#eef1f5" class="b"/><text x="215" y="244" class="t">ホストOS</text>
+<rect x="30" y="264" width="370" height="38" rx="6" fill="#d0d7de" class="b"/><text x="215" y="288" class="t">ハードウェア</text></g>
+<g><rect x="480" y="40" width="110" height="40" rx="6" fill="#dbeafe" class="b"/><text x="535" y="65" class="t">アプリA</text>
+<rect x="610" y="40" width="110" height="40" rx="6" fill="#dbeafe" class="b"/><text x="665" y="65" class="t">アプリB</text>
+<rect x="740" y="40" width="110" height="40" rx="6" fill="#dbeafe" class="b"/><text x="795" y="65" class="t">アプリC</text>
+<rect x="480" y="85" width="110" height="34" rx="6" fill="#e0f2e9" class="b"/><text x="535" y="107" class="t">ライブラリ</text>
+<rect x="610" y="85" width="110" height="34" rx="6" fill="#e0f2e9" class="b"/><text x="665" y="107" class="t">ライブラリ</text>
+<rect x="740" y="85" width="110" height="34" rx="6" fill="#e0f2e9" class="b"/><text x="795" y="107" class="t">ライブラリ</text>
+<text x="665" y="150" class="s">ゲストOSがない → 軽くて起動が速い</text>
+<rect x="480" y="176" width="370" height="38" rx="6" fill="#cfe3ff" class="b"/><text x="665" y="200" class="t">Docker Engine（コンテナを動かす仕組み）</text>
+<rect x="480" y="220" width="370" height="38" rx="6" fill="#eef1f5" class="b"/><text x="665" y="244" class="t">ホストOS（カーネルを全コンテナで共有）</text>
+<rect x="480" y="264" width="370" height="38" rx="6" fill="#d0d7de" class="b"/><text x="665" y="288" class="t">ハードウェア</text></g>
+<text x="450" y="324" class="s">VM は OS ごと分けて隔離する。コンテナはカーネルを共有し、プロセスを隔離する。</text>
+</svg></div>
+<table>
+<thead><tr><th>観点</th><th>仮想マシン（VM）</th><th>コンテナ（Docker）</th></tr></thead><tbody>
+<tr><td>仕組み</td><td>ハードウェアを丸ごと仮想化し、VM ごとに OS を動かす</td><td>ホストの OS のカーネル（OS の中心部分）を共有し、プロセス（実行中のプログラム）を隔離する</td></tr>
+<tr><td>起動時間</td><td>数十秒〜数分</td><td>1秒前後</td></tr>
+<tr><td>サイズ</td><td>数 GB〜数十 GB</td><td>数 MB〜数百 MB</td></tr>
+<tr><td>1台で動かせる数</td><td>数個〜数十個</td><td>数十個〜数百個</td></tr>
+<tr><td>隔離の強さ</td><td>強い（OS ごと分かれている）</td><td>VM より弱い（カーネルを共有している）</td></tr>
+<tr><td>向いている用途</td><td>違う OS を動かす、強い隔離が必要</td><td>アプリの配布、開発環境の統一、マイクロサービス</td></tr>
+</tbody></table>
+<p>ポイントは、<strong>コンテナは「軽い VM」ではなく「隔離されたプロセス」</strong> だということです。Linux の機能である <strong>namespace（ネームスペース：プロセスから見える範囲を区切る）</strong> と <strong>cgroups（シーグループ：CPU やメモリの使用量を制限する）</strong> を使って、1つのプロセスを「自分だけの小さなコンピューター」にいるように見せています。</p>
+<div class="note">注：Linux のカーネルを使うため、Windows や Mac では裏側で小さな Linux の VM が動いています（Windows では WSL2）。Docker Desktop がこれを自動で用意するので、普段は意識しなくて大丈夫です。</div>
+<h3>2.3 3つの基本用語</h3>
+<div class="fig"><svg viewBox="0 0 900 250" role="img" aria-label="Dockerfile、イメージ、コンテナ、レジストリの関係">
+<defs><style>.b{stroke:#59636e;stroke-width:1.2}.t{font-size:15px;fill:#1f2328;text-anchor:middle;font-weight:600}.s{font-size:12px;fill:#59636e;text-anchor:middle}.a{font-size:13px;fill:#0b5cad;text-anchor:middle;font-family:Consolas,monospace}</style>
+<marker id="ar1" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b5cad"/></marker></defs>
+<rect x="20" y="90" width="150" height="70" rx="8" fill="#fff8e6" class="b"/><text x="95" y="122" class="t">Dockerfile</text><text x="95" y="142" class="s">設計図（テキスト）</text>
+<line x1="172" y1="125" x2="292" y2="125" stroke="#0b5cad" stroke-width="2" marker-end="url(#ar1)"/><text x="232" y="115" class="a">docker build</text>
+<rect x="295" y="90" width="160" height="70" rx="8" fill="#dbeafe" class="b"/><text x="375" y="122" class="t">イメージ</text><text x="375" y="142" class="s">読み取り専用テンプレート</text>
+<line x1="457" y1="125" x2="587" y2="125" stroke="#0b5cad" stroke-width="2" marker-end="url(#ar1)"/><text x="522" y="115" class="a">docker run</text>
+<rect x="590" y="40" width="150" height="46" rx="8" fill="#e0f2e9" class="b"/><text x="665" y="68" class="t">コンテナ 1</text>
+<rect x="590" y="102" width="150" height="46" rx="8" fill="#e0f2e9" class="b"/><text x="665" y="130" class="t">コンテナ 2</text>
+<rect x="590" y="164" width="150" height="46" rx="8" fill="#e0f2e9" class="b"/><text x="665" y="192" class="t">コンテナ 3</text>
+<text x="820" y="122" class="s">1つのイメージから</text><text x="820" y="140" class="s">何個でも起動できる</text>
+<rect x="295" y="200" width="160" height="44" rx="8" fill="#eef1f5" class="b"/><text x="375" y="227" class="t">レジストリ</text>
+<line x1="350" y1="162" x2="350" y2="197" stroke="#0b5cad" stroke-width="2" marker-end="url(#ar1)"/><text x="315" y="185" class="a">push</text>
+<line x1="400" y1="198" x2="400" y2="163" stroke="#0b5cad" stroke-width="2" marker-end="url(#ar1)"/><text x="432" y="185" class="a">pull</text>
+<text x="190" y="227" class="s">Docker Hub / ghcr.io など</text>
+</svg></div>
+<table>
+<thead><tr><th>用語</th><th>たとえ</th><th>説明</th></tr></thead><tbody>
+<tr><td>イメージ（image）</td><td>料理のレシピで作った冷凍食品 / クラスの設計図</td><td>コンテナの元になる<strong>読み取り専用</strong>のテンプレート。OS の一部、ライブラリ、アプリ、起動コマンドが入っている</td></tr>
+<tr><td>コンテナ（container）</td><td>温めて皿に出した料理 / 設計図から作った実体</td><td>イメージを元に起動した<strong>実行中のプロセス</strong>。1つのイメージから何個でも作れる。消すと中の変更も消える</td></tr>
+<tr><td>レジストリ（registry）</td><td>冷凍食品の倉庫 / アプリストア</td><td>イメージを保存・共有する場所。代表は <strong>Docker Hub</strong>。GitHub の <strong>ghcr.io</strong>、AWS の <strong>ECR</strong> なども使われる</td></tr>
+</tbody></table>
+<p>このほかに、イメージの設計図である <strong>Dockerfile</strong> と、複数のコンテナをまとめて動かすための設定ファイル <strong>compose.yaml</strong> を覚えれば、全体像はそろいます。</p>
+<h3>2.4 Docker を使う場面</h3>
+<table>
+<thead><tr><th>場面</th><th>使い方の例</th></tr></thead><tbody>
+<tr><td>開発環境の統一</td><td>チーム全員が同じ Python・Node.js・DB のバージョンで開発する</td></tr>
+<tr><td>ツールを試す</td><td>PostgreSQL や Redis を、PC に直接インストールせずに1コマンドで起動・削除する</td></tr>
+<tr><td>テストの自動化</td><td>CI（継続的インテグレーション：コードを変えるたびに自動でビルド・テストする仕組み）で、毎回まっさらな環境でテストする</td></tr>
+<tr><td>アプリの配布・本番運用</td><td>イメージをレジストリに置き、クラウドのサーバーや Kubernetes で動かす</td></tr>
+<tr><td>研究・AI 開発</td><td>GPU 付きの学習環境や ROS 2 の環境を、ライブラリのバージョンごと保存して再現する</td></tr>
+</tbody></table>
+<h2 id="s3">3. インストール（Windows：Docker Desktop と WSL2）<span class="lv lv1">入門</span></h2>
+<h3>3.1 何を入れるか</h3>
+<table>
+<thead><tr><th>OS</th><th>入れるもの</th><th>備考</th></tr></thead><tbody>
+<tr><td>Windows 10/11</td><td><strong>Docker Desktop</strong>（裏側で WSL2 を使う）</td><td>一番手軽。GUI と CLI の両方が入る</td></tr>
+<tr><td>Mac</td><td>Docker Desktop</td><td>Apple シリコン（M1〜）にも対応</td></tr>
+<tr><td>Linux</td><td><strong>Docker Engine</strong>（CLI とサーバー部分のみ）</td><td>Docker Desktop for Linux もあるが、サーバーでは Engine が普通</td></tr>
+</tbody></table>
+<div class="note">注：Docker Desktop は、<strong>従業員250人未満かつ年間売上1,000万ドル未満の会社、個人、教育、非商用のオープンソース</strong>では無料で使えます。それより大きい会社で業務に使う場合は有料プラン（Pro / Team / Business）が必要です。会社の PC に入れる前に、社内のルールを確認してください。</div>
+<h3>3.2 Windows でのインストール手順</h3>
+<ol>
+<li><strong>WSL2 を有効にする</strong>：PowerShell を管理者として開き、<code>wsl --install</code> を実行して PC を再起動します（WSL2 は Windows の中で Linux を動かす機能です）。</li>
+<li><strong>Docker Desktop をインストールする</strong>：公式サイト（docs.docker.com/desktop/）からインストーラーをダウンロードして実行します。設定で「Use WSL 2 based engine」が選ばれていることを確認します。</li>
+<li><strong>動作確認</strong>：ターミナルで次を実行します。</li>
+</ol>
+<pre><code>docker version          # Client と Server の両方のバージョンが出れば OK
+docker run hello-world  # "Hello from Docker!" が出れば成功</code></pre>
+<p><code>hello-world</code> を実行すると、Docker は次の順に動きます。これが Docker の基本の流れそのものです。</p>
+<ol>
+<li>手元に <code>hello-world</code> イメージがあるか探す → ない</li>
+<li>Docker Hub からイメージをダウンロードする（pull）</li>
+<li>イメージからコンテナを作って起動する（run）</li>
+<li>コンテナがメッセージを出力して終了する</li>
+</ol>
+<h3>3.3 Windows で気をつけること</h3>
+<table>
+<thead><tr><th>項目</th><th>内容</th></tr></thead><tbody>
+<tr><td>ファイルを置く場所</td><td>ソースコードは **WSL2 側（<code>\\wsl$\Ubuntu\home\...</code>）に置く**と、ファイルの読み書きが速くなる。<code>C:\</code> 側に置いてマウントすると遅くなりやすい</td></tr>
+<tr><td>メモリ</td><td>WSL2 がメモリを多く使うことがある。<code>%UserProfile%\.wslconfig</code> で上限（例：<code>memory=8GB</code>）を決められる</td></tr>
+<tr><td>改行コード</td><td>Windows の改行（CRLF）のシェルスクリプトはコンテナ内で動かないことがある。Git の設定や <code>.gitattributes</code> で LF にそろえる</td></tr>
+<tr><td>ディスク</td><td>イメージがたまると数十 GB になる。ときどき <code>docker system df</code> で確認し、不要なものを片付ける（4.5節）</td></tr>
+</tbody></table>
+<h2 id="s4">4. 基本コマンド：コンテナを動かして片付ける<span class="lv lv1">入門</span></h2>
+<h3>4.1 コンテナを起動する（docker run）</h3>
+<p>一番よく使うコマンドです。Web サーバーの nginx を動かしてみます。</p>
+<pre><code>docker run -d --name web -p 8080:80 nginx:1.27</code></pre>
+<table>
+<thead><tr><th>オプション</th><th>意味</th></tr></thead><tbody>
+<tr><td><code>-d</code></td><td>バックグラウンドで動かす（detached）。付けないとターミナルが占有される</td></tr>
+<tr><td><code>--name web</code></td><td>コンテナに名前を付ける。付けないとランダムな名前になる</td></tr>
+<tr><td><code>-p 8080:80</code></td><td>PC の 8080 番ポートを、コンテナの 80 番ポートにつなぐ（<strong>左が PC 側、右がコンテナ側</strong>）</td></tr>
+<tr><td><code>nginx:1.27</code></td><td>使うイメージ名とタグ（バージョン）。タグを省略すると <code>latest</code> になる</td></tr>
+</tbody></table>
+<p>ブラウザで <code>http://localhost:8080</code> を開くと、nginx の画面が表示されます。</p>
+<h3>4.2 よく使うオプション</h3>
+<table>
+<thead><tr><th>オプション</th><th>意味</th><th>例</th></tr></thead><tbody>
+<tr><td><code>-it</code></td><td>対話モードで動かす（キーボード入力を受け付ける）</td><td><code>docker run -it ubuntu:24.04 bash</code></td></tr>
+<tr><td><code>--rm</code></td><td>終了したらコンテナを自動で削除する</td><td><code>docker run --rm -it python:3.13 python</code></td></tr>
+<tr><td><code>-e</code></td><td>環境変数を渡す</td><td><code>-e TZ=Asia/Tokyo</code></td></tr>
+<tr><td><code>-v</code></td><td>ボリュームやフォルダをつなぐ（6章）</td><td><code>-v mydata:/data</code></td></tr>
+<tr><td><code>--network</code></td><td>接続するネットワークを指定する（7章）</td><td><code>--network mynet</code></td></tr>
+<tr><td><code>--restart</code></td><td>落ちたときの再起動ルール</td><td><code>--restart unless-stopped</code></td></tr>
+</tbody></table>
+<h3>4.3 状態を確認する</h3>
+<pre><code>docker ps            # 動いているコンテナの一覧
+docker ps -a         # 止まっているものも含めた一覧
+docker logs web      # コンテナの出力（ログ）を見る
+docker logs -f web   # ログを流しっぱなしで見る（Ctrl+C で終了）
+docker stats         # CPU・メモリの使用量をリアルタイムで見る
+docker inspect web   # 設定の詳細を JSON で見る</code></pre>
+<h3>4.4 コンテナの中に入る・止める・消す</h3>
+<pre><code>docker exec -it web bash   # 動いているコンテナの中でシェルを開く（bash がなければ sh）
+docker stop web            # 止める（中のデータは残る）
+docker start web           # 止めたコンテナをもう一度動かす
+docker rm web              # 消す（止めてから。-f で強制削除）</code></pre>
+<div class="fig"><svg viewBox="0 0 900 150" role="img" aria-label="コンテナの状態の移り変わり">
+<defs><style>.b{stroke:#59636e;stroke-width:1.2}.t{font-size:15px;fill:#1f2328;text-anchor:middle;font-weight:600}.a{font-size:13px;fill:#0b5cad;text-anchor:middle;font-family:Consolas,monospace}.s{font-size:12px;fill:#59636e;text-anchor:middle}</style>
+<marker id="ar2" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b5cad"/></marker></defs>
+<rect x="20" y="50" width="130" height="50" rx="8" fill="#dbeafe" class="b"/><text x="85" y="80" class="t">イメージ</text>
+<line x1="152" y1="75" x2="252" y2="75" stroke="#0b5cad" stroke-width="2" marker-end="url(#ar2)"/><text x="202" y="65" class="a">run</text>
+<rect x="255" y="50" width="150" height="50" rx="8" fill="#e0f2e9" class="b"/><text x="330" y="80" class="t">起動中</text>
+<line x1="407" y1="65" x2="527" y2="65" stroke="#0b5cad" stroke-width="2" marker-end="url(#ar2)"/><text x="467" y="55" class="a">stop</text>
+<line x1="528" y1="88" x2="408" y2="88" stroke="#0b5cad" stroke-width="2" marker-end="url(#ar2)"/><text x="467" y="108" class="a">start</text>
+<rect x="530" y="50" width="150" height="50" rx="8" fill="#fff3cd" class="b"/><text x="605" y="80" class="t">停止中</text>
+<line x1="682" y1="75" x2="757" y2="75" stroke="#0b5cad" stroke-width="2" marker-end="url(#ar2)"/><text x="720" y="65" class="a">rm</text>
+<rect x="760" y="50" width="120" height="50" rx="8" fill="#eef1f5" class="b"/><text x="820" y="80" class="t">削除</text>
+<text x="330" y="125" class="s">exec / logs で中を確認</text><text x="605" y="125" class="s">ディスクには残っている</text><text x="820" y="125" class="s">中の変更も消える</text>
+</svg></div>
+<p>コンテナは「作成 → 起動 → 停止 → 削除」の順に状態が変わります。<strong>停止しただけではディスクに残っている</strong>ので、<code>docker ps -a</code> で確認すると、使い終わったコンテナがたまっていることがよくあります。試すときは <code>--rm</code> を付けるのがおすすめです。</p>
+<h3>4.5 イメージの管理と片付け</h3>
+<pre><code>docker images              # 手元のイメージ一覧
+docker pull python:3.13    # イメージだけ先にダウンロードする
+docker rmi nginx:1.27      # イメージを消す（使っているコンテナがあると消せない）
+docker system df           # Docker が使っているディスク容量を見る
+docker system prune        # 止まったコンテナ、使われていないネットワーク、名前のないイメージをまとめて消す</code></pre>
+<div class="note">注：<code>docker system prune -a --volumes</code> は、<strong>使われていないイメージとボリュームまで全部消します</strong>。ボリュームには DB のデータが入っていることがあるので、何が消えるか確認してから使ってください。</div>
+<h3>4.6 練習：データベースを1コマンドで試す</h3>
+<p>PC に PostgreSQL をインストールしなくても、次の1行で使えます。</p>
+<pre><code>docker run -d --name pg -e POSTGRES_PASSWORD=pass -p 5432:5432 postgres:17
+docker exec -it pg psql -U postgres     # SQL を打てる画面に入る
+docker rm -f pg                         # 終わったら消す。PC には何も残らない</code></pre>
+<h2 id="s5">5. イメージと Dockerfile の書き方<span class="lv lv2">基礎</span></h2>
+<h3>5.1 イメージは「レイヤー」の積み重ね</h3>
+<p>イメージは、<strong>変更の差分（レイヤー）を積み重ねたもの</strong>です。Dockerfile の命令1つが、だいたい1つのレイヤーになります。</p>
+<div class="fig"><svg viewBox="0 0 900 250" role="img" aria-label="イメージのレイヤー構造">
+<defs><style>.b{stroke:#59636e;stroke-width:1.2}.t{font-size:14px;fill:#1f2328;text-anchor:middle}.c{font-size:13px;fill:#0b5cad;font-family:Consolas,monospace}.s{font-size:12px;fill:#59636e}</style></defs>
+<rect x="120" y="20" width="360" height="36" rx="6" fill="#e0f2e9" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="6 4"/><text x="300" y="43" class="t">書き込み用レイヤー（コンテナごと。消すと消える）</text>
+<rect x="120" y="64" width="360" height="36" rx="6" fill="#dbeafe" class="b"/><text x="300" y="87" class="t">ソースコード</text><text x="500" y="87" class="c">COPY . .</text>
+<rect x="120" y="104" width="360" height="36" rx="6" fill="#dbeafe" class="b"/><text x="300" y="127" class="t">依存ライブラリ</text><text x="500" y="127" class="c">RUN pip install ...</text>
+<rect x="120" y="144" width="360" height="36" rx="6" fill="#dbeafe" class="b"/><text x="300" y="167" class="t">requirements.txt</text><text x="500" y="167" class="c">COPY requirements.txt .</text>
+<rect x="120" y="184" width="360" height="44" rx="6" fill="#eef1f5" class="b"/><text x="300" y="211" class="t">ベースイメージ（python:3.13-slim）</text><text x="500" y="211" class="c">FROM python:3.13-slim</text>
+<text x="20" y="130" class="s" transform="rotate(-90 30 130)">イメージ（読み取り専用）</text>
+<text x="500" y="243" class="s">上の層が変わっても、下の層はキャッシュを再利用できる</text>
+</svg></div>
+<ul>
+<li>レイヤーは<strong>読み取り専用</strong>で、同じレイヤーは複数のイメージで共有されます（<code>python:3.13</code> を使うイメージが10個あっても、Python の部分はディスクに1つだけ）。</li>
+<li>コンテナを起動すると、一番上に<strong>書き込み用の薄いレイヤー</strong>が1枚足されます。コンテナを消すとこのレイヤーも消えるので、残したいデータはボリュームに保存します（6章）。</li>
+<li>ビルドのときは、<strong>変わっていないレイヤーはキャッシュ（前回の結果）が再利用</strong>されます。これを生かす書き方が11章のテーマです。</li>
+</ul>
+<h3>5.2 最初の Dockerfile</h3>
+<p>Python のスクリプトを動かすイメージです。</p>
+<pre><code># 1. 元にするイメージ（ベースイメージ）
+FROM python:3.13-slim
+
+# 2. 作業フォルダ（以降の命令はここで実行される）
+WORKDIR /app
+
+# 3. 依存ライブラリの一覧だけを先にコピーしてインストール（キャッシュを効かせるため）
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# 4. ソースコードをコピー
+COPY . .
+
+# 5. 起動時に実行するコマンド
+CMD ["python", "main.py"]</code></pre>
+<pre><code>docker build -t myapp:1.0 .    # カレントフォルダの Dockerfile からイメージを作る（最後の . を忘れない）
+docker run --rm myapp:1.0      # 作ったイメージを動かす</code></pre>
+<h3>5.3 主な命令</h3>
+<table>
+<thead><tr><th>命令</th><th>役割</th><th>ポイント</th></tr></thead><tbody>
+<tr><td><code>FROM</code></td><td>ベースイメージを決める</td><td>必ず最初に書く。<code>slim</code> や <code>alpine</code> は小さい版</td></tr>
+<tr><td><code>WORKDIR</code></td><td>作業フォルダを決める</td><td><code>cd</code> の代わり。フォルダがなければ作られる</td></tr>
+<tr><td><code>COPY</code></td><td>PC のファイルをイメージに入れる</td><td><code>ADD</code> もあるが、普通は <code>COPY</code> を使う</td></tr>
+<tr><td><code>RUN</code></td><td>ビルド時にコマンドを実行する</td><td>パッケージのインストールなど。<code>&amp;&amp;</code> でつなぐとレイヤーが減る</td></tr>
+<tr><td><code>ENV</code></td><td>環境変数を設定する</td><td><strong>パスワードなどの秘密情報は書かない</strong>（12章）</td></tr>
+<tr><td><code>ARG</code></td><td>ビルド時だけ使う変数</td><td><code>docker build --build-arg</code> で値を渡す</td></tr>
+<tr><td><code>EXPOSE</code></td><td>使うポートを記録する</td><td>ドキュメントの役割だけ。実際の公開は <code>-p</code> で行う</td></tr>
+<tr><td><code>USER</code></td><td>実行するユーザーを決める</td><td>root 以外にするのが安全（12章）</td></tr>
+<tr><td><code>CMD</code></td><td>起動時のコマンド（上書きできる）</td><td><code>docker run myapp bash</code> のように後ろに書くと置き換わる</td></tr>
+<tr><td><code>ENTRYPOINT</code></td><td>起動時のコマンド（固定）</td><td><code>CMD</code> は ENTRYPOINT への引数になる</td></tr>
+<tr><td><code>HEALTHCHECK</code></td><td>正常に動いているか確認する方法</td><td>例：一定間隔で <code>/health</code> にアクセスする</td></tr>
+</tbody></table>
+<div class="note">注：<code>CMD</code> と <code>ENTRYPOINT</code> は **<code>["python", "main.py"]</code> のような配列の形（exec 形式）** で書きます。<code>CMD python main.py</code> と書くと、間にシェルが挟まり、<code>docker stop</code> の停止信号がアプリに届かないことがあります。</div>
+<h3>5.4 .dockerignore を必ず作る</h3>
+<p><code>COPY . .</code> は、フォルダの中身を全部イメージに入れます。不要なものや秘密情報が入らないよう、<code>.gitignore</code> と同じ書き方で除外リストを作ります。</p>
+<pre><code>.git
+.venv
+__pycache__
+node_modules
+*.log
+.env
+Dockerfile
+compose.yaml</code></pre>
+<p>これでイメージが小さくなり、ビルドも速くなります。<code>.env</code>（パスワードなどを書いたファイル）がイメージに入る事故も防げます。</p>
+<h3>5.5 最初の Dockerfile を自動で作る</h3>
+<p><code>docker init</code> を使うと、フォルダの中身（Python、Node.js、Go など）を見て、Dockerfile・compose.yaml・.dockerignore のひな形を作ってくれます。最初はこれで作り、中身を読んで理解するのも良い勉強法です。</p>
+<h2 id="s6">6. データの保存：ボリュームとバインドマウント<span class="lv lv2">基礎</span></h2>
+<p>コンテナを消すと、中で作ったファイルも消えます。データを残す方法は3つあります。</p>
+<div class="fig"><svg viewBox="0 0 900 230" role="img" aria-label="ボリューム、バインドマウント、tmpfs の違い">
+<defs><style>.b{stroke:#59636e;stroke-width:1.2}.t{font-size:15px;fill:#1f2328;text-anchor:middle;font-weight:600}.s{font-size:12px;fill:#59636e;text-anchor:middle}</style></defs>
+<rect x="300" y="20" width="300" height="60" rx="8" fill="#e0f2e9" class="b"/><text x="450" y="46" class="t">コンテナ</text><text x="450" y="66" class="s">/var/lib/postgresql/data　/app/src　/tmp</text>
+<line x1="360" y1="82" x2="150" y2="140" stroke="#0b5cad" stroke-width="2"/><line x1="450" y1="82" x2="450" y2="140" stroke="#0b5cad" stroke-width="2"/><line x1="540" y1="82" x2="750" y2="140" stroke="#0b5cad" stroke-width="2"/>
+<rect x="40" y="140" width="220" height="70" rx="8" fill="#dbeafe" class="b"/><text x="150" y="168" class="t">ボリューム</text><text x="150" y="190" class="s">Docker が管理する場所（データ用）</text>
+<rect x="340" y="140" width="220" height="70" rx="8" fill="#fff8e6" class="b"/><text x="450" y="168" class="t">バインドマウント</text><text x="450" y="190" class="s">PC のフォルダ（ソースコード用）</text>
+<rect x="640" y="140" width="220" height="70" rx="8" fill="#eef1f5" class="b"/><text x="750" y="168" class="t">tmpfs</text><text x="750" y="190" class="s">メモリ上（一時ファイル用）</text>
+</svg></div>
+<table>
+<thead><tr><th>方法</th><th>書き方の例</th><th>保存場所</th><th>主な用途</th></tr></thead><tbody>
+<tr><td><strong>ボリューム</strong>（volume）</td><td><code>-v pgdata:/var/lib/postgresql/data</code></td><td>Docker が管理する場所</td><td>DB のデータなど、<strong>残したいデータ</strong>。本番でも使う</td></tr>
+<tr><td><strong>バインドマウント</strong>（bind mount）</td><td><code>-v ./src:/app/src</code></td><td>PC の指定したフォルダ</td><td><strong>開発中のソースコード</strong>。PC で編集するとすぐコンテナに反映される</td></tr>
+<tr><td>tmpfs</td><td><code>--tmpfs /tmp</code></td><td>メモリ上</td><td>一時ファイル。コンテナが止まると消える</td></tr>
+</tbody></table>
+<pre><code>docker volume create pgdata                 # ボリュームを作る（run で自動作成もされる）
+docker volume ls                            # 一覧
+docker run -d -v pgdata:/var/lib/postgresql/data -e POSTGRES_PASSWORD=pass postgres:17
+docker volume rm pgdata                     # 消す（中のデータも消える）</code></pre>
+<p>使い分けの目安：<strong>「データ」はボリューム、「コード」はバインドマウント</strong>です。</p>
+<div class="note">注：PowerShell ではカレントフォルダを <code>${PWD}</code> で表します（例：<code>-v ${PWD}/src:/app/src</code>）。bash では <code>$(pwd)</code> です。Compose ファイルの中では <code>./src</code> のような相対パスが使えます。</div>
+<h2 id="s7">7. ネットワークとポート公開<span class="lv lv2">基礎</span></h2>
+<h3>7.1 ポート公開（-p）</h3>
+<p>コンテナは隔離されているので、そのままでは PC のブラウザからアクセスできません。<code>-p ホスト側:コンテナ側</code> でつなぎます。</p>
+<table>
+<thead><tr><th>書き方</th><th>意味</th></tr></thead><tbody>
+<tr><td><code>-p 8080:80</code></td><td>PC の 8080 番 → コンテナの 80 番。<strong>外部の PC からもアクセスできる</strong></td></tr>
+<tr><td><code>-p 127.0.0.1:8080:80</code></td><td>自分の PC からだけアクセスできる。開発用の DB などはこちらが安全</td></tr>
+<tr><td><code>-p 80</code></td><td>PC 側のポートは自動で割り当てる（<code>docker port</code> で確認）</td></tr>
+</tbody></table>
+<h3>7.2 コンテナ同士の通信</h3>
+<p>自分で作ったネットワーク（ユーザー定義ネットワーク）に入れると、<strong>コンテナ名で相手を呼べます</strong>（Docker が名前解決をしてくれる）。</p>
+<pre><code>docker network create appnet
+docker run -d --name db  --network appnet -e POSTGRES_PASSWORD=pass postgres:17
+docker run -d --name app --network appnet myapp:1.0
+# app コンテナの中からは、ホスト名 "db"、ポート 5432 で PostgreSQL につながる</code></pre>
+<table>
+<thead><tr><th>ネットワークの種類</th><th>説明</th></tr></thead><tbody>
+<tr><td>bridge（デフォルト）</td><td>何も指定しないとここに入る。<strong>コンテナ名での名前解決ができない</strong>ので、実際はユーザー定義ネットワークを使う</td></tr>
+<tr><td>ユーザー定義 bridge</td><td><code>docker network create</code> で作る。名前解決ができる。Compose は自動でこれを作る</td></tr>
+<tr><td>host</td><td>コンテナが PC のネットワークをそのまま使う（Linux 向け。ROS 2 などで使う）</td></tr>
+<tr><td>none</td><td>ネットワークなし</td></tr>
+</tbody></table>
+<div class="note">注：コンテナから PC 上で動いているサービスにつなぐときは、ホスト名 <code>host.docker.internal</code> を使います（Docker Desktop の場合）。コンテナ内の <code>localhost</code> は<strong>コンテナ自身</strong>を指します。初心者が一番つまずくところです。</div>
+<h2 id="s8">8. Docker Compose で複数のコンテナを動かす<span class="lv lv2">基礎</span></h2>
+<h3>8.1 Compose とは</h3>
+<p>実際のアプリは、Web アプリ・DB・キャッシュなど、複数のコンテナで構成されます。毎回 <code>docker run</code> を長々と打つ代わりに、**構成を <code>compose.yaml</code> というファイルに書いて、1コマンドでまとめて起動・停止する**のが Docker Compose です。</p>
+<div class="fig"><svg viewBox="0 0 900 260" role="img" aria-label="Docker Compose の構成例">
+<defs><style>.b{stroke:#59636e;stroke-width:1.2}.t{font-size:15px;fill:#1f2328;text-anchor:middle;font-weight:600}.s{font-size:12px;fill:#59636e;text-anchor:middle}.a{font-size:13px;fill:#0b5cad;text-anchor:middle;font-family:Consolas,monospace}</style>
+<marker id="ar3" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b5cad"/></marker></defs>
+<rect x="20" y="95" width="140" height="70" rx="8" fill="#fff8e6" class="b"/><text x="90" y="127" class="t">compose.yaml</text><text x="90" y="147" class="s">構成を1ファイルに</text>
+<line x1="162" y1="130" x2="232" y2="130" stroke="#0b5cad" stroke-width="2" marker-end="url(#ar3)"/><text x="197" y="120" class="a">up</text>
+<rect x="240" y="20" width="520" height="220" rx="12" fill="#f7fbff" stroke="#0b5cad" stroke-width="1.5" stroke-dasharray="6 4"/><text x="500" y="42" class="s">自動で作られるネットワーク（サービス名で呼び合える）</text>
+<rect x="270" y="100" width="140" height="60" rx="8" fill="#dbeafe" class="b"/><text x="340" y="128" class="t">web</text><text x="340" y="148" class="s">:8000</text>
+<rect x="580" y="60" width="150" height="56" rx="8" fill="#e0f2e9" class="b"/><text x="655" y="86" class="t">db</text><text x="655" y="104" class="s">PostgreSQL :5432</text>
+<rect x="580" y="150" width="150" height="56" rx="8" fill="#e0f2e9" class="b"/><text x="655" y="176" class="t">cache</text><text x="655" y="194" class="s">Redis :6379</text>
+<line x1="412" y1="120" x2="577" y2="90" stroke="#0b5cad" stroke-width="2" marker-end="url(#ar3)"/><text x="490" y="95" class="a">db:5432</text>
+<line x1="412" y1="142" x2="577" y2="176" stroke="#0b5cad" stroke-width="2" marker-end="url(#ar3)"/><text x="490" y="178" class="a">cache:6379</text>
+<rect x="790" y="62" width="95" height="52" rx="8" fill="#eef1f5" class="b"/><text x="837" y="86" class="t">pgdata</text><text x="837" y="104" class="s">ボリューム</text>
+<line x1="732" y1="88" x2="788" y2="88" stroke="#59636e" stroke-width="1.5"/>
+<text x="340" y="190" class="s">PC から localhost:8000</text>
+</svg></div>
+<h3>8.2 compose.yaml の例（Web アプリ＋PostgreSQL＋Redis）</h3>
+<pre><code>services:
+  web:
+    build: .                      # このフォルダの Dockerfile からビルド
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://app:${DB_PASSWORD}@db:5432/app
+      REDIS_URL: redis://cache:6379/0
+    depends_on:
+      db:
+        condition: service_healthy   # DB が準備できてから起動する
+    develop:
+      watch:                         # docker compose watch でコードの変更を自動反映
+        - action: sync
+          path: ./app
+          target: /app/app
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${DB_PASSWORD}   # 値は .env ファイルから読む
+      POSTGRES_DB: app
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app"]
+      interval: 5s
+      retries: 5
+
+  cache:
+    image: redis:7
+
+volumes:
+  pgdata:</code></pre>
+<p>同じフォルダの <code>.env</code> ファイルに <code>DB_PASSWORD=...</code> と書いておくと、<code>${DB_PASSWORD}</code> に値が入ります（<code>.env</code> は Git に入れないこと）。</p>
+<div class="note">注：古い記事では <code>docker-compose</code>（ハイフンあり）や、ファイルの先頭に <code>version: "3.8"</code> と書く例を見かけます。現在は **<code>docker compose</code>（スペース区切り）** を使い、<code>version:</code> は不要です。ファイル名も <code>compose.yaml</code> が推奨です。2026年1月には Compose v5 が Docker Desktop に入りました。</div>
+<h3>8.3 よく使うコマンド</h3>
+<pre><code>docker compose up -d          # 全部をバックグラウンドで起動（必要ならビルドも）
+docker compose up -d --build  # イメージを作り直してから起動
+docker compose ps             # 状態の一覧
+docker compose logs -f web    # web のログを見る
+docker compose exec web bash  # web の中に入る
+docker compose watch          # ファイルの変更を監視して自動で反映する（開発用）
+docker compose down           # 止めて、コンテナとネットワークを消す（ボリュームは残る）
+docker compose down -v        # ボリュームも消す（DB のデータも消えるので注意）</code></pre>
+<h3>8.4 Compose のポイント</h3>
+<table>
+<thead><tr><th>ポイント</th><th>内容</th></tr></thead><tbody>
+<tr><td>サービス名＝ホスト名</td><td>上の例では、web から <code>db:5432</code>、<code>cache:6379</code> でつながる</td></tr>
+<tr><td>depends_on だけでは不十分</td><td>起動の順番は決まるが、「DB が接続を受け付けられる状態か」は待たない。<code>healthcheck</code> と <code>condition: service_healthy</code> を組み合わせる</td></tr>
+<tr><td>開発と本番で分ける</td><td><code>compose.yaml</code> に共通部分、<code>compose.override.yaml</code> に開発用の設定（バインドマウントなど）を書くと、自動で合成される</td></tr>
+<tr><td>profiles</td><td><code>profiles: ["debug"]</code> を付けたサービスは、<code>--profile debug</code> を指定したときだけ起動する</td></tr>
+</tbody></table>
+<h2 id="s9">9. イメージを配る：レジストリとタグ<span class="lv lv2">基礎</span></h2>
+<h3>9.1 イメージ名の読み方</h3>
+<pre><code>ghcr.io/myorg/myapp:1.2.0
+└─────┘ └─────────┘ └───┘
+レジストリ  リポジトリ    タグ</code></pre>
+<p>レジストリを省略すると Docker Hub（<code>docker.io</code>）になります。<code>nginx</code> は <code>docker.io/library/nginx:latest</code> の省略形です。</p>
+<h3>9.2 push と pull</h3>
+<pre><code>docker login ghcr.io                                  # レジストリにログイン
+docker tag myapp:1.0 ghcr.io/myorg/myapp:1.0          # レジストリ用の名前を付ける
+docker push ghcr.io/myorg/myapp:1.0                   # アップロード
+docker pull ghcr.io/myorg/myapp:1.0                   # 別の PC やサーバーでダウンロード</code></pre>
+<h3>9.3 タグの付け方のルール</h3>
+<table>
+<thead><tr><th>ルール</th><th>理由</th></tr></thead><tbody>
+<tr><td>**本番で <code>latest</code> を使わない**</td><td><code>latest</code> は「最後に push されたもの」という意味しかなく、いつ中身が変わるかわからない</td></tr>
+<tr><td>バージョン番号か Git のコミット ID を付ける</td><td>例：<code>1.2.0</code>、<code>sha-3038f9d</code>。どのコードから作ったかたどれる</td></tr>
+<tr><td>ベースイメージもバージョンを固定する</td><td><code>FROM python:3.13-slim</code> のように書く。さらに厳密にするなら <code>@sha256:...</code>（ダイジェスト：中身から計算した一意の ID）で固定する</td></tr>
+</tbody></table>
+<h3>9.4 主なレジストリ</h3>
+<table>
+<thead><tr><th>レジストリ</th><th>特徴</th></tr></thead><tbody>
+<tr><td>Docker Hub</td><td>公式イメージ（Docker Official Images）が多い。無料プランは pull の回数に上限がある</td></tr>
+<tr><td>GitHub Container Registry（ghcr.io）</td><td>GitHub のリポジトリや GitHub Actions と連携しやすい</td></tr>
+<tr><td>Amazon ECR / Google Artifact Registry / Azure Container Registry</td><td>各クラウドで本番運用するときに使う</td></tr>
+</tbody></table>
+<h2 id="s10">10. 実践：Python の Web アプリをコンテナ化する<span class="lv lv3">実務</span></h2>
+<p>ここまでの内容を使って、FastAPI（Python の Web フレームワーク）のアプリを、Redis と組み合わせて動かします。アクセスするたびに回数が増えるカウンターです。</p>
+<h3>10.1 フォルダ構成</h3>
+<pre><code>counter-app/
+├── app/
+│   └── main.py
+├── requirements.txt
+├── Dockerfile
+├── compose.yaml
+└── .dockerignore</code></pre>
+<h3>10.2 アプリ本体</h3>
+<p><code>app/main.py</code></p>
+<pre><code>import os
+import redis
+from fastapi import FastAPI
+
+app = FastAPI()
+r = redis.Redis.from_url(os.environ.get("REDIS_URL", "redis://localhost:6379/0"))
+
+@app.get("/")
+def index():
+    count = r.incr("hits")
+    return {"message": "Hello Docker!", "hits": count}
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}</code></pre>
+<p><code>requirements.txt</code></p>
+<pre><code>fastapi==0.115.*
+uvicorn[standard]==0.32.*
+redis==5.*</code></pre>
+<h3>10.3 Dockerfile</h3>
+<pre><code>FROM python:3.13-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY app ./app
+
+# root 以外のユーザーで動かす
+RUN useradd --create-home appuser
+USER appuser
+
+EXPOSE 8000
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]</code></pre>
+<div class="note">注：コンテナの中では <code>--host 0.0.0.0</code> が必要です。<code>127.0.0.1</code> で待ち受けると、コンテナの外（PC のブラウザ）からつながりません。</div>
+<h3>10.4 compose.yaml</h3>
+<pre><code>services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      REDIS_URL: redis://cache:6379/0
+    depends_on:
+      - cache
+    develop:
+      watch:
+        - action: sync
+          path: ./app
+          target: /app/app
+        - action: rebuild
+          path: requirements.txt
+
+  cache:
+    image: redis:7
+    volumes:
+      - redisdata:/data
+
+volumes:
+  redisdata:</code></pre>
+<h3>10.5 動かす</h3>
+<pre><code>cd counter-app
+docker compose up -d --build
+curl http://localhost:8000/        # {"message":"Hello Docker!","hits":1}
+curl http://localhost:8000/        # hits が 2 に増える
+docker compose down                # 止める
+docker compose up -d               # もう一度起動しても hits は続きから（ボリュームに保存されている）</code></pre>
+<p>開発中は <code>docker compose watch</code> を使うと、<code>app/</code> のファイルを保存するたびにコンテナへ同期されます。<code>requirements.txt</code> を変えたときは、自動でイメージを作り直します。</p>
+<h3>10.6 この章で身についたこと</h3>
+<table>
+<thead><tr><th>学んだこと</th><th>使った場所</th></tr></thead><tbody>
+<tr><td>Dockerfile の基本とキャッシュを生かす順番</td><td><code>requirements.txt</code> を先にコピー</td></tr>
+<tr><td>root 以外での実行</td><td><code>USER appuser</code></td></tr>
+<tr><td>コンテナ同士の名前解決</td><td><code>redis://cache:6379</code></td></tr>
+<tr><td>ボリュームによるデータの保存</td><td><code>redisdata</code></td></tr>
+<tr><td>自分の PC からだけ公開</td><td><code>127.0.0.1:8000:8000</code></td></tr>
+<tr><td>開発中の自動反映</td><td><code>develop.watch</code></td></tr>
+</tbody></table>
+<h2 id="s11">11. イメージを小さく速くする：マルチステージビルドとキャッシュ<span class="lv lv3">実務</span></h2>
+<h3>11.1 なぜ小さくするのか</h3>
+<p>イメージが大きいと、<strong>ダウンロードと起動が遅い、ストレージ代がかかる、脆弱性（セキュリティの弱点）を含むパッケージが増える</strong>、という3つの問題が起きます。</p>
+<h3>11.2 ベースイメージの選び方</h3>
+<table>
+<thead><tr><th>ベースイメージ</th><th>サイズの目安</th><th>特徴</th></tr></thead><tbody>
+<tr><td><code>python:3.13</code>（フル版）</td><td>約1 GB</td><td>ビルドツールまで全部入り。開発やビルド用</td></tr>
+<tr><td><code>python:3.13-slim</code></td><td>約150 MB</td><td>必要最小限の Debian。<strong>迷ったらこれ</strong></td></tr>
+<tr><td><code>python:3.13-alpine</code></td><td>約50 MB</td><td>とても小さいが、C 言語のライブラリが違う（musl）ため、Python のパッケージによってはビルドに失敗したり遅くなったりする</td></tr>
+<tr><td>distroless / Docker Hardened Images</td><td>数十 MB</td><td>シェルやパッケージ管理ツールすらない。攻撃される部分が少ない。本番向け</td></tr>
+</tbody></table>
+<h3>11.3 マルチステージビルド</h3>
+<p><strong>ビルド用の大きなイメージで作業し、できあがった成果物だけを小さなイメージにコピーする</strong>書き方です。1つの Dockerfile に <code>FROM</code> を複数書きます。</p>
+<div class="fig"><svg viewBox="0 0 900 200" role="img" aria-label="マルチステージビルドの流れ">
+<defs><style>.b{stroke:#59636e;stroke-width:1.2}.t{font-size:15px;fill:#1f2328;text-anchor:middle;font-weight:600}.s{font-size:12px;fill:#59636e;text-anchor:middle}.a{font-size:13px;fill:#0b5cad;text-anchor:middle;font-family:Consolas,monospace}</style>
+<marker id="ar4" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b5cad"/></marker></defs>
+<rect x="30" y="20" width="290" height="160" rx="10" fill="#fde2e1" class="b"/><text x="175" y="48" class="t">ステージ1：builder（約1 GB）</text>
+<text x="175" y="80" class="s">コンパイラ・ビルドツール</text><text x="175" y="104" class="s">ソースコード・テスト用ツール</text>
+<rect x="100" y="122" width="150" height="40" rx="6" fill="#fff" class="b"/><text x="175" y="147" class="t">成果物</text>
+<line x1="252" y1="142" x2="537" y2="142" stroke="#0b5cad" stroke-width="2" marker-end="url(#ar4)"/><text x="430" y="132" class="a">COPY --from=builder</text>
+<rect x="540" y="60" width="300" height="120" rx="10" fill="#e0f2e9" class="b"/><text x="690" y="86" class="t">ステージ2：実行用（約150 MB）</text>
+<text x="690" y="108" class="s">slim / distroless ＋ 成果物だけ</text>
+<rect x="615" y="122" width="150" height="40" rx="6" fill="#fff" class="b"/><text x="690" y="147" class="t">成果物</text>
+<text x="690" y="40" class="s">最終イメージになるのはこちらだけ</text>
+</svg></div>
+<pre><code># --- ステージ1：ビルド用 ---
+FROM python:3.13 AS builder
+WORKDIR /app
+COPY requirements.txt .
+RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt
+
+# --- ステージ2：実行用（これが最終的なイメージになる） ---
+FROM python:3.13-slim
+WORKDIR /app
+COPY --from=builder /wheels /wheels
+RUN pip install --no-cache-dir /wheels/* &amp;&amp; rm -rf /wheels
+COPY app ./app
+RUN useradd --create-home appuser
+USER appuser
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]</code></pre>
+<p>Go や Rust のように1つの実行ファイルにまとめられる言語では、最終ステージを <code>scratch</code>（空のイメージ）や distroless にして、<strong>数 MB のイメージ</strong>にできます。</p>
+<h3>11.4 ビルドキャッシュを生かすコツ</h3>
+<table>
+<thead><tr><th>コツ</th><th>説明</th></tr></thead><tbody>
+<tr><td><strong>変わりにくいものを上、変わりやすいものを下に書く</strong></td><td>あるレイヤーが変わると、それより下は全部作り直しになる。依存ライブラリのインストールを先に、ソースコードのコピーを後に</td></tr>
+<tr><td><code>RUN</code> をまとめる</td><td><code>apt-get update &amp;&amp; apt-get install -y ... &amp;&amp; rm -rf /var/lib/apt/lists/*</code> のように1行にまとめ、同じレイヤーで後片付けまでする</td></tr>
+<tr><td>キャッシュマウントを使う</td><td><code>RUN --mount=type=cache,target=/root/.cache/pip pip install -r requirements.txt</code> で、pip のダウンロード結果をビルドの間で使い回せる</td></tr>
+<tr><td><code>.dockerignore</code> を整える</td><td>関係ないファイルの変更でキャッシュが無効になるのを防ぐ</td></tr>
+</tbody></table>
+<h3>11.5 サイズを確認する</h3>
+<pre><code>docker images myapp               # イメージのサイズ
+docker history myapp:1.0          # どの命令でどれだけ増えたか</code></pre>
+<h2 id="s12">12. セキュリティ：安全なイメージと実行方法<span class="lv lv3">実務</span></h2>
+<h3>12.1 押さえるべき7項目</h3>
+<table>
+<thead><tr><th>#</th><th>対策</th><th>やり方</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>root で動かさない</strong></td><td>Dockerfile に <code>USER</code> を書く。コンテナが乗っ取られたときの被害を小さくできる</td></tr>
+<tr><td>2</td><td><strong>秘密情報をイメージに入れない</strong></td><td><code>ENV</code>・<code>ARG</code>・<code>COPY</code> でパスワードや API キーを入れると、<code>docker history</code> などで誰でも読めてしまう。実行時に環境変数か secrets で渡す</td></tr>
+<tr><td>3</td><td>信頼できるベースイメージを使う</td><td>Docker Official Images、Verified Publisher、Docker Hardened Images（2025年12月から無料で公開）など</td></tr>
+<tr><td>4</td><td><strong>脆弱性スキャンをする</strong></td><td><code>docker scout cves myapp:1.0</code> や Trivy で、既知の脆弱性を調べる。CI に組み込んで自動化する</td></tr>
+<tr><td>5</td><td>ベースイメージを定期的に更新する</td><td>古いイメージには脆弱性がたまっていく。Dependabot や Renovate（依存関係を自動で更新するツール）で更新の PR を自動で作れる</td></tr>
+<tr><td>6</td><td>権限を最小にする</td><td><code>--privileged</code> を使わない。<code>--cap-drop ALL</code>、<code>--read-only</code> で、できることを減らす</td></tr>
+<tr><td>7</td><td><strong>Docker のソケットを渡さない</strong></td><td><code>-v /var/run/docker.sock:/var/run/docker.sock</code> は、コンテナにホストの管理者権限を渡すのとほぼ同じ</td></tr>
+</tbody></table>
+<h3>12.2 ビルド時に秘密情報を使う方法</h3>
+<p>非公開のパッケージをダウンロードするためのトークンなど、ビルドの途中だけ必要な秘密情報は <strong>BuildKit の secret マウント</strong>を使います。イメージには残りません。</p>
+<pre><code>RUN --mount=type=secret,id=pip_token \
+    PIP_INDEX_URL="https://user:$(cat /run/secrets/pip_token)@pypi.example.com/simple" \
+    pip install -r requirements.txt</code></pre>
+<pre><code>docker build --secret id=pip_token,src=./token.txt -t myapp:1.0 .</code></pre>
+<h3>12.3 スキャンの例</h3>
+<pre><code>docker scout quickview myapp:1.0     # 概要（重大度別の件数）
+docker scout cves myapp:1.0          # 脆弱性の一覧
+docker scout recommendations myapp:1.0  # ベースイメージをどれに変えると減るかの提案</code></pre>
+<div class="note">注：コンテナは VM ほど強く隔離されていません（2.2節）。信頼できないコードを動かすときは、gVisor や Kata Containers のような隔離を強める仕組みや、VM の併用を検討してください。AI エージェントにコードを実行させる用途向けに、Docker は「Docker Sandboxes」も提供しています。</div>
+<h2 id="s13">13. 開発と運用での使い方：Dev Containers・CI/CD・本番・トラブル対処<span class="lv lv3">実務</span></h2>
+<h3>13.1 Dev Containers（開発環境をコンテナにする）</h3>
+<p>VS Code の <strong>Dev Containers 拡張機能</strong>を使うと、エディターはそのままで、<strong>コンテナの中で開発</strong>できます。リポジトリに <code>.devcontainer/devcontainer.json</code> を置くだけで、チーム全員が同じ環境になります。</p>
+<pre><code>{
+  "name": "counter-app",
+  "dockerComposeFile": "../compose.yaml",
+  "service": "web",
+  "workspaceFolder": "/app",
+  "customizations": {
+    "vscode": { "extensions": ["ms-python.python"] }
+  }
+}</code></pre>
+<p>VS Code で「Reopen in Container」を選ぶと、コンテナが起動し、その中でターミナル・デバッガー・拡張機能が動きます。GitHub Codespaces（ブラウザで使える開発環境）も同じ設定ファイルで動きます。</p>
+<h3>13.2 CI/CD：GitHub Actions でビルド・スキャン・公開</h3>
+<div class="fig"><svg viewBox="0 0 900 130" role="img" aria-label="CI/CD の流れ">
+<defs><style>.b{stroke:#59636e;stroke-width:1.2}.t{font-size:14px;fill:#1f2328;text-anchor:middle;font-weight:600}.s{font-size:11px;fill:#59636e;text-anchor:middle}</style>
+<marker id="ar5" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b5cad"/></marker></defs>
+<rect x="10" y="35" width="120" height="56" rx="8" fill="#fff8e6" class="b"/><text x="70" y="60" class="t">git push</text><text x="70" y="78" class="s">コードを変更</text>
+<rect x="160" y="35" width="120" height="56" rx="8" fill="#dbeafe" class="b"/><text x="220" y="60" class="t">ビルド</text><text x="220" y="78" class="s">docker build</text>
+<rect x="310" y="35" width="120" height="56" rx="8" fill="#dbeafe" class="b"/><text x="370" y="60" class="t">テスト</text><text x="370" y="78" class="s">コンテナで実行</text>
+<rect x="460" y="35" width="120" height="56" rx="8" fill="#fde2e1" class="b"/><text x="520" y="60" class="t">スキャン</text><text x="520" y="78" class="s">Scout / Trivy</text>
+<rect x="610" y="35" width="120" height="56" rx="8" fill="#eef1f5" class="b"/><text x="670" y="60" class="t">push</text><text x="670" y="78" class="s">レジストリへ</text>
+<rect x="760" y="35" width="130" height="56" rx="8" fill="#e0f2e9" class="b"/><text x="825" y="60" class="t">デプロイ</text><text x="825" y="78" class="s">本番環境で動かす</text>
+<line x1="132" y1="63" x2="157" y2="63" stroke="#0b5cad" stroke-width="2" marker-end="url(#ar5)"/><line x1="282" y1="63" x2="307" y2="63" stroke="#0b5cad" stroke-width="2" marker-end="url(#ar5)"/><line x1="432" y1="63" x2="457" y2="63" stroke="#0b5cad" stroke-width="2" marker-end="url(#ar5)"/><line x1="582" y1="63" x2="607" y2="63" stroke="#0b5cad" stroke-width="2" marker-end="url(#ar5)"/><line x1="732" y1="63" x2="757" y2="63" stroke="#0b5cad" stroke-width="2" marker-end="url(#ar5)"/>
+<text x="450" y="118" class="s">GitHub Actions がすべて自動で実行する。重大な脆弱性やテストの失敗があれば、そこで止まる。</text>
+</svg></div>
+<pre><code># .github/workflows/docker.yml
+name: docker
+on:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          push: true
+          tags: ghcr.io/${{ github.repository }}:sha-${{ github.sha }}
+          cache-from: type=gha        # ビルドキャッシュを GitHub に保存して再利用
+          cache-to: type=gha,mode=max</code></pre>
+<p>実際には、push の前に <strong>テストの実行</strong> と <strong>脆弱性スキャン</strong> のステップを入れ、重大な脆弱性があれば止まるようにします。</p>
+<h3>13.3 いろいろな CPU 向けにビルドする</h3>
+<p>Mac（Apple シリコン）や Raspberry Pi は ARM という CPU を使っており、普通の PC やサーバー（x86_64 / amd64）向けのイメージはそのままでは動きません。<strong>buildx</strong> で両方に対応したイメージを作れます。</p>
+<pre><code>docker buildx build --platform linux/amd64,linux/arm64 -t ghcr.io/myorg/myapp:1.0 --push .</code></pre>
+<h3>13.4 本番で動かす方法</h3>
+<table>
+<thead><tr><th>方法</th><th>向いている規模</th><th>説明</th></tr></thead><tbody>
+<tr><td>1台のサーバー＋Docker Compose</td><td>小規模・社内ツール</td><td>一番シンプル。<code>restart: unless-stopped</code> で自動再起動</td></tr>
+<tr><td>マネージドサービス（AWS App Runner / ECS Fargate、Google Cloud Run、Azure Container Apps）</td><td>小〜中規模</td><td>サーバーの管理が不要。イメージを指定するだけで動き、負荷に応じて台数が増減する</td></tr>
+<tr><td><strong>Kubernetes</strong>（EKS、GKE、AKS など）</td><td>中〜大規模</td><td>多数のコンテナを多数のサーバーで動かす仕組み（オーケストレーション）。自己修復、ローリングアップデート、オートスケール。学ぶことは多い</td></tr>
+</tbody></table>
+<p>本番では、次のことにも気を配ります。</p>
+<ul>
+<li><strong>ログは標準出力に出す</strong>：ファイルに書かず <code>print</code> や標準出力に出せば、Docker やクラウドが集めてくれます。Docker Desktop 4.94 以降は、新しい Linux コンテナのログドライバーの初期値が、自動でログを切り替える <code>local</code> になりました。</li>
+<li><strong>設定は環境変数で渡す</strong>：同じイメージを開発・検証・本番で使い回します（The Twelve-Factor App の考え方）。</li>
+<li><strong>リソースの上限を決める</strong>：<code>--memory 512m --cpus 1</code>（Compose では <code>deploy.resources.limits</code>）で、1つのコンテナがサーバーを占有しないようにします。</li>
+<li><strong>ヘルスチェックを入れる</strong>：異常なコンテナを自動で再起動したり、通信の振り分けから外したりできます。</li>
+</ul>
+<h3>13.5 よくあるトラブルと対処</h3>
+<table>
+<thead><tr><th>症状</th><th>よくある原因</th><th>対処</th></tr></thead><tbody>
+<tr><td>ブラウザからつながらない</td><td><code>-p</code> の付け忘れ、アプリが <code>127.0.0.1</code> で待ち受けている</td><td><code>docker ps</code> で PORTS 欄を確認。アプリを <code>0.0.0.0</code> で待ち受けにする</td></tr>
+<tr><td>コンテナがすぐ止まる</td><td>メインのプロセスが終了した（コンテナはメインのプロセスが動いている間だけ動く）</td><td><code>docker logs</code> でエラーを見る。<code>docker ps -a</code> で終了コードを見る</td></tr>
+<tr><td>終了コード 137</td><td>メモリ不足で強制終了された（OOM Kill）</td><td>メモリの上限を増やす。アプリのメモリ使用量を見直す</td></tr>
+<tr><td>DB につながらない</td><td><code>localhost</code> を使っている、DB の起動が間に合っていない</td><td>サービス名（<code>db</code>）を使う。healthcheck を設定する</td></tr>
+<tr><td><code>port is already allocated</code></td><td>PC 側のポートがほかで使われている</td><td>別のポート（<code>-p 8081:80</code>）を使う。使っているコンテナを止める</td></tr>
+<tr><td>ファイルの変更が反映されない</td><td>イメージを作り直していない</td><td><code>docker compose up -d --build</code>。開発中はバインドマウントか <code>watch</code> を使う</td></tr>
+<tr><td>権限エラー（Permission denied）</td><td>バインドマウントしたファイルの持ち主と、コンテナのユーザーが違う</td><td>コンテナのユーザーの UID を合わせる。Dev Containers の <code>remoteUser</code> を使う</td></tr>
+<tr><td>ディスクがいっぱい</td><td>古いイメージ、ビルドキャッシュ、ボリュームがたまっている</td><td><code>docker system df</code> で確認し、<code>docker builder prune</code>、<code>docker image prune</code> で片付ける</td></tr>
+<tr><td><code>exec format error</code></td><td>CPU の種類（amd64 / arm64）が合っていない</td><td><code>--platform</code> を指定する。buildx で両方に対応したイメージを作る</td></tr>
+</tbody></table>
+<p>調べるときの順番：**<code>docker ps -a</code> → <code>docker logs</code> → <code>docker inspect</code> → <code>docker exec</code> で中に入って確認**、が基本です。</p>
+<h2 id="s14">14. 学習ロードマップ</h2>
+<h3>14.1 4週間の学習プラン</h3>
+<table>
+<thead><tr><th>期間</th><th>目標</th><th>やること</th><th>対応する章</th></tr></thead><tbody>
+<tr><td>1週目</td><td>コンテナを動かせる</td><td>Docker Desktop を入れる。nginx・PostgreSQL・Python のコンテナを起動して、止めて、消す</td><td>2〜4章</td></tr>
+<tr><td>2週目</td><td>イメージを作れる</td><td>自分のスクリプトの Dockerfile を書く。ボリュームとネットワークを試す</td><td>5〜7章</td></tr>
+<tr><td>3週目</td><td>複数のコンテナを組み合わせられる</td><td>10章のアプリを Compose で動かす。Docker Hub か ghcr.io に push する</td><td>8〜10章</td></tr>
+<tr><td>4週目</td><td>実務で使える</td><td>マルチステージ化、root 以外での実行、Scout でのスキャン、GitHub Actions での自動ビルド。Dev Containers で開発する</td><td>11〜13章</td></tr>
+</tbody></table>
+<h3>14.2 次のステップ</h3>
+<ul>
+<li><strong>Kubernetes</strong>：本番で多数のコンテナを動かすなら次に学ぶ技術です。Docker Desktop の Kubernetes 機能（複数ノードのクラスターも作れる）や kind で、手元で試せます。</li>
+<li><strong>ROS 2 やフィジカルAIの開発</strong>：ROS 2 は OS やライブラリのバージョンへの依存が強いため、Docker で環境を固定するのが定番です（<a href="physical-ai.html">フィジカルAI学習ガイド</a> を参照）。GPU を使う場合は NVIDIA Container Toolkit を入れ、<code>docker run --gpus all</code> で GPU をコンテナから使えるようにします。</li>
+<li><strong>AI との組み合わせ</strong>：Docker Model Runner（ローカルで LLM を動かす機能）、MCP サーバー（AI に道具を使わせる仕組み）をコンテナで動かす Docker MCP Toolkit、Docker の AI アシスタント「Gordon」など、AI 開発向けの機能が増えています。</li>
+<li><strong>資格</strong>：Kubernetes まで進むなら、CNCF（クラウドネイティブ技術を推進する団体）の「CKAD」（アプリ開発者向け）「CKA」（管理者向け）が定番です。</li>
+</ul>
+<h3>14.3 おすすめの学習リソース</h3>
+<table>
+<thead><tr><th>リソース</th><th>内容</th></tr></thead><tbody>
+<tr><td>Docker 公式ドキュメント「Get started」</td><td>公式の入門。手順どおりに進めれば基本が一通り身につく</td></tr>
+<tr><td>Docker 公式「Dockerfile best practices」</td><td>11〜12章の内容をより詳しく</td></tr>
+<tr><td>Play with Docker</td><td>ブラウザだけで Docker を試せる（インストール不要）</td></tr>
+<tr><td>Docker Hub の公式イメージのページ</td><td>各イメージの使い方（環境変数、ボリュームの場所）が書いてある。DB などを使うときは必ず読む</td></tr>
+</tbody></table>
+<h2 id="s15">付録A コマンド早見表</h2>
+<table>
+<thead><tr><th>やりたいこと</th><th>コマンド</th></tr></thead><tbody>
+<tr><td>コンテナを起動</td><td><code>docker run -d --name NAME -p 8080:80 IMAGE</code></td></tr>
+<tr><td>試しに起動して終わったら消す</td><td><code>docker run --rm -it IMAGE bash</code></td></tr>
+<tr><td>一覧（動いているもの／全部）</td><td><code>docker ps</code> ／ <code>docker ps -a</code></td></tr>
+<tr><td>ログを見る</td><td><code>docker logs -f NAME</code></td></tr>
+<tr><td>中に入る</td><td><code>docker exec -it NAME bash</code></td></tr>
+<tr><td>止める／消す</td><td><code>docker stop NAME</code> ／ <code>docker rm NAME</code></td></tr>
+<tr><td>イメージを作る</td><td><code>docker build -t NAME:TAG .</code></td></tr>
+<tr><td>イメージ一覧／削除</td><td><code>docker images</code> ／ <code>docker rmi IMAGE</code></td></tr>
+<tr><td>イメージを公開</td><td><code>docker tag ...</code> → <code>docker push REGISTRY/NAME:TAG</code></td></tr>
+<tr><td>ボリューム一覧</td><td><code>docker volume ls</code></td></tr>
+<tr><td>ネットワークを作る</td><td><code>docker network create NAME</code></td></tr>
+<tr><td>Compose で起動／停止</td><td><code>docker compose up -d</code> ／ <code>docker compose down</code></td></tr>
+<tr><td>Compose で作り直して起動</td><td><code>docker compose up -d --build</code></td></tr>
+<tr><td>ディスク使用量／片付け</td><td><code>docker system df</code> ／ <code>docker system prune</code></td></tr>
+<tr><td>脆弱性スキャン</td><td><code>docker scout cves IMAGE</code></td></tr>
+<tr><td>ひな形を作る</td><td><code>docker init</code></td></tr>
+</tbody></table>
+<h2 id="s16">付録B 用語集</h2>
+<table>
+<thead><tr><th>用語</th><th>説明</th></tr></thead><tbody>
+<tr><td>コンテナ</td><td>イメージから起動した、隔離されたプロセス</td></tr>
+<tr><td>イメージ</td><td>コンテナの元になる読み取り専用のテンプレート。レイヤーの積み重ね</td></tr>
+<tr><td>レイヤー</td><td>イメージを構成する差分。キャッシュと共有の単位</td></tr>
+<tr><td>Dockerfile</td><td>イメージの作り方を書いたテキストファイル</td></tr>
+<tr><td>レジストリ</td><td>イメージを保存・配布する場所（Docker Hub、ghcr.io など）</td></tr>
+<tr><td>タグ</td><td>イメージのバージョンを表す名前（<code>:1.0</code>、<code>:latest</code>）</td></tr>
+<tr><td>ダイジェスト</td><td>イメージの中身から計算した一意の ID（<code>sha256:...</code>）。中身が変わると必ず変わる</td></tr>
+<tr><td>ボリューム</td><td>Docker が管理する、データを残すための保存場所</td></tr>
+<tr><td>バインドマウント</td><td>PC のフォルダをコンテナにつなぐ方法</td></tr>
+<tr><td>Docker Compose</td><td>複数のコンテナの構成をファイルに書いて、まとめて動かす道具</td></tr>
+<tr><td>Docker Engine</td><td>コンテナを動かす本体（dockerd）。CLI はこれに命令を送る</td></tr>
+<tr><td>Docker Desktop</td><td>Windows・Mac 向けに、Engine・CLI・Compose・GUI をまとめたアプリ</td></tr>
+<tr><td>WSL2</td><td>Windows で Linux を動かす機能。Docker Desktop の裏側で使われる</td></tr>
+<tr><td>BuildKit / buildx</td><td>現在のビルドの仕組み。キャッシュマウント、secret、複数 CPU 向けビルドができる</td></tr>
+<tr><td>マルチステージビルド</td><td>ビルド用と実行用でイメージを分け、最終イメージを小さくする書き方</td></tr>
+<tr><td>namespace / cgroups</td><td>コンテナの隔離（見える範囲）と資源の制限を実現する Linux の機能</td></tr>
+<tr><td>OCI</td><td>コンテナのイメージ形式と実行方法の標準規格。Docker 以外（Podman など）でも同じイメージが使える</td></tr>
+<tr><td>オーケストレーション</td><td>多数のコンテナを多数のサーバーで自動的に配置・管理すること。代表は Kubernetes</td></tr>
+<tr><td>Dev Containers</td><td>コンテナの中で開発するための仕組み（<code>devcontainer.json</code>）</td></tr>
+<tr><td>脆弱性（CVE）</td><td>ソフトウェアのセキュリティ上の弱点。CVE は公開された脆弱性の識別番号</td></tr>
+</tbody></table>
+<h2 id="s17">付録C 出典</h2>
+<ul class="sources">
+<li>Docker Docs「Get started」<a href="https://docs.docker.com/get-started/">https://docs.docker.com/get-started/</a></li>
+<li>Docker Docs「Docker Desktop release notes」<a href="https://docs.docker.com/desktop/release-notes/">https://docs.docker.com/desktop/release-notes/</a></li>
+<li>Docker Docs「Install Docker Desktop on Windows」<a href="https://docs.docker.com/desktop/setup/install/windows-install/">https://docs.docker.com/desktop/setup/install/windows-install/</a></li>
+<li>Docker Docs「Docker Desktop license agreement」<a href="https://docs.docker.com/subscription/desktop-license/">https://docs.docker.com/subscription/desktop-license/</a></li>
+<li>Docker Docs「Dockerfile reference」<a href="https://docs.docker.com/reference/dockerfile/">https://docs.docker.com/reference/dockerfile/</a></li>
+<li>Docker Docs「Building best practices」<a href="https://docs.docker.com/build/building/best-practices/">https://docs.docker.com/build/building/best-practices/</a></li>
+<li>Docker Docs「Multi-stage builds」<a href="https://docs.docker.com/build/building/multi-stage/">https://docs.docker.com/build/building/multi-stage/</a></li>
+<li>Docker Docs「Build secrets」<a href="https://docs.docker.com/build/building/secrets/">https://docs.docker.com/build/building/secrets/</a></li>
+<li>Docker Docs「Volumes」<a href="https://docs.docker.com/engine/storage/volumes/">https://docs.docker.com/engine/storage/volumes/</a></li>
+<li>Docker Docs「Networking overview」<a href="https://docs.docker.com/engine/network/">https://docs.docker.com/engine/network/</a></li>
+<li>Docker Docs「Docker Compose」<a href="https://docs.docker.com/compose/">https://docs.docker.com/compose/</a></li>
+<li>Docker Docs「Use Compose Watch」<a href="https://docs.docker.com/compose/how-tos/file-watch/">https://docs.docker.com/compose/how-tos/file-watch/</a></li>
+<li>Docker Docs「Docker Scout」<a href="https://docs.docker.com/scout/">https://docs.docker.com/scout/</a></li>
+<li>Docker Docs「GitHub Actions」<a href="https://docs.docker.com/build/ci/github-actions/">https://docs.docker.com/build/ci/github-actions/</a></li>
+<li>Docker Blog「A Safer Container Ecosystem with Docker: Free Docker Hardened Images」（2025-12-17）<a href="https://www.docker.com/blog/docker-hardened-images-for-every-developer/">https://www.docker.com/blog/docker-hardened-images-for-every-developer/</a></li>
+<li>Visual Studio Code Docs「Developing inside a Container」<a href="https://code.visualstudio.com/docs/devcontainers/containers">https://code.visualstudio.com/docs/devcontainers/containers</a></li>
+<li>The Twelve-Factor App <a href="https://12factor.net/ja/">https://12factor.net/ja/</a></li>
+</ul>
+<div class="note">注：Docker Desktop の機能、料金、ライセンス条件、各ツールのバージョンは変わるのが速いため、使う前に公式サイトで最新の情報を確認してください。コマンド例は 2026年12月時点の Docker Desktop（Compose v5）をもとにしています。</div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MATLAB / Simulink バージョン別の主要変更点と互換性</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:9em; font-weight:600; }
+  td:nth-child(3) { min-width:24em; }
+  td.lvl { min-width:0; width:4.5em; text-align:center; }
+  td.high, tr:nth-child(even) td.high { color:#d1242f; font-weight:700; background:#ffebe9; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } td:nth-child(3) { min-width:0; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>MATLAB / Simulink バージョン別の主要変更点と互換性</h1>
+<p class="date">作成日：2026-12-06（対象：R2006a〜R2026b）</p>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">結論（3行まとめ）</a></li>
+<li><a href="#s2">互換性に大きな影響があった変更（重要度順）</a></li>
+<li><a href="#s3">時代別の流れ</a></li>
+<li><a href="#s4">Simulink 固有の互換性ポイント</a></li>
+<li><a href="#s5">バージョン移行の具体的な手順</a></li>
+<li><a href="#s6">注意事項</a></li>
+<li><a href="#s7">出典</a></li>
+</ol>
+</nav>
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary"><ul>
+<li><strong>互換性への影響が特に大きいのは R2014b（グラフィックス刷新）、R2016b（暗黙的展開・string型）、R2025a（デスクトップのJava離れ）、R2026b（Java同梱廃止）の4回</strong>です。古いコードを移行するときは、この4つの境目をまたぐかどうかを最初に確認します。</li>
+<li><strong>GUI（画面）系の資産が最も壊れやすい</strong>です。GUIDE や javacomponent・JavaFrame を使ったアプリは R2025a 以降で表示崩れや動作不良が起きやすく、App Designer（uifigure）への移行が必要です。</li>
+<li><strong>Simulink モデルは「新しい版で保存すると古い版で開けない」</strong>ため、チーム内でバージョンをそろえるか、「前のバージョンにエクスポート」機能（Export to Previous Version）を使います。</li>
+</ul></div>
+<h2 id="s2">2. 互換性に大きな影響があった変更（重要度順）</h2>
+<table><thead><tr><th>重要度</th><th>リリース</th><th>変更内容</th><th>影響と対策</th></tr></thead><tbody>
+<tr><td class="high lvl">高</td><td>R2014b</td><td>・グラフィックスシステム刷新（通称 HG2）<br>・図のハンドルが数値からオブジェクトに変更<br>・既定のカラーマップが jet → parula<br>・既定の線の色順が変更</td><td>・ハンドルを数値として扱うコード（<code>figure(1)</code> の戻り値で計算等）が動かない<br>・<code>get/set</code> よりドット記法（<code>h.Color</code>）を推奨<br>・図の見た目が変わる</td></tr>
+<tr><td class="high lvl">高</td><td>R2016b</td><td>・暗黙的展開（サイズの異なる配列同士の演算を自動で拡張）</td><td>・以前はエラーだったコードが「黙って」計算され、バグを見逃す恐れ<br>・<code>bsxfun</code> は不要に</td></tr>
+<tr><td class="high lvl">高</td><td>R2016b</td><td>・string 型の導入<br>・R2017a で <code>"..."</code> 表記が可能に</td><td>・<code>'...'</code>（char）と <code>"..."</code>（string）は別の型<br>・関数によって戻り値の型が異なり、比較・連結で不具合が出やすい</td></tr>
+<tr><td class="high lvl">高</td><td>R2025a</td><td>・新デスクトップ（JavaScript/HTML ベース）へ移行<br>・Java は起動時に自動で読み込まれなくなる<br>・GUIDE 正式廃止（既存アプリは実行のみ可）</td><td>・<code>javacomponent</code>、<code>JavaFrame</code>、Java Swing を使った GUI が動かない／見た目が変わる<br>・App Designer の <code>uitable</code>・<code>uislider</code> 等へ置き換え</td></tr>
+<tr><td class="high lvl">高</td><td>R2026b</td><td>・MATLAB のインストールに Java を同梱しなくなった</td><td>・Java クラスを呼ぶコードは、別途 Java（JRE）を用意して <code>jenv</code> 等で指定が必要</td></tr>
+<tr><td class="lvl">中</td><td>R2012b</td><td>・ツールストリップ（リボン型メニュー）UI を導入</td><td>・操作性が大きく変化（コードへの影響は小）</td></tr>
+<tr><td class="lvl">中</td><td>R2013b</td><td>・table 型・categorical 型の導入</td><td>・以降の多くの関数が table 前提に<br>・旧来の <code>dataset</code>（Statistics Toolbox）は非推奨へ</td></tr>
+<tr><td class="lvl">中</td><td>R2015b</td><td>・実行エンジン刷新（JIT：実行時に機械語へ変換する仕組みを全面採用）</td><td>・速度が向上<br>・一部の古い高速化テクニックが不要・逆効果に</td></tr>
+<tr><td class="lvl">中</td><td>R2016a</td><td>・Live Editor・App Designer 導入</td><td>・GUIDE からの移行先が登場</td></tr>
+<tr><td class="lvl">中</td><td>R2016b</td><td>・スクリプト内でローカル関数を定義可能に<br>・timetable 型の導入、datetime の拡充</td><td>・古いバージョンでは同じスクリプトが実行できない</td></tr>
+<tr><td class="lvl">中</td><td>R2019a</td><td>・GUIDE の将来廃止を予告<br>・GUIDE → App Designer 移行ツールを提供</td><td>・新規 GUI は App Designer を推奨</td></tr>
+<tr><td class="lvl">中</td><td>R2019a〜</td><td>・<code>xlsread</code>/<code>csvread</code> 等が非推奨（<code>readtable</code>・<code>readmatrix</code> へ）</td><td>・削除はされていないが、新規コードでは使わない</td></tr>
+<tr><td class="lvl">中</td><td>R2019b</td><td>・<code>arguments</code> ブロック（関数の入力検証構文）<br>・Python をプロセス外で実行する OutOfProcess モード</td><td>・新構文は古い版で構文エラー</td></tr>
+<tr><td class="lvl">中</td><td>R2020〜R2022頃</td><td>・Python 2.7 のサポートを段階的に終了（Python 3 系のみに）</td><td>・Python 連携の環境見直し</td></tr>
+<tr><td class="lvl">中</td><td>R2021a</td><td>・MATLAB 同梱の Java パッケージの一部削除を予告<br>・Apple Silicon 対応の開始（R2023b でネイティブ対応）</td><td>・Mac 環境の更新</td></tr>
+<tr><td class="lvl">中</td><td>R2023a</td><td>・新デスクトップのベータ公開<br>・GUIDE からの移行を促進</td><td>・R2025a 移行の予告期間</td></tr>
+<tr><td class="lvl">中</td><td>R2024a〜b</td><td>・辞書型 <code>dictionary</code>（R2022b 導入）の拡充<br>・Simulink の Python 連携強化</td><td>—</td></tr>
+<tr><td class="lvl">中</td><td>R2025b</td><td>・旧バージョンで保存したデスクトップレイアウトを引き継げない</td><td>・レイアウトの再設定が必要</td></tr>
+<tr><td class="lvl">中</td><td>R2026b</td><td>・MATLAB Copilot・Simulink Copilot が別インストールのアドオンに<br>・プロジェクトを TOML ファイルで管理可能に</td><td>・Copilot 利用者はアドオンの追加インストールが必要</td></tr>
+</tbody></table>
+<h2 id="s3">3. 時代別の流れ</h2>
+<h3>3.1 R2006a〜R2012a：年2回リリースの定着</h3>
+<ul>
+<li>R2006a からリリース名が「R年＋a/b」方式になりました。</li>
+<li>R2008a でクラス定義構文 <code>classdef</code>（オブジェクト指向）を導入。以降、多くの製品が classdef ベースに。</li>
+<li>R2009a で 64bit 化が進み、R2011a 頃から 32bit 版縮小（Windows 32bit 版は R2015b が最後）。</li>
+</ul>
+<h3>3.2 R2012b〜R2016b：大改造の時代</h3>
+<ul>
+<li>R2012b のツールストリップ UI、R2014b のグラフィックス刷新、R2016b の暗黙的展開・string 型と、<strong>互換性に影響する大きな変更が集中</strong>した時期です。</li>
+<li>R2015b の実行エンジン刷新で、ループ処理の速度が大きく改善しました。</li>
+</ul>
+<h3>3.3 R2017a〜R2024b：段階的な近代化</h3>
+<ul>
+<li>Live Editor（ノート形式）と App Designer（新GUI）が主流になり、GUIDE は R2019a で廃止予告。</li>
+<li>データ型（table・datetime・string・dictionary）の拡充、Python 連携強化、クラウド（MATLAB Online）対応が進みました。</li>
+<li>非推奨（使わないほうがよい）関数は数リリースかけて警告→削除という手順を踏むのが一般的です。</li>
+</ul>
+<h3>3.4 R2025a〜R2026b：Java 依存の解消と生成AI</h3>
+<ul>
+<li>R2025a で 10年以上かけて準備してきた新デスクトップに切り替わり、<strong>Java ベースの GUI 資産に依存したコードが動かなくなる</strong>大きな節目になりました。</li>
+<li>R2026b では Java 自体を同梱しなくなり、Java 離れが完了しました。</li>
+<li>AI 面では R2025b に MATLAB Copilot、R2026a に Simulink Copilot・Polyspace Copilot と、MCP（AIエージェントとツールをつなぐ標準規格）サーバーが登場しました。</li>
+</ul>
+<h2 id="s4">4. Simulink 固有の互換性ポイント</h2>
+<table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody>
+<tr><td>モデルファイル形式</td><td>・R2012b で <code>.slx</code>（ZIP 形式）を導入<br>・それ以前の <code>.mdl</code>（テキスト）も今も開けるが、新規は <code>.slx</code> が標準</td></tr>
+<tr><td>新→旧の互換</td><td>・新しい版で保存したモデルは古い版で開けない<br>・<code>Export to Previous Version</code>（<code>save_system</code> の ExportToVersion）で旧形式に変換</td></tr>
+<tr><td>旧→新の互換</td><td>・古いモデルは基本的に開けるが、ブロックの置き換え・非推奨パラメーターの警告が出る<br>・<code>Upgrade Advisor</code> で一括チェック</td></tr>
+<tr><td>生成コード</td><td>・同じモデルでもバージョンで生成コードが変わる<br>・量産開発では「プロジェクト中はバージョン固定」が一般的</td></tr>
+<tr><td>ライブラリ・カスタムブロック</td><td>・S-Function（C で書いた自作ブロック）は再コンパイルが必要な場合あり（MEX ファイルはバージョン依存）</td></tr>
+<tr><td>AUTOSAR</td><td>・対応する AUTOSAR 規格の版がリリースごとに更新される</td></tr>
+</tbody></table>
+<h2 id="s5">5. バージョン移行の具体的な手順</h2>
+<ol>
+<li><strong>現状確認</strong>：使っている MATLAB/Simulink のバージョンとアドオン一覧を <code>ver</code> コマンドで書き出す。</li>
+<li><strong>境目チェック</strong>：移行元→移行先が R2014b・R2016b・R2025a・R2026b をまたぐか確認。またぐ場合は関連するコードを重点的に調べる。</li>
+<li><strong>自動チェック</strong>：MATLAB の Code Analyzer（コード解析）と Code Compatibility Report（<code>codeCompatibilityReport</code> 関数）で非推奨関数を洗い出す。Simulink は Upgrade Advisor を実行。</li>
+<li><strong>GUI の確認</strong>：GUIDE・<code>javacomponent</code>・<code>JavaFrame</code> を使っていれば App Designer への移行計画を立てる（GUIDE → App Designer 移行ツールあり）。</li>
+<li><strong>回帰テスト</strong>：既存の結果と新バージョンの結果を比較（MATLAB Test / Simulink Test で自動化すると効率的）。</li>
+<li><strong>チーム展開</strong>：Simulink モデルを共有する場合、全員のバージョンを同時に切り替える。</li>
+</ol>
+<h2 id="s6">6. 注意事項</h2>
+<div class="note"><ul>
+<li>各リリースの正確な変更は、公式リリースノートの「Compatibility Considerations（互換性に関する考慮事項）」欄で確認してください。本資料は主要な項目のみを抜粋しています。</li>
+<li>2025年以降の情報は公式発表・報道に基づきます。それ以前の項目は公知の情報を整理したもので、細かなリリース番号は前後する可能性があります。</li>
+</ul></div>
+<h2 id="s7">7. 出典</h2>
+<ul class="sources">
+<li></li>
+<li>Java Swing Alternatives for MATLAB Apps：<a href="https://mathworks.com/products/matlab/app-designer/java-swing-alternatives.html">https://mathworks.com/products/matlab/app-designer/java-swing-alternatives.html</a></li>
+<li>How can I enable java in MATLAB R2025a and newer?：<a href="https://www.mathworks.com/matlabcentral/answers/2179665-how-can-i-enable-java-in-matlab-r2025a">https://www.mathworks.com/matlabcentral/answers/2179665-how-can-i-enable-java-in-matlab-r2025a</a></li>
+<li>R2025b Release Highlights：<a href="https://www.mathworks.com/products/new_products/release2025a-2025b.html">https://www.mathworks.com/products/new_products/release2025a-2025b.html</a></li>
+<li>R2026a Release Highlights：<a href="https://www.mathworks.com/products/new_products/release2026a.html">https://www.mathworks.com/products/new_products/release2026a.html</a></li>
+<li>R2026b Release Highlights：<a href="https://www.mathworks.com/products/new_products/release-highlights.html">https://www.mathworks.com/products/new_products/release-highlights.html</a></li>
+<li>MATLAB R2026b リリースノート：<a href="https://www.mathworks.com/help/matlab/release-notes-R2026b.html">https://www.mathworks.com/help/matlab/release-notes-R2026b.html</a></li>
+<li>MATLAB リリースノート（全版）：<a href="https://www.mathworks.com/help/matlab/release-notes.html">https://www.mathworks.com/help/matlab/release-notes.html</a></li>
+</ul>
+</main>
+</body>
+</html>

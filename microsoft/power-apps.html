@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PowerApps学習ガイド：入門から実践まで</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; font-family:Consolas,"MS Gothic",monospace; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; font-family:inherit; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; list-style:none; padding-left:6px; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  .lv { display:inline-block; font-size:0.62em; font-weight:700; padding:1px 9px; border-radius:10px; margin-left:8px; vertical-align:middle; color:#fff; }
+  .lv1 { background:#1a7f37; } .lv2 { background:#c77700; } .lv3 { background:#0b5cad; }
+  .legend { color:var(--muted); font-size:0.93em; }
+  .fig { margin:14px 0 20px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .fig svg { width:100%; height:auto; display:block; font-family:"Yu Gothic UI","Meiryo",sans-serif; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre, .fig { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+  h4 { font-size:1.02em; margin-top:1.3em; }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>PowerApps学習ガイド：入門から実践まで</h1>
+<p class="date">作成日：2026-12-14（2026年12月時点の情報）　対象：入門〜実務　関連資料：<a href="planner.html">Planner学習ガイド</a>、<a href="power-bi.html">PowerBI学習ガイド</a>、<a href="project-plan.html">ProjectPlan学習ガイド</a>、<a href="power-automate.html">PowerAutomate学習ガイド</a>、<a href="copilot-studio.html">CopilotStudio学習ガイド</a>、<a href="power-pages.html">PowerPages学習ガイド</a></p>
+<p class="legend">各章のタイトルにレベルを付けています。<strong><span class="lv lv1">入門</span></strong> 全体像をつかむ／<strong><span class="lv lv2">基礎</span></strong> 仕組みを理解する／<strong><span class="lv lv3">実務</span></strong> 開発・運用で使う。入門だけ読む場合は1〜5章で全体像がつかめます。手を動かして覚えたい場合は、5章で練習用の環境を用意してから、6章のハンズオンを上から順に試してください。</p>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">1. 結論（3行まとめ）</a></li>
+<li><a href="#s2">2. Power Apps と Power Platform<span class="lv lv1">入門</span></a></li>
+<li><a href="#s3">3. アプリの種類：キャンバス・モデル駆動・コードアプリ<span class="lv lv1">入門</span></a></li>
+<li><a href="#s4">4. ライセンスと料金<span class="lv lv1">入門</span></a></li>
+<li><a href="#s5">5. 学習用の環境を用意する<span class="lv lv1">入門</span></a></li>
+<li><a href="#s6">6. ハンズオン：SharePoint リストで備品貸出アプリを作る<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s7">7. Power Fx の基本<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s8">8. データソースの選び方と委任<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s9">9. Dataverse とモデル駆動アプリ<span class="lv lv3">実務</span></a></li>
+<li><a href="#s10">10. Power Automate と組み合わせる：承認フロー<span class="lv lv3">実務</span></a></li>
+<li><a href="#s11">11. Copilot・生成ページ・AI 機能<span class="lv lv3">実務</span></a></li>
+<li><a href="#s12">12. 設計のコツと性能<span class="lv lv3">実務</span></a></li>
+<li><a href="#s13">13. ALM：環境・ソリューション・パイプライン<span class="lv lv3">実務</span></a></li>
+<li><a href="#s14">14. ガバナンスとセキュリティ<span class="lv lv3">実務</span></a></li>
+<li><a href="#s15">15. 4製品の組み合わせ例<span class="lv lv3">実務</span></a></li>
+<li><a href="#s16">16. 2026年の動向<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s17">17. 認定資格と学習ロードマップ</a></li>
+<li><a href="#s18">付録A Power Fx 早見表</a></li>
+<li><a href="#s19">付録B 用語集</a></li>
+<li><a href="#s20">付録C 出典</a></li>
+</ol>
+</nav>
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary">
+<ul>
+<li>Power Apps は、<strong>プログラミングをほとんどせずに、業務用のアプリ（入力画面・申請画面・一覧画面）を作れる Microsoft のローコード（少ないコードで開発する）ツール</strong> です。Excel の関数に似た <strong>Power Fx</strong> という数式でアプリの動きを書きます。</li>
+<li>最初は <strong>キャンバスアプリ＋SharePoint リスト</strong> で作るのが近道です。Microsoft 365 のライセンスだけで始められ、紙や Excel の申請・点検・貸出の管理をスマホアプリにできます。データが増えたり業務が複雑になったりしたら <strong>Dataverse とモデル駆動アプリ</strong> に進みます。</li>
+<li>実務では、<strong>委任（大量データを正しく扱うための仕組み）を意識したデータ設計、Power Automate との組み合わせ、環境とソリューションによる開発・本番の分離、DLP ポリシーによる統制</strong> が要になります。2026年は Copilot や生成 AI を使ったアプリづくりが急速に広がっています。</li>
+</ul>
+</div>
+<h2 id="s2">2. Power Apps と Power Platform<span class="lv lv1">入門</span></h2>
+<p>Power Apps は <strong>Power Platform</strong>（Microsoft のローコード製品群）の一部です。</p>
+<table><thead><tr><th>製品</th><th>役割</th><th>一言でいうと</th></tr></thead><tbody>
+<tr><td>Power Apps</td><td>業務アプリを作る</td><td>入力と表示の画面</td></tr>
+<tr><td>Power Automate</td><td>処理を自動化する</td><td>「〇〇したら△△する」</td></tr>
+<tr><td>Power BI</td><td>データを分析・可視化する</td><td>グラフとレポート</td></tr>
+<tr><td>Copilot Studio</td><td>AI エージェント（チャットで仕事をする AI）を作る</td><td>会話と自律的な作業</td></tr>
+<tr><td>Power Pages</td><td>社外向けの Web サイトを作る</td><td>社外の人の入力画面</td></tr>
+<tr><td>Dataverse</td><td>共通のデータベース</td><td>データの置き場所</td></tr>
+</tbody></table>
+<div class="fig"><svg viewBox="0 0 900 280" role="img" aria-label="Power Platformの製品群がDataverseとコネクタを共通の土台として使う構成">
+<g font-size="15" text-anchor="middle">
+<rect x="20" y="20" width="160" height="90" rx="12" fill="#f3e8fb" stroke="#742774" stroke-width="2.5"/><text x="100" y="58" font-weight="700">Power Apps</text><text x="100" y="82" font-size="12">アプリ（入力・表示）</text>
+<rect x="195" y="20" width="160" height="90" rx="12" fill="#e8f1fb" stroke="#0b5cad" stroke-width="2"/><text x="275" y="58" font-weight="700">Power Automate</text><text x="275" y="82" font-size="12">自動化（フロー）</text>
+<rect x="370" y="20" width="160" height="90" rx="12" fill="#fff8e6" stroke="#c77700" stroke-width="2"/><text x="450" y="58" font-weight="700">Power BI</text><text x="450" y="82" font-size="12">分析・可視化</text>
+<rect x="545" y="20" width="160" height="90" rx="12" fill="#e9f7ef" stroke="#1a7f37" stroke-width="2"/><text x="625" y="58" font-weight="700">Copilot Studio</text><text x="625" y="82" font-size="12">AI エージェント</text>
+<rect x="720" y="20" width="160" height="90" rx="12" fill="#f3f6fa" stroke="#59636e" stroke-width="2"/><text x="800" y="58" font-weight="700">Power Pages</text><text x="800" y="82" font-size="12">社外向けサイト</text>
+<rect x="20" y="130" width="860" height="50" rx="10" fill="#f3f6fa" stroke="#0b5cad" stroke-width="2"/><text x="450" y="161" font-weight="700">Dataverse（共通のデータベース）・コネクタ（標準／プレミアム）・Power Fx・Copilot</text>
+<rect x="20" y="200" width="860" height="60" rx="10" fill="#fff" stroke="#59636e" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="450" y="226" font-size="13">つながる先：SharePoint・Excel・Outlook・Teams・Planner（標準）／SQL Server・HTTP・Salesforce など（プレミアム）</text>
+<text x="450" y="248" font-size="12" fill="#59636e">環境・ソリューション・DLP ポリシーで管理</text>
+</g></svg></div>
+<h3>2.1 Power Apps が向いている業務</h3>
+<ul>
+<li><strong>紙や Excel の申請・報告</strong>：備品の貸出、休暇申請、日報、点検記録、経費の申請</li>
+<li><strong>現場での入力</strong>：スマホで写真・バーコード・位置情報を付けて記録する</li>
+<li><strong>既存システムのすき間</strong>：基幹システムにない小さな管理（問い合わせ台帳、案件リスト）</li>
+</ul>
+<h3>2.2 向いていない業務</h3>
+<ul>
+<li>何万人もの一般のお客様が使うアプリ（専用の開発の方がよい）</li>
+<li>1画面で非常に複雑な計算や大量データの処理をするもの</li>
+<li>見た目や操作感を細部まで作り込みたいもの（2026年はコードアプリという選択肢もある。3章）</li>
+</ul>
+<h2 id="s3">3. アプリの種類：キャンバス・モデル駆動・コードアプリ<span class="lv lv1">入門</span></h2>
+<table><thead><tr><th>種類</th><th>作り方</th><th>向いている用途</th><th>データ</th></tr></thead><tbody>
+<tr><td>キャンバスアプリ</td><td>白紙の画面に部品（ボタン、入力欄、ギャラリー）を自由に置き、Power Fx で動きを書く</td><td>スマホ向けの入力画面、シンプルな業務アプリ</td><td>SharePoint、Excel、Dataverse、SQL など何でも</td></tr>
+<tr><td>モデル駆動アプリ</td><td>Dataverse のテーブルとフォーム・ビューを選ぶと、画面が自動で作られる</td><td>多くのデータと関係を持つ業務（顧客管理、案件管理）</td><td>Dataverse</td></tr>
+<tr><td>コードアプリ</td><td>React などの Web 技術でコードを書き、Power Platform の上で動かす（2026年2月に一般提供）</td><td>開発者が見た目と動きを細かく作りたいとき</td><td>コネクタ経由で各種</td></tr>
+<tr><td>生成ページ</td><td>モデル駆動アプリの中に、AI に言葉で頼んでページを作らせる</td><td>一覧以外の画面（ダッシュボード、ウィザード）</td><td>Dataverse、一部のコネクタ（プレビュー）</td></tr>
+<tr><td>Power Pages</td><td>Web サイト形式</td><td>社外の人向けの申請・問い合わせ窓口</td><td>Dataverse</td></tr>
+</tbody></table>
+<div class="note">ポイント：最初はキャンバスアプリから始めてください。画面を自由に作れて、Power Fx の考え方を一番よく学べます。</div>
+<h2 id="s4">4. ライセンスと料金<span class="lv lv1">入門</span></h2>
+<p>金額は米国の年払いの参考価格（1ユーザー・1か月あたり）です。日本円や最新の価格は Microsoft の公式ページで確認してください。</p>
+<table><thead><tr><th>ライセンス</th><th>参考価格</th><th>使えるもの</th></tr></thead><tbody>
+<tr><td>Microsoft 365 に含まれる Power Apps</td><td>各プランに含まれる</td><td>キャンバスアプリ＋<strong>標準コネクタ</strong>（SharePoint、Excel、Outlook、Teams、Planner など）。Teams の中の Dataverse for Teams</td></tr>
+<tr><td>Power Apps Premium</td><td>約20ドル</td><td>アプリ数無制限＋<strong>プレミアムコネクタ</strong>（SQL Server、Dataverse、HTTP など）、モデル駆動アプリ</td></tr>
+<tr><td>Power Apps per app（従量課金・アプリ単位）</td><td>アプリ1つ・1ユーザーあたり</td><td>特定のアプリだけを使う人向け</td></tr>
+<tr><td>開発者プラン（Developer Plan）</td><td>無料</td><td>学習・開発用の個人環境。業務での本番利用は不可</td></tr>
+</tbody></table>
+<ul>
+<li><strong>プレミアムコネクタを1つでも使うアプリは、使う人全員に Premium などのライセンスが必要</strong> です。SharePoint だけで作れば追加の費用はかかりません</li>
+<li>2027年1月以降の新規・更新契約で Premium の値上げ（20→22ドル）が報じられています。予算を組むときは販売代理店に確認してください</li>
+<li>アプリの中で Copilot を使う機能や、AI Builder（AI の部品）は、別途 Copilot クレジットなどが必要になる場合があります</li>
+</ul>
+<div class="note">注意：「Excel をデータにしたアプリ」は手軽ですが、複数人の同時編集に弱く、ファイルを移動すると壊れます。業務で使うなら SharePoint リストか Dataverse にしてください。</div>
+<h2 id="s5">5. 学習用の環境を用意する<span class="lv lv1">入門</span></h2>
+<h3>5.1 環境とは</h3>
+<p>Power Platform の <strong>環境</strong>（アプリ・フロー・データを入れておく区画）は、会社のパソコンでいう「フォルダー兼データベース」のようなものです。どの組織にも最初から <strong>既定（Default）環境</strong> がありますが、だれでも作れる場所なので、本格的な開発には専用の環境を使います。</p>
+<h3>5.2 学習用の選択肢</h3>
+<table><thead><tr><th>方法</th><th>内容</th><th>向いている人</th></tr></thead><tbody>
+<tr><td>会社の既定環境</td><td>Microsoft 365 のライセンスでそのまま使える</td><td>会社で SharePoint 連携のアプリを試したい人</td></tr>
+<tr><td>開発者プラン</td><td>自分専用の無料の環境（Dataverse つき）を作れる</td><td>Dataverse やプレミアムコネクタを学びたい人</td></tr>
+<tr><td>Microsoft 365 開発者プログラム</td><td>開発用のテナント（独立した Microsoft 365 の組織）</td><td>管理者の設定も含めて学びたい人（条件あり）</td></tr>
+</tbody></table>
+<p>開発者プランは <code>https://www.microsoft.com/power-platform/products/power-apps/free</code> から職場のアカウントで登録します。会社によっては管理者が制限しているので、確認してください。</p>
+<h3>5.3 作る画面：Power Apps Studio</h3>
+<p><code>https://make.powerapps.com</code> を開くと、アプリの一覧と作成メニューが出ます。キャンバスアプリを開くと <strong>Power Apps Studio</strong>（アプリの編集画面）が開きます。</p>
+<table><thead><tr><th>場所</th><th>役割</th></tr></thead><tbody>
+<tr><td>左：ツリービュー</td><td>画面と部品（コントロール）の一覧</td></tr>
+<tr><td>上：数式バー</td><td>選んだ部品のプロパティ（性質）に Power Fx を書く</td></tr>
+<tr><td>中央：キャンバス</td><td>画面のプレビュー。部品を置く</td></tr>
+<tr><td>右：プロパティ</td><td>色・大きさ・データなどの設定</td></tr>
+<tr><td>右上：再生ボタン（F5）</td><td>アプリを試す</td></tr>
+</tbody></table>
+<h2 id="s6">6. ハンズオン：SharePoint リストで備品貸出アプリを作る<span class="lv lv2">基礎</span></h2>
+<p>ノートパソコンやプロジェクターなどの備品を、スマホで借りる・返すアプリを作ります。所要時間は1〜2時間です。</p>
+<h3>6.1 手順1：SharePoint リストを作る</h3>
+<p>チームの SharePoint サイトで <strong>「新規」→「リスト」→「空白のリスト」</strong> を選び、「備品」という名前のリストを作り、次の列を追加します。</p>
+<table><thead><tr><th>列名</th><th>種類</th><th>説明</th></tr></thead><tbody>
+<tr><td>タイトル（既定）</td><td>1行テキスト</td><td>備品名（例：ノートPC-01）</td></tr>
+<tr><td>分類</td><td>選択肢</td><td>PC／プロジェクター／カメラ</td></tr>
+<tr><td>状態</td><td>選択肢</td><td>貸出可／貸出中／修理中</td></tr>
+<tr><td>借りている人</td><td>ユーザー</td><td>現在の借り手</td></tr>
+<tr><td>返却予定日</td><td>日付</td><td>—</td></tr>
+<tr><td>写真</td><td>画像</td><td>備品の写真</td></tr>
+</tbody></table>
+<p>5〜10件ほどデータを入れておきます。</p>
+<h3>6.2 手順2：リストからアプリを自動で作る</h3>
+<ol>
+<li><code>make.powerapps.com</code> →「作成」→ <strong>「SharePoint」</strong> を選ぶ（または「データから開始」）</li>
+<li>サイトの URL と「備品」リストを選ぶ</li>
+<li><strong>一覧・詳細・編集の3画面</strong> を持つアプリが自動で作られる</li>
+</ol>
+<p>自動で作られたアプリを動かし、検索・詳細表示・編集・新規追加ができることを確かめます。ここから中身を読み解いて改造すると、Power Fx の使い方がよくわかります。</p>
+<h3>6.3 手順3：一覧を「貸出可」で絞り込む</h3>
+<p>一覧画面のギャラリー（データを繰り返し表示する部品）を選び、<strong>Items</strong> プロパティを次のように書き換えます。</p>
+<pre><code>SortByColumns(
+    Filter(
+        備品,
+        状態.Value = "貸出可",
+        StartsWith(Title, TextSearchBox1.Text)
+    ),
+    "Title", SortOrder.Ascending
+)</code></pre>
+<p>画面の上に <strong>ドロップダウン</strong>（<code>drpCategory</code>）を置き、Items に <code>Choices(備品.分類)</code> を設定して、分類でも絞り込めるようにします。</p>
+<pre><code>Filter(
+    備品,
+    状態.Value = "貸出可",
+    IsBlank(drpCategory.Selected) || 分類.Value = drpCategory.Selected.Value
+)</code></pre>
+<h3>6.4 手順4：「借りる」ボタンを作る</h3>
+<p>詳細画面に <strong>ボタン</strong> を置き、Text を「借りる」、<strong>OnSelect</strong>（押したときの動き）を次のように書きます。</p>
+<pre><code>Patch(
+    備品,
+    BrowseGallery1.Selected,
+    {
+        状態: { Value: "貸出中" },
+        借りている人: {
+            '@odata.type': "#Microsoft.Azure.Connectors.SharePoint.SPListExpandedUser",
+            Claims: "i:0#.f|membership|" &amp; Lower(User().Email),
+            DisplayName: User().FullName,
+            Email: User().Email,
+            Department: "", JobTitle: "", Picture: ""
+        },
+        返却予定日: DateAdd(Today(), 7, TimeUnit.Days)
+    }
+);
+Notify("貸出を登録しました。返却予定日は " &amp; Text(DateAdd(Today(), 7, TimeUnit.Days), "yyyy/mm/dd") &amp; " です", NotificationType.Success);
+Back()</code></pre>
+<p>ボタンの <strong>DisplayMode</strong> を次のようにすると、貸出可のときだけ押せるようになります。</p>
+<pre><code>If(BrowseGallery1.Selected.状態.Value = "貸出可", DisplayMode.Edit, DisplayMode.Disabled)</code></pre>
+<h3>6.5 手順5：「返す」ボタンと自分の貸出一覧</h3>
+<pre><code>// 返すボタンの OnSelect
+Patch(
+    備品,
+    BrowseGallery1.Selected,
+    { 状態: { Value: "貸出可" }, 借りている人: Blank(), 返却予定日: Blank() }
+);
+Notify("返却を登録しました", NotificationType.Success)</code></pre>
+<p>新しい画面「自分の貸出」を作り、ギャラリーの Items を次のようにします。</p>
+<pre><code>Filter(備品, 借りている人.Email = User().Email)</code></pre>
+<h3>6.6 手順6：公開して共有する</h3>
+<ol>
+<li>右上の <strong>「保存」→「公開」</strong></li>
+<li>アプリの一覧で「…」→ <strong>「共有」</strong> から、使う人（またはグループ）を追加する</li>
+<li><strong>SharePoint リストの権限</strong> も同じ人に付ける（アプリを共有しても、データの権限は別）</li>
+<li>使う人は Power Apps モバイルアプリ、ブラウザ、Teams のタブから開く</li>
+</ol>
+<div class="note">ポイント：アプリの共有とデータソースの権限は別物です。「アプリは開けるがデータが出ない」ときは、ほとんどが SharePoint リスト側の権限不足です。</div>
+<h2 id="s7">7. Power Fx の基本<span class="lv lv2">基礎</span></h2>
+<p>Power Fx は Excel の数式をもとにした言語です。<strong>プロパティに式を書くと、値が変わるたびに自動で再計算される</strong> という Excel と同じ考え方で動きます。</p>
+<h3>7.1 2種類の式</h3>
+<table><thead><tr><th>種類</th><th>書く場所</th><th>例</th></tr></thead><tbody>
+<tr><td>値を返す式（宣言的）</td><td>Text、Items、Visible、Color などのプロパティ</td><td><code>Label1.Text = "残り " &amp; CountRows(colCart) &amp; " 件"</code></td></tr>
+<tr><td>動作の式（命令的）</td><td>OnSelect、OnVisible、OnChange など「On」で始まるプロパティ</td><td><code>Patch(...); Navigate(Screen2)</code></td></tr>
+</tbody></table>
+<p>動作の式は <code>;</code>（セミコロン）でつなぐと順に実行されます。</p>
+<h3>7.2 変数とコレクション</h3>
+<table><thead><tr><th>種類</th><th>作り方</th><th>使える範囲</th><th>用途</th></tr></thead><tbody>
+<tr><td>グローバル変数</td><td><code>Set(gblUser, User().Email)</code></td><td>アプリ全体</td><td>ログイン者の情報、設定値</td></tr>
+<tr><td>コンテキスト変数</td><td><code>UpdateContext({ locShowPopup: true })</code></td><td>その画面だけ</td><td>ポップアップの表示・非表示</td></tr>
+<tr><td>コレクション</td><td><code>Collect(colCart, {品名: "ノート", 数: 2})</code>、<code>ClearCollect(...)</code></td><td>アプリ全体（表）</td><td>一時的な表、カート、オフライン用</td></tr>
+<tr><td>名前付き数式</td><td><code>App.Formulas</code> に <code>currentUserEmail = User().Email;</code></td><td>アプリ全体</td><td>変わらない値の定義（起動が速くなる）</td></tr>
+</tbody></table>
+<div class="note">ポイント：変数名には接頭辞（gbl＝グローバル、loc＝画面、col＝コレクション）を付けると、後から読む人が迷いません。</div>
+<h3>7.3 よく使う関数</h3>
+<pre><code>// 絞り込み・検索・1件取得
+Filter(備品, 分類.Value = "PC")
+Search(備品, txtKeyword.Text, Title)
+LookUp(備品, Title = "ノートPC-01")
+
+// 追加・更新・削除
+Patch(備品, Defaults(備品), { Title: "カメラ-02" })   // 新規追加
+Patch(備品, LookUp(備品, ID = 5), { 状態: { Value: "修理中" } })  // 更新
+Remove(備品, LookUp(備品, ID = 5))
+
+// フォームの送信（入力チェックとエラー処理を自動で行う）
+SubmitForm(EditForm1)
+
+// 画面の移動
+Navigate(DetailScreen, ScreenTransition.Fade)
+Back()
+
+// 条件分岐
+If(Value(txtQty.Text) &gt; 10, "多い", "普通")
+Switch(drpStatus.Selected.Value, "貸出中", Color.Orange, "修理中", Color.Red, Color.Green)
+
+// エラーの扱い
+IfError(
+    Patch(備品, ThisItem, { 状態: { Value: "貸出中" } }),
+    Notify("保存に失敗しました：" &amp; FirstError.Message, NotificationType.Error)
+)</code></pre>
+<h3>7.4 フォームとギャラリーの役割分担</h3>
+<table><thead><tr><th>部品</th><th>役割</th><th>よく触るプロパティ</th></tr></thead><tbody>
+<tr><td>ギャラリー</td><td>複数件を一覧表示する</td><td>Items（表示するデータ）、Selected（選んだ1件）、OnSelect</td></tr>
+<tr><td>表示フォーム</td><td>1件の詳細を見る</td><td>DataSource、Item</td></tr>
+<tr><td>編集フォーム</td><td>1件を入力・編集する</td><td>DataSource、Item、DefaultMode、OnSuccess</td></tr>
+</tbody></table>
+<h2 id="s8">8. データソースの選び方と委任<span class="lv lv2">基礎</span></h2>
+<h3>8.1 データソースの比較</h3>
+<table><thead><tr><th>データソース</th><th>ライセンス</th><th>件数の目安</th><th>長所</th><th>短所</th></tr></thead><tbody>
+<tr><td>SharePoint リスト</td><td>Microsoft 365 で可</td><td>数千〜数万件</td><td>手軽。権限やバージョン履歴がある</td><td>複雑な関係や大量データは苦手</td></tr>
+<tr><td>Excel（OneDrive）</td><td>Microsoft 365 で可</td><td>数百件</td><td>とても手軽</td><td>同時編集・件数・安定性に弱い</td></tr>
+<tr><td>Dataverse for Teams</td><td>Microsoft 365 で可（Teams 内）</td><td>小〜中規模</td><td>Teams の中で Dataverse を使える</td><td>Teams の外で使いにくい。容量制限</td></tr>
+<tr><td>Dataverse</td><td>Premium</td><td>大規模</td><td>関係・権限・業務ルール・監査が強力</td><td>ライセンス費用</td></tr>
+<tr><td>SQL Server／Azure SQL</td><td>Premium</td><td>大規模</td><td>既存システムとつなげる</td><td>設計と管理に知識が必要</td></tr>
+</tbody></table>
+<h3>8.2 委任（デリゲーション）</h3>
+<p><strong>委任</strong> とは、<code>Filter</code> や <code>Search</code> などの処理を <strong>データソース側（SharePoint や Dataverse）に任せる</strong> ことです。</p>
+<ul>
+<li>委任できる式なら、何万件あってもデータソース側で絞り込んでから結果だけを受け取ります</li>
+<li>委任できない式（データソースが対応していない関数や条件）だと、Power Apps は <strong>最初の500件（設定で最大2,000件）だけを取ってきて</strong> 手元で処理します。<strong>それ以降のデータは無視され、エラーにもならない</strong> ため、件数が増えたときに「データが見つからない」という不具合になります</li>
+<li>委任できない式には、Studio で <strong>黄色い三角の警告（委任の警告）</strong> が出ます</li>
+</ul>
+<table><thead><tr><th>データソース</th><th>委任できる例</th><th>委任できない例</th></tr></thead><tbody>
+<tr><td>SharePoint</td><td><code>Filter(備品, 状態.Value = "貸出可")</code>、<code>StartsWith(Title, ...)</code></td><td><code>Search(...)</code>、<code>in</code> 演算子（部分一致）、<code>Len(...)</code> を使った条件</td></tr>
+<tr><td>Dataverse</td><td><code>Filter</code>、<code>Search</code>、<code>StartsWith</code>、<code>in</code>、<code>Sort</code> など多く</td><td>一部の計算を含む条件</td></tr>
+</tbody></table>
+<div class="note">ポイント：委任の警告は「今は動いていても、データが増えると静かに壊れる」というサインです。警告が出たら、条件を委任できる書き方に変えるか、Dataverse に移すかを検討してください。</div>
+<h2 id="s9">9. Dataverse とモデル駆動アプリ<span class="lv lv3">実務</span></h2>
+<h3>9.1 Dataverse とは</h3>
+<p>Dataverse は Power Platform の <strong>業務用データベース</strong> です。表（テーブル）・列・リレーションシップに加えて、次の機能を最初から持っています。</p>
+<table><thead><tr><th>機能</th><th>内容</th></tr></thead><tbody>
+<tr><td>セキュリティロール</td><td>「自分のレコードだけ見られる」「部署のレコードを編集できる」などを細かく設定</td></tr>
+<tr><td>業務ルール</td><td>「状態が完了なら完了日を必須にする」などをコードなしで設定</td></tr>
+<tr><td>監査ログ</td><td>だれがいつ何を変えたかを記録</td></tr>
+<tr><td>選択肢・検索・ファイル・画像の列</td><td>業務データに必要な型が揃っている</td></tr>
+<tr><td>標準テーブル</td><td>取引先企業、取引先担当者 など、よく使う表があらかじめある</td></tr>
+</tbody></table>
+<h3>9.2 モデル駆動アプリを作る流れ</h3>
+<ol>
+<li><strong>テーブルを作る</strong>：例「案件」「顧客」「活動」。案件 → 顧客 の検索列（多対1の関係）を作る</li>
+<li><strong>フォームを作る</strong>：1件の詳細画面にどの列をどう並べるか</li>
+<li><strong>ビューを作る</strong>：一覧画面にどの列を出し、どの条件で絞るか（「自分の担当案件」「今月受注予定」など）</li>
+<li><strong>アプリを作る</strong>：ナビゲーション（左のメニュー）にテーブルを並べる</li>
+<li><strong>セキュリティロールを割り当てる</strong></li>
+</ol>
+<p>画面のデザインは自動で整うため、<strong>データ構造と業務の流れを考えることに集中できる</strong> のがモデル駆動アプリの長所です。</p>
+<h3>9.3 キャンバスとモデル駆動の使い分け</h3>
+<table><thead><tr><th>観点</th><th>キャンバスアプリ</th><th>モデル駆動アプリ</th></tr></thead><tbody>
+<tr><td>画面の自由度</td><td>高い</td><td>低い（決まった型）</td></tr>
+<tr><td>スマホでの使いやすさ</td><td>作り込めば高い</td><td>標準的</td></tr>
+<tr><td>大量のデータ・複雑な関係</td><td>苦手</td><td>得意</td></tr>
+<tr><td>開発のスピード</td><td>画面を作る手間がかかる</td><td>データを作れば画面はすぐできる</td></tr>
+<tr><td>組み合わせ</td><td>—</td><td>モデル駆動アプリの中にキャンバスのページや生成ページを入れられる</td></tr>
+</tbody></table>
+<h2 id="s10">10. Power Automate と組み合わせる：承認フロー<span class="lv lv3">実務</span></h2>
+<p>Power Apps は「入力」、Power Automate は「その後の処理」を担当すると考えると設計しやすくなります。</p>
+<h3>10.1 例：備品の購入申請</h3>
+<pre><code>[Power Apps] 申請画面で「申請」ボタンを押す
+   ↓ （SharePoint リスト「購入申請」に1件追加される）
+[Power Automate] トリガー：SharePoint「項目が作成されたとき」
+   ↓
+アクション：承認「開始して承認を待機」
+    種類：最初に応答した人が承認、担当者：上長
+    （上長の Teams と Outlook に承認依頼が届く）
+   ↓
+条件：結果 = Approve
+   ├ はい → SharePoint「項目の更新」（状態＝承認済み）
+   │        Planner「タスクの作成」（購入担当者に発注タスク）
+   │        Outlook「メールの送信」（申請者へ承認の連絡）
+   └ いいえ → SharePoint「項目の更新」（状態＝却下、コメント）
+             Outlook「メールの送信」（申請者へ却下の理由）</code></pre>
+<h3>10.2 Power Apps からフローを直接呼ぶ</h3>
+<p>Power Apps の「Power Automate」パネルからフローを追加すると、ボタンから直接呼べます。結果を受け取ることもできます。</p>
+<pre><code>// ボタンの OnSelect：フロー「購入申請を送る」を呼び、戻り値を受け取る
+Set(
+    gblResult,
+    購入申請を送る.Run(txtItem.Text, Value(txtPrice.Text), User().Email)
+);
+Notify("申請番号：" &amp; gblResult.requestid, NotificationType.Success)</code></pre>
+<div class="note">ポイント：メール送信や他システムへの書き込みなど「時間がかかる・失敗し得る処理」はフローに任せると、アプリが軽くなり、失敗時の再実行や履歴の確認もしやすくなります。</div>
+<h2 id="s11">11. Copilot・生成ページ・AI 機能<span class="lv lv3">実務</span></h2>
+<h3>11.1 Copilot でアプリを作る</h3>
+<p><code>make.powerapps.com</code> のトップで「備品の貸出を管理するアプリを作りたい」のように説明すると、Copilot が <strong>テーブルの設計とアプリの下書き</strong> を作ります。会話で「返却予定日の列を追加して」のように直せます。</p>
+<ul>
+<li>作られたものは <strong>下書き</strong> として扱い、列の型・必須項目・権限は人が確認する</li>
+<li>生成されたテーブルは Dataverse に作られるため、Premium ライセンスが必要になる点に注意</li>
+</ul>
+<h3>11.2 Studio の中の Copilot</h3>
+<table><thead><tr><th>機能</th><th>例</th></tr></thead><tbody>
+<tr><td>数式の作成・説明</td><td>「このギャラリーを状態で絞り込む式を書いて」「この式は何をしている？」</td></tr>
+<tr><td>画面の作成</td><td>「一覧と詳細の画面を追加して」</td></tr>
+<tr><td>アプリ利用者向けの Copilot</td><td>アプリの中にチャット欄を置き、データについて質問できるようにする</td></tr>
+</tbody></table>
+<h3>11.3 生成ページとコードアプリ</h3>
+<ul>
+<li><strong>生成ページ</strong>：モデル駆動アプリの中に、言葉で頼んでページ（ダッシュボードや入力ウィザード）を作らせる機能です。2026年4月に一般提供と日本を含む世界での提供が始まりました。GitHub Copilot や Claude Code などの外部のコード生成ツールから作ることもできます。コネクタのデータ（SharePoint、SQL など）を使う機能はプレビュー中です</li>
+<li><strong>コードアプリ</strong>：React などで書いた Web アプリを Power Platform の上で動かす仕組みで、2026年2月に一般提供されました。Power Platform の認証・コネクタ・ガバナンスをそのまま使えるのが利点です</li>
+</ul>
+<h3>11.4 AI Builder とエージェント</h3>
+<ul>
+<li><strong>AI Builder</strong>：請求書や名刺の読み取り、文章の分類、画像の物体検出などの AI 部品をアプリやフローに組み込みます</li>
+<li><strong>Copilot Studio のエージェント</strong>：アプリと組み合わせて、問い合わせへの回答や手続きの代行をさせます。料金は Copilot クレジット（従量課金）で数えます</li>
+</ul>
+<h2 id="s12">12. 設計のコツと性能<span class="lv lv3">実務</span></h2>
+<h3>12.1 作り始める前に決めること</h3>
+<ol>
+<li><strong>だれが・いつ・どこで使うか</strong>（スマホで現場か、PC で事務所か）→ 画面の向きと大きさ</li>
+<li><strong>データはどこに置くか</strong>（8章）→ 件数・同時に使う人数・ライセンス</li>
+<li><strong>だれが何を見てよいか</strong> → データソースの権限</li>
+<li><strong>作った人が異動したらだれが直すか</strong> → 共同所有者、ソリューション（13章）</li>
+</ol>
+<h3>12.2 名前の付け方</h3>
+<table><thead><tr><th>対象</th><th>例</th></tr></thead><tbody>
+<tr><td>画面</td><td><code>scrHome</code>、<code>scrDetail</code></td></tr>
+<tr><td>ギャラリー・フォーム</td><td><code>galItems</code>、<code>frmEdit</code></td></tr>
+<tr><td>ボタン・ラベル・入力</td><td><code>btnSubmit</code>、<code>lblTitle</code>、<code>txtSearch</code>、<code>drpCategory</code></td></tr>
+<tr><td>変数・コレクション</td><td><code>gblUser</code>、<code>locIsEditing</code>、<code>colCart</code></td></tr>
+</tbody></table>
+<h3>12.3 速くするコツ</h3>
+<table><thead><tr><th>対策</th><th>理由</th></tr></thead><tbody>
+<tr><td>App.OnStart に処理を詰め込まず、名前付き数式（App.Formulas）を使う</td><td>起動時に全部を待たずに済む</td></tr>
+<tr><td>起動時に全データを <code>ClearCollect</code> しない</td><td>必要なときに必要な分だけ読む</td></tr>
+<tr><td>ギャラリーの中で LookUp を多用しない</td><td>1行ごとに問い合わせが走る</td></tr>
+<tr><td>同時に読める処理は <code>Concurrent(...)</code> でまとめる</td><td>並列で読み込む</td></tr>
+<tr><td>画面の数を増やしすぎない、部品を「コンポーネント」にまとめる</td><td>読み込みと保守が楽になる</td></tr>
+<tr><td>画像は小さくして保存する</td><td>通信量が減る</td></tr>
+</tbody></table>
+<h3>12.4 アプリチェッカー</h3>
+<p>Studio 右上の <strong>アプリチェッカー</strong>（聴診器のアイコン）で、数式のエラー、委任の警告、アクセシビリティ（読み上げ用のラベル不足など）、性能の問題を確認できます。公開前に必ず確認する習慣を付けます。</p>
+<h2 id="s13">13. ALM：環境・ソリューション・パイプライン<span class="lv lv3">実務</span></h2>
+<p>ALM（Application Lifecycle Management：アプリの開発から改修・廃止までを管理すること）は、業務で長く使うアプリには欠かせません。</p>
+<h3>13.1 環境を分ける</h3>
+<table><thead><tr><th>環境</th><th>用途</th><th>だれが使うか</th></tr></thead><tbody>
+<tr><td>開発</td><td>作る・試す</td><td>開発者</td></tr>
+<tr><td>テスト</td><td>利用者が確かめる</td><td>開発者と一部の利用者</td></tr>
+<tr><td>本番</td><td>業務で使う</td><td>利用者全員</td></tr>
+</tbody></table>
+<p>本番のアプリを直接編集すると、作業中の画面が利用者に見えたり、データを壊したりする危険があります。</p>
+<h3>13.2 ソリューション</h3>
+<p><strong>ソリューション</strong> は、アプリ・フロー・テーブル・接続参照・環境変数などを1つにまとめる「出荷用の箱」です。</p>
+<ul>
+<li><strong>アンマネージド</strong>：開発環境で編集できる状態</li>
+<li><strong>マネージド</strong>：テスト・本番環境に入れる完成品（直接編集できない）</li>
+<li><strong>環境変数</strong>：SharePoint サイトの URL などを環境ごとに切り替える</li>
+<li><strong>接続参照</strong>：コネクタの接続を環境ごとに差し替える</li>
+</ul>
+<h3>13.3 パイプライン</h3>
+<p>Power Platform の <strong>パイプライン</strong> を使うと、開発 → テスト → 本番 へのソリューションの移動をボタン操作で行えます。さらに本格的に行う場合は、Power Platform CLI（<code>pac</code> コマンド）と Azure DevOps や GitHub Actions を組み合わせて自動化します。</p>
+<pre><code># Power Platform CLI の例：環境にサインインし、ソリューションを書き出す
+pac auth create --environment https://yourorg-dev.crm7.dynamics.com
+pac solution export --name EquipmentApp --path ./EquipmentApp.zip --managed false
+pac solution unpack --zipfile ./EquipmentApp.zip --folder ./src/EquipmentApp</code></pre>
+<div class="note">ポイント：最初から完璧な ALM は不要です。まずは「既定環境で本格的なアプリを作らない」「アプリはソリューションの中で作る」「共同所有者を付ける」の3つから始めてください。</div>
+<h2 id="s14">14. ガバナンスとセキュリティ<span class="lv lv3">実務</span></h2>
+<table><thead><tr><th>仕組み</th><th>内容</th></tr></thead><tbody>
+<tr><td>DLP ポリシー（データ損失防止ポリシー）</td><td>コネクタを「業務用」「業務外」「ブロック」に分け、業務データが個人向けサービス（個人の Gmail や Dropbox など）に流れるのを防ぐ</td></tr>
+<tr><td>マネージド環境</td><td>共有の上限、利用状況の分析、ソリューションのチェックなどを有効にする管理機能</td></tr>
+<tr><td>環境の作成制限</td><td>だれでも環境を作れないようにする</td></tr>
+<tr><td>CoE スターターキット</td><td>組織のアプリ・フロー・作成者の一覧を集め、放置されたアプリの整理や作成者の育成に使う無料の管理ツール集</td></tr>
+<tr><td>管理センター</td><td><code>admin.powerplatform.microsoft.com</code> で環境・容量・ポリシーを管理する</td></tr>
+</tbody></table>
+<p>市民開発者（IT 部門ではない現場の作成者）を増やす場合は、<strong>「何を作ってよいか」「困ったらだれに聞くか」「作ったら何を登録するか」を決めたガイドライン</strong> を用意すると、野良アプリ（管理されていないアプリ）が増えるのを防げます。</p>
+<h2 id="s15">15. 4製品の組み合わせ例<span class="lv lv3">実務</span></h2>
+<table><thead><tr><th>業務</th><th>Power Apps</th><th>Power Automate</th><th>Planner</th><th>Power BI</th></tr></thead><tbody>
+<tr><td>設備点検</td><td>スマホで点検結果と写真を入力</td><td>異常ありなら修理タスクを作り、担当者に通知</td><td>修理タスクを管理</td><td>設備ごとの異常件数、修理日数</td></tr>
+<tr><td>問い合わせ管理</td><td>受付画面で内容と分類を入力</td><td>分類に応じて担当チームのプランへ登録</td><td>対応タスクを管理</td><td>件数・対応時間・分類別の傾向</td></tr>
+<tr><td>プロジェクトの課題管理</td><td>課題の登録・更新画面</td><td>重要度「高」をマネージャーに即通知</td><td>課題対応タスク</td><td>課題の発生と解決の推移</td></tr>
+</tbody></table>
+<p>Project（Plan 3）や Planner のプレミアムプランのデータは Dataverse にあるため、モデル駆動アプリや Power BI から同じデータを扱えます（ProjectPlan学習ガイド 9章）。</p>
+<h2 id="s16">16. 2026年の動向<span class="lv lv2">基礎</span></h2>
+<table><thead><tr><th>時期</th><th>出来事</th></tr></thead><tbody>
+<tr><td>2026年2月</td><td>コードアプリが一般提供</td></tr>
+<tr><td>2026年4月</td><td>生成ページが一般提供、米国外（日本を含む）でも利用可能に。外部のコード生成ツール（GitHub Copilot、Claude Code など）から生成ページを作れるように</td></tr>
+<tr><td>2026年</td><td>半年ごとの「リリースウェーブ」による計画の公開から、随時公開のロードマップへ移行</td></tr>
+<tr><td>2026年12月目標</td><td>生成ページでコネクタのデータを使う機能の一般提供</td></tr>
+<tr><td>2027年1月以降</td><td>Power Apps Premium の値上げが報じられている（新規・更新契約）</td></tr>
+</tbody></table>
+<p>全体として、「部品を並べて作る」ローコードから、<strong>「言葉で頼んで AI に作らせ、人が確認して仕上げる」</strong> 作り方へ移りつつあります。ただし、データ設計・権限・委任・ALM の考え方は AI を使っても変わらず重要です。</p>
+<h2 id="s17">17. 認定資格と学習ロードマップ</h2>
+<h3>17.1 関連する資格</h3>
+<table><thead><tr><th>資格</th><th>対象</th><th>内容</th></tr></thead><tbody>
+<tr><td>PL-900（Power Platform Fundamentals）</td><td>入門</td><td>Power Platform 全体の基礎</td></tr>
+<tr><td>PL-200（Power Platform Functional Consultant Associate）</td><td>実務</td><td>Dataverse、アプリ、フロー、セキュリティの構成</td></tr>
+<tr><td>PL-400（Power Platform Developer Associate）</td><td>開発者</td><td>コード拡張、API、ALM</td></tr>
+<tr><td>PL-600（Power Platform Solution Architect Expert）</td><td>上級</td><td>全体設計</td></tr>
+</tbody></table>
+<h3>17.2 8週間のロードマップ</h3>
+<table><thead><tr><th>週</th><th>やること</th><th>到達目標</th></tr></thead><tbody>
+<tr><td>1週目</td><td>2〜5章。環境を用意し、Studio の画面に慣れる</td><td>アプリの種類とライセンスの違いがわかる</td></tr>
+<tr><td>2週目</td><td>6章のハンズオンで備品貸出アプリを作る</td><td>一覧・詳細・編集の画面を作れる</td></tr>
+<tr><td>3週目</td><td>7章。Power Fx の関数を一通り試す</td><td>Filter・Patch・変数・コレクションを使いこなせる</td></tr>
+<tr><td>4週目</td><td>8章。データを1,000件以上に増やして委任を確かめる</td><td>委任の警告を読み、直せる</td></tr>
+<tr><td>5週目</td><td>10章。承認フローを作り、アプリから呼ぶ</td><td>入力から後続処理までを自動化できる</td></tr>
+<tr><td>6週目</td><td>9章。開発者プランで Dataverse とモデル駆動アプリを作る</td><td>テーブル設計とセキュリティロールを作れる</td></tr>
+<tr><td>7週目</td><td>11〜13章。Copilot で作り、ソリューションに入れて別環境へ移す</td><td>AI と ALM を実務で使える</td></tr>
+<tr><td>8週目</td><td>Microsoft Learn の PL-900（または PL-200）ラーニングパスと模擬試験</td><td>資格の受験準備ができる</td></tr>
+</tbody></table>
+<h2 id="s18">付録A Power Fx 早見表</h2>
+<table><thead><tr><th>関数・書き方</th><th>用途</th></tr></thead><tbody>
+<tr><td><code>Filter(表, 条件)</code></td><td>条件に合う行</td></tr>
+<tr><td><code>Search(表, 文字, 列)</code></td><td>文字を含む行</td></tr>
+<tr><td><code>LookUp(表, 条件)</code></td><td>条件に合う最初の1行</td></tr>
+<tr><td><code>Sort</code> ／ <code>SortByColumns</code></td><td>並べ替え</td></tr>
+<tr><td><code>Patch(表, 行, {変更})</code></td><td>追加・更新</td></tr>
+<tr><td><code>Defaults(表)</code></td><td>新規行の既定値（Patch で新規追加するとき）</td></tr>
+<tr><td><code>Remove(表, 行)</code></td><td>削除</td></tr>
+<tr><td><code>SubmitForm(フォーム)</code> ／ <code>ResetForm</code></td><td>フォームの送信・リセット</td></tr>
+<tr><td><code>Set</code> ／ <code>UpdateContext</code></td><td>変数</td></tr>
+<tr><td><code>Collect</code> ／ <code>ClearCollect</code> ／ <code>Clear</code></td><td>コレクション</td></tr>
+<tr><td><code>Navigate(画面)</code> ／ <code>Back()</code></td><td>画面の移動</td></tr>
+<tr><td><code>If</code> ／ <code>Switch</code></td><td>条件分岐</td></tr>
+<tr><td><code>IsBlank</code> ／ <code>Coalesce</code></td><td>空の判定、空なら代わりの値</td></tr>
+<tr><td><code>Text(値, "書式")</code> ／ <code>Value(文字)</code></td><td>文字と数値・日付の変換</td></tr>
+<tr><td><code>Today()</code> ／ <code>Now()</code> ／ <code>DateAdd</code> ／ <code>DateDiff</code></td><td>日付</td></tr>
+<tr><td><code>User().Email</code> ／ <code>User().FullName</code></td><td>使っている人の情報</td></tr>
+<tr><td><code>CountRows</code> ／ <code>Sum</code> ／ <code>CountIf</code></td><td>集計</td></tr>
+<tr><td><code>ForAll(表, 処理)</code></td><td>表の行ごとに処理</td></tr>
+<tr><td><code>Concurrent(処理1, 処理2)</code></td><td>並列実行</td></tr>
+<tr><td><code>IfError</code> ／ <code>Errors(表)</code></td><td>エラーの扱い</td></tr>
+<tr><td><code>Notify(文字, 種類)</code></td><td>画面上部へのメッセージ</td></tr>
+<tr><td><code>With({x: …}, 式)</code></td><td>式の中だけで使う名前</td></tr>
+</tbody></table>
+<h2 id="s19">付録B 用語集</h2>
+<table><thead><tr><th>用語</th><th>意味</th></tr></thead><tbody>
+<tr><td>ローコード</td><td>少ないコードで開発すること</td></tr>
+<tr><td>Power Platform</td><td>Power Apps・Power Automate・Power BI・Copilot Studio・Power Pages の総称</td></tr>
+<tr><td>キャンバスアプリ</td><td>画面を自由に作るアプリ</td></tr>
+<tr><td>モデル駆動アプリ</td><td>Dataverse のデータから画面を自動で作るアプリ</td></tr>
+<tr><td>コードアプリ</td><td>Web 技術のコードで作り、Power Platform で動かすアプリ</td></tr>
+<tr><td>生成ページ</td><td>AI に言葉で頼んで作らせるモデル駆動アプリのページ</td></tr>
+<tr><td>Power Fx</td><td>Power Apps の数式言語</td></tr>
+<tr><td>コントロール</td><td>ボタン・ギャラリー・入力欄などの部品</td></tr>
+<tr><td>コネクタ</td><td>外部サービスとつなぐ部品。標準とプレミアムがある</td></tr>
+<tr><td>委任</td><td>絞り込みなどをデータソース側に任せる仕組み</td></tr>
+<tr><td>Dataverse</td><td>Power Platform の業務用データベース</td></tr>
+<tr><td>環境</td><td>アプリ・フロー・データを入れておく区画</td></tr>
+<tr><td>ソリューション</td><td>アプリやフローをまとめて別環境に移すための箱</td></tr>
+<tr><td>DLP ポリシー</td><td>コネクタの組み合わせを制限してデータの流出を防ぐ設定</td></tr>
+<tr><td>CoE スターターキット</td><td>Power Platform の利用状況を管理するツール集</td></tr>
+<tr><td>市民開発者</td><td>IT 部門ではない現場のアプリ作成者</td></tr>
+</tbody></table>
+<h2 id="s20">付録C 出典</h2>
+<ul class="sources">
+<li>Microsoft Learn「Power Apps のドキュメント」<a href="https://learn.microsoft.com/ja-jp/power-apps/">https://learn.microsoft.com/ja-jp/power-apps/</a></li>
+<li>Microsoft「Power Apps」製品ページ <a href="https://www.microsoft.com/en-us/power-platform/products/power-apps/">https://www.microsoft.com/en-us/power-platform/products/power-apps/</a></li>
+<li>Microsoft Learn「Power Fx の概要」<a href="https://learn.microsoft.com/ja-jp/power-platform/power-fx/overview">https://learn.microsoft.com/ja-jp/power-platform/power-fx/overview</a></li>
+<li>Microsoft Learn「キャンバス アプリでの委任について」<a href="https://learn.microsoft.com/ja-jp/power-apps/maker/canvas-apps/delegation-overview">https://learn.microsoft.com/ja-jp/power-apps/maker/canvas-apps/delegation-overview</a></li>
+<li>Microsoft Learn「Build generative pages using external codegen tools」<a href="https://learn.microsoft.com/en-us/power-platform/release-plan/2026wave1/power-apps/build-generative-pages-using-external-codegen-tools">https://learn.microsoft.com/en-us/power-platform/release-plan/2026wave1/power-apps/build-generative-pages-using-external-codegen-tools</a></li>
+<li>Microsoft Learn「Use generative pages globally」<a href="https://learn.microsoft.com/en-us/power-platform/release-plan/2026wave1/power-apps/use-generative-pages-globally">https://learn.microsoft.com/en-us/power-platform/release-plan/2026wave1/power-apps/use-generative-pages-globally</a></li>
+<li>Microsoft Learn「Power Platform の ALM の概要」<a href="https://learn.microsoft.com/ja-jp/power-platform/alm/overview-alm">https://learn.microsoft.com/ja-jp/power-platform/alm/overview-alm</a></li>
+<li>Microsoft Learn「データ ポリシー（DLP）」<a href="https://learn.microsoft.com/ja-jp/power-platform/admin/wp-data-loss-prevention">https://learn.microsoft.com/ja-jp/power-platform/admin/wp-data-loss-prevention</a></li>
+<li>Paul Bien「Code Apps Are GA: What It Actually Changes for Power Platform Teams」<a href="https://paulbien.com/thinking/code-apps-ga-what-it-changes">https://paulbien.com/thinking/code-apps-ga-what-it-changes</a></li>
+<li>lowcodestacks.com「Power Apps licensing explained」<a href="https://lowcodestacks.com/guides/power-apps-licensing-explained">https://lowcodestacks.com/guides/power-apps-licensing-explained</a></li>
+<li>AlphaBOLD「Power Apps Pricing: Plans, Costs &amp; 2026 Guide」<a href="https://www.alphabold.com/power-apps-pricing/">https://www.alphabold.com/power-apps-pricing/</a></li>
+</ul>
+<div class="note">注：Power Apps は更新が速く、機能・画面の名前・ライセンスの内容は変わることがあります。使う前に公式ドキュメントで最新の情報を確認してください。この資料は 2026年12月時点の情報をもとにしています。</div>
+</main>
+</body>
+</html>

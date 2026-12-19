@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWS学習ガイド：入門から実践まで</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; font-family:Consolas,"MS Gothic",monospace; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; font-family:inherit; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; list-style:none; padding-left:6px; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  .lv { display:inline-block; font-size:0.62em; font-weight:700; padding:1px 9px; border-radius:10px; margin-left:8px; vertical-align:middle; color:#fff; }
+  .lv1 { background:#1a7f37; } .lv2 { background:#c77700; } .lv3 { background:#0b5cad; }
+  .legend { color:var(--muted); font-size:0.93em; }
+  .fig { margin:14px 0 20px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .fig svg { width:100%; height:auto; display:block; font-family:"Yu Gothic UI","Meiryo",sans-serif; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre, .fig { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>AWS学習ガイド：入門から実践まで</h1>
+<p class="date">作成日：2026-12-14（2026年12月時点の情報。re:Invent 2026 の発表までを反映）　対象：入門〜実務　関連資料：<a href="amazon-bedrock.html">AmazonBedrock学習ガイド</a>（AWS の生成 AI サービス）、<a href="docker.html">Docker学習ガイド</a>、<a href="python.html">Python学習ガイド</a></p>
+<p class="legend">各章のタイトルにレベルを付けています。<strong><span class="lv lv1">入門</span></strong> 全体像をつかむ／<strong><span class="lv lv2">基礎</span></strong> 仕組みを理解する／<strong><span class="lv lv3">実務</span></strong> 開発・運用で使う。入門だけ読む場合は1〜5章と17章で全体像がつかめます。手を動かして覚えたい場合は、3章で安全な初期設定をしてから、9章・10章のコマンドを上から順に試してください。</p>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">1. 結論（3行まとめ）</a></li>
+<li><a href="#s2">2. クラウドと AWS の基本<span class="lv lv1">入門</span></a></li>
+<li><a href="#s3">3. アカウント作成と最初の安全設定<span class="lv lv1">入門</span></a></li>
+<li><a href="#s4">4. IAM：だれが何をしてよいかを決める<span class="lv lv1">入門</span></a></li>
+<li><a href="#s5">5. 主要サービスの全体像<span class="lv lv1">入門</span></a></li>
+<li><a href="#s6">6. コンピューティング：EC2・Lambda・コンテナ<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s7">7. ストレージとデータベース：S3・EBS・RDS・DynamoDB<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s8">8. ネットワーク：VPC・CloudFront・Route 53<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s9">9. AWS CLI と Python（boto3）で操作する<span class="lv lv3">実務</span></a></li>
+<li><a href="#s10">10. ハンズオン：サーバーレスな Web アプリを作る<span class="lv lv3">実務</span></a></li>
+<li><a href="#s11">11. IaC：インフラをコードで管理する<span class="lv lv3">実務</span></a></li>
+<li><a href="#s12">12. 監視・ログ・運用<span class="lv lv3">実務</span></a></li>
+<li><a href="#s13">13. コスト管理：請求で失敗しないために<span class="lv lv3">実務</span></a></li>
+<li><a href="#s14">14. セキュリティのベストプラクティス<span class="lv lv3">実務</span></a></li>
+<li><a href="#s15">15. 設計の指針：Well-Architected と代表的な構成<span class="lv lv3">実務</span></a></li>
+<li><a href="#s16">16. 生成 AI と AWS、2026年の動向<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s17">17. 認定資格と学習ロードマップ</a></li>
+<li><a href="#s18">付録A コマンド早見表</a></li>
+<li><a href="#s19">付録B 用語集</a></li>
+<li><a href="#s20">付録C 出典</a></li>
+</ol>
+</nav>
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary">
+<ul>
+<li>AWS（Amazon Web Services）は、<strong>サーバー・ストレージ・データベース・AI などを、インターネット経由で必要な分だけ借りられるクラウドサービス</strong>です。200以上のサービスがありますが、最初に覚えるのは <strong>IAM（権限）・EC2（仮想サーバー）・S3（ファイル置き場）・Lambda（サーバーなしでコードを動かす）・VPC（ネットワーク）</strong> の5つで十分です。</li>
+<li>最初にやるべきことは「使う」より先に <strong>「守る」設定</strong> です。ルートユーザーに MFA（多要素認証）を付け、普段使いのユーザーを別に作り、予算アラートを設定します。これだけで、事故（不正利用・想定外の請求）の大半を防げます。</li>
+<li>実務では、<strong>最小権限の IAM、インフラのコード化（CDK・Terraform）、CloudWatch での監視、コストの見える化</strong> の4点が要になります。2026年は生成 AI（Amazon Bedrock）やエージェントとの組み合わせが中心テーマになっています。</li>
+</ul>
+</div>
+<h2 id="s2">2. クラウドと AWS の基本<span class="lv lv1">入門</span></h2>
+<h3>2.1 クラウドとは</h3>
+<p>これまでは、サーバーを動かすには機械を買い、設置場所を用意し、OS を入れて保守する必要がありました（オンプレミス：自社でサーバーを持つ方式）。クラウドでは、<strong>AWS などの事業者が持つ巨大なデータセンターの設備を、ネット経由で必要な分だけ借ります</strong>。</p>
+<table><thead><tr><th>観点</th><th>オンプレミス（自社サーバー）</th><th>クラウド（AWS など）</th></tr></thead><tbody>
+<tr><td>初期費用</td><td>機械の購入で数十万〜数千万円</td><td>ほぼゼロ。使った分だけ支払う</td></tr>
+<tr><td>準備にかかる時間</td><td>数週間〜数か月（調達・設置）</td><td>数分（画面やコマンドで作れる）</td></tr>
+<tr><td>規模の変更</td><td>機械の追加購入が必要</td><td>数分で増やせる・減らせる</td></tr>
+<tr><td>保守</td><td>ハードウェアの故障対応も自分で</td><td>ハードウェアは事業者が担当</td></tr>
+<tr><td>向いている用途</td><td>決まった規模で長く使う、規制で外に出せない</td><td>試作、需要が変わる、世界中に届ける</td></tr>
+</tbody></table>
+<h3>2.2 サービスの3つの型（IaaS・PaaS・SaaS）</h3>
+<p>クラウドのサービスは、<strong>どこまでを事業者に任せるか</strong> で3つに分けられます。</p>
+<table><thead><tr><th>型</th><th>意味</th><th>自分で管理する範囲</th><th>AWS の例</th></tr></thead><tbody>
+<tr><td>IaaS（イアース）</td><td>インフラ（サーバーやネットワーク）を借りる</td><td>OS・ミドルウェア・アプリ</td><td>EC2、EBS、VPC</td></tr>
+<tr><td>PaaS（パース）</td><td>アプリを動かす土台まで借りる</td><td>アプリとデータ</td><td>Lambda、RDS、Elastic Beanstalk</td></tr>
+<tr><td>SaaS（サース）</td><td>完成したソフトを使う</td><td>使い方と設定</td><td>Amazon WorkMail、Amazon Q Business</td></tr>
+</tbody></table>
+<div class="note">ポイント：右に行くほど（IaaS → SaaS）管理の手間は減りますが、自由度も減ります。AWS では「できるだけ管理を任せられるサービス（マネージドサービス）を選ぶ」のが基本方針です。</div>
+<h3>2.3 リージョンとアベイラビリティゾーン（AZ）</h3>
+<div class="fig"><svg viewBox="0 0 900 300" role="img" aria-label="リージョンの中に複数のアベイラビリティゾーンがあり、それぞれにデータセンターがある構成">
+<defs><marker id="ar1" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#59636e"/></marker></defs>
+<rect x="20" y="20" width="620" height="260" rx="14" fill="#f3f6fa" stroke="#0b5cad" stroke-width="2"/>
+<text x="40" y="50" font-size="18" font-weight="700" fill="#0b5cad">リージョン（例：東京 ap-northeast-1）</text>
+<g font-size="15">
+<rect x="45" y="75" width="180" height="180" rx="10" fill="#fff" stroke="#1a7f37" stroke-width="2"/><text x="135" y="102" text-anchor="middle" font-weight="700" fill="#1a7f37">AZ-a</text>
+<rect x="70" y="120" width="130" height="50" rx="6" fill="#e8f5ec"/><text x="135" y="150" text-anchor="middle">データセンター</text>
+<rect x="70" y="185" width="130" height="50" rx="6" fill="#e8f5ec"/><text x="135" y="215" text-anchor="middle">データセンター</text>
+<rect x="240" y="75" width="180" height="180" rx="10" fill="#fff" stroke="#1a7f37" stroke-width="2"/><text x="330" y="102" text-anchor="middle" font-weight="700" fill="#1a7f37">AZ-c</text>
+<rect x="265" y="120" width="130" height="50" rx="6" fill="#e8f5ec"/><text x="330" y="150" text-anchor="middle">データセンター</text>
+<rect x="265" y="185" width="130" height="50" rx="6" fill="#e8f5ec"/><text x="330" y="215" text-anchor="middle">データセンター</text>
+<rect x="435" y="75" width="180" height="180" rx="10" fill="#fff" stroke="#1a7f37" stroke-width="2"/><text x="525" y="102" text-anchor="middle" font-weight="700" fill="#1a7f37">AZ-d</text>
+<rect x="460" y="120" width="130" height="50" rx="6" fill="#e8f5ec"/><text x="525" y="150" text-anchor="middle">データセンター</text>
+<rect x="460" y="185" width="130" height="50" rx="6" fill="#e8f5ec"/><text x="525" y="215" text-anchor="middle">データセンター</text>
+</g>
+<text x="330" y="272" text-anchor="middle" font-size="13" fill="#59636e">AZ どうしは高速な専用回線でつながり、電源・建物は独立している</text>
+<rect x="680" y="40" width="200" height="90" rx="10" fill="#fff8e6" stroke="#d4a017" stroke-width="2"/>
+<text x="780" y="75" text-anchor="middle" font-size="15" font-weight="700">別のリージョン</text>
+<text x="780" y="100" text-anchor="middle" font-size="13">（大阪・米国など）</text>
+<rect x="680" y="170" width="200" height="90" rx="10" fill="#fff" stroke="#59636e" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="780" y="205" text-anchor="middle" font-size="15" font-weight="700">エッジロケーション</text>
+<text x="780" y="230" text-anchor="middle" font-size="13">CloudFront の配信拠点</text>
+<line x1="640" y1="85" x2="676" y2="85" stroke="#59636e" stroke-width="2" marker-end="url(#ar1)"/>
+<line x1="640" y1="215" x2="676" y2="215" stroke="#59636e" stroke-width="2" marker-end="url(#ar1)"/>
+</svg></div>
+<ul>
+<li><strong>リージョン</strong>：AWS のデータセンター群がある地域です。世界に30以上あり、日本には <strong>東京（ap-northeast-1）</strong> と <strong>大阪（ap-northeast-3）</strong> があります。データは選んだリージョンの外に勝手に出ません。</li>
+<li><strong>アベイラビリティゾーン（AZ）</strong>：1つのリージョンの中にある、電源やネットワークが独立したデータセンターのまとまりです。東京リージョンには AZ が4つあります。<strong>2つ以上の AZ にまたがって作ると、1つの AZ が停電しても止まらない構成</strong> になります。</li>
+<li><strong>エッジロケーション</strong>：CloudFront（コンテンツ配信）などが使う、利用者に近い配信拠点です。世界に数百か所あります。</li>
+</ul>
+<p>リージョンを選ぶときの目安は次の4つです。</p>
+<ol>
+<li><strong>利用者に近いか</strong>（日本の利用者向けなら東京）</li>
+<li><strong>使いたいサービスがあるか</strong>（新サービスは米国バージニア北部 us-east-1 から始まることが多い）</li>
+<li><strong>料金</strong>（リージョンによって少しずつ違う。東京は米国より1〜2割高いことが多い）</li>
+<li><strong>法律・規制</strong>（データを国内に置く必要があるか）</li>
+</ol>
+<h3>2.4 責任共有モデル</h3>
+<p>AWS の安全は、<strong>AWS と利用者が分担して守る</strong> という考え方で成り立っています（責任共有モデル）。</p>
+<table><thead><tr><th>担当</th><th>守るもの</th><th>例</th></tr></thead><tbody>
+<tr><td>AWS（クラウド「の」セキュリティ）</td><td>データセンター、ハードウェア、仮想化の基盤、マネージドサービスの内部</td><td>建物の入退室管理、サーバーの故障交換</td></tr>
+<tr><td>利用者（クラウド「内」のセキュリティ）</td><td>データ、IAM の権限、OS の更新（EC2 の場合）、ネットワークの設定、暗号化</td><td>S3 を誤って公開しない、パスワードを漏らさない</td></tr>
+</tbody></table>
+<div class="note">注意：情報漏えい事故の多くは、AWS の不具合ではなく <strong>利用者側の設定ミス</strong>（S3 の公開設定、アクセスキーの流出、広すぎる権限）で起きています。</div>
+<h3>2.5 料金の考え方</h3>
+<p>AWS の料金は <strong>従量課金（使った分だけ）</strong> が基本です。主な課金の単位は次の4つです。</p>
+<table><thead><tr><th>課金の単位</th><th>例</th></tr></thead><tbody>
+<tr><td>動かした時間</td><td>EC2 は秒単位、RDS は時間単位</td></tr>
+<tr><td>保存した量</td><td>S3 は GB/月、EBS は確保した容量 GB/月</td></tr>
+<tr><td>リクエストの回数</td><td>Lambda、API Gateway、S3 の読み書き</td></tr>
+<tr><td>データ転送量</td><td><strong>AWS からインターネットへの送信（アウトバウンド）</strong> に課金。受信は基本無料</td></tr>
+</tbody></table>
+<div class="note">ポイント：「止め忘れ」と「消し忘れ」が請求トラブルの二大原因です。EC2 は停止しても EBS（ディスク）の料金は残ります。NAT ゲートウェイや固定 IP（Elastic IP）など、置いておくだけで課金されるものに注意してください（13章）。</div>
+<h2 id="s3">3. アカウント作成と最初の安全設定<span class="lv lv1">入門</span></h2>
+<h3>3.1 2026年の無料枠（Free Tier）</h3>
+<p>2025年7月15日以降に作られた新しいアカウントでは、無料枠の仕組みが変わりました。</p>
+<table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody>
+<tr><td>クレジット</td><td>作成時に <strong>100ドル分</strong>。決められた学習アクティビティ（EC2 を起動する、Budgets を設定するなど）をこなすと <strong>最大さらに100ドル</strong>、合計最大200ドル</td></tr>
+<tr><td>無料プラン（Free plan）</td><td>最長6か月、またはクレジットを使い切るまで。<strong>クレジットがなくなってもそれ以上は請求されない</strong>（アカウントは閉じられる）。使えるサービスに一部制限あり</td></tr>
+<tr><td>有料プラン（Paid plan）</td><td>すべてのサービスが使える。クレジットを使い切ると通常料金がかかる。クレジットの有効期限は作成から12か月</td></tr>
+<tr><td>常に無料（Always free）</td><td>30以上のサービスに、期限なしの無料枠がある（例：Lambda の月100万リクエスト、DynamoDB 25GB）</td></tr>
+<tr><td>注意点</td><td>登録には支払い方法（クレジットカード）が必要。AWS Organizations への参加や Control Tower の設定をすると有料プランに切り替わり、クレジットが失効する</td></tr>
+</tbody></table>
+<div class="note">おすすめ：学習目的なら <strong>無料プラン</strong> で始めると、想定外の請求が起きません。6か月たったら、必要に応じて有料プランに切り替えます。</div>
+<h3>3.2 アカウント作成の流れ</h3>
+<ol>
+<li><a href="https://aws.amazon.com/">https://aws.amazon.com/</a> から「無料で始める」を選ぶ</li>
+<li>メールアドレス、アカウント名を入力（このメールアドレスが <strong>ルートユーザー</strong> になる）</li>
+<li>連絡先、支払い方法、電話番号による本人確認</li>
+<li>プラン（無料／有料）とサポートプラン（学習なら Basic＝無料）を選ぶ</li>
+</ol>
+<h3>3.3 作成直後にやる5つの設定（必須）</h3>
+<table><thead><tr><th>順番</th><th>設定</th><th>理由</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>ルートユーザーに MFA を付ける</strong></td><td>ルートユーザーはすべての権限を持つ。乗っ取られると何でもされる</td></tr>
+<tr><td>2</td><td><strong>普段使いのユーザーを作る</strong>（IAM Identity Center を推奨）</td><td>ルートユーザーは普段使わない。請求設定など一部の操作だけに使う</td></tr>
+<tr><td>3</td><td><strong>予算アラートを設定する</strong>（AWS Budgets）</td><td>「月5ドルを超えたらメール」などで、使いすぎにすぐ気づける</td></tr>
+<tr><td>4</td><td><strong>ルートユーザーのアクセスキーを作らない</strong></td><td>プログラム用の鍵がルートに付いていると、漏れたときの被害が最大になる</td></tr>
+<tr><td>5</td><td><strong>使うリージョンを決めて画面右上で選ぶ</strong></td><td>リソースがあちこちのリージョンに散らばると、消し忘れの原因になる</td></tr>
+</tbody></table>
+<p>MFA の設定手順（ルートユーザー）：</p>
+<ol>
+<li>ルートユーザーでサインイン → 右上のアカウント名 →「セキュリティ認証情報」</li>
+<li>「MFA を割り当てる」→ 種類を選ぶ（<strong>パスキー／セキュリティキー</strong> または <strong>認証アプリ</strong>。Google Authenticator や Microsoft Authenticator など）</li>
+<li>画面の指示に従って登録</li>
+</ol>
+<p>予算アラートの設定手順：</p>
+<ol>
+<li>画面上部の検索で「Budgets」→「予算を作成」</li>
+<li>テンプレート「ゼロ支出予算」（1セントでも課金されたら通知）または「月次コスト予算」（例：5ドル）を選ぶ</li>
+<li>通知先のメールアドレスを入れて作成</li>
+</ol>
+<h3>3.4 普段使いのユーザー：IAM Identity Center</h3>
+<p>人がサインインするためのユーザーは、<strong>IAM Identity Center</strong>（旧 AWS SSO）で作るのが現在の推奨です。</p>
+<ul>
+<li>1つのサインイン画面（アクセスポータル）から、複数の AWS アカウントや権限を切り替えられる</li>
+<li>発行されるのは <strong>一時的な認証情報</strong>（数時間で失効）なので、長期間使えるアクセスキーを持たずに済む</li>
+<li>AWS CLI からも <code>aws configure sso</code> でそのまま使える（9章）</li>
+</ul>
+<p>設定の流れ：「IAM Identity Center」→「有効にする」→「ユーザー」でユーザーを作成 →「許可セット」で権限（例：<code>AdministratorAccess</code> や <code>PowerUserAccess</code>）を作成 →「AWS アカウント」でユーザーと許可セットを割り当て。</p>
+<div class="note">補足：昔の解説では「IAM ユーザーを作ってアクセスキーを発行する」手順がよく出てきますが、<strong>長期のアクセスキーは漏えいの最大の原因</strong> です。人には Identity Center、プログラムには IAM ロール（4章）を使うのが今の基本です。</div>
+<h2 id="s4">4. IAM：だれが何をしてよいかを決める<span class="lv lv1">入門</span></h2>
+<h3>4.1 IAM の登場人物</h3>
+<p>IAM（Identity and Access Management）は、<strong>「だれが」「どのリソースに」「何をしてよいか」を決める仕組み</strong> です。AWS のすべての操作は IAM のチェックを通ります。</p>
+<table><thead><tr><th>用語</th><th>意味</th><th>例</th></tr></thead><tbody>
+<tr><td>IAM ユーザー</td><td>長期の認証情報を持つ個人やプログラム</td><td>（今は新規作成をなるべく避ける）</td></tr>
+<tr><td>IAM グループ</td><td>ユーザーのまとまり。権限をまとめて付ける</td><td>開発者グループ</td></tr>
+<tr><td><strong>IAM ロール</strong></td><td>一時的に「なりかわる」ための役割。期限付きの認証情報が発行される</td><td>Lambda が S3 を読むためのロール</td></tr>
+<tr><td><strong>ポリシー</strong></td><td>権限を書いた JSON の文書</td><td>「このバケットの読み取りだけ許可」</td></tr>
+<tr><td>プリンシパル</td><td>操作をする主体（ユーザー・ロール・サービス）</td><td><code>lambda.amazonaws.com</code></td></tr>
+</tbody></table>
+<h3>4.2 ポリシーの読み方</h3>
+<pre><code>{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:ListBucket"],
+      "Resource": [
+        "arn:aws:s3:::my-study-bucket",
+        "arn:aws:s3:::my-study-bucket/*"
+      ]
+    }
+  ]
+}</code></pre>
+<ul>
+<li><code>Effect</code>：許可（Allow）か拒否（Deny）か</li>
+<li><code>Action</code>：何をするか（<code>サービス名:操作名</code>）</li>
+<li><code>Resource</code>：どのリソースに対してか（ARN：AWS のリソースを一意に表す名前）</li>
+<li><code>Condition</code>（任意）：条件。例：「特定の IP からだけ」「MFA 済みのときだけ」</li>
+</ul>
+<p>評価のルールは3つだけです。</p>
+<ol>
+<li><strong>何も書かれていなければ拒否</strong>（デフォルト拒否）</li>
+<li><strong>Allow があれば許可</strong></li>
+<li><strong>Deny が1つでもあれば、Allow より優先して拒否</strong></li>
+</ol>
+<h3>4.3 最小権限の原則</h3>
+<p><strong>必要な操作だけを、必要なリソースにだけ許可する</strong> のが原則です（最小権限）。最初から完璧に書くのは難しいので、次の順で絞っていきます。</p>
+<ol>
+<li>学習・試作では AWS 管理ポリシー（例：<code>PowerUserAccess</code>）で始める</li>
+<li><strong>IAM Access Analyzer</strong> で「実際に使った操作」を確認し、そこからポリシーを生成する</li>
+<li>使っていない権限を外す。<strong>最終アクセス情報</strong>（IAM 画面のタブ）で長く使われていない権限を見つける</li>
+</ol>
+<h3>4.4 ロールの使いどころ</h3>
+<table><thead><tr><th>場面</th><th>使うもの</th></tr></thead><tbody>
+<tr><td>Lambda や EC2 から他のサービスを使う</td><td>実行ロール／インスタンスプロファイル（コードにキーを書かない）</td></tr>
+<tr><td>別の AWS アカウントの操作を許す</td><td>クロスアカウントロール</td></tr>
+<tr><td>GitHub Actions から AWS にデプロイ</td><td>OIDC 連携のロール（キーを GitHub に保存しない）</td></tr>
+<tr><td>人が一時的に強い権限を使う</td><td>Identity Center の許可セット</td></tr>
+</tbody></table>
+<div class="note">注意：アクセスキーをソースコードや GitHub に置くのは厳禁です。公開リポジトリに上がったキーは数分で自動収集され、暗号通貨の採掘などに悪用されて高額請求になる例が今も起きています。</div>
+<h2 id="s5">5. 主要サービスの全体像<span class="lv lv1">入門</span></h2>
+<p>AWS には200以上のサービスがありますが、分類で見ると整理できます。<strong>太字</strong> は最初に覚えたいサービスです。</p>
+<table><thead><tr><th>分類</th><th>サービス</th><th>ひとことで</th></tr></thead><tbody>
+<tr><td>コンピューティング</td><td><strong>EC2</strong>、<strong>Lambda</strong>、ECS、EKS、Fargate、Lightsail</td><td>計算する場所（仮想サーバー、関数、コンテナ）</td></tr>
+<tr><td>ストレージ</td><td><strong>S3</strong>、EBS、EFS、S3 Glacier</td><td>ファイル・ディスクの置き場所</td></tr>
+<tr><td>データベース</td><td><strong>RDS</strong>、Aurora、<strong>DynamoDB</strong>、ElastiCache</td><td>表形式（SQL）と高速なキー・バリュー型</td></tr>
+<tr><td>ネットワーク</td><td><strong>VPC</strong>、Route 53、CloudFront、API Gateway、ELB</td><td>通信の経路、ドメイン名、配信、入口</td></tr>
+<tr><td>セキュリティ</td><td><strong>IAM</strong>、IAM Identity Center、KMS、Secrets Manager、GuardDuty、Security Hub、WAF</td><td>権限、暗号化、秘密情報、脅威検知</td></tr>
+<tr><td>監視・管理</td><td><strong>CloudWatch</strong>、CloudTrail、Config、Systems Manager</td><td>監視、操作記録、設定の記録、運用</td></tr>
+<tr><td>開発・デプロイ</td><td>CloudFormation、CDK、CodePipeline、CodeBuild</td><td>インフラのコード化、CI/CD</td></tr>
+<tr><td>連携</td><td>SQS、SNS、EventBridge、Step Functions</td><td>キュー、通知、イベント、処理の流れ</td></tr>
+<tr><td>分析</td><td>Athena、Glue、Redshift、QuickSight、Kinesis</td><td>データ分析、ETL、BI、ストリーム</td></tr>
+<tr><td>AI・機械学習</td><td><strong>Amazon Bedrock</strong>、SageMaker AI、Amazon Q、Kiro</td><td>生成 AI、機械学習、AI アシスタント</td></tr>
+<tr><td>コスト</td><td>Billing、Cost Explorer、Budgets</td><td>請求の確認と予算管理</td></tr>
+</tbody></table>
+<div class="note">ポイント：迷ったら「サーバーを自分で管理しなくていいもの（Lambda、Fargate、DynamoDB、S3）」から選ぶと、運用の手間とコストを小さくしやすくなります。</div>
+<h2 id="s6">6. コンピューティング：EC2・Lambda・コンテナ<span class="lv lv2">基礎</span></h2>
+<h3>6.1 EC2（仮想サーバー）</h3>
+<p>EC2 は、<strong>OS から自由に設定できる仮想サーバー</strong> です。</p>
+<table><thead><tr><th>用語</th><th>意味</th></tr></thead><tbody>
+<tr><td>インスタンス</td><td>1台の仮想サーバー</td></tr>
+<tr><td>AMI</td><td>OS などが入ったサーバーのひな形（Amazon Linux 2023、Ubuntu、Windows Server など）</td></tr>
+<tr><td>インスタンスタイプ</td><td>CPU・メモリの組み合わせ。例：<code>t4g.small</code>（汎用・小）、<code>m8g.large</code>、<code>c8g</code>（計算向け）、<code>r8g</code>（メモリ向け）、<code>g6</code>・<code>p5</code>（GPU）</td></tr>
+<tr><td>EBS</td><td>インスタンスに付けるディスク</td></tr>
+<tr><td>セキュリティグループ</td><td>インスタンス単位のファイアウォール（許可した通信だけ通す）</td></tr>
+<tr><td>キーペア／Session Manager</td><td>ログイン手段。<strong>Session Manager なら SSH の穴を開けずにログインできる</strong></td></tr>
+</tbody></table>
+<p>インスタンスタイプ名の読み方：<code>m8g.large</code> は「m＝汎用ファミリー、8＝世代、g＝Graviton（AWS 製の ARM CPU）、large＝サイズ」。<strong>Graviton は同じ性能の x86 より 2〜4 割安い</strong> ことが多く、Linux で動くアプリなら第一候補です。</p>
+<p>購入オプション：</p>
+<table><thead><tr><th>方式</th><th>特徴</th><th>向いている用途</th></tr></thead><tbody>
+<tr><td>オンデマンド</td><td>秒単位で課金。いつでも止められる</td><td>試作、短期間</td></tr>
+<tr><td>Savings Plans</td><td>1年または3年の利用量を約束して最大7割程度割引</td><td>常時動くサーバー</td></tr>
+<tr><td>スポットインスタンス</td><td>空きを最大9割引で使う。AWS の都合で中断されることがある</td><td>バッチ処理、テスト、機械学習の学習</td></tr>
+</tbody></table>
+<h3>6.2 Lambda（サーバーレス関数）</h3>
+<p>Lambda は、<strong>サーバーを用意せずにコードだけを置いて、イベントが来たときに動かす</strong> サービスです（サーバーレス）。</p>
+<ul>
+<li>対応言語：Python、Node.js、Java、.NET、Go（カスタムランタイム）、Ruby、コンテナイメージ</li>
+<li>課金：リクエスト数と実行時間（メモリ量×ミリ秒）。<strong>常に無料の枠：月100万リクエスト、40万 GB 秒</strong></li>
+<li>制限：1回の実行は最大15分、メモリは最大10GB</li>
+<li>きっかけ（トリガー）：API Gateway、関数 URL、S3 へのファイル追加、EventBridge のスケジュール、SQS など</li>
+</ul>
+<pre><code># lambda_function.py：最小の Lambda 関数
+import json
+
+def lambda_handler(event, context):
+    name = (event.get("queryStringParameters") or {}).get("name", "AWS")
+    return {
+        "statusCode": 200,
+        "headers": {"Content-Type": "application/json"},
+        "body": json.dumps({"message": f"こんにちは、{name}！"}, ensure_ascii=False),
+    }</code></pre>
+<div class="note">補足：Lambda は「しばらく呼ばれていないと最初の1回が少し遅い（コールドスタート）」という性質があります。Java などで気になる場合は SnapStart（起動状態を保存して再利用する機能）を使います。</div>
+<h3>6.3 コンテナ：ECS・EKS・Fargate</h3>
+<p>Docker で作ったコンテナを動かすサービスです（コンテナの基本は <a href="docker.html">Docker学習ガイド</a> を参照）。</p>
+<table><thead><tr><th>サービス</th><th>内容</th><th>選び方</th></tr></thead><tbody>
+<tr><td>ECR</td><td>コンテナイメージの保管庫</td><td>どちらでも使う</td></tr>
+<tr><td>ECS</td><td>AWS 独自のコンテナ管理。設定が少なく覚えやすい</td><td><strong>AWS だけで使うならまずこれ</strong></td></tr>
+<tr><td>EKS</td><td>Kubernetes（コンテナ管理の業界標準）の AWS 版</td><td>すでに Kubernetes を使っている、他クラウドと共通にしたい</td></tr>
+<tr><td>Fargate</td><td>コンテナを動かすサーバーを AWS が管理（ECS・EKS の両方で使える）</td><td>サーバー管理をしたくない場合</td></tr>
+<tr><td>App Runner</td><td>コンテナやソースコードを置くだけで Web アプリとして公開</td><td>最も手軽に Web アプリを出したい</td></tr>
+</tbody></table>
+<h3>6.4 どれを使うかの目安</h3>
+<table><thead><tr><th>やりたいこと</th><th>第一候補</th></tr></thead><tbody>
+<tr><td>短い処理、イベントで動く処理、API</td><td>Lambda</td></tr>
+<tr><td>既存の Web アプリをコンテナで動かす</td><td>ECS on Fargate（または App Runner）</td></tr>
+<tr><td>OS の設定まで自由にしたい、GPU を使いたい</td><td>EC2</td></tr>
+<tr><td>小さなブログやテスト用サーバーを定額で</td><td>Lightsail</td></tr>
+</tbody></table>
+<h2 id="s7">7. ストレージとデータベース：S3・EBS・RDS・DynamoDB<span class="lv lv2">基礎</span></h2>
+<h3>7.1 S3（オブジェクトストレージ）</h3>
+<p>S3 は、<strong>容量無制限のファイル置き場</strong> です。ファイルを「オブジェクト」、置き場所を「バケット」と呼びます。</p>
+<ul>
+<li>耐久性 99.999999999%（イレブンナイン）。データは複数の AZ に自動で複製される</li>
+<li>用途：画像や動画の保存、バックアップ、静的 Web サイト、データ分析の元データ（データレイク）、AI の学習データ</li>
+<li>バケット名は <strong>世界で一意</strong>。オブジェクトは「キー」（例：<code>images/2026/cat.png</code>）で管理する</li>
+</ul>
+<p>ストレージクラス（保存料金と取り出しやすさの組み合わせ）：</p>
+<table><thead><tr><th>クラス</th><th>特徴</th><th>用途</th></tr></thead><tbody>
+<tr><td>S3 Standard</td><td>標準</td><td>よく使うデータ</td></tr>
+<tr><td>S3 Intelligent-Tiering</td><td>アクセス頻度に応じて自動で安いクラスに移す</td><td><strong>迷ったらこれ</strong></td></tr>
+<tr><td>S3 Standard-IA / One Zone-IA</td><td>保存は安く、取り出しに料金</td><td>月1回程度しか使わない</td></tr>
+<tr><td>S3 Glacier Instant / Flexible / Deep Archive</td><td>とても安い。取り出しに時間（数分〜数時間）がかかるものもある</td><td>長期保管、法定保存</td></tr>
+<tr><td>S3 Express One Zone</td><td>1つの AZ で超低遅延</td><td>機械学習・分析の高速処理</td></tr>
+</tbody></table>
+<p>安全のための基本設定：</p>
+<ul>
+<li><strong>ブロックパブリックアクセスは「オン」のまま</strong>（初期値）。公開したいときは CloudFront 経由にする（10章）</li>
+<li>バージョニングを有効にすると、誤って上書き・削除しても戻せる</li>
+<li>暗号化は初期状態で有効（SSE-S3）。より厳しく管理したい場合は KMS（SSE-KMS）</li>
+<li>ライフサイクルルールで「90日たったら Glacier へ、1年で削除」などを自動化</li>
+</ul>
+<div class="note">2025〜2026年の新機能：<strong>S3 Vectors</strong>（ベクトル＝AI が文章の意味を数値化したデータを、S3 に安く保存・検索できる。RAG に使う）、<strong>S3 Tables</strong>（分析用の Apache Iceberg 形式の表を S3 で管理）が加わりました。Bedrock の Knowledge Bases とも連携します。</div>
+<h3>7.2 EBS と EFS</h3>
+<table><thead><tr><th>サービス</th><th>種類</th><th>特徴</th></tr></thead><tbody>
+<tr><td>EBS</td><td>ブロックストレージ（EC2 のディスク）</td><td>1つの AZ の中で1台の EC2 に付ける。gp3 が標準。スナップショットで S3 にバックアップ</td></tr>
+<tr><td>EFS</td><td>ファイルストレージ（共有フォルダ）</td><td>複数の EC2・Lambda・コンテナから同時に使える。使った分だけ課金</td></tr>
+</tbody></table>
+<h3>7.3 データベースの選び方</h3>
+<table><thead><tr><th>サービス</th><th>種類</th><th>特徴</th><th>向いている用途</th></tr></thead><tbody>
+<tr><td>RDS</td><td>リレーショナル（SQL）</td><td>MySQL、PostgreSQL、MariaDB、Oracle、SQL Server を AWS が管理</td><td>業務システム、既存アプリの移行</td></tr>
+<tr><td>Aurora</td><td>リレーショナル（AWS 独自）</td><td>MySQL・PostgreSQL 互換で高性能。Serverless v2（負荷に応じて自動伸縮）、Aurora DSQL（複数リージョンで使える分散 SQL）</td><td>高負荷・高可用性が必要な SQL</td></tr>
+<tr><td>DynamoDB</td><td>NoSQL（キー・バリュー）</td><td>サーバーレス。数ミリ秒で応答し、どれだけ増えても性能が落ちにくい。オンデマンド課金</td><td>Web・モバイルのバックエンド、セッション、IoT</td></tr>
+<tr><td>ElastiCache / MemoryDB</td><td>インメモリ</td><td>Valkey・Redis OSS 互換の高速キャッシュ</td><td>キャッシュ、ランキング</td></tr>
+<tr><td>OpenSearch Service</td><td>検索エンジン</td><td>全文検索、ログ分析、ベクトル検索</td><td>検索、RAG</td></tr>
+</tbody></table>
+<div class="note">選び方のコツ：「表どうしを結合する複雑な検索が必要」なら RDS / Aurora、「キーを指定して高速に読み書きできればよい」なら DynamoDB です。サーバーレス構成（Lambda）と組み合わせるなら DynamoDB が最も手軽です。</div>
+<h2 id="s8">8. ネットワーク：VPC・CloudFront・Route 53<span class="lv lv2">基礎</span></h2>
+<h3>8.1 VPC（自分専用のネットワーク）</h3>
+<p>VPC（Virtual Private Cloud）は、<strong>AWS の中に作る自分専用のネットワーク</strong> です。EC2 や RDS は VPC の中に置きます。</p>
+<table><thead><tr><th>用語</th><th>意味</th></tr></thead><tbody>
+<tr><td>CIDR</td><td>ネットワークのアドレス範囲。例：<code>10.0.0.0/16</code>（約6.5万個のアドレス）</td></tr>
+<tr><td>サブネット</td><td>VPC をさらに区切った範囲。1つの AZ に属する</td></tr>
+<tr><td>パブリックサブネット</td><td>インターネットゲートウェイへの経路がある（外から届く）</td></tr>
+<tr><td>プライベートサブネット</td><td>外から直接届かない。DB やアプリサーバーを置く</td></tr>
+<tr><td>インターネットゲートウェイ（IGW）</td><td>VPC とインターネットの出入口</td></tr>
+<tr><td>NAT ゲートウェイ</td><td>プライベートサブネットから外へ出るための出口（<strong>1時間ごとに課金されるので注意</strong>）</td></tr>
+<tr><td>ルートテーブル</td><td>通信の行き先を決める表</td></tr>
+<tr><td>セキュリティグループ</td><td>インスタンス単位の許可リスト（ステートフル：行きを許可すれば戻りも通る）</td></tr>
+<tr><td>ネットワーク ACL</td><td>サブネット単位の許可・拒否リスト（ステートレス）</td></tr>
+<tr><td>VPC エンドポイント</td><td>インターネットを通らずに S3 や Bedrock などに接続する専用の経路</td></tr>
+</tbody></table>
+<p>基本の構成は「<strong>2つの AZ × パブリック／プライベートのサブネット</strong>」です。ロードバランサー（ALB）をパブリックに、アプリと DB をプライベートに置きます。</p>
+<div class="note">補足：アカウントを作ると、各リージョンに「デフォルト VPC」が最初からあります。学習ではそのまま使えますが、本番では用途ごとに VPC を作るのが一般的です。</div>
+<h3>8.2 入口と配信のサービス</h3>
+<table><thead><tr><th>サービス</th><th>役割</th></tr></thead><tbody>
+<tr><td>ELB（ALB / NLB）</td><td>負荷分散。複数のサーバーにリクエストを振り分ける。ALB は HTTP 向け、NLB は TCP/UDP 向け</td></tr>
+<tr><td>API Gateway</td><td>API の入口。認証、流量制限、Lambda との連携</td></tr>
+<tr><td>CloudFront</td><td>CDN（世界中の拠点にコンテンツを置いて速く配信する仕組み）。S3 の静的サイトを安全に公開するのにも使う</td></tr>
+<tr><td>Route 53</td><td>DNS（ドメイン名を IP アドレスに変換する仕組み）。ドメインの購入もできる</td></tr>
+<tr><td>AWS WAF</td><td>Web アプリ用のファイアウォール。SQL インジェクションなどの攻撃を防ぐ</td></tr>
+<tr><td>ACM</td><td>SSL/TLS 証明書（HTTPS 用）を無料で発行・自動更新</td></tr>
+</tbody></table>
+<h2 id="s9">9. AWS CLI と Python（boto3）で操作する<span class="lv lv3">実務</span></h2>
+<p>画面（マネジメントコンソール）での操作は分かりやすい反面、手順の再現や自動化に向きません。慣れてきたら <strong>AWS CLI（コマンドで AWS を操作するツール）</strong> と <strong>boto3（Python から AWS を操作するライブラリ）</strong> を使います。</p>
+<h3>9.1 AWS CLI のインストール（Windows）</h3>
+<pre><code># 公式インストーラーで入れる（winget を使う場合）
+winget install -e --id Amazon.AWSCLI
+
+# 確認（aws-cli/2.x と表示されれば OK）
+aws --version</code></pre>
+<h3>9.2 サインイン（認証情報の設定）</h3>
+<p>方法は3つあります。<strong>上から順におすすめ</strong> です。</p>
+<pre><code># 方法1：IAM Identity Center（SSO）を使う（推奨）
+aws configure sso
+#   SSO start URL（アクセスポータルの URL）、リージョン、アカウント、許可セットを選ぶ
+#   最後に聞かれるプロファイル名を例えば study にする
+aws sso login --profile study
+
+# 方法2：コンソールにサインインしている認証情報をそのまま使う（CLI 2.32 以降）
+aws login
+
+# 方法3：アクセスキーを使う（どうしても必要な場合だけ。キーの管理に注意）
+aws configure</code></pre>
+<p>設定できたか確認します。</p>
+<pre><code>aws sts get-caller-identity --profile study
+# 返ってくる Arn で「だれとして操作しているか」が分かる
+
+# 毎回 --profile を書かないようにする
+$env:AWS_PROFILE = "study"
+$env:AWS_REGION  = "ap-northeast-1"</code></pre>
+<h3>9.3 よく使う CLI コマンド</h3>
+<pre><code># S3
+aws s3 mb s3://my-study-bucket-20261214          # バケット作成（名前は世界で一意）
+aws s3 cp .\hello.txt s3://my-study-bucket-20261214/
+aws s3 ls s3://my-study-bucket-20261214/
+aws s3 sync .\site s3://my-study-bucket-20261214/  # フォルダを丸ごと同期
+
+# EC2
+aws ec2 describe-instances --query "Reservations[].Instances[].[InstanceId,State.Name,InstanceType]" --output table
+aws ec2 stop-instances --instance-ids i-0123456789abcdef0
+
+# Lambda
+aws lambda list-functions --query "Functions[].FunctionName"
+aws lambda invoke --function-name hello --payload '{}' out.json
+
+# 請求（今月の費用）
+aws ce get-cost-and-usage --time-period Start=2026-12-01,End=2026-12-14 --granularity MONTHLY --metrics UnblendedCost</code></pre>
+<div class="note">便利な機能：<code>--query</code>（JMESPath という書き方で結果を絞り込む）と <code>--output table</code> を組み合わせると、必要な情報だけを表で見られます。ブラウザから使える <strong>CloudShell</strong>（コンソール右上のアイコン）なら、インストールなしで CLI を試せます。</div>
+<h3>9.4 Python（boto3）から使う</h3>
+<pre><code>pip install boto3</code></pre>
+<pre><code># s3_list.py：バケットの一覧と、ファイルのアップロード
+import boto3
+
+session = boto3.Session(profile_name="study", region_name="ap-northeast-1")
+s3 = session.client("s3")
+
+for b in s3.list_buckets()["Buckets"]:
+    print(b["Name"])
+
+s3.upload_file("hello.txt", "my-study-bucket-20261214", "docs/hello.txt")</code></pre>
+<p>boto3 の基本：</p>
+<ul>
+<li><code>client("サービス名")</code> で低レベル API（AWS の API とほぼ1対1）を呼ぶ</li>
+<li>結果が多いときは <strong>ページネーター</strong> を使う：<code>s3.get_paginator("list_objects_v2").paginate(Bucket=...)</code></li>
+<li>エラーは <code>botocore.exceptions.ClientError</code> で受け取り、<code>e.response["Error"]["Code"]</code> で種類を見る</li>
+<li>認証情報は、環境変数 → <code>~/.aws/config</code> のプロファイル → IAM ロール（Lambda や EC2 の上では自動）の順に探される。<strong>コードにキーを書かない</strong></li>
+</ul>
+<h2 id="s10">10. ハンズオン：サーバーレスな Web アプリを作る<span class="lv lv3">実務</span></h2>
+<p>ここでは、<strong>静的なページ（S3 + CloudFront）から API（API Gateway + Lambda）を呼び、データを DynamoDB に保存する</strong> 小さな「メモ帳アプリ」を作ります。すべて無料枠・クレジットの範囲で収まる規模です。</p>
+<div class="fig"><svg viewBox="0 0 900 260" role="img" aria-label="ブラウザからCloudFrontとS3で画面を表示し、API GatewayとLambdaを通してDynamoDBにデータを保存する構成">
+<defs><marker id="ar2" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b5cad"/></marker></defs>
+<g font-size="15" text-anchor="middle">
+<rect x="20" y="95" width="130" height="70" rx="10" fill="#f3f6fa" stroke="#59636e" stroke-width="2"/><text x="85" y="126" font-weight="700">ブラウザ</text><text x="85" y="148" font-size="12">利用者</text>
+<rect x="230" y="20" width="160" height="70" rx="10" fill="#fff" stroke="#c77700" stroke-width="2"/><text x="310" y="50" font-weight="700">CloudFront</text><text x="310" y="72" font-size="12">HTTPS で配信</text>
+<rect x="470" y="20" width="160" height="70" rx="10" fill="#fff" stroke="#1a7f37" stroke-width="2"/><text x="550" y="50" font-weight="700">S3</text><text x="550" y="72" font-size="12">index.html（非公開＋OAC）</text>
+<rect x="230" y="170" width="160" height="70" rx="10" fill="#fff" stroke="#c77700" stroke-width="2"/><text x="310" y="200" font-weight="700">API Gateway</text><text x="310" y="222" font-size="12">GET / POST /memos</text>
+<rect x="470" y="170" width="160" height="70" rx="10" fill="#fff" stroke="#c77700" stroke-width="2"/><text x="550" y="200" font-weight="700">Lambda</text><text x="550" y="222" font-size="12">Python の関数</text>
+<rect x="710" y="170" width="170" height="70" rx="10" fill="#fff" stroke="#0b5cad" stroke-width="2"/><text x="795" y="200" font-weight="700">DynamoDB</text><text x="795" y="222" font-size="12">Memos テーブル</text>
+</g>
+<g stroke="#0b5cad" stroke-width="2" fill="none" marker-end="url(#ar2)">
+<path d="M150,115 L226,60"/><path d="M390,55 L466,55"/><path d="M150,145 L226,200"/><path d="M390,205 L466,205"/><path d="M630,205 L706,205"/>
+</g>
+<text x="550" y="130" font-size="12" fill="#59636e" text-anchor="middle">Lambda の実行ロールで DynamoDB の読み書きだけを許可</text>
+</svg></div>
+<h3>10.1 手順1：DynamoDB のテーブルを作る</h3>
+<pre><code>aws dynamodb create-table `
+  --table-name Memos `
+  --attribute-definitions AttributeName=id,AttributeType=S `
+  --key-schema AttributeName=id,KeyType=HASH `
+  --billing-mode PAY_PER_REQUEST</code></pre>
+<h3>10.2 手順2：Lambda 関数を作る</h3>
+<p>コンソールで「Lambda」→「関数の作成」→ ランタイム Python 3.13、アーキテクチャ arm64 で作成します。実行ロールには、DynamoDB の <code>Memos</code> テーブルへの <code>PutItem</code> と <code>Scan</code> だけを許可するポリシーを追加します。</p>
+<pre><code># lambda_function.py：メモの追加（POST）と一覧（GET）
+import json, uuid, datetime
+import boto3
+
+table = boto3.resource("dynamodb").Table("Memos")
+
+def lambda_handler(event, context):
+    method = event["requestContext"]["http"]["method"]
+    if method == "POST":
+        body = json.loads(event.get("body") or "{}")
+        item = {
+            "id": str(uuid.uuid4()),
+            "text": body.get("text", "")[:500],
+            "createdAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        }
+        table.put_item(Item=item)
+        return _res(201, item)
+    items = table.scan(Limit=50).get("Items", [])
+    return _res(200, sorted(items, key=lambda x: x["createdAt"], reverse=True))
+
+def _res(status, data):
+    return {
+        "statusCode": status,
+        "headers": {"Content-Type": "application/json"},
+        "body": json.dumps(data, ensure_ascii=False),
+    }</code></pre>
+<h3>10.3 手順3：API Gateway（HTTP API）で公開する</h3>
+<p>「API Gateway」→「HTTP API を作成」→ 統合に手順2の Lambda を選び、ルート <code>GET /memos</code> と <code>POST /memos</code> を追加します。CORS（別のドメインのページから API を呼ぶ許可）で、手順4の CloudFront のドメインを許可します。</p>
+<p>動作確認：</p>
+<pre><code>$api = "https://xxxxxxxx.execute-api.ap-northeast-1.amazonaws.com"
+Invoke-RestMethod -Method Post -Uri "$api/memos" -ContentType "application/json" -Body '{"text":"はじめてのメモ"}'
+Invoke-RestMethod -Uri "$api/memos"</code></pre>
+<h3>10.4 手順4：画面を S3 + CloudFront で公開する</h3>
+<ol>
+<li>S3 バケットを作る（<strong>ブロックパブリックアクセスはオンのまま</strong>）</li>
+<li><code>index.html</code>（API を <code>fetch</code> で呼ぶページ）をアップロード</li>
+<li>CloudFront のディストリビューションを作成し、オリジンに S3 バケットを選んで <strong>OAC（Origin Access Control：CloudFront からだけ S3 を読めるようにする設定）</strong> を有効にする</li>
+<li>表示されたバケットポリシーを S3 に貼り付ける</li>
+<li><code>https://dxxxxxxxx.cloudfront.net/</code> で表示を確認</li>
+</ol>
+<div class="note">ポイント：S3 を直接公開する「静的ウェブサイトホスティング」機能もありますが、HTTPS に対応せず、バケットの公開も必要です。<strong>CloudFront + OAC がいまの標準的なやり方</strong> です。</div>
+<h3>10.5 手順5：片付け</h3>
+<p>使い終わったら、<strong>作った順と逆に削除</strong> します：CloudFront（無効化してから削除）→ S3 バケット（中身を空にしてから削除）→ API Gateway → Lambda → DynamoDB テーブル → CloudWatch Logs のロググループ。次の章の IaC を使えば、この片付けがコマンド1つになります。</p>
+<h2 id="s11">11. IaC：インフラをコードで管理する<span class="lv lv3">実務</span></h2>
+<p>IaC（Infrastructure as Code）は、<strong>サーバーやネットワークの構成をコードとして書き、コマンドで作成・変更・削除する方法</strong> です。手作業のミスを防ぎ、同じ環境を何度でも作れて、変更履歴を Git で管理できます。</p>
+<h3>11.1 主なツールの比較</h3>
+<table><thead><tr><th>ツール</th><th>書き方</th><th>特徴</th><th>向いている人</th></tr></thead><tbody>
+<tr><td>CloudFormation</td><td>YAML / JSON</td><td>AWS 公式。状態は AWS 側が管理</td><td>宣言的に書きたい、追加ツールなし</td></tr>
+<tr><td><strong>AWS CDK</strong></td><td>TypeScript、Python、Java など</td><td>プログラミング言語で書き、CloudFormation に変換される。少ない行数で書ける</td><td><strong>アプリ開発者（AWS だけを使う場合のおすすめ）</strong></td></tr>
+<tr><td>AWS SAM</td><td>YAML（CloudFormation の拡張）</td><td>サーバーレス向け。ローカルで Lambda を試せる</td><td>Lambda 中心の小さな構成</td></tr>
+<tr><td>Terraform / OpenTofu</td><td>HCL</td><td>複数のクラウドを同じ書き方で扱える。業界で広く使われる</td><td>他クラウドも使う、インフラ専門のチーム</td></tr>
+</tbody></table>
+<h3>11.2 CDK（Python）の例：10章のバックエンドを数十行で</h3>
+<pre><code>npm install -g aws-cdk          # CDK の CLI（Node.js が必要）
+mkdir memo-app; cd memo-app
+cdk init app --language python
+.\.venv\Scripts\activate
+pip install -r requirements.txt
+cdk bootstrap                   # アカウント・リージョンごとに最初の1回だけ</code></pre>
+<pre><code># memo_app/memo_app_stack.py
+from aws_cdk import Stack, RemovalPolicy, aws_dynamodb as ddb, aws_lambda as _lambda
+from aws_cdk import aws_apigatewayv2 as apigw, aws_apigatewayv2_integrations as integ
+from constructs import Construct
+
+class MemoAppStack(Stack):
+    def __init__(self, scope: Construct, id: str, **kwargs) -&gt; None:
+        super().__init__(scope, id, **kwargs)
+
+        table = ddb.Table(self, "Memos",
+            partition_key=ddb.Attribute(name="id", type=ddb.AttributeType.STRING),
+            billing_mode=ddb.BillingMode.PAY_PER_REQUEST,
+            removal_policy=RemovalPolicy.DESTROY)   # 学習用：スタック削除でテーブルも消す
+
+        fn = _lambda.Function(self, "MemoFn",
+            runtime=_lambda.Runtime.PYTHON_3_13,
+            architecture=_lambda.Architecture.ARM_64,
+            handler="lambda_function.lambda_handler",
+            code=_lambda.Code.from_asset("lambda"),
+            environment={"TABLE_NAME": table.table_name})
+        table.grant_read_write_data(fn)              # 最小権限のポリシーを自動で作る
+
+        api = apigw.HttpApi(self, "MemoApi")
+        api.add_routes(path="/memos",
+            methods=[apigw.HttpMethod.GET, apigw.HttpMethod.POST],
+            integration=integ.HttpLambdaIntegration("MemoInteg", fn))</code></pre>
+<pre><code>cdk diff      # 何が変わるかを確認
+cdk deploy    # 作成・更新
+cdk destroy   # まとめて削除</code></pre>
+<div class="note">ポイント：<code>table.grant_read_write_data(fn)</code> の1行で、Lambda に必要な IAM ポリシーが自動で作られます。IAM を手書きするより安全で、CDK の大きな利点です。</div>
+<h3>11.3 CI/CD（自動デプロイ）</h3>
+<p>GitHub にプッシュしたら自動でデプロイする流れが一般的です。</p>
+<ol>
+<li>AWS 側で <strong>GitHub の OIDC プロバイダー</strong> と、デプロイ用の IAM ロールを作る</li>
+<li>GitHub Actions で <code>aws-actions/configure-aws-credentials</code> を使い、そのロールを引き受ける（アクセスキーを GitHub に置かない）</li>
+<li><code>cdk deploy --require-approval never</code> や <code>terraform apply</code> を実行</li>
+</ol>
+<p>AWS だけで完結させたい場合は CodePipeline + CodeBuild を使います。</p>
+<h2 id="s12">12. 監視・ログ・運用<span class="lv lv3">実務</span></h2>
+<h3>12.1 CloudWatch</h3>
+<table><thead><tr><th>機能</th><th>内容</th></tr></thead><tbody>
+<tr><td>メトリクス</td><td>CPU 使用率、Lambda のエラー数などの数値。多くは自動で集まる</td></tr>
+<tr><td>アラーム</td><td>「エラー率が5%を超えたら通知（SNS でメール）」などを設定</td></tr>
+<tr><td>Logs</td><td>Lambda や ECS のログが集まる場所。<strong>保存期間を設定しないと永久保存で課金が増え続ける</strong></td></tr>
+<tr><td>Logs Insights</td><td>ログを SQL のような書き方で検索・集計</td></tr>
+<tr><td>ダッシュボード</td><td>グラフをまとめて表示</td></tr>
+<tr><td>Application Signals / X-Ray</td><td>アプリの処理の流れ（トレース）と応答時間を見える化</td></tr>
+</tbody></table>
+<p>Logs Insights の例（Lambda のエラーを数える）：</p>
+<pre><code>fields @timestamp, @message
+| filter @message like /ERROR/
+| stats count() by bin(5m)</code></pre>
+<h3>12.2 記録と設定管理</h3>
+<table><thead><tr><th>サービス</th><th>内容</th></tr></thead><tbody>
+<tr><td>CloudTrail</td><td><strong>だれが・いつ・何を操作したか</strong> の記録。直近90日分は無料で見られる。長期保存は「証跡」で S3 に保存</td></tr>
+<tr><td>AWS Config</td><td>リソースの設定の変更履歴と、ルール違反（例：暗号化されていない EBS）のチェック</td></tr>
+<tr><td>Systems Manager</td><td>EC2 への安全なログイン（Session Manager）、パッチ適用、パラメータの保存（Parameter Store）</td></tr>
+<tr><td>AWS Health Dashboard</td><td>AWS 側の障害やメンテナンスのお知らせ</td></tr>
+</tbody></table>
+<h3>12.3 バックアップと障害への備え</h3>
+<ul>
+<li><strong>AWS Backup</strong> で EBS、RDS、DynamoDB、EFS などのバックアップを一元管理する</li>
+<li>目標を決める：<strong>RPO</strong>（どこまでのデータ損失を許すか）と <strong>RTO</strong>（何時間で復旧させるか）</li>
+<li>重要なシステムは複数 AZ に置く（RDS のマルチ AZ、ALB + 複数 AZ の EC2／ECS）。さらに厳しい場合は別リージョンにも用意する</li>
+</ul>
+<h2 id="s13">13. コスト管理：請求で失敗しないために<span class="lv lv3">実務</span></h2>
+<h3>13.1 見える化のツール</h3>
+<table><thead><tr><th>ツール</th><th>使いどころ</th></tr></thead><tbody>
+<tr><td>Billing ダッシュボード</td><td>今月の請求額と予測</td></tr>
+<tr><td>Cost Explorer</td><td>サービス別・日別のグラフ。どこにお金がかかっているかを調べる</td></tr>
+<tr><td>AWS Budgets</td><td>予算を超えそうなときに通知。自動でアクション（権限を絞るなど）も可能</td></tr>
+<tr><td>Cost Anomaly Detection</td><td>いつもと違う急な増加を機械学習で検知して通知（無料）</td></tr>
+<tr><td>コスト配分タグ</td><td><code>Project=study</code> などのタグを付けて、プロジェクト別に費用を集計</td></tr>
+</tbody></table>
+<h3>13.2 よくある「思わぬ請求」と対策</h3>
+<table><thead><tr><th>原因</th><th>対策</th></tr></thead><tbody>
+<tr><td>NAT ゲートウェイの放置（1つで月数千円＋通信料）</td><td>学習では使わない構成にする。使ったらすぐ削除</td></tr>
+<tr><td>使っていない Elastic IP・パブリック IPv4 アドレス</td><td>IPv4 アドレスは1つあたり時間課金。不要なら解放</td></tr>
+<tr><td>停止した EC2 の EBS、古いスナップショット</td><td>EC2 を終了（削除）するときに EBS も消す設定にする</td></tr>
+<tr><td>別のリージョンに作って忘れたリソース</td><td>「Tag Editor」や「Resource Explorer」で全リージョンを検索</td></tr>
+<tr><td>CloudWatch Logs の保存期間が無期限</td><td>ロググループに保存期間（例：14日）を設定</td></tr>
+<tr><td>大量のデータ転送（インターネットへの送信）</td><td>CloudFront を使う（転送料が安く、無料枠も大きい）</td></tr>
+<tr><td>漏れたアクセスキーによる不正利用</td><td>アクセスキーを作らない。GuardDuty を有効にする</td></tr>
+</tbody></table>
+<h3>13.3 安くするための手段</h3>
+<ol>
+<li><strong>適切なサイズにする</strong>：Compute Optimizer が「このインスタンスは大きすぎる」と提案してくれる</li>
+<li><strong>使わない時間は止める</strong>：開発環境は夜間・休日に自動停止（EventBridge Scheduler）</li>
+<li><strong>Graviton（ARM）を使う</strong>：EC2、Lambda、RDS、ECS で2〜4割安くなることが多い</li>
+<li><strong>Savings Plans / リザーブドインスタンス</strong>：常に動くものは1年・3年の約束で大きく割引</li>
+<li><strong>スポット</strong>：中断されてもよい処理は最大9割引</li>
+<li><strong>ストレージのクラスを見直す</strong>：S3 Intelligent-Tiering、ライフサイクルルール</li>
+<li><strong>サーバーレスにする</strong>：使われていない時間の費用がゼロになる</li>
+</ol>
+<h2 id="s14">14. セキュリティのベストプラクティス<span class="lv lv3">実務</span></h2>
+<h3>14.1 まず有効にしたいサービス</h3>
+<table><thead><tr><th>サービス</th><th>内容</th><th>費用の目安</th></tr></thead><tbody>
+<tr><td>IAM Access Analyzer</td><td>外部に公開されているリソースや、使われていない権限を見つける</td><td>外部アクセスの分析は無料</td></tr>
+<tr><td>GuardDuty</td><td>不正アクセスや不審な通信（暗号通貨の採掘など）を自動で検知</td><td>30日間無料、その後は量に応じて</td></tr>
+<tr><td>Security Hub</td><td>セキュリティの状態をまとめて点数化し、ベストプラクティス違反を表示</td><td>30日間無料</td></tr>
+<tr><td>AWS Config</td><td>設定のルール違反を検知</td><td>記録した数に応じて</td></tr>
+<tr><td>CloudTrail</td><td>操作の記録（14.3 の調査に必須）</td><td>90日分は無料</td></tr>
+</tbody></table>
+<h3>14.2 チェックリスト</h3>
+<ul>
+<li>☐ ルートユーザーに MFA、ルートのアクセスキーなし</li>
+<li>☐ 人のサインインは IAM Identity Center、MFA を必須にする</li>
+<li>☐ プログラムは IAM ロール（キーをコードに書かない）。どうしてもキーが必要なら Secrets Manager に保存し、定期的に入れ替える</li>
+<li>☐ S3 のブロックパブリックアクセスをアカウント全体でオン</li>
+<li>☐ 保存データの暗号化（S3・EBS・RDS は KMS で暗号化）</li>
+<li>☐ セキュリティグループで <code>0.0.0.0/0</code>（全世界）から SSH（22番）や RDP（3389番）を開けない。ログインは Session Manager</li>
+<li>☐ パスワードや API キーは Secrets Manager / Parameter Store に置く</li>
+<li>☐ CloudTrail の証跡を有効にし、ログを別アカウントや削除できない設定（S3 オブジェクトロック）で保存</li>
+<li>☐ 本番と開発でアカウントを分ける（AWS Organizations、Control Tower）</li>
+</ul>
+<h3>14.3 もしアクセスキーが漏れたら</h3>
+<ol>
+<li><strong>すぐにキーを無効化・削除</strong>（IAM の画面）</li>
+<li>CloudTrail で、そのキーが何をしたか確認する（特に、新しいユーザーやキーを作っていないか、見慣れないリージョンで EC2 を起動していないか）</li>
+<li>不正に作られたリソースを削除する（全リージョンを確認）</li>
+<li>AWS サポートに連絡する（不正利用による請求の相談）</li>
+<li>原因（GitHub への誤プッシュなど）を塞ぎ、ロールを使う方式に切り替える</li>
+</ol>
+<h3>14.4 複数アカウントの管理</h3>
+<p>組織で使う場合は、1つのアカウントにすべてを入れず、<strong>AWS Organizations</strong> で用途ごとにアカウントを分けます。</p>
+<ul>
+<li>管理用、ログ保管用、セキュリティ用、本番、開発、サンドボックス（実験用）などに分ける</li>
+<li><strong>SCP</strong>（サービスコントロールポリシー）で「東京と大阪以外のリージョンを使わせない」「CloudTrail を止めさせない」などのガードレール（絶対に守らせるルール）を設定</li>
+<li><strong>Control Tower</strong> を使うと、これらを推奨設定で一括構築できる</li>
+</ul>
+<h2 id="s15">15. 設計の指針：Well-Architected と代表的な構成<span class="lv lv3">実務</span></h2>
+<h3>15.1 Well-Architected フレームワーク（6つの柱）</h3>
+<p>AWS が公開している「良い設計」の考え方です。設計を見直すときのチェック項目として使います。</p>
+<table><thead><tr><th>柱</th><th>問いかけ</th><th>具体例</th></tr></thead><tbody>
+<tr><td>運用上の優秀性</td><td>安全に変更し、問題にすぐ気づけるか</td><td>IaC、CI/CD、監視とアラーム</td></tr>
+<tr><td>セキュリティ</td><td>データと権限を守れているか</td><td>最小権限、暗号化、記録</td></tr>
+<tr><td>信頼性</td><td>障害が起きても止まらない・すぐ戻るか</td><td>マルチ AZ、自動復旧、バックアップ</td></tr>
+<tr><td>パフォーマンス効率</td><td>適切な資源を選んでいるか</td><td>サーバーレス、キャッシュ、Graviton</td></tr>
+<tr><td>コスト最適化</td><td>ムダなく使えているか</td><td>適正サイズ、Savings Plans、停止</td></tr>
+<tr><td>持続可能性</td><td>環境負荷を減らせているか</td><td>使用率を上げる、効率のよい CPU</td></tr>
+</tbody></table>
+<p>コンソールの <strong>Well-Architected Tool</strong> で、質問に答えながら自分のシステムを点検できます（無料）。生成 AI 向けの「Generative AI Lens」もあります。</p>
+<h3>15.2 代表的な構成パターン</h3>
+<table><thead><tr><th>パターン</th><th>構成</th><th>用途</th></tr></thead><tbody>
+<tr><td>静的サイト</td><td>S3 + CloudFront + Route 53 + ACM</td><td>企業サイト、ドキュメント、SPA</td></tr>
+<tr><td>サーバーレス API</td><td>API Gateway + Lambda + DynamoDB</td><td>Web・モバイルのバックエンド（10章）</td></tr>
+<tr><td>3層 Web アプリ</td><td>ALB + ECS（Fargate）／EC2 + RDS（マルチ AZ）</td><td>一般的な業務 Web システム</td></tr>
+<tr><td>イベント駆動</td><td>S3 / EventBridge → SQS → Lambda → Step Functions</td><td>ファイル処理、非同期処理</td></tr>
+<tr><td>データ分析基盤</td><td>S3（データレイク）+ Glue + Athena + QuickSight</td><td>ログ・売上の分析</td></tr>
+<tr><td>生成 AI アプリ</td><td>API Gateway + Lambda + Bedrock（+ Knowledge Bases）</td><td>チャットボット、社内文書の検索（別冊）</td></tr>
+</tbody></table>
+<h2 id="s16">16. 生成 AI と AWS、2026年の動向<span class="lv lv2">基礎</span></h2>
+<h3>16.1 AWS の生成 AI サービスの全体像</h3>
+<table><thead><tr><th>層</th><th>サービス</th><th>内容</th></tr></thead><tbody>
+<tr><td>アプリ（すぐ使える）</td><td>Amazon Q Business、Amazon Quick Suite、Amazon Connect</td><td>社内データに答える AI、業務の自動化、コールセンター</td></tr>
+<tr><td>開発ツール</td><td><strong>Kiro</strong>（AI 付きの開発環境）、Amazon Q Developer</td><td>仕様からコードを作る、コードレビュー、AWS の操作支援</td></tr>
+<tr><td>基盤モデルを使う</td><td><strong>Amazon Bedrock</strong>、Bedrock AgentCore</td><td>Claude・Nova などのモデルを API で使う。エージェントを本番運用する</td></tr>
+<tr><td>自分でモデルを作る</td><td>SageMaker AI、Trainium・Inferentia（AWS 製 AI チップ）、Nova Forge</td><td>学習・ファインチューニング・推論の基盤</td></tr>
+</tbody></table>
+<p>生成 AI アプリを作るときの中心は <strong>Amazon Bedrock</strong> です。詳しくは別冊 <code>AmazonBedrock学習ガイド</code> にまとめています。</p>
+<h3>16.2 re:Invent 2026（2026年11月30日〜12月4日）の主な発表</h3>
+<p>AWS 最大の年次イベント re:Invent 2026 では、<strong>AI エージェントを安全に本番で動かすための仕組み</strong> が中心テーマでした。主なものを挙げます（プレビュー＝試験提供中を含みます）。</p>
+<table><thead><tr><th>分野</th><th>発表</th><th>内容</th></tr></thead><tbody>
+<tr><td>AI モデル</td><td>Amazon Ergo</td><td>Amazon 初のオープンウェイトモデル（中身が公開されていて自分の環境でも動かせる）。ソフトウェア開発とエージェント向け。Bedrock、Kiro、Hugging Face で提供</td></tr>
+<tr><td>AI のコスト管理</td><td>Bedrock Gateway、スマートルーティング（プレビュー）</td><td>ユーザー・グループ・アプリごとの金額上限、要求ごとに最適なモデルへ自動振り分け</td></tr>
+<tr><td>エージェントの安全</td><td>IAM for agents（プレビュー）、AWS Greenlight（プレビュー）</td><td>エージェントごとの身元（ID）、自動推論によるルールの強制</td></tr>
+<tr><td>エージェントの知識</td><td>AWS Context</td><td>社内データのつながりと業務ルールをグラフにまとめ、エージェントが使えるようにする</td></tr>
+<tr><td>データ分析</td><td>Athena powered by DuckDB（プレビュー）</td><td>高速な分析エンジン DuckDB を Athena で使える</td></tr>
+<tr><td>インフラ</td><td>Graviton5、Nitro v7</td><td>次世代の AWS 製 CPU と仮想化基盤</td></tr>
+<tr><td>提供形態</td><td>AWS AI Factories で Claude・OpenAI モデル</td><td>利用者のデータセンター内で Bedrock のモデルを動かす</td></tr>
+</tbody></table>
+<div class="note">注意：プレビューのサービスは仕様や料金が変わることがあり、本番利用には向きません。最新の状況は AWS の「What's New」ページで確認してください。</div>
+<h2 id="s17">17. 認定資格と学習ロードマップ</h2>
+<h3>17.1 AWS 認定資格（2026年12月時点）</h3>
+<table><thead><tr><th>レベル</th><th>資格</th><th>対象</th></tr></thead><tbody>
+<tr><td>基礎</td><td><strong>Cloud Practitioner（CLF-C02）</strong></td><td>AWS とクラウドの基本。営業・企画職にも</td></tr>
+<tr><td>基礎</td><td><strong>AI Practitioner（AIF-C01）</strong></td><td>AI・機械学習・生成 AI の基本と AWS での使い方</td></tr>
+<tr><td>アソシエイト</td><td><strong>Solutions Architect – Associate（SAA-C03）</strong></td><td>設計の基本。<strong>最も人気があり、最初の技術系資格におすすめ</strong></td></tr>
+<tr><td>アソシエイト</td><td>Developer – Associate（DVA-C02）</td><td>AWS 上のアプリ開発</td></tr>
+<tr><td>アソシエイト</td><td>CloudOps Engineer – Associate</td><td>運用・監視（旧 SysOps Administrator）</td></tr>
+<tr><td>アソシエイト</td><td>Data Engineer – Associate、Machine Learning Engineer – Associate</td><td>データ基盤、機械学習の運用</td></tr>
+<tr><td>プロフェッショナル</td><td>Solutions Architect – Professional、DevOps Engineer – Professional</td><td>大規模・複雑な設計、CI/CD と運用の自動化</td></tr>
+<tr><td>プロフェッショナル</td><td><strong>Generative AI Developer – Professional（AIP-C01）</strong></td><td>2026年に追加。Bedrock を使った生成 AI アプリの設計・開発</td></tr>
+<tr><td>専門知識</td><td>Security – Specialty、Advanced Networking – Specialty</td><td>セキュリティ、ネットワーク</td></tr>
+</tbody></table>
+<ul>
+<li>受験料の目安：基礎 100ドル、アソシエイト 150ドル、プロフェッショナル・専門知識 300ドル（日本円での支払いも可）</li>
+<li>Machine Learning – Specialty は 2026年3月31日で終了しました</li>
+<li>公式の無料教材：<strong>AWS Skill Builder</strong>（模擬問題、学習コース、ゲーム形式の実習）</li>
+</ul>
+<h3>17.2 学習ロードマップ（目安：8週間）</h3>
+<table><thead><tr><th>週</th><th>テーマ</th><th>やること</th><th>本書の章</th></tr></thead><tbody>
+<tr><td>1</td><td>全体像と安全な準備</td><td>アカウント作成、MFA、Budgets、Identity Center</td><td>2〜4章</td></tr>
+<tr><td>2</td><td>主要サービスを触る</td><td>EC2 を起動して Session Manager で入る、S3 にファイルを置く</td><td>5〜7章</td></tr>
+<tr><td>3</td><td>ネットワーク</td><td>VPC を自分で作る（2 AZ × パブリック／プライベート）</td><td>8章</td></tr>
+<tr><td>4</td><td>コマンドとコード</td><td>CLI、boto3 で S3・EC2 を操作</td><td>9章</td></tr>
+<tr><td>5</td><td>サーバーレス</td><td>10章のメモ帳アプリを手作業で作って消す</td><td>10章</td></tr>
+<tr><td>6</td><td>IaC</td><td>同じアプリを CDK で作り直す。GitHub Actions でデプロイ</td><td>11章</td></tr>
+<tr><td>7</td><td>運用・コスト・セキュリティ</td><td>アラーム、Logs Insights、Cost Explorer、GuardDuty</td><td>12〜14章</td></tr>
+<tr><td>8</td><td>生成 AI と資格</td><td>Bedrock でチャット API を作る（別冊）。CLF または SAA の模擬試験</td><td>15〜17章</td></tr>
+</tbody></table>
+<div class="note">学習のコツ：毎回 <strong>「作ったら消す」</strong> を習慣にしてください。IaC（CDK）で作れば <code>cdk destroy</code> で確実に片付けられます。また、AWS の公式ドキュメントは日本語版がありますが、新機能は英語版が先に更新されるため、迷ったら英語版も確認します。</div>
+<h2 id="s18">付録A コマンド早見表</h2>
+<table><thead><tr><th>やりたいこと</th><th>コマンド</th></tr></thead><tbody>
+<tr><td>CLI のバージョン確認</td><td><code>aws --version</code></td></tr>
+<tr><td>SSO の設定・ログイン</td><td><code>aws configure sso</code> ／ <code>aws sso login --profile study</code></td></tr>
+<tr><td>コンソールの認証情報でログイン</td><td><code>aws login</code></td></tr>
+<tr><td>いまの自分を確認</td><td><code>aws sts get-caller-identity</code></td></tr>
+<tr><td>リージョン一覧</td><td><code>aws ec2 describe-regions --query "Regions[].RegionName"</code></td></tr>
+<tr><td>S3 バケット作成・一覧</td><td><code>aws s3 mb s3://名前</code> ／ <code>aws s3 ls</code></td></tr>
+<tr><td>S3 へコピー・同期</td><td><code>aws s3 cp ファイル s3://名前/</code> ／ <code>aws s3 sync フォルダ s3://名前/</code></td></tr>
+<tr><td>S3 バケットを中身ごと削除</td><td><code>aws s3 rb s3://名前 --force</code></td></tr>
+<tr><td>EC2 の一覧</td><td><code>aws ec2 describe-instances --output table</code></td></tr>
+<tr><td>EC2 の停止・削除</td><td><code>aws ec2 stop-instances --instance-ids ID</code> ／ <code>aws ec2 terminate-instances --instance-ids ID</code></td></tr>
+<tr><td>Lambda の実行</td><td><code>aws lambda invoke --function-name 名前 out.json</code></td></tr>
+<tr><td>ログをリアルタイム表示</td><td><code>aws logs tail /aws/lambda/名前 --follow</code></td></tr>
+<tr><td>今月の費用</td><td><code>aws ce get-cost-and-usage --time-period Start=YYYY-MM-01,End=YYYY-MM-DD --granularity MONTHLY --metrics UnblendedCost</code></td></tr>
+<tr><td>CDK</td><td><code>cdk init</code> ／ <code>cdk diff</code> ／ <code>cdk deploy</code> ／ <code>cdk destroy</code></td></tr>
+</tbody></table>
+<h2 id="s19">付録B 用語集</h2>
+<table><thead><tr><th>用語</th><th>意味</th></tr></thead><tbody>
+<tr><td>ARN</td><td>Amazon Resource Name。AWS のリソースを一意に表す名前（例：<code>arn:aws:s3:::bucket</code>）</td></tr>
+<tr><td>AZ</td><td>アベイラビリティゾーン。リージョン内の独立したデータセンター群</td></tr>
+<tr><td>CDN</td><td>世界中の拠点にコンテンツを置いて速く配信する仕組み（CloudFront）</td></tr>
+<tr><td>IaC</td><td>インフラをコードで管理すること（CDK、Terraform）</td></tr>
+<tr><td>MFA</td><td>多要素認証。パスワードに加えてスマホやセキュリティキーで確認する</td></tr>
+<tr><td>OAC</td><td>Origin Access Control。CloudFront からだけ S3 を読めるようにする設定</td></tr>
+<tr><td>OIDC</td><td>外部サービス（GitHub など）の身元を AWS が信頼するための標準規格</td></tr>
+<tr><td>SCP</td><td>Organizations で、アカウントに対して「できることの上限」を決めるポリシー</td></tr>
+<tr><td>マネージドサービス</td><td>保守や障害対応を AWS が代わりに行うサービス</td></tr>
+<tr><td>サーバーレス</td><td>サーバーの管理をせずにコードやデータだけを扱う使い方</td></tr>
+<tr><td>Graviton</td><td>AWS が設計した ARM 系の CPU。安くて省電力</td></tr>
+<tr><td>最小権限</td><td>必要な操作だけを許可する原則</td></tr>
+<tr><td>従量課金</td><td>使った分だけ支払う料金体系</td></tr>
+<tr><td>オープンウェイトモデル</td><td>学習済みの中身（重み）が公開されている AI モデル</td></tr>
+</tbody></table>
+<h2 id="s20">付録C 出典</h2>
+<ul class="sources">
+<li>AWS 無料利用枠 <a href="https://aws.amazon.com/free/">https://aws.amazon.com/free/</a></li>
+<li>AWS 無料利用枠 FAQ <a href="https://aws.amazon.com/free/faqs/">https://aws.amazon.com/free/faqs/</a></li>
+<li>AWS Billing ユーザーガイド「AWS Free Tier」<a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier.html">https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier.html</a></li>
+<li>AWS News Blog「AWS Free Tier update: New customers can get started and explore AWS with up to $200 in credits」<a href="https://aws.amazon.com/blogs/aws/aws-free-tier-update-new-customers-can-get-started-and-explore-aws-with-up-to-200-in-credits/">https://aws.amazon.com/blogs/aws/aws-free-tier-update-new-customers-can-get-started-and-explore-aws-with-up-to-200-in-credits/</a></li>
+<li>AWS グローバルインフラストラクチャ <a href="https://aws.amazon.com/about-aws/global-infrastructure/">https://aws.amazon.com/about-aws/global-infrastructure/</a></li>
+<li>責任共有モデル <a href="https://aws.amazon.com/compliance/shared-responsibility-model/">https://aws.amazon.com/compliance/shared-responsibility-model/</a></li>
+<li>IAM ユーザーガイド「IAM のセキュリティのベストプラクティス」<a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html">https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html</a></li>
+<li>IAM Identity Center ユーザーガイド <a href="https://docs.aws.amazon.com/singlesignon/latest/userguide/">https://docs.aws.amazon.com/singlesignon/latest/userguide/</a></li>
+<li>AWS CLI ユーザーガイド <a href="https://docs.aws.amazon.com/cli/latest/userguide/">https://docs.aws.amazon.com/cli/latest/userguide/</a></li>
+<li>Boto3 ドキュメント <a href="https://boto3.amazonaws.com/v1/documentation/api/latest/index.html">https://boto3.amazonaws.com/v1/documentation/api/latest/index.html</a></li>
+<li>AWS Lambda 料金 <a href="https://aws.amazon.com/lambda/pricing/">https://aws.amazon.com/lambda/pricing/</a></li>
+<li>Amazon S3 ストレージクラス <a href="https://aws.amazon.com/s3/storage-classes/">https://aws.amazon.com/s3/storage-classes/</a></li>
+<li>AWS CDK デベロッパーガイド <a href="https://docs.aws.amazon.com/cdk/v2/guide/">https://docs.aws.amazon.com/cdk/v2/guide/</a></li>
+<li>AWS Well-Architected フレームワーク <a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/">https://docs.aws.amazon.com/wellarchitected/latest/framework/</a></li>
+<li>AWS コスト管理 <a href="https://aws.amazon.com/aws-cost-management/">https://aws.amazon.com/aws-cost-management/</a></li>
+<li>About Amazon「2026 AWS re:Invent News Briefing」<a href="https://www.aboutamazon.com/news/aws/aws-re-invent-2026-ai-news-updates">https://www.aboutamazon.com/news/aws/aws-re-invent-2026-ai-news-updates</a></li>
+<li>InfoQ「AWS re:Invent 2026: AI Agents, Infrastructure and Databases among the Highlights」<a href="https://www.infoq.com/news/2026/12/aws-reinvent-2026-highlights/">https://www.infoq.com/news/2026/12/aws-reinvent-2026-highlights/</a></li>
+<li>AWS 認定 <a href="https://aws.amazon.com/certification/">https://aws.amazon.com/certification/</a></li>
+<li>AWS Training and Certification Blog <a href="https://aws.amazon.com/blogs/training-and-certification/">https://aws.amazon.com/blogs/training-and-certification/</a></li>
+<li>AWS Skill Builder <a href="https://skillbuilder.aws/">https://skillbuilder.aws/</a></li>
+</ul>
+<div class="note">注：AWS は更新が速く、サービスの機能、料金、無料枠、資格の内容は変わることがあります。使う前に公式ドキュメントで最新の情報を確認してください。この資料は 2026年12月時点の情報をもとにしています。</div>
+</main>
+</body>
+</html>

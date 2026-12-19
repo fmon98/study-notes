@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>フィジカルAI学習ガイド：ロボット向けソフトウェア開発を中心に</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; font-family:Consolas,"MS Gothic",monospace; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; font-family:inherit; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; list-style:none; padding-left:6px; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  .lv { display:inline-block; font-size:0.62em; font-weight:700; padding:1px 9px; border-radius:10px; margin-left:8px; vertical-align:middle; color:#fff; }
+  .lv1 { background:#1a7f37; } .lv2 { background:#c77700; } .lv3 { background:#0b5cad; }
+  .legend { color:var(--muted); font-size:0.93em; }
+  .fig { margin:14px 0 20px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .fig svg { width:100%; height:auto; display:block; font-family:"Yu Gothic UI","Meiryo",sans-serif; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre, .fig { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>フィジカルAI学習ガイド：ロボット向けソフトウェア開発を中心に</h1>
+<p class="date">作成日：2026-12-09（2026年12月時点の情報）　対象：入門〜実務　関連資料：<a href="../mathworks/simulink-ai.html">Simulink_AI連携ガイド</a></p>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">1. 結論（3行まとめ）</a></li>
+<li><a href="#s2">2. フィジカルAIとは<span class="lv lv1">入門</span></a></li>
+<li><a href="#s3">3. 全体アーキテクチャ：知覚 → 判断 → 行動<span class="lv lv1">入門</span></a></li>
+<li><a href="#s4">4. 知覚（センシング）をソフトウェアで扱う<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s5">5. 判断・学習の手法<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s6">6. 主要モデルと最新動向（2026年12月時点）<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s7">7. ソフトウェア構成：ROS 2 と LeRobot<span class="lv lv3">実務</span></a></li>
+<li><a href="#s8">8. シミュレーションと Sim-to-Real<span class="lv lv3">実務</span></a></li>
+<li><a href="#s9">9. データ収集から学習・評価までの開発フロー<span class="lv lv3">実務</span></a></li>
+<li><a href="#s10">10. 実機への組み込み（エッジ推論）<span class="lv lv3">実務</span></a></li>
+<li><a href="#s11">11. 従来の制御との関係、テストと安全性<span class="lv lv3">実務</span></a></li>
+<li><a href="#s12">12. 開発環境の選び方：PC・ソフトウェア<span class="lv lv3">実務</span></a></li>
+<li><a href="#s13">13. 応用例・課題と学習ロードマップ</a></li>
+<li><a href="#s14">付録A 用語集</a></li>
+<li><a href="#s15">付録B 出典</a></li>
+</ol>
+</nav>
+<p>各章のタイトルにレベルを付けています。<strong><span class="lv lv1">入門</span></strong> 全体像をつかむ／<strong><span class="lv lv2">基礎</span></strong> 仕組みを理解する／<strong><span class="lv lv3">実務</span></strong> 開発で使う。入門だけ読む場合は1〜3章と13章で全体像がつかめます。</p>
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary"><ul>
+<li>フィジカルAIは、<strong>AIが現実世界をセンサーで捉え、判断し、ロボットの体を動かす</strong>技術です。文章や画像を出力する生成AIと違い、出力は「モーターへの指令」です。そのため、遅れや失敗がそのまま物理的な事故につながります。</li>
+<li>2024〜2026年に、<strong>VLA（視覚・言語・行動を1つのモデルで扱う）</strong> と <strong>世界モデル（物の動きを予測するAI）</strong> が急速に進みました。「人がやって見せたデータから学ぶ（模倣学習）」と「シミュレーションで大量に練習する（強化学習）」の2つが学習の中心です。</li>
+<li>ソフトウェア開発者の仕事の中心は、モデルを作ること自体よりも、<strong>データの収集 → 学習 → シミュレーションでの評価 → 実機への組み込み → 安全の確保</strong> というパイプライン（一連の処理の流れ）を作り、回し続けることです。使う道具は <strong>ROS 2・LeRobot・Isaac Sim / MuJoCo</strong> が中心です。</li>
+</ul></div>
+<h2 id="s2">2. フィジカルAIとは<span class="lv lv1">入門</span></h2>
+<h3>2.1 定義</h3>
+<p>フィジカルAI（Physical AI）とは、<strong>物理的な体（ロボット、車、ドローンなど）を持ち、現実世界で知覚・判断・行動するAI</strong>のことです。Embodied AI（身体性を持つAI）とほぼ同じ意味で使われます。2025年1月の CES で NVIDIA の CEO が「次の波はフィジカルAI」と語ってから、広く使われる言葉になりました。</p>
+<h3>2.2 生成AIとの違い</h3>
+<table>
+<thead><tr><th>観点</th><th>生成AI（ChatGPT、Claude など）</th><th>フィジカルAI</th></tr></thead><tbody>
+<tr><td>入力</td><td>文章・画像</td><td>カメラ映像、距離、関節角度、力などのセンサー値（＋言葉の指示）</td></tr>
+<tr><td>出力</td><td>文章・画像・コード</td><td>関節の目標角度、速度、力などの<strong>動作指令</strong></td></tr>
+<tr><td>時間の制約</td><td>数秒かかっても問題ない</td><td>数十ミリ秒以内に次の指令を出す必要がある</td></tr>
+<tr><td>失敗したとき</td><td>書き直せばよい</td><td>物が壊れる、人がけがをする</td></tr>
+<tr><td>学習データ</td><td>インターネット上に大量にある</td><td><strong>ロボットの動作データはとても少ない</strong>（自分で集める必要がある）</td></tr>
+<tr><td>動く場所</td><td>クラウドのサーバー</td><td>ロボットに載せた小型コンピューター（エッジ）が中心</td></tr>
+</tbody></table>
+<h3>2.3 なぜ今注目されているのか</h3>
+<ol>
+<li><strong>大規模モデルの応用</strong>：言語や画像で学習した大規模モデルの「常識」を、ロボットの動作に応用できるようになった（6章）。</li>
+<li><strong>シミュレーションの進歩</strong>：GPU で物理シミュレーションを大量に並列で動かし、仮想空間で何万回も練習できるようになった（8章）。</li>
+<li><strong>ハードウェアの低価格化</strong>：研究用のロボットアームが数万円で組めるようになり（LeRobot の SO-101 など）、人型ロボット（ヒューマノイド）の量産も始まった。</li>
+<li><strong>人手不足</strong>：物流・製造・介護で、人の代わりに作業するロボットへの需要が高まっている。</li>
+</ol>
+<h3>2.4 従来のロボットとの違い</h3>
+<table>
+<thead><tr><th></th><th>従来の産業用ロボット</th><th>フィジカルAIのロボット</th></tr></thead><tbody>
+<tr><td>動作の作り方</td><td>人が座標や手順を1つずつ教える（ティーチング）</td><td>データやシミュレーションから動作を学習する</td></tr>
+<tr><td>得意なこと</td><td>同じ物を同じ位置で、高速・高精度に繰り返す</td><td>位置や形がばらつく物、初めて見る物を扱う</td></tr>
+<tr><td>苦手なこと</td><td>環境が少しでも変わると動けない</td><td>精度と再現性の保証、動作理由の説明</td></tr>
+<tr><td>安全の確保</td><td>柵で人と分ける</td><td>人の近くで動くため、ソフトウェアでの安全確保が重要</td></tr>
+</tbody></table>
+<div class="note">実際の製品では、両方を組み合わせるのが一般的です（11章）。</div>
+<h2 id="s3">3. 全体アーキテクチャ：知覚 → 判断 → 行動<span class="lv lv1">入門</span></h2>
+<h3>3.1 基本のループ</h3>
+<figure class="fig"><svg viewBox="0 0 900 230" role="img" aria-label="知覚・判断・行動のループ">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#59636e"/></marker></defs>
+<rect x="20" y="70" width="190" height="80" rx="10" fill="#e8f1fb" stroke="#0b5cad" stroke-width="2"/>
+<text x="115" y="102" text-anchor="middle" font-size="19" font-weight="700" fill="#0b5cad">知覚</text>
+<text x="115" y="128" text-anchor="middle" font-size="13" fill="#1f2328">カメラ・深度・関節角・力</text>
+<rect x="260" y="70" width="190" height="80" rx="10" fill="#fff4e0" stroke="#c77700" stroke-width="2"/>
+<text x="355" y="102" text-anchor="middle" font-size="19" font-weight="700" fill="#c77700">判断</text>
+<text x="355" y="128" text-anchor="middle" font-size="13" fill="#1f2328">AIモデル（方策）</text>
+<rect x="500" y="70" width="190" height="80" rx="10" fill="#e9f7ee" stroke="#1a7f37" stroke-width="2"/>
+<text x="595" y="102" text-anchor="middle" font-size="19" font-weight="700" fill="#1a7f37">行動</text>
+<text x="595" y="128" text-anchor="middle" font-size="13" fill="#1f2328">関節指令 → モーター</text>
+<rect x="740" y="70" width="140" height="80" rx="10" fill="#f3f4f6" stroke="#59636e" stroke-width="2"/>
+<text x="810" y="102" text-anchor="middle" font-size="19" font-weight="700" fill="#59636e">環境</text>
+<text x="810" y="128" text-anchor="middle" font-size="13" fill="#1f2328">物・人・床</text>
+<g stroke="#59636e" stroke-width="2" fill="none" marker-end="url(#a1)">
+<line x1="210" y1="110" x2="258" y2="110"/><line x1="450" y1="110" x2="498" y2="110"/><line x1="690" y1="110" x2="738" y2="110"/>
+<path d="M810,150 L810,195 L115,195 L115,152"/></g>
+<text x="460" y="218" text-anchor="middle" font-size="13" fill="#59636e">動いた結果を再びセンサーで捉える（1秒間に数回〜数千回まわす）</text>
+<text x="450" y="40" text-anchor="middle" font-size="14" fill="#59636e">ロボットの基本ループ</text>
+</svg></figure>
+
+<p>このループを、1秒間に数回から数千回まわし続けるのがロボットの基本です。</p>
+<h3>3.2 階層構造（実務で最も大事な考え方）</h3>
+<p>すべてを1つのAIで行うのではなく、<strong>速さの違う3つの層</strong>に分けるのが一般的です。</p>
+<table>
+<thead><tr><th>層</th><th>役割</th><th>周期の目安</th><th>主な担い手</th></tr></thead><tbody>
+<tr><td>上位：タスク計画</td><td>「机を片付けて」を「コップをつかむ → 流しに置く…」に分ける</td><td>0.1〜1 Hz（数秒に1回）</td><td>LLM・VLM（画像も理解できる言語モデル）</td></tr>
+<tr><td>中位：動作方策（ポリシー）</td><td>画像と指示から、次の数十〜数百ミリ秒の動きを決める</td><td>10〜50 Hz</td><td>VLA、模倣学習モデル、強化学習モデル</td></tr>
+<tr><td>下位：制御</td><td>指令どおりに関節を正確に動かす。転倒や衝突を防ぐ</td><td>500〜1000 Hz 以上</td><td>PID・MPC・インピーダンス制御（従来の制御工学）</td></tr>
+</tbody></table>
+<ul>
+<li>上の層ほど「賢いが遅い」、下の層ほど「単純だが速くて確実」です。</li>
+<li><strong>安全に関わる機能（非常停止、速度・力の制限）は、AIではなく下位層や専用の安全回路に置く</strong>のが原則です（11章）。</li>
+<li>2026年の主要モデル（Gemini Robotics 2、GR00T など）も、「考える部分（遅い）」と「動かす部分（速い）」を分ける2層構成をとっています。人間の「じっくり考える（System 2）」と「反射的に動く（System 1）」になぞらえて説明されることが多いです。</li>
+</ul>
+<h3>3.3 ソフトウェア開発者が担当する範囲</h3>
+<figure class="fig"><svg viewBox="0 0 900 190" role="img" aria-label="開発サイクル（データフライホイール）">
+<defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#59636e"/></marker></defs>
+<g font-size="15" font-weight="700" text-anchor="middle">
+<rect x="10" y="40" width="150" height="60" rx="10" fill="#e8f1fb" stroke="#0b5cad" stroke-width="2"/><text x="85" y="76" fill="#0b5cad">データ収集</text>
+<rect x="190" y="40" width="150" height="60" rx="10" fill="#e8f1fb" stroke="#0b5cad" stroke-width="2"/><text x="265" y="76" fill="#0b5cad">学習</text>
+<rect x="370" y="40" width="160" height="60" rx="10" fill="#e8f1fb" stroke="#0b5cad" stroke-width="2"/><text x="450" y="70" fill="#0b5cad">シミュレーション</text><text x="450" y="90" fill="#0b5cad">評価</text>
+<rect x="560" y="40" width="150" height="60" rx="10" fill="#e8f1fb" stroke="#0b5cad" stroke-width="2"/><text x="635" y="70" fill="#0b5cad">実機への</text><text x="635" y="90" fill="#0b5cad">組み込み</text>
+<rect x="740" y="40" width="150" height="60" rx="10" fill="#e8f1fb" stroke="#0b5cad" stroke-width="2"/><text x="815" y="76" fill="#0b5cad">運用・監視</text>
+</g>
+<g stroke="#59636e" stroke-width="2" fill="none" marker-end="url(#a2)">
+<line x1="160" y1="70" x2="188" y2="70"/><line x1="340" y1="70" x2="368" y2="70"/><line x1="530" y1="70" x2="558" y2="70"/><line x1="710" y1="70" x2="738" y2="70"/>
+<path d="M815,100 L815,145 L85,145 L85,102" stroke="#c77700" stroke-dasharray="6 4"/></g>
+<text x="450" y="170" text-anchor="middle" font-size="13" fill="#c77700">失敗した場面を集めて再学習する（データフライホイール）</text>
+</svg></figure>
+
+<p>モデルの研究そのものより、この<strong>サイクルを速く安全に回す仕組み</strong>（データ基盤、学習基盤、評価環境、組み込み、監視）を作ることがソフトウェア開発者の主な仕事です（9章）。</p>
+<h2 id="s4">4. 知覚（センシング）をソフトウェアで扱う<span class="lv lv2">基礎</span></h2>
+<h3>4.1 主なセンサーと、ソフトウェアで扱うときの注意点</h3>
+<table>
+<thead><tr><th>センサー</th><th>得られる情報</th><th>ソフトウェアでの注意点</th></tr></thead><tbody>
+<tr><td>RGBカメラ</td><td>色付きの画像</td><td>照明の変化に弱い。VLA の主な入力。手首と頭（全体）の2〜3台を使うことが多い</td></tr>
+<tr><td>深度カメラ</td><td>物までの距離（画素ごと）</td><td>透明な物や光る物では値が抜ける。点群（3次元の点の集まり）に変換して使う</td></tr>
+<tr><td>LiDAR</td><td>レーザーによる周囲の距離</td><td>移動ロボットの地図作成と自己位置の推定に使う</td></tr>
+<tr><td>IMU</td><td>加速度・角速度</td><td>姿勢の推定、歩行ロボットのバランスに使う。ノイズと値のずれ（ドリフト）がある</td></tr>
+<tr><td>エンコーダ</td><td>関節の角度・速度</td><td>「自分の体の状態」（固有受容感覚）。モデルの入力として必ず使う</td></tr>
+<tr><td>力覚・触覚センサー</td><td>押す力、握る力、接触</td><td>柔らかい物や壊れやすい物を扱うときに重要。2026年は触覚の活用が研究の流行</td></tr>
+</tbody></table>
+<h3>4.2 実務でつまずきやすい3点</h3>
+<ol>
+<li><strong>キャリブレーション（較正）</strong>：カメラの内部の特性（レンズの歪みなど）と、カメラとロボットの位置関係を正確に測ること。ずれていると「見えた位置」と「手を伸ばす位置」が合わない。</li>
+<li><strong>時刻の同期</strong>：カメラ画像（30 Hz）と関節角（500 Hz）は記録される時刻がばらばら。<strong>データにタイムスタンプ（記録時刻）を付け、学習時に正しく合わせる</strong>ことが、学習データの品質を大きく左右する。</li>
+<li><strong>座標系の管理</strong>：「カメラから見た位置」「ロボットの土台から見た位置」「手先から見た位置」を変換する必要がある。ROS 2 では <strong>tf2</strong> というライブラリで座標系のつながりを管理する（7章）。</li>
+</ol>
+<h3>4.3 センサーフュージョン</h3>
+<p>複数のセンサーを組み合わせて、1つのセンサーより正確な推定をする技術です。例：IMU（速いがずれていく）とカメラ（遅いがずれない）を組み合わせて自己位置を推定する。従来はカルマンフィルタ（ノイズを含む値から最も確からしい値を推定する手法）で行っていました。VLA では、<strong>複数のカメラ画像と関節角をそのままモデルに入れ、モデルの中で統合させる</strong>方法が主流です。</p>
+<h2 id="s5">5. 判断・学習の手法<span class="lv lv2">基礎</span></h2>
+<h3>5.1 4つの主な手法</h3>
+<table>
+<thead><tr><th>手法</th><th>一言で言うと</th><th>長所</th><th>短所</th><th>向いている場面</th></tr></thead><tbody>
+<tr><td>強化学習（RL）</td><td>試行錯誤してご褒美（報酬）が多くなる動きを学ぶ</td><td>人より上手な動きも見つけられる</td><td>何百万回もの試行が必要で、実機では難しい。報酬の設計が難しい</td><td>歩行・バランスなど、シミュレーションで練習できる運動</td></tr>
+<tr><td>模倣学習（IL）</td><td>人がやって見せた動き（デモ）をまねる</td><td>数十〜数百回のデモで学べる。報酬が不要</td><td>デモにない状況に弱い。デモの質に左右される</td><td>物をつかむ、置く、たたむなどの作業</td></tr>
+<tr><td>VLA</td><td>大規模モデルに「画像＋指示文 → 動作」を学ばせる</td><td>初めて見る物や、言葉による指示に対応できる</td><td>大きなモデルのため重い。学習に大量のデータと計算資源が必要</td><td>いろいろな作業をこなす汎用ロボット</td></tr>
+<tr><td>世界モデル</td><td>「この動きをしたら次にどうなるか」を予測する</td><td>頭の中で試せる。学習データを作れる</td><td>予測が物理的に正しいとは限らない</td><td>データの生成、動作の計画、評価</td></tr>
+</tbody></table>
+<h3>5.2 模倣学習の代表的なモデル（まず手を動かすならここから）</h3>
+<table>
+<thead><tr><th>モデル</th><th>特徴</th></tr></thead><tbody>
+<tr><td>Behavior Cloning（BC）</td><td>「状態 → 行動」を教師あり学習で覚える、最も基本の方法。誤差が積み重なって軌道から外れやすい</td></tr>
+<tr><td>ACT（Action Chunking with Transformers）</td><td>次の1歩ではなく<strong>数十歩分の動き（チャンク）をまとめて予測</strong>し、動きを滑らかにする。少ないデモで学べ、入門に最適</td></tr>
+<tr><td>Diffusion Policy</td><td>画像生成で使う拡散モデルで動作を生成する。「右からでも左からでもつかめる」といった複数の正解を表現できる</td></tr>
+</tbody></table>
+<div class="note"><strong>アクションチャンキング</strong>（数ステップ分の動作をまとめて出力する方法）は、VLA を含むほぼすべての最新モデルで使われています。推論が遅くても動作が途切れないという、実務上の大きな利点があります（10章）。</div>
+<h3>5.3 VLA の仕組み</h3>
+<figure class="fig"><svg viewBox="0 0 900 230" role="img" aria-label="VLAの仕組み">
+<defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#59636e"/></marker></defs>
+<g font-size="14" text-anchor="middle">
+<rect x="10" y="20" width="140" height="48" rx="8" fill="#f3f4f6" stroke="#59636e"/><text x="80" y="49">カメラ画像</text>
+<rect x="10" y="90" width="140" height="48" rx="8" fill="#f3f4f6" stroke="#59636e"/><text x="80" y="113">指示文</text><text x="80" y="130" font-size="11" fill="#59636e">「コップを取って」</text>
+<rect x="10" y="160" width="140" height="48" rx="8" fill="#f3f4f6" stroke="#59636e"/><text x="80" y="189">関節角</text>
+<rect x="220" y="55" width="250" height="120" rx="12" fill="#fff4e0" stroke="#c77700" stroke-width="2"/>
+<text x="345" y="95" font-size="17" font-weight="700" fill="#c77700">VLM</text>
+<text x="345" y="120">画像と言葉を理解する</text><text x="345" y="140">大規模モデル（「常識」が入っている）</text>
+<rect x="530" y="55" width="190" height="120" rx="12" fill="#e9f7ee" stroke="#1a7f37" stroke-width="2"/>
+<text x="625" y="95" font-size="17" font-weight="700" fill="#1a7f37">アクション出力部</text>
+<text x="625" y="120">拡散モデル /</text><text x="625" y="140">フローマッチング</text>
+<rect x="770" y="75" width="120" height="80" rx="10" fill="#e8f1fb" stroke="#0b5cad" stroke-width="2"/>
+<text x="830" y="108" font-weight="700" fill="#0b5cad">関節の目標値</text><text x="830" y="130" font-size="12">数十歩分（チャンク）</text>
+</g>
+<g stroke="#59636e" stroke-width="2" fill="none" marker-end="url(#a3)">
+<path d="M150,44 L185,44 L185,100 L218,100"/><line x1="150" y1="114" x2="218" y2="114"/><path d="M150,184 L185,184 L185,130 L218,130"/>
+<line x1="470" y1="115" x2="528" y2="115"/><line x1="720" y1="115" x2="768" y2="115"/></g>
+</svg></figure>
+
+<ul>
+<li><strong>土台</strong>：インターネットの画像と文章で学習済みの VLM。ここに「常識」が入っている。</li>
+<li><strong>アクション出力部</strong>：連続した滑らかな動作を出すため、拡散モデルやフローマッチング（拡散モデルを効率化した生成手法）を使うのが2025年以降の主流。</li>
+<li><strong>学習の2段階</strong>：①多くの種類のロボットのデータで事前学習 → ②自分のロボットで集めた少量のデータで追加学習（ファインチューニング：学習済みモデルを目的に合わせて調整すること）。<strong>実務では②を行うことがほとんど</strong>です。</li>
+</ul>
+<h3>5.4 世界モデル</h3>
+<ul>
+<li>動画生成AIの技術を使い、「今の映像＋これからの動作 → 未来の映像」を予測します。</li>
+<li><strong>使い道</strong>：①学習データを水増しする（合成データ）、②動作を実行する前に結果を予測して良い動作を選ぶ、③方策（ポリシー）をシミュレーターの代わりに評価する。</li>
+<li>2026年は、世界モデルが予測と同時に動作も出力する <strong>WAM（World Action Model：世界行動モデル）</strong> が新しい流れになっています（NVIDIA Cosmos 3 など、6章）。</li>
+</ul>
+<h2 id="s6">6. 主要モデルと最新動向（2026年12月時点）<span class="lv lv2">基礎</span></h2>
+<h3>6.1 主なロボット基盤モデル</h3>
+<table>
+<thead><tr><th>開発元</th><th>モデル</th><th>概要</th><th>入手性</th></tr></thead><tbody>
+<tr><td>Google DeepMind</td><td>Gemini Robotics 2 / ER 2 / On-Device 2（2026年7月）</td><td>上半身から全身の制御に拡大。ER 2 は空間の理解とタスク計画を担当する「考える」モデル、On-Device 2 はロボット上で動く軽量版</td><td>ER 2 は Google AI Studio で利用可。ほかは一部の提携先のみ</td></tr>
+<tr><td>NVIDIA</td><td>Isaac GR00T N1.6（2026年1月）、N2（予告）</td><td>ヒューマノイド向けのオープンな VLA。高レベルの推論に Cosmos Reason を使う</td><td>オープン（Hugging Face で公開）</td></tr>
+<tr><td>NVIDIA</td><td>Cosmos（Predict / Transfer / Reason 2.5、Cosmos 3）</td><td>世界モデル群。Cosmos 3 は世界の生成・推論・動作を1つにまとめた WAM。Super・Nano・Edge（組み込み向け、予定）の3種類</td><td>オープン（ライセンスを要確認）</td></tr>
+<tr><td>Physical Intelligence</td><td>π0、π0.5（以降も更新）</td><td>汎用ロボット基盤モデルの代表格。フローマッチングで動作を出力する</td><td>π0・π0.5 は openpi としてオープン</td></tr>
+<tr><td>Hugging Face</td><td>SmolVLA</td><td>約4.5億パラメータの小型 VLA。一般の GPU で追加学習できる</td><td>オープン（LeRobot に統合）</td></tr>
+<tr><td>Microsoft</td><td>Rho-alpha（2026年1月）</td><td>Phi 系の言語モデルを土台にした VLA。デモ・シミュレーション・強化学習を組み合わせて学習</td><td>研究向けに提供</td></tr>
+<tr><td>Stanford ほか</td><td>OpenVLA</td><td>2024年の代表的なオープン VLA。研究の比較対象としてよく使われる</td><td>オープン</td></tr>
+</tbody></table>
+<div class="note">モデルの入れ替わりがとても速い分野です。<strong>特定のモデルに依存しない設計</strong>（入出力の形式を揃え、モデルを差し替えられるようにする）を心がけてください。最新情報は各社のブログと、論文のまとめリポジトリ（awesome-physical-ai など）で確認します。</div>
+<h3>6.2 2026年の主な流れ</h3>
+<ol>
+<li><strong>2層構成（考える × 動かす）が標準に</strong>：上位の推論モデルと下位の動作モデルを組み合わせる。</li>
+<li><strong>世界モデルと動作モデルの統合（WAM）</strong>：予測と行動を1つのモデルで行う。</li>
+<li><strong>全身制御・複数ロボットへの対応</strong>：腕だけでなく、歩きながら作業する。1つのモデルで形の違うロボットを動かす（クロスエンボディメント）。</li>
+<li><strong>小型化とオンデバイス化</strong>：ロボット上で動く軽量版が各社から出ている（10章）。</li>
+<li><strong>強化学習による追加学習</strong>：模倣学習の後に強化学習で磨き、成功率を上げる。</li>
+</ol>
+<h2 id="s7">7. ソフトウェア構成：ROS 2 と LeRobot<span class="lv lv3">実務</span></h2>
+<h3>7.1 ROS 2 とは</h3>
+<p>ROS 2（Robot Operating System 2）は、ロボットソフトウェア開発の<strong>事実上の標準ミドルウェア</strong>（OSとアプリの間で、通信などの共通機能を提供するソフトウェア）です。OSではなく、Linux（主に Ubuntu）の上で動くライブラリとツールの集まりです。</p>
+<table>
+<thead><tr><th>概念</th><th>意味</th><th>例</th></tr></thead><tbody>
+<tr><td>ノード</td><td>1つの機能を持つプログラムの単位</td><td>カメラノード、AI推論ノード、モーター制御ノード</td></tr>
+<tr><td>トピック</td><td>一方向に流し続けるデータの通り道（出版・購読型）</td><td><code>/camera/image_raw</code>、<code>/joint_states</code></td></tr>
+<tr><td>サービス</td><td>1回の問い合わせと応答</td><td>「グリッパーを初期化して」</td></tr>
+<tr><td>アクション</td><td>時間のかかる処理。途中経過の通知とキャンセルができる</td><td>「この位置まで移動して」</td></tr>
+<tr><td>tf2</td><td>座標系どうしの位置関係を管理する</td><td>カメラ座標 → ロボット土台座標</td></tr>
+<tr><td>rosbag2</td><td>トピックを記録・再生する</td><td>実機データの記録、不具合の再現</td></tr>
+</tbody></table>
+<p><strong>主なパッケージ</strong></p>
+<table>
+<thead><tr><th>パッケージ</th><th>役割</th></tr></thead><tbody>
+<tr><td>ros2_control</td><td>モーターを制御する層の標準の枠組み。ハードウェアの違いを吸収する</td></tr>
+<tr><td>MoveIt 2</td><td>ロボットアームの動作計画（障害物を避ける軌道の計算）</td></tr>
+<tr><td>Nav2</td><td>移動ロボットの自律移動（地図、経路計画、障害物回避）</td></tr>
+<tr><td>Isaac ROS</td><td>NVIDIA の GPU で画像処理や推論を高速化する ROS 2 パッケージ群</td></tr>
+</tbody></table>
+<p><strong>バージョン（ディストリビューション）の選び方</strong>：2026年5月に <strong>Lyrical Luth</strong>（LTS：5年間の長期サポート版）が公開されました。新しく始めるなら Lyrical、既存の資産やライブラリに合わせるなら前の LTS の Jazzy Jalisco を選びます。Kilted Kaiju（通常版）のサポートは2026年11月で終わっています。通信の仕組み（ミドルウェア）として、従来の DDS に加えて <strong>Zenoh</strong>（軽量で、無線やクラウドを経由する通信に強い）が正式に選べるようになっています。</p>
+<p><strong>AI推論ノードの最小例（Python）</strong></p>
+<pre><code class="python">import rclpy
+from rclpy.node import Node
+from sensor_msgs.msg import Image, JointState
+from trajectory_msgs.msg import JointTrajectory
+
+class PolicyNode(Node):
+    def __init__(self):
+        super().__init__('policy_node')
+        self.image = None
+        self.joints = None
+        self.create_subscription(Image, '/camera/image_raw', self.on_image, 10)
+        self.create_subscription(JointState, '/joint_states', self.on_joints, 10)
+        self.pub = self.create_publisher(JointTrajectory, '/arm_controller/joint_trajectory', 10)
+        self.create_timer(0.1, self.step)   # 10 Hz で推論する
+
+    def on_image(self, msg):  self.image = msg
+    def on_joints(self, msg): self.joints = msg
+
+    def step(self):
+        if self.image is None or self.joints is None:
+            return
+        traj = self.run_policy(self.image, self.joints)  # 学習済みモデルで数十歩分の軌道を出す
+        self.pub.publish(traj)                           # 下位の ros2_control が正確に追従する
+
+def main():
+    rclpy.init()
+    rclpy.spin(PolicyNode())</code></pre>
+<div class="note">AIノードは「軌道（目標値の列）」を出すだけにして、1 kHz の制御は ros2_control に任せる、という分担がポイントです（3.2節の階層構造）。</div>
+<h3>7.2 LeRobot とは</h3>
+<p>LeRobot は Hugging Face が開発する、<strong>ロボット学習のためのオープンソースの Python ライブラリ</strong>です。「データ収集 → 学習 → 評価 → 実機での実行」を一通りそろえているため、<strong>入門から実務の試作まで最初に触るべき道具</strong>です。</p>
+<table>
+<thead><tr><th>機能</th><th>内容</th></tr></thead><tbody>
+<tr><td>データセット形式</td><td>LeRobotDataset（動画＋関節データ＋タイムスタンプ）。Hugging Face Hub で共有でき、公開データも多い</td></tr>
+<tr><td>学習済みの方策</td><td>ACT、Diffusion Policy、π0 / π0.5、SmolVLA、GR00T など</td></tr>
+<tr><td>ハードウェア</td><td>低価格アーム SO-101（遠隔操作用のリーダーアームと、作業用のフォロワーアームのセット）、LeKiwi（移動ロボット）など</td></tr>
+<tr><td>シミュレーション</td><td>学習した方策をシミュレーション環境で評価できる</td></tr>
+</tbody></table>
+<p><strong>操作の流れの例</strong>（コマンド名や引数はバージョンで変わるため、公式ドキュメントで確認してください）</p>
+<pre><code class="bash"># 1. リーダーアームを手で動かし、フォロワーアームにまねさせてデモを記録する
+lerobot-record --robot.type=so101_follower --teleop.type=so101_leader \
+  --dataset.repo_id=&lt;ユーザー名&gt;/pick_cup --dataset.num_episodes=50 \
+  --dataset.single_task="Pick up the cup"
+
+# 2. ACT で学習する
+lerobot-train --policy.type=act --dataset.repo_id=&lt;ユーザー名&gt;/pick_cup
+
+# 3. 学習した方策でロボットを動かし、評価用に記録する
+lerobot-record --robot.type=so101_follower --policy.path=outputs/train/.../pretrained_model \
+  --dataset.repo_id=&lt;ユーザー名&gt;/eval_pick_cup</code></pre>
+<p><strong>ROS 2 との接続</strong>：LeRobot は ROS 2 を使わずに単独でも動きます。製品として組み込む場合は、rosbag2 のデータを LeRobotDataset に変換したり、LeRobot の方策を ROS 2 ノードとして動かしたりする<strong>橋渡し（ブリッジ）</strong>を作ります。コミュニティ製のブリッジ（rosetta、Zenoh 経由のものなど）も出ていますが、まだ公式に統一された方法はありません。</p>
+<h3>7.3 全体のソフトウェア構成例</h3>
+<figure class="fig"><svg viewBox="0 0 900 400" role="img" aria-label="全体のソフトウェア構成例">
+<defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#59636e"/></marker></defs>
+<rect x="10" y="10" width="880" height="110" rx="12" fill="#f7fbff" stroke="#0b5cad" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="26" y="34" font-size="15" font-weight="700" fill="#0b5cad">開発用PC・クラウド</text>
+<g font-size="13" text-anchor="middle">
+<rect x="30" y="50" width="190" height="52" rx="8" fill="#fff" stroke="#0b5cad"/><text x="125" y="72">データ管理</text><text x="125" y="90" font-size="11" fill="#59636e">LeRobotDataset / Hub</text>
+<rect x="245" y="50" width="190" height="52" rx="8" fill="#fff" stroke="#0b5cad"/><text x="340" y="72">学習</text><text x="340" y="90" font-size="11" fill="#59636e">PyTorch・GPU</text>
+<rect x="460" y="50" width="200" height="52" rx="8" fill="#fff" stroke="#0b5cad"/><text x="560" y="72">シミュレーション評価</text><text x="560" y="90" font-size="11" fill="#59636e">Isaac Lab / MuJoCo</text>
+<rect x="685" y="50" width="185" height="52" rx="8" fill="#fff" stroke="#0b5cad"/><text x="777" y="72">実験管理</text><text x="777" y="90" font-size="11" fill="#59636e">W&amp;B / MLflow</text>
+</g>
+<g stroke="#59636e" stroke-width="2" fill="none" marker-end="url(#a4)"><line x1="340" y1="120" x2="340" y2="168"/><path d="M200,168 L200,124" stroke="#c77700" stroke-dasharray="6 4"/></g>
+<text x="350" y="148" font-size="12" fill="#1f2328">学習済みモデル（ONNX / TensorRT に変換）</text>
+<text x="52" y="150" font-size="12" fill="#c77700">失敗データを再学習へ</text>
+<rect x="10" y="170" width="880" height="220" rx="12" fill="#f6fbf7" stroke="#1a7f37" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="26" y="194" font-size="15" font-weight="700" fill="#1a7f37">ロボット上（エッジ：Jetson など）</text>
+<g font-size="13" text-anchor="middle">
+<rect x="30" y="210" width="140" height="44" rx="8" fill="#fff" stroke="#59636e"/><text x="100" y="237">カメラノード</text>
+<rect x="30" y="268" width="140" height="44" rx="8" fill="#fff" stroke="#59636e"/><text x="100" y="295">関節状態</text>
+<rect x="230" y="236" width="170" height="52" rx="8" fill="#fff4e0" stroke="#c77700" stroke-width="2"/><text x="315" y="267" font-weight="700">AI推論ノード</text>
+<rect x="460" y="236" width="170" height="52" rx="8" fill="#fff" stroke="#1a7f37" stroke-width="2"/><text x="545" y="260" font-weight="700">ros2_control</text><text x="545" y="278" font-size="11" fill="#59636e">1 kHz で追従</text>
+<rect x="700" y="236" width="170" height="52" rx="8" fill="#fff" stroke="#59636e"/><text x="785" y="267">モーター</text>
+<rect x="230" y="322" width="400" height="48" rx="8" fill="#fdecec" stroke="#b42318" stroke-width="2"/><text x="430" y="343" font-weight="700" fill="#b42318">安全監視ノード</text><text x="430" y="361" font-size="11">速度・力・範囲の制限、非常停止（AIから独立）</text>
+<rect x="700" y="322" width="170" height="48" rx="8" fill="#fff" stroke="#59636e"/><text x="785" y="343">rosbag2 記録</text><text x="785" y="361" font-size="11" fill="#59636e">失敗場面を自動保存</text>
+</g>
+<g stroke="#59636e" stroke-width="2" fill="none" marker-end="url(#a4)">
+<path d="M170,232 L200,232 L200,255 L228,255"/><path d="M170,290 L200,290 L200,270 L228,270"/>
+<line x1="400" y1="262" x2="458" y2="262"/><line x1="630" y1="262" x2="698" y2="262"/>
+<line x1="545" y1="320" x2="545" y2="291" stroke="#b42318"/></g>
+<text x="410" y="254" font-size="11" fill="#59636e">軌道</text>
+</svg></figure>
+
+<h2 id="s8">8. シミュレーションと Sim-to-Real<span class="lv lv3">実務</span></h2>
+<h3>8.1 なぜシミュレーションが必要か</h3>
+<ul>
+<li>実機は<strong>遅い・壊れる・危ない・並列で動かせない</strong>。シミュレーションなら GPU 1枚で数千台分を同時に動かせる。</li>
+<li>強化学習には数百万回の試行が必要で、実機ではほぼ不可能。</li>
+<li>評価を自動化できる（毎回同じ条件でテストできる。11章の CI に組み込める）。</li>
+</ul>
+<h3>8.2 主なシミュレーター</h3>
+<table>
+<thead><tr><th>名前</th><th>特徴</th><th>向いている用途</th></tr></thead><tbody>
+<tr><td>NVIDIA Isaac Sim / Isaac Lab</td><td>写真のようにリアルな描画と GPU 物理。Isaac Lab は強化学習・模倣学習用の枠組み</td><td>大規模な強化学習、合成データ、ヒューマノイド</td></tr>
+<tr><td>MuJoCo（＋MJX / MuJoCo Playground）</td><td>Google DeepMind 製。接触の計算が正確で軽い。オープンソース</td><td>研究、入門、歩行や把持の強化学習</td></tr>
+<tr><td>Gazebo</td><td>ROS 2 と最も相性が良い</td><td>ROS 2 システム全体の結合テスト</td></tr>
+<tr><td>Genesis など</td><td>新しい高速な GPU シミュレーター</td><td>研究用途</td></tr>
+</tbody></table>
+<p><strong>入門には MuJoCo、ROS 2 との結合テストには Gazebo、大規模な学習と製品開発には Isaac Lab</strong> という使い分けが目安です。</p>
+<h3>8.3 Sim-to-Real ギャップと対策</h3>
+<p>シミュレーションでうまくいった方策が実機で失敗する原因は、<strong>シミュレーションと現実の差（Sim-to-Real ギャップ）</strong>です。</p>
+<table>
+<thead><tr><th>差の原因</th><th>例</th><th>対策</th></tr></thead><tbody>
+<tr><td>物理の差</td><td>摩擦、重さ、モーターの遅れや出力の限界</td><td><strong>ドメインランダム化</strong>（摩擦や重さをわざとばらつかせて学習し、どの値でも動けるようにする）、システム同定（実機を測ってシミュレーションのパラメーターを合わせる）</td></tr>
+<tr><td>見た目の差</td><td>照明、色、反射、背景</td><td>見た目のランダム化、世界モデル（Cosmos Transfer など）でシミュレーション映像を現実風に変換する</td></tr>
+<tr><td>センサーの差</td><td>カメラのノイズ、遅延</td><td>シミュレーションにノイズと遅延を加える</td></tr>
+<tr><td>制御の差</td><td>実機の制御周期、通信遅延</td><td>シミュレーションでも実機と同じ周期と遅延で動かす</td></tr>
+</tbody></table>
+<div class="note">実務では「シミュレーションだけ」「実機だけ」ではなく、<strong>シミュレーションで大量に学習 → 実機の少量データで追加学習</strong>という組み合わせが主流です。</div>
+<h3>8.4 デジタルツイン</h3>
+<p>工場や倉庫全体を仮想空間に再現したものをデジタルツイン（現実の双子）と呼びます。ロボットの配置や動きを導入前に検証したり、複数のロボットの連携を試したりするのに使います（NVIDIA Omniverse など）。</p>
+<h2 id="s9">9. データ収集から学習・評価までの開発フロー<span class="lv lv3">実務</span></h2>
+<h3>9.1 全体の流れ</h3>
+<table>
+<thead><tr><th>ステップ</th><th>やること</th><th>ソフトウェア開発者の作業</th></tr></thead><tbody>
+<tr><td>① タスクの定義</td><td>何を、どの条件で、どの成功率でできればよいか決める</td><td>成功条件を<strong>自動で判定できる形</strong>で書く（例：コップが皿の上の半径5cm以内にある）</td></tr>
+<tr><td>② データ収集</td><td>遠隔操作（テレオペレーション）で人がデモを行う</td><td>記録ツール、時刻の同期、データの検証（欠損、ずれ）</td></tr>
+<tr><td>③ データの整備</td><td>失敗したデモを除く、ラベルや指示文を付ける</td><td>データセットのバージョン管理、可視化ツール</td></tr>
+<tr><td>④ 学習</td><td>基盤モデルを追加学習する</td><td>学習パイプライン、ハイパーパラメーター（学習の設定値）の管理、実験記録</td></tr>
+<tr><td>⑤ 評価</td><td>シミュレーションと実機で成功率を測る</td><td>自動評価、結果の集計と比較</td></tr>
+<tr><td>⑥ 組み込み</td><td>ロボットに載せる</td><td>モデルの変換と高速化（10章）、ROS 2 ノード化</td></tr>
+<tr><td>⑦ 運用・改善</td><td>失敗した場面を集め、②に戻る</td><td>ログの自動収集、失敗の検出（データフライホイール）</td></tr>
+</tbody></table>
+<h3>9.2 データ収集の方法</h3>
+<table>
+<thead><tr><th>方法</th><th>内容</th><th>長所・短所</th></tr></thead><tbody>
+<tr><td>リーダー・フォロワー方式</td><td>同じ形の小さなアームを人が動かし、ロボットにまねさせる</td><td>安くて直感的。LeRobot の SO-101 がこの方式</td></tr>
+<tr><td>VR による遠隔操作</td><td>VRゴーグルとコントローラーで手の動きを伝える</td><td>ヒューマノイドの両手作業に向く</td></tr>
+<tr><td>手持ちの道具で記録</td><td>カメラ付きのグリッパー型の道具を人が持って作業する（UMI など）</td><td>ロボットがなくても集められる</td></tr>
+<tr><td>人の動画から学ぶ</td><td>人が作業する動画を利用する</td><td>量は多いが、ロボットの動きへの変換が難しい</td></tr>
+<tr><td>シミュレーション・合成データ</td><td>シミュレーションや世界モデルで生成する</td><td>量は無限だが、現実との差がある</td></tr>
+</tbody></table>
+<p><strong>データの質が成功率を決めます。</strong> 経験則として、次の点が大切です。</p>
+<ul>
+<li>1つの作業につき、まず <strong>50〜100回</strong>のデモから始める。</li>
+<li>物の位置・向き・照明に<strong>ばらつき</strong>を持たせる（同じ条件ばかりだと、少し変わっただけで失敗する）。</li>
+<li>迷ったり、ためらったりしたデモは除く（モデルが迷いもまねしてしまう）。</li>
+</ul>
+<h3>9.3 評価のしかた</h3>
+<ul>
+<li><strong>成功率</strong>：最低でも20〜50回試して測る。10回程度では偶然の差と区別できない。</li>
+<li><strong>条件を固定した評価セット</strong>：物の置き場所などを決めた「テスト条件の一覧」を作り、モデルを変えても同じ条件で比べる。</li>
+<li><strong>シミュレーション評価と実機評価の両方</strong>：シミュレーションで候補を絞り、最後は実機で確かめる。</li>
+<li><strong>失敗の分類</strong>：見えていない（知覚）、つかみ損ねる（動作）、手順を間違える（計画）に分けると、改善の打ち手が明確になる。</li>
+</ul>
+<h3>9.4 MLOps（機械学習の運用基盤）</h3>
+<table>
+<thead><tr><th>対象</th><th>管理すること</th><th>道具の例</th></tr></thead><tbody>
+<tr><td>データ</td><td>データセットのバージョン、収集条件</td><td>Hugging Face Hub、DVC</td></tr>
+<tr><td>実験</td><td>設定値、学習曲線、評価結果</td><td>Weights &amp; Biases、MLflow</td></tr>
+<tr><td>モデル</td><td>どのデータとコードから作ったか（トレーサビリティ）</td><td>モデルレジストリ</td></tr>
+<tr><td>実機ログ</td><td>失敗した場面の記録と再生</td><td>rosbag2、MCAP、Foxglove（可視化）</td></tr>
+</tbody></table>
+<div class="note">車載の MBD で行う「要求 → 設計 → テスト」のトレーサビリティの考え方は、ここでもそのまま役立ちます（<a href="../mathworks/simulink-traceability.html">Simulink_トレーサビリティ構築方法</a>）。</div>
+<h2 id="s10">10. 実機への組み込み（エッジ推論）<span class="lv lv3">実務</span></h2>
+<h3>10.1 なぜロボット上で推論するのか</h3>
+<ul>
+<li><strong>遅延</strong>：クラウドとの通信は数十〜数百ミリ秒かかり、不安定。動作の制御には間に合わない。</li>
+<li><strong>通信の途絶</strong>：工場や屋外では通信が切れることがある。切れても安全に動ける必要がある。</li>
+<li>そのため、<strong>重い計画（上位層）はクラウド、動作の方策（中位層）はロボット上</strong>という分担がよく使われます。</li>
+</ul>
+<h3>10.2 主なエッジ用コンピューター</h3>
+<table>
+<thead><tr><th>製品</th><th>特徴</th></tr></thead><tbody>
+<tr><td>NVIDIA Jetson AGX Thor（2025年8月発売）</td><td>ヒューマノイド向けの高性能モデル。VLA をロボット上で動かすことを想定</td></tr>
+<tr><td>NVIDIA Jetson Orin シリーズ</td><td>現在最も普及している。小型の方策（ACT など）なら十分</td></tr>
+<tr><td>一般のPC＋GPU</td><td>試作段階。LeRobot の入門ならノートPCでも動く</td></tr>
+</tbody></table>
+<h3>10.3 推論を速くする方法</h3>
+<table>
+<thead><tr><th>方法</th><th>内容</th></tr></thead><tbody>
+<tr><td>量子化</td><td>モデルの数値の精度を下げて（32ビット → 16 / 8 / 4ビット）軽くする。精度の低下は評価で必ず確認する</td></tr>
+<tr><td>推論エンジンへの変換</td><td>PyTorch のモデルを ONNX（モデルの共通形式）に変換し、TensorRT（NVIDIA の高速推論エンジン）で最適化する</td></tr>
+<tr><td>アクションチャンキング</td><td>1回の推論で数十歩分を出し、その間に次の推論をする（非同期推論）。推論が遅くても動きが途切れない</td></tr>
+<tr><td>モデルの小型化</td><td>SmolVLA、On-Device 版など、小さいモデルを選ぶ。蒸留（大きいモデルの知識を小さいモデルに移す）も使う</td></tr>
+</tbody></table>
+<h3>10.4 リアルタイム性の設計</h3>
+<figure class="fig"><svg viewBox="0 0 900 200" role="img" aria-label="非同期推論とアクションチャンキングのタイミング">
+<defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#59636e"/></marker></defs>
+<g font-size="13" font-weight="700" fill="#1f2328"><text x="10" y="55">推論</text><text x="10" y="105">実行</text><text x="10" y="155">制御</text></g>
+<rect x="90" y="35" width="200" height="30" rx="5" fill="#fff4e0" stroke="#c77700"/><text x="190" y="55" text-anchor="middle" font-size="12">チャンク1を計算</text>
+<rect x="420" y="35" width="200" height="30" rx="5" fill="#fff4e0" stroke="#c77700"/><text x="520" y="55" text-anchor="middle" font-size="12">チャンク2を計算</text>
+<rect x="750" y="35" width="130" height="30" rx="5" fill="#fff4e0" stroke="#c77700"/><text x="815" y="55" text-anchor="middle" font-size="12">チャンク3…</text>
+<rect x="290" y="85" width="330" height="30" rx="5" fill="#e9f7ee" stroke="#1a7f37"/><text x="455" y="105" text-anchor="middle" font-size="12">チャンク1を実行（この間に次を計算）</text>
+<rect x="620" y="85" width="260" height="30" rx="5" fill="#d6f0de" stroke="#1a7f37"/><text x="750" y="105" text-anchor="middle" font-size="12">チャンク2を実行</text>
+<g stroke="#0b5cad" stroke-width="1.2" id="ticks"></g>
+<rect x="90" y="138" width="790" height="24" fill="url(#tk)"/>
+<defs><pattern id="tk" width="8" height="24" patternUnits="userSpaceOnUse"><line x1="1" y1="0" x2="1" y2="24" stroke="#0b5cad" stroke-width="1.5"/></pattern></defs>
+<text x="485" y="185" text-anchor="middle" font-size="12" fill="#59636e">下位の制御は 1 kHz で途切れずに追従する</text>
+<line x1="90" y1="20" x2="885" y2="20" stroke="#59636e" stroke-width="1.5" marker-end="url(#a5)"/><text x="90" y="14" font-size="11" fill="#59636e">時間</text>
+</svg></figure>
+
+<ul>
+<li><strong>推論の遅延を測って記録する</strong>（平均だけでなく最大値も）。遅延の最大値が、動作の安全性を決めます。</li>
+<li>チャンクのつなぎ目で動きががくっとしないよう、前後のチャンクを滑らかにつなぐ処理を入れます。</li>
+<li>推論が間に合わないときの動作（その場で止まる、ゆっくり安全な姿勢に戻る）を<strong>必ず決めておきます</strong>。</li>
+</ul>
+<h2 id="s11">11. 従来の制御との関係、テストと安全性<span class="lv lv3">実務</span></h2>
+<h3>11.1 AI と従来の制御の使い分け</h3>
+<table>
+<thead><tr><th></th><th>従来の制御（PID・MPC など）</th><th>AI（学習した方策）</th></tr></thead><tbody>
+<tr><td>得意なこと</td><td>正確な追従、安定性の保証、高速な周期</td><td>あいまいな状況の判断、初めて見る物への対応</td></tr>
+<tr><td>苦手なこと</td><td>環境のモデル化が難しい作業（柔らかい物、散らかった環境）</td><td>保証と説明、まれな状況での予測できない動き</td></tr>
+<tr><td>実務での位置づけ</td><td><strong>下位層と安全層</strong></td><td><strong>中位層・上位層</strong></td></tr>
+</tbody></table>
+<ul>
+<li><strong>PID制御</strong>：目標との差に応じて出力を調整する、最も基本の制御。</li>
+<li><strong>MPC（モデル予測制御）</strong>：数秒先までを予測しながら最適な操作を計算する制御。歩行ロボットのバランスなどに使う。</li>
+<li><strong>インピーダンス制御</strong>：ばねのように柔らかく動かす制御。人や物に触れる作業で使う。</li>
+</ul>
+<div class="note"><strong>Simulink・MBD との接続</strong>：MATLAB / Simulink には ROS Toolbox（ROS 2 との接続）、Robotics System Toolbox（アームと移動ロボットのアルゴリズム）、Reinforcement Learning Toolbox（強化学習）、Simscape Multibody（ロボットの物理モデル）があります。下位の制御を Simulink で設計してコードを生成し、AI の方策と ROS 2 で組み合わせる、という構成が取れます。詳しくは <a href="../mathworks/simulink-ai.html">Simulink_AI連携ガイド</a> と <a href="../mathworks/products.html">MathWorks製品概要</a> を参照してください。</div>
+<h3>11.2 テストの段階（テストピラミッド）</h3>
+<table>
+<thead><tr><th>段階</th><th>内容</th><th>自動化</th></tr></thead><tbody>
+<tr><td>① 単体テスト</td><td>座標変換、前処理、データ変換などの関数のテスト</td><td>CI で毎回</td></tr>
+<tr><td>② 記録データでの再生テスト</td><td>rosbag2 の記録を再生し、推論ノードの出力を確認する（オープンループ：出力が次の入力に影響しない評価）</td><td>CI で毎回</td></tr>
+<tr><td>③ シミュレーションでのテスト</td><td>シミュレーターの中でロボットを実際に動かし、成功率を測る（クローズドループ：出力が次の入力に影響する評価）</td><td>CI で定期的に（夜間など）</td></tr>
+<tr><td>④ HIL テスト</td><td>実際のエッジ機器で推論し、シミュレーターと組み合わせる。遅延と負荷を確認する</td><td>定期的に</td></tr>
+<tr><td>⑤ 実機テスト</td><td>条件を決めた評価セットで実機を動かす</td><td>リリース前</td></tr>
+</tbody></table>
+<div class="note"><strong>注意</strong>：オープンループの評価（②）で良い数字が出ても、実機で成功するとは限りません。誤差が積み重なる問題は、クローズドループの評価（③⑤）でしか見つかりません。</div>
+<h3>11.3 安全の確保（AIを「信用しすぎない」設計）</h3>
+<ol>
+<li><strong>安全層をAIから独立させる</strong>：速度・力・動作範囲の制限、衝突の検出、非常停止は、AIとは別のソフトウェア（できれば別のハードウェア）で常に監視する。AIの出力がどうであれ、制限を超える指令は通さない。</li>
+<li><strong>出力の検査</strong>：AIの出力が、関節の可動範囲外・急すぎる変化・不自然な値になっていないかを確認し、異常なら止める。</li>
+<li><strong>不確かさの検出</strong>：学習データと大きく違う状況（見たことのない物、暗すぎる照明など）を検出したら、人に判断を任せる。</li>
+<li><strong>段階的な導入</strong>：シミュレーション → 柵の中 → 人の監視つき → 通常運用、と段階を踏む。</li>
+</ol>
+<p><strong>関係する主な規格</strong></p>
+<table>
+<thead><tr><th>規格</th><th>内容</th></tr></thead><tbody>
+<tr><td>ISO 10218-1 / -2（2025年改訂）</td><td>産業用ロボットの安全。協働ロボット（人と一緒に作業するロボット）の要件（旧 ISO/TS 15066）とサイバーセキュリティの要件が取り込まれた</td></tr>
+<tr><td>ISO 13482</td><td>生活支援ロボット（介護、移動支援など）の安全</td></tr>
+<tr><td>ISO 25785-1（策定中）</td><td>自分でバランスを取る移動ロボット（脚や車輪を持つヒューマノイドなど）の産業用途での安全。2026年時点で原案の段階</td></tr>
+<tr><td>IEC 61508</td><td>電気・電子制御システムの機能安全（故障しても安全を保つ設計）の基本規格</td></tr>
+<tr><td>ISO/PAS 8800</td><td>自動車でのAIの安全（車載分野の参考）</td></tr>
+</tbody></table>
+<div class="note">学習したAIそのものの安全性を証明する方法は、まだ確立されていません。現状は「<strong>AIの外側に、従来の方法で保証できる安全の仕組みを置く</strong>」のが基本の考え方です。</div>
+<h2 id="s12">12. 開発環境の選び方：PC・ソフトウェア<span class="lv lv3">実務</span></h2>
+<h3>12.1 結論</h3>
+<ul>
+<li><strong>PC</strong>：最初の1台は、<strong>NVIDIA の GPU（VRAM 16GB 以上）を載せたデスクトップPC に Ubuntu を入れたもの</strong>がおすすめです。VRAM（GPUに付いているメモリ）の量で、動かせるモデルとシミュレーターが決まります。π0 のような大きな VLA の学習は、PCを買わずに<strong>クラウドGPU</strong>を借りる方が安く済むことが多いです。</li>
+<li><strong>ソフトウェア</strong>：2026年12月時点で、組み合わせの実績が最も多いのは <strong>Ubuntu 24.04 ＋ ROS 2 Jazzy ＋ Python / PyTorch ＋ LeRobot ＋ MuJoCo または Isaac Sim / Isaac Lab</strong> です。新しい LTS の Lyrical（Ubuntu 26.04）は、NVIDIA のツールが対応しているかを確認してから移ります。</li>
+<li><strong>進め方</strong>：初めから高価な構成を揃えないでください。手持ちのPCとクラウドで入門 → 実機を使い始める段階でPCを用意、の順に進める方が失敗しません。</li>
+</ul>
+<h3>12.2 PC の部品ごとの考え方</h3>
+<table>
+<thead><tr><th>部品</th><th>重要度</th><th>選び方</th></tr></thead><tbody>
+<tr><td>GPU</td><td>最重要</td><td><strong>NVIDIA 製を選ぶ</strong>。ロボット学習のライブラリは CUDA（NVIDIA の GPU 計算の仕組み）を前提にしたものが大半。Isaac Sim は RT コア（光の計算をする専用回路）を持つ RTX シリーズが必須。<strong>VRAM の量を最優先</strong>し、計算速度は二の次でよい</td></tr>
+<tr><td>メモリ（RAM）</td><td>高</td><td>32GB が最低ライン、Isaac Sim を使うなら 64GB。動画のデータセットの読み込みとシミュレーションで多く使う</td></tr>
+<tr><td>ストレージ</td><td>高</td><td>NVMe SSD（高速なSSD）で 2TB 以上。カメラ動画のデータセットはすぐに数百GBになる。データ用に別の SSD を用意すると管理しやすい</td></tr>
+<tr><td>CPU</td><td>中</td><td>8〜16コア（Core Ultra 7 / 9、Ryzen 7 / 9 クラス）。データの前処理とシミュレーションの一部で使う</td></tr>
+<tr><td>電源・冷却</td><td>中</td><td>高性能 GPU は電力が大きい（RTX 5090 は約575W）。電源は GPU の推奨値（RTX 5090 なら1000W以上）を守る。長時間の学習に耐える冷却が必要</td></tr>
+<tr><td>接続端子</td><td>低〜中</td><td>実機を使うなら USB ポートを多めに（アーム2台＋カメラ2〜3台で5〜6個使う）。有線LANがあると ROS 2 の通信が安定する</td></tr>
+</tbody></table>
+<p><strong>OS ごとの向き・不向き</strong></p>
+<table>
+<thead><tr><th>OS</th><th>向いている使い方</th><th>注意点</th></tr></thead><tbody>
+<tr><td>Ubuntu（Linux）</td><td><strong>すべて</strong>。ROS 2、Isaac Sim、実機接続のどれも最も情報が多い</td><td>Linux の基本操作に慣れる必要がある</td></tr>
+<tr><td>Windows 11 ＋ WSL2</td><td>学習とシミュレーションが中心のとき。WSL2（Windows 上で Linux を動かす仕組み）で Ubuntu を使う。Isaac Sim は Windows 版もある</td><td>実機の USB 機器やカメラを WSL2 につなぐには追加の設定が必要。リアルタイム性は Ubuntu に劣る</td></tr>
+<tr><td>macOS（Apple シリコン）</td><td>入門。LeRobot（ACT など小さいモデル）と MuJoCo は動く</td><td>CUDA が使えないため、Isaac Sim と大きなモデルの学習は不可。ROS 2 は正式な対応が限られる</td></tr>
+</tbody></table>
+<div class="note">会社の Windows PC しかない場合は、<strong>Windows＋WSL2 で入門 → 実機を使う段階で Ubuntu 専用機を用意</strong>、という進め方が現実的です。</div>
+<h3>12.3 段階別のおすすめ構成</h3>
+<table>
+<thead><tr><th>構成</th><th>対象の段階（13.3節）</th><th>GPU（VRAM）</th><th>メモリ</th><th>ストレージ</th><th>できること</th></tr></thead><tbody>
+<tr><td>A. 入門</td><td>入門〜基礎</td><td>RTX 5060 Ti / 4060 Ti（16GB版）。手持ちの PC ＋ Google Colab でも可</td><td>32GB</td><td>1TB</td><td>MuJoCo、LeRobot の ACT・Diffusion Policy の学習、ROS 2 と Gazebo</td></tr>
+<tr><td>B. 標準（<strong>最初の1台におすすめ</strong>）</td><td>基礎〜実務①</td><td>RTX 5070 Ti / 5080（16GB）</td><td>64GB</td><td>2TB＋データ用 2TB</td><td>A の内容に加えて Isaac Sim / Isaac Lab、SO-101 の実機運用、SmolVLA の追加学習</td></tr>
+<tr><td>C. 上級</td><td>実務②〜③</td><td>RTX 5090（32GB）、または RTX PRO 6000 Blackwell（96GB）</td><td>128GB</td><td>4TB 以上</td><td>π0 / π0.5、GR00T の追加学習（32GB では設定を工夫する必要あり）、大規模な強化学習</td></tr>
+</tbody></table>
+<p><strong>モデルごとに必要な VRAM の目安</strong>（LeRobot 公式のハードウェアガイドより）</p>
+<table>
+<thead><tr><th>モデル</th><th>学習時の VRAM の目安</th><th>向いている GPU</th></tr></thead><tbody>
+<tr><td>ACT、Diffusion Policy</td><td>小さい（16GB あれば余裕がある）</td><td>構成 A 以上</td></tr>
+<tr><td>SmolVLA</td><td>約10〜16GB（バッチサイズ8：一度に学習するデータ数が8件のとき）</td><td>構成 B 以上</td></tr>
+<tr><td>π0 / π0.5 などの大型 VLA</td><td>約24〜40GB（24GB ではバッチサイズ1でぎりぎり）</td><td>構成 C、または A100（40GB以上）などのクラウドGPU</td></tr>
+<tr><td>Isaac Sim</td><td>最低 16GB（RTX 4080 相当）、推奨は RTX 5080、理想は 48GB 以上</td><td>構成 B 以上</td></tr>
+</tbody></table>
+<div class="note"><strong>価格について</strong>：2026年は GPU の価格が大きく上がっており、日本国内では RTX 5090 が100万円を超える例もあります（2026年12月時点）。購入前に最新の価格を確認し、下のクラウドと比べてください。</div>
+<h3>12.4 手元のPCとクラウドGPUの使い分け</h3>
+<table>
+<thead><tr><th></th><th>手元のPC</th><th>クラウドGPU</th></tr></thead><tbody>
+<tr><td>向いている作業</td><td>開発とデバッグ、実機の接続、データ収集、小さなモデルの学習、シミュレーションの確認</td><td>大きな VLA の学習、大量の並列シミュレーション、多数の条件での評価</td></tr>
+<tr><td>長所</td><td>待ち時間がなく、何度でも試せる。データを社外に出さなくてよい</td><td>必要なときだけ大きな GPU（A100、H100、L40S など）を使える</td></tr>
+<tr><td>短所</td><td>最初にまとまった費用がかかる</td><td>使った時間で料金が決まる。データのアップロードに時間がかかる</td></tr>
+<tr><td>主なサービス</td><td>－</td><td>Google Colab（入門）、AWS（SageMaker）、Google Cloud、Azure、GPU専門のサービス（Lambda、RunPod など）、国内のサービス（さくらインターネットなど）</td></tr>
+</tbody></table>
+<ul>
+<li><strong>判断の目安</strong>：GPU を毎日何時間も使うなら購入、月に数回の大きな学習だけならクラウドの方が安く済みます。</li>
+<li><strong>Isaac Sim をクラウドで使うときの注意</strong>：A100 と H100 は RT コアを持たないため、Isaac Sim には使えません。L40S や RTX PRO 6000 などを選びます。</li>
+<li><strong>会社で使う場合</strong>：学習データ（社内の映像など）をクラウドに置いてよいか、社内のルールを先に確認します。</li>
+</ul>
+<h3>12.5 ロボットに載せるコンピューター</h3>
+<table>
+<thead><tr><th>製品</th><th>用途</th><th>目安</th></tr></thead><tbody>
+<tr><td>なし（PC と USB でつなぐ）</td><td>入門。SO-101 などの小型アームは PC から直接動かせる</td><td>追加の費用なし</td></tr>
+<tr><td>NVIDIA Jetson Orin Nano Super（8GB）</td><td>小型の移動ロボット、ACT などの小さな方策の推論</td><td>約249ドル（発売時の米国価格）</td></tr>
+<tr><td>NVIDIA Jetson AGX Orin / Orin NX</td><td>中型ロボット、複数のカメラ、Isaac ROS の利用</td><td>－</td></tr>
+<tr><td>NVIDIA Jetson AGX Thor（128GB）</td><td>ヒューマノイド、VLA をロボット上で推論する</td><td>開発キットは約3,499ドル（発売時の米国価格）</td></tr>
+</tbody></table>
+<div class="note">Jetson の OS（JetPack）と ROS 2 のバージョンの組み合わせは、<strong>NVIDIA が動作を確認した組み合わせ</strong>に合わせるのが安全です。新しい ROS 2 に合わせて OS を入れ替えると、Isaac ROS が動かなくなることがあります。</div>
+<h3>12.6 ソフトウェアの選び方</h3>
+<table>
+<thead><tr><th>分類</th><th>おすすめ</th><th>選ぶ理由・補足</th></tr></thead><tbody>
+<tr><td>OS</td><td>Ubuntu 24.04 LTS</td><td>ROS 2 Jazzy と Isaac Sim の両方が対応している。Ubuntu 26.04 は ROS 2 Lyrical 用</td></tr>
+<tr><td>ロボットのミドルウェア</td><td>ROS 2 Jazzy（安定）／ Lyrical（最新）</td><td>7.1節を参照。Jazzy は2029年5月まで、Lyrical は2031年5月までサポートされる</td></tr>
+<tr><td>Python の環境管理</td><td>uv、または conda（Miniforge）</td><td>プロジェクトごとにライブラリのバージョンを分ける。LeRobot と ROS 2 で Python のバージョンが合わないことがあるので、環境を分ける</td></tr>
+<tr><td>深層学習</td><td>PyTorch ＋ CUDA</td><td>ロボット学習のライブラリのほぼすべてが PyTorch で書かれている</td></tr>
+<tr><td>ロボット学習</td><td>LeRobot（中心）、openpi（π0 系）、Isaac GR00T</td><td>まず LeRobot で全体の流れを作り、必要に応じて他を足す</td></tr>
+<tr><td>シミュレーター</td><td>MuJoCo（入門・研究）、Isaac Sim / Isaac Lab（大規模）、Gazebo（ROS 2 の結合テスト）</td><td>8.2節を参照</td></tr>
+<tr><td>可視化</td><td>RViz2、Rerun、Foxglove</td><td>RViz2 は ROS 2 標準。Rerun は LeRobot のデータの確認に使われる。Foxglove は rosbag2 / MCAP の記録を見るのに便利</td></tr>
+<tr><td>実験管理</td><td>Weights &amp; Biases、MLflow</td><td>学習の設定と結果を記録して比較する。LeRobot は W&amp;B と連携できる</td></tr>
+<tr><td>データ管理</td><td>Hugging Face Hub、DVC、Git LFS</td><td>データセットとモデルのバージョン管理</td></tr>
+<tr><td>推論の高速化</td><td>ONNX Runtime、TensorRT</td><td>10.3節を参照</td></tr>
+<tr><td>コンテナ</td><td>Docker ＋ NVIDIA Container Toolkit</td><td><strong>バージョンの組み合わせを固定し、誰の PC でも同じ環境を再現する</strong>ために使う。GPU をコンテナから使うには Toolkit が必要</td></tr>
+<tr><td>エディタ・AI支援</td><td>VS Code（Remote-SSH、Dev Containers）、Claude Code などの AI エージェント</td><td>ロボット上の PC やコンテナの中を、手元から直接編集できる</td></tr>
+<tr><td>制御設計（任意）</td><td>MATLAB / Simulink ＋ ROS Toolbox</td><td>下位の制御を MBD で作る場合（11.1節）</td></tr>
+</tbody></table>
+<h3>12.7 おすすめの組み合わせ</h3>
+<table>
+<thead><tr><th>組み合わせ</th><th>OS</th><th>ROS 2</th><th>シミュレーター</th><th>向いている人</th></tr></thead><tbody>
+<tr><td><strong>安定構成（おすすめ）</strong></td><td>Ubuntu 24.04</td><td>Jazzy</td><td>Isaac Sim / Isaac Lab、MuJoCo、Gazebo</td><td>ほとんどの人。NVIDIA のツールとの組み合わせの実績が多い</td></tr>
+<tr><td>最新構成</td><td>Ubuntu 26.04</td><td>Lyrical</td><td>MuJoCo、Gazebo</td><td>新規に長く使う製品を作る人。Isaac Sim の 26.04 への対応は公式の要件ページで確認する</td></tr>
+<tr><td>Windows 構成</td><td>Windows 11 ＋ WSL2（Ubuntu 24.04）</td><td>Jazzy（WSL2 内）</td><td>Isaac Sim（Windows 版）、MuJoCo</td><td>会社の Windows PC で始める人</td></tr>
+<tr><td>Mac 構成</td><td>macOS</td><td>Docker の中で使う</td><td>MuJoCo</td><td>手持ちの Mac で入門だけ試したい人</td></tr>
+</tbody></table>
+<h3>12.8 選ぶときの注意点</h3>
+<ol>
+<li><strong>バージョンの組み合わせ</strong>：NVIDIA のドライバー、CUDA、PyTorch、Isaac Sim は、組み合わせが合わないと起動しないか、途中で異常終了します。特に RTX 50 シリーズは新しいドライバーと CUDA が必要です。<strong>各ツールの公式の要件ページで推奨ドライバーを確認し、Docker で環境を固定</strong>してください。</li>
+<li><strong>ライセンス</strong>：モデルとツールごとに、商用で使えるかどうかの条件が違います（オープンでも商用利用に制限がある場合がある）。会社で使う前に必ず確認します。</li>
+<li><strong>最初から揃えすぎない</strong>：構成 A（または手持ちの PC ＋クラウド）で入門し、何がボトルネック（全体の速さを制限している部分）になるかを確かめてから、構成 B・C に進みます。</li>
+</ol>
+<h2 id="s13">13. 応用例・課題と学習ロードマップ</h2>
+<h3>13.1 応用例</h3>
+<table>
+<thead><tr><th>分野</th><th>例</th><th>主な技術</th></tr></thead><tbody>
+<tr><td>物流</td><td>ピッキング（棚から商品を取り出す）、箱の積み下ろし</td><td>把持、VLA、移動ロボット</td></tr>
+<tr><td>製造</td><td>部品の組み立て、ケーブルの取り回し、検査</td><td>模倣学習、力覚の制御</td></tr>
+<tr><td>ヒューマノイド</td><td>工場や倉庫での汎用作業（各社が実証中）</td><td>全身制御、強化学習による歩行、VLA</td></tr>
+<tr><td>家庭・サービス</td><td>片付け、洗濯物をたたむ、配膳</td><td>VLA、言葉による指示</td></tr>
+<tr><td>自動運転</td><td>エンドツーエンド運転（センサーから操作まで1つのモデル）</td><td>世界モデル、VLA と同じ考え方</td></tr>
+</tbody></table>
+<h3>13.2 主な課題</h3>
+<ol>
+<li><strong>データ不足</strong>：ロボットのデータは、言語や画像に比べて桁違いに少ない。</li>
+<li><strong>信頼性</strong>：成功率90%でも、1日に何千回動かせば何百回失敗する。製品化には99.9%以上が求められることが多い。</li>
+<li><strong>安全性の保証</strong>：学習したAIの動作を、規格に沿って証明する方法が確立していない。</li>
+<li><strong>推論コストと遅延</strong>：大きなモデルを、小さく電力の少ないエッジ機器で速く動かす必要がある。</li>
+<li><strong>評価の難しさ</strong>：実機での評価は時間がかかり、条件を揃えるのも難しい。</li>
+</ol>
+<h3>13.3 学習ロードマップ</h3>
+<table>
+<thead><tr><th>レベル</th><th>目標</th><th>やること</th><th>目安</th></tr></thead><tbody>
+<tr><td>入門</td><td>全体像をつかむ</td><td>この資料の1〜6章を読む。LeRobot の公開データセットを Hugging Face 上で見て、データの形を知る</td><td>1週間</td></tr>
+<tr><td>基礎①</td><td>シミュレーションで動かす</td><td>MuJoCo のチュートリアルを動かす。LeRobot のシミュレーション環境で ACT を学習・評価する</td><td>2〜3週間</td></tr>
+<tr><td>基礎②</td><td>ROS 2 を使えるようにする</td><td>ROS 2（Lyrical か Jazzy）の公式チュートリアルでノード、トピック、tf2、rosbag2 を一通り触る。Gazebo でロボットを動かす</td><td>3〜4週間</td></tr>
+<tr><td>実務①</td><td>実機で模倣学習を回す</td><td>SO-101 アームを組み立て、デモを50回集め、ACT → SmolVLA の順に学習して成功率を比べる</td><td>1〜2か月</td></tr>
+<tr><td>実務②</td><td>基盤モデルを使う</td><td>π0.5 や GR00T を自分のデータで追加学習する。Isaac Lab で強化学習を試す</td><td>1〜2か月</td></tr>
+<tr><td>実務③</td><td>製品レベルの仕組みを作る</td><td>方策を ROS 2 ノードにして TensorRT で高速化する。安全監視ノード、CI でのシミュレーション評価、失敗データの自動収集を作る</td><td>継続</td></tr>
+</tbody></table>
+<p><strong>必要なPC</strong>：入門〜基礎は構成 A（手持ちの PC ＋クラウドでも可）、実務①は構成 B、実務②以降は構成 C かクラウドGPU が目安です（12.3節）。</p>
+<p><strong>必要な前提知識</strong>：Python、Linux の基本操作、深層学習の基礎（PyTorch）、座標変換（回転行列、同次変換）。制御工学の知識（PID、状態空間）があると11章の理解が深まります。</p>
+<p><strong>おすすめの情報源</strong></p>
+<ul>
+<li>LeRobot 公式ドキュメントとチュートリアル（Hugging Face）</li>
+<li>ROS 2 公式ドキュメント（docs.ros.org）</li>
+<li>MuJoCo / MuJoCo Playground のチュートリアル</li>
+<li>NVIDIA Isaac Lab のドキュメント、NVIDIA Developer Blog</li>
+<li>各社のブログ（Google DeepMind、Physical Intelligence、NVIDIA）</li>
+<li>論文のまとめリポジトリ（GitHub の awesome-physical-ai など）、VLA のサーベイ論文（研究動向のまとめ）</li>
+</ul>
+<h2 id="s14">付録A 用語集</h2>
+<table>
+<thead><tr><th>用語</th><th>意味</th></tr></thead><tbody>
+<tr><td>フィジカルAI / Embodied AI</td><td>体を持ち、現実世界で知覚・判断・行動するAI</td></tr>
+<tr><td>方策（ポリシー）</td><td>「今の状態 → 次の行動」を決める関数。学習の対象</td></tr>
+<tr><td>VLM</td><td>Vision-Language Model。画像と言葉を理解するモデル</td></tr>
+<tr><td>VLA</td><td>Vision-Language-Action Model。画像と言葉から動作を出力するモデル</td></tr>
+<tr><td>世界モデル</td><td>行動の結果、世界がどう変わるかを予測するモデル</td></tr>
+<tr><td>WAM</td><td>World Action Model。世界の予測と動作の出力を1つで行うモデル</td></tr>
+<tr><td>強化学習（RL）</td><td>試行錯誤して、報酬が最大になる行動を学ぶ方法</td></tr>
+<tr><td>模倣学習（IL）</td><td>人のデモをまねて学ぶ方法</td></tr>
+<tr><td>テレオペレーション</td><td>人がロボットを遠隔で操作すること。デモの収集に使う</td></tr>
+<tr><td>アクションチャンキング</td><td>数ステップ分の動作をまとめて予測・出力する方法</td></tr>
+<tr><td>ファインチューニング</td><td>学習済みのモデルを、自分のデータで追加学習すること</td></tr>
+<tr><td>Sim-to-Real</td><td>シミュレーションで学習したものを実機に移すこと</td></tr>
+<tr><td>ドメインランダム化</td><td>シミュレーションの条件をわざとばらつかせ、現実の差に強くする方法</td></tr>
+<tr><td>デジタルツイン</td><td>現実の設備を仮想空間に再現したもの</td></tr>
+<tr><td>ROS 2</td><td>ロボット開発の標準ミドルウェア</td></tr>
+<tr><td>エッジ推論</td><td>クラウドではなく、ロボット上のコンピューターでAIを動かすこと</td></tr>
+<tr><td>量子化</td><td>モデルの数値の精度を下げて、軽く速くすること</td></tr>
+<tr><td>HIL</td><td>Hardware-in-the-Loop。実際のハードウェアとシミュレーターを組み合わせたテスト</td></tr>
+<tr><td>クローズドループ評価</td><td>AIの出力が次の入力に影響する状態での評価（実際に動かしての評価）</td></tr>
+<tr><td>クロスエンボディメント</td><td>形の違う複数のロボットを1つのモデルで動かすこと</td></tr>
+<tr><td>データフライホイール</td><td>運用で集めた失敗データで再学習し、性能を上げ続ける循環</td></tr>
+</tbody></table>
+<h2 id="s15">付録B 出典</h2>
+<ul class="sources">
+<li>Google DeepMind「Gemini Robotics 2 brings whole-body intelligence to robots」（2026-07-30）<a href="https://deepmind.google/blog/gemini-robotics-2-brings-whole-body-intelligence-to-robots/">https://deepmind.google/blog/gemini-robotics-2-brings-whole-body-intelligence-to-robots/</a></li>
+<li>Google「Gemini Robotics 2 が実現するロボットの全身知能」<a href="https://blog.google/intl/ja-jp/company-news/technology/gemini-robotics-2/">https://blog.google/intl/ja-jp/company-news/technology/gemini-robotics-2/</a></li>
+<li>Google「Introducing Gemini Robotics ER 2」<a href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-robotics-er-2/">https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-robotics-er-2/</a></li>
+<li>NVIDIA「NVIDIA Releases New Physical AI Models as Global Partners Unveil Next-Generation Robots」<a href="https://nvidianews.nvidia.com/news/nvidia-releases-new-physical-ai-models-as-global-partners-unveil-next-generation-robots">https://nvidianews.nvidia.com/news/nvidia-releases-new-physical-ai-models-as-global-partners-unveil-next-generation-robots</a></li>
+<li>NVIDIA「NVIDIA and Global Robotics Leaders Take Physical AI to the Real World」<a href="https://nvidianews.nvidia.com/news/nvidia-and-global-robotics-leaders-take-physical-ai-to-the-real-world">https://nvidianews.nvidia.com/news/nvidia-and-global-robotics-leaders-take-physical-ai-to-the-real-world</a></li>
+<li>TechCrunch「Nvidia wants to be the Android of generalist robotics」（2026-01-05）<a href="https://techcrunch.com/2026/01/05/nvidia-wants-to-be-the-android-of-generalist-robotics">https://techcrunch.com/2026/01/05/nvidia-wants-to-be-the-android-of-generalist-robotics</a></li>
+<li>The Decoder「Nvidia bets big on physical AI at GTC Taipei」<a href="https://the-decoder.com/nvidia-bets-big-on-physical-ai-at-gtc-taipei-with-a-new-world-model-driving-brain-and-open-humanoid-robot/">https://the-decoder.com/nvidia-bets-big-on-physical-ai-at-gtc-taipei-with-a-new-world-model-driving-brain-and-open-humanoid-robot/</a></li>
+<li>AI Business「Microsoft Launches Vision-Language-Action Model for Robots」<a href="https://aibusiness.com/robotics/microsoft-launches-vision-language-action-model-for-robots">https://aibusiness.com/robotics/microsoft-launches-vision-language-action-model-for-robots</a></li>
+<li>ROS 2 Documentation「Lyrical Luth」<a href="https://docs.ros.org/en/lyrical/Releases/Release-Lyrical-Luth.html">https://docs.ros.org/en/lyrical/Releases/Release-Lyrical-Luth.html</a></li>
+<li>Open Robotics「ROS 2 Kilted Kaiju Released」<a href="https://www.openrobotics.org/blog/2025/5/23/ros-2-kilted-kaiju-released">https://www.openrobotics.org/blog/2025/5/23/ros-2-kilted-kaiju-released</a></li>
+<li>Open Robotics Discourse「Announcing rosetta: a ROS 2 ⇄ LeRobot bridge」<a href="https://discourse.openrobotics.org/t/announcing-rosetta-a-ros-2-lerobot-bridge/50657">https://discourse.openrobotics.org/t/announcing-rosetta-a-ros-2-lerobot-bridge/50657</a></li>
+<li>ANSI Blog「ISO 10218-1:2025 Robots and Robotic Devices – Safety」<a href="https://blog.ansi.org/ansi/iso-10218-1-2025-robots-and-robotic-devices-safety/">https://blog.ansi.org/ansi/iso-10218-1-2025-robots-and-robotic-devices-safety/</a></li>
+<li>ISO「ISO 25785-1（Committee Draft）」<a href="https://www.iso.org/standard/91469.html">https://www.iso.org/standard/91469.html</a></li>
+<li>NVIDIA「Isaac Sim Requirements」<a href="https://docs.isaacsim.omniverse.nvidia.com/latest/installation/requirements.html">https://docs.isaacsim.omniverse.nvidia.com/latest/installation/requirements.html</a></li>
+<li>Hugging Face「LeRobot: Compute HW Guide for LeRobot Training」<a href="https://huggingface.co/docs/lerobot/en/hardware_guide">https://huggingface.co/docs/lerobot/en/hardware_guide</a></li>
+<li>ROS 2 Documentation「Lyrical Luth Supported Platforms」<a href="https://docs.ros.org/en/lyrical/Releases/lyrical/supported-platforms.html">https://docs.ros.org/en/lyrical/Releases/lyrical/supported-platforms.html</a></li>
+<li>GPUPrix「GeForce RTX 5090 Price in Japan」<a href="https://gpuprix.com/japan/gpus/geforce-rtx-5090">https://gpuprix.com/japan/gpus/geforce-rtx-5090</a></li>
+<li>GitHub「awesome-physical-ai」<a href="https://github.com/keon/awesome-physical-ai">https://github.com/keon/awesome-physical-ai</a></li>
+<li>arXiv「Physical AI: A Survey of Models, Learning, Systems, and Open Challenges」<a href="https://arxiv.org/pdf/2610.21171">https://arxiv.org/pdf/2610.21171</a></li>
+<li>arXiv「Vision-Language-Action Models: A Life-Cycle Survey of Design, Training and Deployment」<a href="https://arxiv.org/pdf/2611.18372">https://arxiv.org/pdf/2611.18372</a></li>
+</ul>
+<div class="note">注：モデル名、製品の提供状況、PC部品の価格、規格の策定状況は変わるのが速いため、使う前に各公式サイトで最新の情報を確認してください。LeRobot のコマンド例は2025〜2026年のバージョンをもとにした例です。</div>
+
+</main>
+</body>
+</html>

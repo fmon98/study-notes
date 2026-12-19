@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MathWorks製品概要（MATLAB・Simulink と主要アドオン）</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:9em; font-weight:600; }
+  td:nth-child(3) { min-width:24em; }
+  td.high, tr:nth-child(even) td.high { color:#d1242f; font-weight:700; background:#ffebe9; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } td:nth-child(3) { min-width:0; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>MathWorks製品概要（MATLAB・Simulink と主要アドオン）</h1>
+<p class="date">作成日：2026-12-06（最新リリース：R2026b 時点。第3・4章に「できること」「使用例」を追加）</p>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">結論（3行まとめ）</a></li>
+<li><a href="#s2">基本構造とリリースの仕組み</a></li>
+<li><a href="#s3">中核製品</a></li>
+<li><a href="#s4">カテゴリ別の主要アドオン</a></li>
+<li><a href="#s5">最近（2025〜2026年）追加された主な新製品・機能</a></li>
+<li><a href="#s6">選定の目安（用途 → 必要な製品）</a></li>
+<li><a href="#s7">注意事項</a></li>
+<li><a href="#s8">出典</a></li>
+</ol>
+</nav>
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary"><ul>
+<li><strong>土台は MATLAB（数値計算・プログラミング）と Simulink（ブロック図によるモデル化・シミュレーション）の2つ</strong>。その他の製品はほぼすべて、どちらかに機能を足す「アドオン」（追加購入する拡張製品）です。</li>
+<li><strong>アドオンは100種類以上あり、用途別に「数学・統計／AI／信号・画像／制御／物理モデリング／コード生成／検証・テスト／業界別（自動車・無線・航空）」に分けると把握しやすい</strong>です。</li>
+<li><strong>2025年以降は生成AI（MATLAB Copilot / Simulink Copilot）とCI（継続的インテグレーション：変更のたびに自動でビルド・テストする仕組み）対応が新製品の中心</strong>で、R2026b では Copilot が別インストールのアドオンに変わりました。</li>
+</ul></div>
+<h2 id="s2">2. 基本構造とリリースの仕組み</h2>
+<table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody>
+<tr><td>会社</td><td>The MathWorks, Inc.（米マサチューセッツ州ネイティック、1984年創業）</td></tr>
+<tr><td>リリース周期</td><td>年2回。3月〜4月頃に「a」、9月頃に「b」（例：R2026a、R2026b）</td></tr>
+<tr><td>リリースの性格</td><td>近年は「a」が新機能中心、「b」が品質・安定性中心になる傾向（R2025b は公式に品質・安定性重視と説明）</td></tr>
+<tr><td>サポート期間の目安</td><td>各リリースのサポート対象OSが決まっている。古いリリースは新OSで動作保証されない</td></tr>
+<tr><td>製品の関係</td><td>MATLAB が必須。Simulink 系製品は Simulink も必須。さらに上位製品は前提製品を要求（例：Embedded Coder ← Simulink Coder ← MATLAB Coder）</td></tr>
+<tr><td>ライセンス</td><td>製品ごとに購入。個人（Individual）、ネットワーク（同時使用数で管理）、大学向け Campus-Wide など</td></tr>
+</tbody></table>
+<p><strong>用語</strong></p>
+<ul>
+<li><strong>Toolbox（ツールボックス）</strong>：MATLAB に関数・アプリを追加する製品</li>
+<li><strong>Blockset（ブロックセット）</strong>：Simulink にブロックを追加する製品</li>
+<li><strong>Coder（コーダー）</strong>：モデルやプログラムから C/C++・HDL などのコードを自動生成する製品</li>
+</ul>
+<h2 id="s3">3. 中核製品</h2>
+<table><thead><tr><th>製品</th><th>概要</th><th>できること</th><th>使用例</th></tr></thead><tbody>
+<tr><td><strong>MATLAB</strong></td><td>行列計算を基本とするプログラミング言語と開発環境</td><td>・数値計算（行列演算、微分方程式 <code>ode45</code>、補間、FFT）<br>・2D/3D グラフ作成（<code>plot</code>、<code>surf</code>）<br>・データ読み込み（<code>readtable</code> で Excel/CSV）<br>・App Designer で GUI アプリ作成<br>・Live Editor でコードと結果・説明文を1つのノートにまとめる<br>・Python / C / Java との相互呼び出し</td><td>計測データの解析とグラフ化、研究用のアルゴリズム試作</td></tr>
+<tr><td><strong>Simulink</strong></td><td>ブロック図で動的システム（時間とともに変化する系）をモデル化・シミュレーションする環境</td><td>・ブロックを線でつないで数式モデルを作成<br>・連続系（微分方程式）と離散系（一定周期の処理）の混在シミュレーション<br>・Scope / Data Inspector で波形を確認<br>・サブシステムやモデル参照で大規模モデルを部品化<br>・Fast Restart で条件を変えた繰り返し実行</td><td>車両の速度制御モデルを作り、制御ロジックを実機なしで検証</td></tr>
+<tr><td><strong>Stateflow</strong></td><td>状態遷移図・フローチャートで制御ロジックを記述</td><td>・状態（ON/OFF、モード等）と遷移条件を図で記述<br>・真理値表やフローチャートで条件分岐を表現<br>・シミュレーション中に現在の状態をアニメーション表示<br>・Simulink モデルに組み込んでコード生成</td><td>エアコンの運転モード切替、故障検出時のフェールセーフ処理</td></tr>
+<tr><td><strong>MATLAB Copilot</strong></td><td>MATLAB 用の生成AIアシスタント（R2025b 登場、R2026b から別インストールのアドオン）</td><td>・自然言語の指示から MATLAB コードを生成<br>・既存コードの説明やコメント追加<br>・エラーメッセージの原因と直し方を解説<br>・MATLAB Test 用のテストコードを生成</td><td>初めて使う関数の書き方を質問しながらコードを書く</td></tr>
+<tr><td><strong>Simulink Copilot</strong></td><td>Simulink 用の生成AIアシスタント（R2026a 登場）</td><td>・開いているモデルについてチャットで質問<br>・目的のブロックやサブシステムを検索<br>・Simulink Profiler の結果（遅い箇所）を解説</td><td>他人が作った大きなモデルの構造を短時間で把握</td></tr>
+</tbody></table>
+<h2 id="s4">4. カテゴリ別の主要アドオン</h2>
+<h3>4.1 数学・統計・最適化</h3>
+<table><thead><tr><th>製品</th><th>概要</th><th>できること</th><th>使用例</th></tr></thead><tbody>
+<tr><td>Symbolic Math Toolbox</td><td>数式処理（数式を記号のまま扱う）</td><td>・微分・積分・極限を記号のまま計算<br>・方程式や微分方程式の解析解を求める<br>・数式を簡単化・展開<br>・数式から MATLAB 関数や Simulink ブロックを自動作成<br>・Live Editor で数式をきれいに表示</td><td>運動方程式を導出して、そのままシミュレーション用の関数に変換</td></tr>
+<tr><td>Statistics and Machine Learning Toolbox</td><td>統計解析と機械学習</td><td>・記述統計、仮説検定（t検定、分散分析）<br>・回帰（線形・非線形・一般化線形モデル）<br>・分類（SVM、決定木、アンサンブル）とクラスタリング<br>・Classification Learner / Regression Learner アプリでモデルを比較<br>・DOE（実験計画法）アプリ、Gage R&amp;R アプリ（R2026b）</td><td>製造データから不良品の発生要因を分析</td></tr>
+<tr><td>Optimization Toolbox</td><td>数理最適化</td><td>・線形計画（<code>linprog</code>）、2次計画（<code>quadprog</code>）<br>・制約付き非線形最適化（<code>fmincon</code>）<br>・混合整数計画（<code>intlinprog</code>）<br>・最小二乗法によるパラメーター当てはめ（<code>lsqcurvefit</code>）<br>・問題ベースの書き方で式をそのまま記述</td><td>生産計画のコスト最小化、モデルパラメーターの推定</td></tr>
+<tr><td>Global Optimization Toolbox</td><td>大域的最適化（局所解に陥りにくい手法）</td><td>・遺伝的アルゴリズム（<code>ga</code>）<br>・粒子群最適化、焼きなまし法<br>・多目的最適化（パレート解の探索：<code>gamultiobj</code>）<br>・複数の初期値から探索（<code>MultiStart</code>）</td><td>設計パラメーターが多く、山がいくつもある問題の最適化</td></tr>
+<tr><td>Curve Fitting Toolbox</td><td>曲線・曲面の当てはめ</td><td>・Curve Fitter アプリで対話的にフィッティング<br>・多項式、指数、スプライン等のモデル<br>・カスタム式での当てはめ<br>・外れ値除外、信頼区間の表示</td><td>実験データから特性曲線の近似式を作る</td></tr>
+<tr><td>Partial Differential Equation Toolbox</td><td>偏微分方程式を有限要素法（形状を細かい要素に分けて解く手法）で解く</td><td>・構造解析（応力・変形・固有振動）<br>・熱伝導解析（定常・過渡）<br>・電磁場解析<br>・CAD形状（STL等）の読み込みとメッシュ作成</td><td>部品の温度分布や応力集中箇所を確認</td></tr>
+</tbody></table>
+<h3>4.2 AI・データサイエンス</h3>
+<table><thead><tr><th>製品</th><th>概要</th><th>できること</th><th>使用例</th></tr></thead><tbody>
+<tr><td>Deep Learning Toolbox</td><td>ニューラルネットワークの設計・学習</td><td>・Deep Network Designer アプリでネットワークを図で作成<br>・CNN（画像向け）、LSTM（時系列向け）、Transformer 等の学習<br>・学習済みモデルを使った転移学習<br>・PyTorch / TensorFlow / ONNX モデルの読み込み・書き出し<br>・Time Series Modeler アプリ、PyTorch モデルの協調実行（R2026b）</td><td>センサー波形から異常を判定するモデルの作成</td></tr>
+<tr><td>Reinforcement Learning Toolbox</td><td>強化学習（試行錯誤で最適な行動を学ぶ手法）</td><td>・DQN、PPO、SAC などの代表的アルゴリズム<br>・Simulink モデルを学習環境として利用<br>・Reinforcement Learning Designer アプリ<br>・学習した方策（行動ルール）からコード生成</td><td>倒立振子やロボットアームの制御則を学習</td></tr>
+<tr><td>Text Analytics Toolbox</td><td>テキストデータの解析</td><td>・単語分割、ストップワード除去などの前処理<br>・トピックモデル、感情分析<br>・単語埋め込み（単語を数値ベクトルに変換）<br>・日本語を含む多言語対応</td><td>不具合報告書を自動で分類</td></tr>
+<tr><td>Predictive Maintenance Toolbox</td><td>故障予知と余寿命推定</td><td>・Diagnostic Feature Designer アプリで振動データ等から特徴量を抽出<br>・故障の種類を分類するモデルを作成<br>・RUL（残存耐用時間）の推定<br>・Simulink で故障データを模擬生成</td><td>モーターのベアリング劣化を事前に検知</td></tr>
+<tr><td>Database Toolbox</td><td>データベース接続</td><td>・ODBC / JDBC 経由で各種 RDB に接続<br>・SQL の実行と結果の table 取得<br>・Database Explorer アプリで SQL を書かずに取得<br>・MongoDB 等の NoSQL にも対応</td><td>生産管理DBのデータを直接読み込んで分析</td></tr>
+<tr><td>Parallel Computing Toolbox</td><td>並列計算</td><td>・<code>parfor</code> で for ループを並列化<br>・<code>gpuArray</code> で GPU を使った高速計算<br>・<code>parsim</code> で Simulink シミュレーションを並列実行<br>・<code>tall</code> 配列でメモリに収まらない大量データを処理<br>・MATLAB Parallel Server と組み合わせてクラスター/クラウドへ拡張</td><td>数千ケースのパラメーター掃引を短時間で実行</td></tr>
+</tbody></table>
+<h3>4.3 信号処理・通信</h3>
+<table><thead><tr><th>製品</th><th>概要</th><th>できること</th><th>使用例</th></tr></thead><tbody>
+<tr><td>Signal Processing Toolbox</td><td>信号処理の基本</td><td>・FIR/IIR フィルタの設計と適用<br>・スペクトル解析（<code>pwelch</code>、スペクトログラム）<br>・リサンプリング、ピーク検出<br>・Signal Analyzer アプリで波形を対話的に確認</td><td>加速度センサーのノイズ除去と周波数分析</td></tr>
+<tr><td>DSP System Toolbox</td><td>ストリーミング（連続データ）向け信号処理</td><td>・データを少しずつ流しながら処理するオブジェクト<br>・マルチレートフィルタ、適応フィルタ<br>・リアルタイム表示（Spectrum Analyzer）<br>・固定小数点・コード生成対応</td><td>組込み向けのリアルタイムフィルタ設計</td></tr>
+<tr><td>Audio Toolbox</td><td>音声・音響処理</td><td>・オーディオデバイスの入出力<br>・音響特徴量（MFCC 等）の抽出<br>・音声認識<br>・音響イベント検出用の学習済みモデル<br>・VST プラグインの作成</td><td>異音検査、車室内音の評価</td></tr>
+<tr><td>Wavelet Toolbox</td><td>ウェーブレット解析（時間と周波数を同時に見る手法）</td><td>・連続/離散ウェーブレット変換<br>・ノイズ除去、データ圧縮<br>・時間周波数解析（突発的な変化の検出）</td><td>振動データ中の一瞬の衝撃を検出</td></tr>
+<tr><td>Communications Toolbox</td><td>通信システムの物理層設計</td><td>・変調・復調（QAM、PSK 等）、誤り訂正符号<br>・通信路モデル（フェージング、ノイズ）<br>・ビット誤り率の評価<br>・SDR（ソフトウェア無線機）との接続</td><td>無線通信方式の性能評価</td></tr>
+<tr><td>5G / LTE / WLAN / Satellite Communications Toolbox</td><td>各無線規格の物理層</td><td>・規格準拠の波形生成と解析<br>・送受信機のエンドツーエンドシミュレーション<br>・規格適合試験用の信号作成</td><td>5G 基地局・端末の受信アルゴリズム検証</td></tr>
+<tr><td>Antenna Toolbox / RF Toolbox / RF Blockset</td><td>アンテナ・高周波回路</td><td>・アンテナの形状設計と放射パターン解析<br>・S パラメーター（高周波回路の特性）の解析<br>・RF 送受信回路の回路レベルシミュレーション</td><td>車載レーダーのアンテナ設計</td></tr>
+<tr><td>Phased Array System Toolbox / Radar Toolbox</td><td>レーダー・アレイアンテナ</td><td>・ビームフォーミング（電波の向きを制御）<br>・レーダー信号処理（距離・速度推定）<br>・レーダーセンサーモデルと検出シミュレーション</td><td>ミリ波レーダーの物体検出性能評価</td></tr>
+</tbody></table>
+<h3>4.4 画像処理・コンピュータービジョン</h3>
+<table><thead><tr><th>製品</th><th>概要</th><th>できること</th><th>使用例</th></tr></thead><tbody>
+<tr><td>Image Processing Toolbox</td><td>画像処理の基本</td><td>・ノイズ除去、コントラスト補正、幾何変換<br>・2値化と領域分割（セグメンテーション）<br>・物体の面積・個数などの計測<br>・Image Labeler / Image Segmenter などのアプリ</td><td>顕微鏡画像から粒子の大きさと数を計測</td></tr>
+<tr><td>Computer Vision Toolbox</td><td>画像から物体や3D情報を得る</td><td>・物体検出（YOLO 等の学習済みモデル）と学習<br>・カメラ校正、ステレオカメラによる距離計測<br>・特徴点マッチング、Visual SLAM（自己位置推定と地図作成）<br>・3D 点群の処理<br>・学習データのラベル付けアプリ</td><td>走行映像から歩行者・車両を検出</td></tr>
+<tr><td>Lidar Toolbox</td><td>LiDAR（レーザー距離センサー）データ処理</td><td>・点群の読み込みと地面除去<br>・クラスタリング<br>・点群による物体検出<br>・LiDAR とカメラの位置合わせ（キャリブレーション）<br>・Lidar Labeler アプリ</td><td>自動運転用の周辺物体認識</td></tr>
+<tr><td>Image Acquisition Toolbox</td><td>カメラからの画像取り込み</td><td>・USB / GigE Vision 等の産業用カメラから取得<br>・フレームレートや露光の設定<br>・MATLAB / Simulink へのリアルタイム取り込み</td><td>検査装置のカメラ画像を直接取り込み処理</td></tr>
+<tr><td>Medical Imaging Toolbox</td><td>医用画像処理</td><td>・DICOM 形式（医用画像の標準形式）の読み書き<br>・CT / MRI の3D 表示<br>・臓器の領域分割とラベル付け</td><td>CT 画像から臓器の体積を計測</td></tr>
+<tr><td>Visual Inspection Toolbox</td><td>外観検査（R2026b 新製品）</td><td>・良品画像を中心に学習する異常検知<br>・欠陥の位置を可視化<br>・検査用 AI モデルの作成から評価までのワークフロー</td><td>製品表面の傷・汚れの自動検出</td></tr>
+</tbody></table>
+<h3>4.5 制御設計</h3>
+<table><thead><tr><th>製品</th><th>概要</th><th>できること</th><th>使用例</th></tr></thead><tbody>
+<tr><td>Control System Toolbox</td><td>線形制御の設計・解析</td><td>・伝達関数 / 状態空間モデルの作成（<code>tf</code>、<code>ss</code>）<br>・ボード線図、ステップ応答、根軌跡で安定性を評価<br>・PID ゲインの自動調整（<code>pidtune</code>）<br>・Control System Designer アプリで対話的に設計</td><td>モーター速度制御のゲイン設計</td></tr>
+<tr><td>Simulink Control Design</td><td>Simulink モデルの制御設計</td><td>・非線形モデルを動作点まわりで線形化<br>・PID Tuner でブロックのゲインを自動調整<br>・周波数応答の推定<br>・ゲインスケジューリング（運転条件ごとにゲインを切替）</td><td>エンジン回転数制御のゲインを運転点ごとに調整</td></tr>
+<tr><td>System Identification Toolbox</td><td>システム同定（計測データから数式モデルを推定）</td><td>・入出力データから伝達関数や状態空間モデルを推定<br>・ARX などの時系列モデル<br>・非線形モデル（ニューラルネット含む）の推定<br>・System Identification アプリ</td><td>実機の応答データから制御対象のモデルを作成</td></tr>
+<tr><td>Model Predictive Control Toolbox</td><td>モデル予測制御（将来の挙動を予測して操作量を決める制御）</td><td>・制約（上限・下限）を考慮した MPC の設計<br>・非線形 MPC、適応 MPC<br>・MPC Designer アプリ<br>・コード生成で組込み実装</td><td>自動運転のアダプティブクルーズ制御</td></tr>
+<tr><td>Robust Control Toolbox</td><td>ロバスト制御（ばらつきに強い制御）</td><td>・不確かさを含むモデルの表現<br>・H∞ 制御などの設計<br>・最悪ケースの性能・安定余裕の解析</td><td>部品ばらつきがあっても安定な制御器の設計</td></tr>
+<tr><td>Fuzzy Logic Toolbox</td><td>ファジィ制御（あいまいなルールで制御）</td><td>・メンバーシップ関数と IF-THEN ルールの設計<br>・Fuzzy Logic Designer アプリ<br>・データからルールを自動調整</td><td>人の経験則に基づく温度制御</td></tr>
+<tr><td>Simulink Design Optimization</td><td>パラメーター推定・設計最適化</td><td>・実測データに合うようにモデルのパラメーターを推定<br>・応答（立ち上がり時間など）の要件を満たすパラメーター最適化<br>・感度解析（どのパラメーターが効くか）</td><td>車両モデルを実測データに合わせ込む</td></tr>
+</tbody></table>
+<h3>4.6 物理モデリング（Simscape ファミリー）</h3>
+<table><thead><tr><th>製品</th><th>概要</th><th>できること</th><th>使用例</th></tr></thead><tbody>
+<tr><td>Simscape</td><td>物理系モデリングの基盤</td><td>・部品（抵抗、バネ、配管など）を物理的な接続どおりにつなぐだけでモデル化<br>・数式を自分で立てる必要がない<br>・電気、機械、油圧、熱の基本部品<br>・Simscape 言語で独自部品を作成</td><td>冷却系や簡単な電気回路の挙動確認</td></tr>
+<tr><td>Simscape Electrical</td><td>電気・電子・電力系</td><td>・モーター、インバーター、半導体スイッチのモデル<br>・電力系統、再生可能エネルギー（太陽光<br>・風力）<br>・詳細モデルと平均化モデル（高速）の切替</td><td>EV のモーター駆動システムの効率評価</td></tr>
+<tr><td>Simscape Multibody</td><td>3D 機構の運動解析</td><td>・リンクと関節で機構を作成し 3D アニメーション表示<br>・CAD（SOLIDWORKS 等）から形状を取り込み<br>・接触力、重力の考慮</td><td>ロボットアームやサスペンションの動作確認</td></tr>
+<tr><td>Simscape Driveline</td><td>動力伝達系</td><td>・ギア、クラッチ、変速機、ディファレンシャル<br>・タイヤモデル<br>・エンジンの簡易モデル</td><td>変速時のショック低減の検討</td></tr>
+<tr><td>Simscape Fluids</td><td>流体系（油圧・空圧・冷却）</td><td>・ポンプ、バルブ、配管、アキュムレーター<br>・熱を伴う流体（冷却水、冷媒サイクル）<br>・2相流（液体と気体の混在）</td><td>電池の冷却システム設計</td></tr>
+<tr><td>Simscape Battery</td><td>バッテリーシステム</td><td>・セルからモジュール、パックまでを自動で組み立て<br>・熱を含むバッテリーモデル<br>・BMS（電池管理システム）の SOC 推定<br>・セルバランス制御の設計</td><td>EV バッテリーパックの温度上昇と制御の検証</td></tr>
+</tbody></table>
+<h3>4.7 コード生成</h3>
+<table><thead><tr><th>製品</th><th>概要</th><th>できること</th><th>使用例</th></tr></thead><tbody>
+<tr><td>MATLAB Coder</td><td>MATLAB コード → C/C++</td><td>・MATLAB 関数から読みやすい C/C++ を生成<br>・MEX（MATLAB から呼べる高速版）を作って高速化<br>・生成前にコード生成できない記述をチェック</td><td>解析アルゴリズムを C に変換して他システムに組込み</td></tr>
+<tr><td>Simulink Coder</td><td>Simulink モデル → C/C++</td><td>・モデル全体から実行可能なプログラムを生成<br>・ラピッドプロトタイピング（試作用の実機で動かす）<br>・Rapid Accelerator（高速シミュレーション）の基盤</td><td>試作用リアルタイム PC で制御ロジックを動作確認</td></tr>
+<tr><td>Embedded Coder</td><td>量産 ECU（電子制御ユニット）向け最適化コード</td><td>・メモリ・速度を最適化したコード生成<br>・変数名、ファイル構成、コメントなどの細かなカスタマイズ<br>・AUTOSAR 準拠コードの生成<br>・SIL / PIL テスト（生成コードをPC/実マイコンで検証）<br>・モデルとコードの対応を示すレポート</td><td>量産車の ECU ソフトを自動生成</td></tr>
+<tr><td>GPU Coder</td><td>NVIDIA GPU 向け CUDA コード</td><td>・MATLAB コードや深層学習モデルから CUDA を生成<br>・Jetson などの組込み GPU に実装<br>・TensorRT（推論高速化ライブラリ）との連携</td><td>画像認識 AI を車載 GPU に実装</td></tr>
+<tr><td>HDL Coder</td><td>FPGA/ASIC 向け VHDL/Verilog</td><td>・Simulink モデルから HDL を生成<br>・回路規模・速度の最適化（パイプライン化等）<br>・主要 FPGA 評価ボードへの実装まで自動化</td><td>モーター制御の高速処理部分を FPGA 化</td></tr>
+<tr><td>Fixed-Point Designer</td><td>固定小数点化</td><td>・浮動小数点の設計を整数演算に自動変換<br>・シミュレーション結果から最適なビット数を提案<br>・オーバーフロー（桁あふれ）の検出<br>・精度の比較</td><td>FPU（浮動小数点演算器）のない安価なマイコンへの実装</td></tr>
+<tr><td>MATLAB Compiler / Compiler SDK</td><td>MATLAB プログラムの配布</td><td>・スタンドアロンアプリ（.exe）や Web アプリとして配布<br>・Excel アドイン化<br>・Compiler SDK で .NET / Java / Python / C++ ライブラリ化<br>・受け手は無料の MATLAB Runtime で実行</td><td>社内向けデータ処理ツールを MATLAB 未導入の人に配布</td></tr>
+</tbody></table>
+<h3>4.8 検証・テスト（MBD の品質保証）</h3>
+<table><thead><tr><th>製品</th><th>概要</th><th>できること</th><th>使用例</th></tr></thead><tbody>
+<tr><td>Simulink Test</td><td>モデルのテスト管理</td><td>・Test Manager でテストケースを作成・一括実行<br>・テストハーネス（テスト対象を囲む専用モデル）の自動作成<br>・合否判定の自動化（基準データとの比較、時間論理による要件記述）<br>・SIL / PIL / HIL テストの実行<br>・テストレポート作成</td><td>制御モデルの回帰テストを自動実行</td></tr>
+<tr><td>Simulink Check</td><td>モデル品質のチェック</td><td>・Model Advisor でモデリング規約（MAB、JMAAB、ISO 26262、MISRA 等）をチェック<br>・一部違反を自動修正<br>・モデルの複雑度などのメトリクス（品質指標）ダッシュボード</td><td>社内モデリングルールの遵守を自動確認</td></tr>
+<tr><td>Simulink Coverage</td><td>カバレッジ計測</td><td>・モデルのどの分岐・条件が実行されたかを計測<br>・決定網羅、条件網羅、MC/DC（安全規格で求められる厳しい網羅基準）<br>・生成コードのカバレッジ計測</td><td>テストの抜け漏れを発見</td></tr>
+<tr><td>Simulink Design Verifier</td><td>形式検証（数学的に全パターンを調べる手法）</td><td>・カバレッジを満たすテストケースを自動生成<br>・ゼロ除算・オーバーフローなどの設計エラー検出<br>・要件（性質）が必ず成り立つことを証明<br>・不要な（到達不能な）ロジックの検出</td><td>安全要件「異常時は必ず停止」が守られることを証明</td></tr>
+<tr><td>Requirements Toolbox</td><td>要求管理とトレーサビリティ（対応関係の追跡）</td><td>・要求をMATLAB/Simulink内で作成、または Word/Excel/DOORS から取り込み<br>・要求とモデル・コード・テストを双方向にリンク<br>・要求の実装・検証状況を可視化<br>・要求の変更による影響範囲を表示</td><td>ISO 26262 で求められる要求〜テストの追跡</td></tr>
+<tr><td>MATLAB Test</td><td>MATLAB コードのテスト</td><td>・単体テストの作成と Test Manager での管理<br>・コードカバレッジの計測<br>・品質ダッシュボード<br>・テストの自動生成、変更ファイルに関係するテストのみ実行（R2026a）</td><td>解析ライブラリの品質を CI で継続確認</td></tr>
+<tr><td>Polyspace Bug Finder / Code Prover</td><td>C/C++ の静的解析（実行せずに不具合を見つける）</td><td>・Bug Finder：バグ・脆弱性の検出、MISRA C / CERT C 等のコーディング規約チェック<br>・Code Prover：ゼロ除算・配列範囲外アクセス等が「絶対に起きない」ことを証明<br>・Polyspace as You Code（R2026a）でエディター上で即時チェック<br>・Polyspace Copilot で結果を解説</td><td>手書きコードを含む ECU ソフトの品質確認</td></tr>
+<tr><td>Polyspace Test / Polyspace Test Server</td><td>C/C++ の単体テスト</td><td>・C/C++ 関数のテストケース作成と実行<br>・コードカバレッジ計測<br>・Test Server で CI 環境での自動実行（R2026b 新製品）</td><td>手書き C コードの単体テストを自動化</td></tr>
+<tr><td>Simulink Variant Manager</td><td>バリアント（派生モデル）管理（R2026b に独立製品化）</td><td>・仕向け地・グレード違いなどの派生を1つのモデルで管理<br>・バリアントの組み合わせを定義・検証<br>・特定バリアントだけを抽出したモデルの作成</td><td>国内向け・海外向けで異なる制御仕様を一元管理</td></tr>
+</tbody></table>
+<h3>4.9 業界別・アーキテクチャ</h3>
+<table><thead><tr><th>製品（主な業界）</th><th>概要</th><th>できること</th><th>使用例</th></tr></thead><tbody>
+<tr><td>Automated Driving Toolbox（自動車）</td><td>自動運転・ADAS の開発</td><td>・走行シナリオ（道路、他車、歩行者）の作成<br>・カメラ・レーダー・LiDAR のセンサーモデル<br>・センサーフュージョン（複数センサーの統合）と物体追跡<br>・経路計画、車線認識のサンプル</td><td>自動ブレーキの性能を多数のシナリオで評価</td></tr>
+<tr><td>RoadRunner（自動車）</td><td>3D 道路シーン作成</td><td>・交差点・車線・標識を含む 3D 道路を対話的に作成<br>・OpenDRIVE / OpenSCENARIO（業界標準形式）の入出力<br>・CARLA など他シミュレーターへの書き出し</td><td>実在する道路を模した検証環境の作成</td></tr>
+<tr><td>Vehicle Dynamics Blockset / Powertrain Blockset（自動車）</td><td>車両の参照モデル集</td><td>・車両運動（操縦安定性）のモデルと 3D 表示<br>・エンジン、モーター、変速機を含むパワートレインモデル<br>・燃費・電費評価用の走行モード試験のサンプル</td><td>新型車の燃費予測、制御器の事前検証</td></tr>
+<tr><td>Vehicle Network Toolbox（自動車）</td><td>車載ネットワーク通信</td><td>・CAN / CAN FD / LIN の送受信<br>・DBC ファイル（CAN 信号定義）の読み込み<br>・XCP / CCP による ECU の計測・適合<br>・ログファイル（BLF / MDF）の解析</td><td>実車の CAN ログを読み込んで解析</td></tr>
+<tr><td>AUTOSAR Blockset（自動車）</td><td>AUTOSAR（車載ソフト標準）設計</td><td>・ARXML の取り込みと書き出し<br>・Classic / Adaptive Platform のコンポーネント設計<br>・RTE（通信基盤）を含むシミュレーション</td><td>AUTOSAR 準拠の ECU ソフトをモデルで開発</td></tr>
+<tr><td>Motor Control Blockset（自動車・産業）</td><td>モーター制御</td><td>・ベクトル制御（FOC）などの制御ブロック<br>・モーターパラメーターの自動推定<br>・主要マイコン評価ボード向けの参照例</td><td>PMSM（永久磁石同期モーター）の制御開発</td></tr>
+<tr><td>Aerospace Toolbox / Blockset（航空宇宙）</td><td>航空機・宇宙機</td><td>・6自由度の運動方程式、大気・重力モデル<br>・座標変換<br>・衛星軌道の計算<br>・フライトシミュレーターとの連携<br>・計器表示</td><td>無人航空機の飛行制御の検証</td></tr>
+<tr><td>DO Qualification Kit / IEC Certification Kit（安全規格）</td><td>ツール認証支援</td><td>・DO-178C（航空）、ISO 26262（自動車）、IEC 61508（産業）でのツール使用を正当化する資料<br>・ツールの検証用テスト一式</td><td>機能安全認証の取得作業を短縮</td></tr>
+<tr><td>System Composer（全般）</td><td>システムアーキテクチャ設計</td><td>・構成要素とインターフェースをブロック図で定義<br>・SysML v2 等に沿った要求<br>・アーキテクチャの記述<br>・各要素を Simulink モデルに結び付けて詳細設計へ<br>・重量・コストなどの集計解析</td><td>車両システム全体の構成を整理し部品ごとに分担</td></tr>
+<tr><td>Simulink Real-Time（全般）</td><td>リアルタイム実行・HIL（実機の代わりにシミュレーションで模擬する試験）</td><td>・モデルを Speedgoat 製リアルタイム PC で実行<br>・実機 ECU と接続した HIL テスト<br>・Linux ベース RTOS 対応（R2026a）<br>・Simulink Test と連携した自動試験</td><td>ECU を実車に載せる前にベンチ上で試験</td></tr>
+<tr><td>ROS Toolbox / Robotics System Toolbox / Navigation Toolbox（ロボット）</td><td>ロボット開発</td><td>・ROS / ROS 2 ノードとの通信、ROS ノードのコード生成<br>・ロボットアームの逆運動学・軌道計画<br>・移動ロボットの自己位置推定（SLAM）と経路計画</td><td>自律移動ロボットの走行制御</td></tr>
+<tr><td>Simulink PLC Coder（産業）</td><td>PLC（工場制御装置）向けコード生成</td><td>・IEC 61131-3 構造化テキスト（ST）の生成<br>・主要 PLC メーカーの開発環境向けに出力<br>・テストベンチの自動生成</td><td>工場設備の制御ロジックをモデルから PLC に実装</td></tr>
+</tbody></table>
+<h2 id="s5">5. 最近（2025〜2026年）追加された主な新製品・機能</h2>
+<table><thead><tr><th>リリース</th><th>主な追加</th></tr></thead><tbody>
+<tr><td>R2025a</td><td>デスクトップとグラフィックスを JavaScript/HTML ベースに刷新（新デスクトップ）、ダークテーマ</td></tr>
+<tr><td>R2025b</td><td>MATLAB Copilot 登場、Simulink の Python Code ブロック、Rapid Accelerator の Fast Restart</td></tr>
+<tr><td>R2026a</td><td>Simulink Copilot・Polyspace Copilot、Polyspace as You Code、MATLAB Course Designer、Simulink FMU Builder、Simulink Real-Time の Linux ベースRTOS対応、MATLAB MCP Core Server（AIエージェントから MATLAB を操作する接続口）</td></tr>
+<tr><td>R2026b</td><td>Simulink Variant Manager・Visual Inspection Toolbox・Polyspace Test Server、TOML 形式のプロジェクトファイル、File Exchange 経由のパッケージ管理、Java 同梱の廃止、Copilot のアドオン化</td></tr>
+</tbody></table>
+<h2 id="s6">6. 選定の目安（用途 → 必要な製品）</h2>
+<table><thead><tr><th>やりたいこと</th><th>最小構成の例</th></tr></thead><tbody>
+<tr><td>データ解析・グラフ作成</td><td>MATLAB（＋Statistics and Machine Learning Toolbox）</td></tr>
+<tr><td>制御器の設計とシミュレーション</td><td>MATLAB + Simulink + Control System Toolbox（＋Simulink Control Design）</td></tr>
+<tr><td>量産ECU向けの MBD</td><td>上記 + Stateflow + MATLAB Coder + Simulink Coder + Embedded Coder（＋検証系：Simulink Test / Check / Coverage / Design Verifier、Requirements Toolbox）</td></tr>
+<tr><td>車両・物理系の詳細シミュレーション</td><td>Simulink + Simscape（＋Electrical / Driveline / Multibody）</td></tr>
+<tr><td>深層学習</td><td>MATLAB + Deep Learning Toolbox（＋Parallel Computing Toolbox で GPU 利用）</td></tr>
+<tr><td>作ったツールの社内配布</td><td>MATLAB Compiler（受け手は無料の MATLAB Runtime で実行）</td></tr>
+</tbody></table>
+<h2 id="s7">7. 注意事項</h2>
+<div class="note"><ul>
+<li>製品名・機能は 2026年12月時点の公開情報に基づきます。製品の改名・統合が頻繁にあるため（例：Simulink Requirements → Requirements Toolbox、Simulink Verification and Validation → Simulink Check / Coverage / Requirements に分割）、購入・選定時は公式の製品ページで最新情報を確認してください。</li>
+<li>製品の前提条件（どの製品が必要か）は公式の「Add-On Product Requirements」ページで確認できます。</li>
+</ul></div>
+<h2 id="s8">8. 出典</h2>
+<ul class="sources">
+<li></li>
+<li>Add-On Product Requirements &amp; Platform Availability：<a href="https://www.mathworks.com/products/availability">https://www.mathworks.com/products/availability</a></li>
+<li>R2026b Release Highlights：<a href="https://www.mathworks.com/products/new_products/release-highlights.html">https://www.mathworks.com/products/new_products/release-highlights.html</a></li>
+<li>R2026a Release Highlights：<a href="https://www.mathworks.com/products/new_products/release2026a.html">https://www.mathworks.com/products/new_products/release2026a.html</a></li>
+<li>R2025b Release Highlights：<a href="https://www.mathworks.com/products/new_products/release2025a-2025b.html">https://www.mathworks.com/products/new_products/release2025a-2025b.html</a></li>
+<li>MathWorks Newsroom（R2026a Simulink Copilot）：<a href="https://www.businesswire.com/news/home/20260427271191/en/">https://www.businesswire.com/news/home/20260427271191/en/</a></li>
+<li>MATLAB Copilot 発表（R2025b）：<a href="https://www.mathworks.com/company/newsroom/mathworks-launches-generative-ai-powered-matlab-copilot-to-boost-productivity-and-accelerate-development-for-engineers-scientists-and-researchers.html">https://www.mathworks.com/company/newsroom/mathworks-launches-generative-ai-powered-matlab-copilot-to-boost-productivity-and-accelerate-development-for-engineers-scientists-and-researchers.html</a></li>
+<li>R2026b 報道：<a href="https://www.engineering.com/mathworks-introduces-matlab-and-simulink-release-2026b/">https://www.engineering.com/mathworks-introduces-matlab-and-simulink-release-2026b/</a></li>
+</ul>
+</main>
+</body>
+</html>

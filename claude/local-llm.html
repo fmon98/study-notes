@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code をローカル LLM で動かす</title>
+<style>
+  :root {
+    --bg: #faf9f5;
+    --panel: #ffffff;
+    --text: #1f1e1d;
+    --muted: #6b6a66;
+    --line: #e5e2d9;
+    --accent: #c96442;
+    --accent-soft: #f6e9e2;
+    --code-bg: #f1efe8;
+    --ok: #2f7d4f;
+    --ng: #b3412e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+  }
+  .layout { display: flex; max-width: 1200px; margin: 0 auto; }
+  nav {
+    position: sticky; top: 0; align-self: flex-start;
+    width: 260px; height: 100vh; overflow-y: auto;
+    padding: 32px 20px; border-right: 1px solid var(--line);
+  }
+  nav h2 { font-size: 14px; color: var(--muted); margin: 0 0 12px; letter-spacing: .05em; }
+  nav ol { margin: 0; padding-left: 20px; font-size: 14px; }
+  nav li { margin: 6px 0; }
+  nav a { color: var(--text); text-decoration: none; }
+  nav a:hover { color: var(--accent); }
+  main { flex: 1; min-width: 0; padding: 40px 48px 80px; }
+  header.hero {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 28px 32px; margin-bottom: 32px;
+  }
+  header.hero h1 { margin: 0 0 8px; font-size: 28px; }
+  header.hero p { margin: 4px 0; color: var(--muted); }
+  section {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 24px 32px; margin-bottom: 24px;
+  }
+  h2 { font-size: 22px; margin: 0 0 16px; padding-bottom: 8px; border-bottom: 2px solid var(--accent-soft); }
+  h2 .num { color: var(--accent); margin-right: 8px; }
+  h3 { font-size: 17px; margin: 24px 0 8px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14.5px; }
+  th, td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--code-bg); }
+  code {
+    font-family: "Cascadia Code", Consolas, monospace; font-size: .92em;
+    background: var(--code-bg); padding: 1px 6px; border-radius: 4px;
+  }
+  pre {
+    background: #2b2a27; color: #f3f1ea; padding: 14px 18px; border-radius: 10px;
+    overflow-x: auto; font-size: 13.5px; line-height: 1.6;
+  }
+  pre code { background: none; padding: 0; color: inherit; }
+  .note {
+    background: var(--accent-soft); border-left: 4px solid var(--accent);
+    padding: 10px 16px; border-radius: 6px; margin: 14px 0;
+  }
+  .warn {
+    background: #fbeaea; border-left: 4px solid var(--ng);
+    padding: 10px 16px; border-radius: 6px; margin: 14px 0;
+  }
+  .ok { color: var(--ok); font-weight: bold; }
+  .ng { color: var(--ng); font-weight: bold; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li { counter-increment: s; position: relative; padding-left: 40px; margin: 10px 0; }
+  .steps li::before {
+    content: counter(s); position: absolute; left: 0; top: 2px;
+    width: 26px; height: 26px; border-radius: 50%; background: var(--accent);
+    color: #fff; font-size: 13px; text-align: center; line-height: 26px;
+  }
+  kbd {
+    font-family: inherit; font-size: .9em; border: 1px solid var(--line);
+    border-bottom-width: 2px; border-radius: 4px; padding: 0 6px; background: #fff;
+  }
+  .check { text-align: center; width: 64px; }
+  footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 32px; }
+  @media (max-width: 860px) {
+    .layout { display: block; }
+    nav { position: static; width: auto; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+    main { padding: 24px 16px 60px; }
+    section { padding: 20px 18px; }
+  }
+  @media print {
+    @page { size: A4; margin: 14mm 12mm; }
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff; }
+    .layout { display: block; }
+    nav { display: none; }
+    main { padding: 0; }
+    section, header.hero { border: none; padding: 8px 0; margin-bottom: 12px; }
+    h2, h3 { break-after: avoid-page; }
+    pre, table, .note, .warn, .steps li { break-inside: avoid-page; }
+    section + section { break-before: page; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <h2>目次</h2>
+  <ol>
+    <li><a href="#s1">結論</a></li>
+    <li><a href="#s2">仕組み</a></li>
+    <li><a href="#s3">方法A：Ollama</a></li>
+    <li><a href="#s4">方法B：そのほかのサーバー</a></li>
+    <li><a href="#s5">設定を毎回入力しない</a></li>
+    <li><a href="#s6">注意点</a></li>
+    <li><a href="#s7">元に戻す方法と次のアクション</a></li>
+  </ol>
+</nav>
+
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<header class="hero">
+  <h1>Claude Code をローカル LLM で動かす</h1>
+  <p>対象：Claude Code を、自分の PC で動かす LLM（ローカル LLM）で使ってみたい人</p>
+  <p>ゴール：Ollama などのローカルサーバーに Claude Code をつなぎ、動かせるようになること</p>
+  <p>作成日：2026-12-08（2026 年前半までの情報をもとに作成。コマンドや対応バージョンは各ツールの公式ドキュメントで確認してください）</p>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2><span class="num">1</span>結論</h2>
+  <p>Claude Code は <strong>Anthropic API 形式</strong> で通信します。そのため、次の 2 つで動きます。</p>
+  <ol class="steps">
+    <li>ローカル LLM のサーバーを <strong>Anthropic API 形式で動かす</strong></li>
+    <li>環境変数 <code>ANTHROPIC_BASE_URL</code> を <strong>そのサーバーに向ける</strong></li>
+  </ol>
+  <div class="note">いちばん手軽なのは <strong>Ollama</strong>（ローカル LLM を動かす無料ツール）です。</div>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2><span class="num">2</span>仕組み</h2>
+  <pre><code>Claude Code ──(Anthropic API 形式)──&gt; ローカルサーバー（Ollama 等） ──&gt; ローカルモデル</code></pre>
+  <table>
+    <tr><th>環境変数</th><th>役割</th></tr>
+    <tr><td><code>ANTHROPIC_BASE_URL</code></td><td>リクエストの送り先。ここをローカルの URL に変える</td></tr>
+    <tr><td><code>ANTHROPIC_AUTH_TOKEN</code></td><td>認証用のトークン（合言葉）。ローカルでは中身は何でもよいが、空にはできない</td></tr>
+    <tr><td><code>ANTHROPIC_API_KEY</code></td><td>Anthropic の API キー。ローカル利用では空にしておく</td></tr>
+  </table>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2><span class="num">3</span>方法A：Ollama（おすすめ）</h2>
+  <p>Ollama は v0.14 以降で Anthropic API 形式に直接対応しています。</p>
+  <div class="note">Ollama そのものの使い方（インストール、モデルの選び方、API、Python、RAG など）は <a href="../it/ollama.html">Ollama学習ガイド</a> にまとめています。</div>
+
+  <h3>3-1. モデルを取得する</h3>
+  <p>ツール呼び出しに対応した、コーディング向けのモデルを選びます。</p>
+  <pre><code>ollama pull qwen3-coder:30b</code></pre>
+
+  <h3>3-2. コンテキスト長を広げて起動する</h3>
+  <p>コンテキスト長は、モデルが一度に読める文章の量です。Ollama の初期値は小さく、Claude Code は長い指示文を送るため、<strong>32k 以上（できれば 64k）</strong>が必要です。</p>
+  <pre><code>$env:OLLAMA_CONTEXT_LENGTH = "65536"
+ollama serve</code></pre>
+
+  <h3>3-3. 別のターミナルで Claude Code を起動する</h3>
+  <pre><code>$env:ANTHROPIC_BASE_URL   = "http://localhost:11434"
+$env:ANTHROPIC_AUTH_TOKEN = "ollama"
+$env:ANTHROPIC_API_KEY    = ""
+claude --model qwen3-coder:30b</code></pre>
+  <div class="note">新しめの Ollama なら、<code>ollama launch claude</code> の 1 コマンドで上の設定をまとめて行えます（バージョンによってはありません）。</div>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2><span class="num">4</span>方法B：そのほかのローカルサーバー</h2>
+  <table>
+    <tr><th>ツール</th><th>接続先 URL の例</th><th>備考</th></tr>
+    <tr><td>LM Studio（0.4.1 以降）</td><td><code>http://localhost:1234</code></td><td>画面操作でモデルを管理できる</td></tr>
+    <tr><td>llama.cpp（<code>llama-server</code>）</td><td><code>http://localhost:8080</code></td><td><code>/v1/messages</code> に対応。細かく調整できる</td></tr>
+    <tr><td>vLLM など、OpenAI 形式のサーバー</td><td>LiteLLM の起動先 URL</td><td><strong>LiteLLM</strong>（API 形式を変換する中継ツール）を間に挟む必要あり</td></tr>
+  </table>
+  <p>どのツールでも、Claude Code 側の設定は同じです。<code>ANTHROPIC_BASE_URL</code> を上の URL に変えるだけです。</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2><span class="num">5</span>設定を毎回入力しないようにする</h2>
+  <p><code>~/.claude/settings.json</code> に書いておくと、起動のたびに設定されます。</p>
+  <pre><code>{
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:11434",
+    "ANTHROPIC_AUTH_TOKEN": "ollama",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "qwen3-coder:30b",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "qwen3-coder:30b",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "qwen3-coder:30b",
+    "CLAUDE_CODE_SUBAGENT_MODEL": "qwen3-coder:30b",
+    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"
+  }
+}</code></pre>
+  <table>
+    <tr><th>設定</th><th>意味</th></tr>
+    <tr><td><code>ANTHROPIC_DEFAULT_*_MODEL</code></td><td>Claude Code が内部で使い分ける各モデル（Sonnet / Opus / Haiku）の代わりに使うモデル</td></tr>
+    <tr><td><code>CLAUDE_CODE_SUBAGENT_MODEL</code></td><td>サブエージェント（作業を分担する子エージェント）用のモデル</td></tr>
+    <tr><td><code>CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC</code></td><td>利用データ送信など、必須でない外部への通信を止める</td></tr>
+  </table>
+  <div class="warn">⚠️ このファイルに書くと、<strong>クラウド版の Claude が使えなくなります</strong>。切り替えて使いたい場合は、PowerShell のプロファイルに切り替え用の関数を作るほうが安全です。</div>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2><span class="num">6</span>注意点</h2>
+  <table>
+    <tr><th>項目</th><th>内容</th></tr>
+    <tr><td>モデルの条件</td><td>ツール呼び出し（Function Calling）に対応していることが必須。候補は Qwen3-Coder、gpt-oss、GLM-4.7-Flash、Devstral など</td></tr>
+    <tr><td>PC の性能</td><td>30B クラスのモデルを快適に動かすには、VRAM（GPU のメモリ）が 24GB 前後必要。足りないと非常に遅くなる</td></tr>
+    <tr><td>品質</td><td>本物の Claude より精度は落ちる。複数ファイルにまたがる編集や長い作業では失敗しやすい</td></tr>
+    <tr><td>使えない機能</td><td>Web 検索など、Anthropic 側のサーバーで動く機能は使えない</td></tr>
+  </table>
+  <h3>VRAM の目安とおすすめモデル</h3>
+  <table>
+    <tr><th>VRAM</th><th>おすすめモデル</th></tr>
+    <tr><td>24GB 前後</td><td><code>qwen3-coder:30b</code></td></tr>
+    <tr><td>16GB 前後</td><td><code>gpt-oss:20b</code></td></tr>
+  </table>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2><span class="num">7</span>元に戻す方法と次のアクション</h2>
+  <h3>元に戻す方法</h3>
+  <ul>
+    <li>PowerShell で設定した環境変数は、ターミナルを閉じれば消えます。</li>
+    <li><code>settings.json</code> に書いた場合は、<code>env</code> の中の項目を削除すれば、通常の Claude に戻ります。</li>
+  </ul>
+  <h3>次のアクション</h3>
+  <ol class="steps">
+    <li>自分の PC の GPU（VRAM 容量）を確認する</li>
+    <li>Ollama をインストールし、VRAM に合ったモデルを取得する（<code>qwen3-coder:30b</code> か <code>gpt-oss:20b</code>）</li>
+    <li><a href="#s3">3 章</a>の手順で Claude Code を起動し、簡単な作業を頼んで動作を確認する</li>
+  </ol>
+</section>
+
+<footer>各ツールはアップデートで変わることがあります。最新の情報は Claude Code 公式ドキュメント（<a href="https://code.claude.com/docs">https://code.claude.com/docs</a>）と各ツールの公式サイトで確認してください。</footer>
+</main>
+</div>
+</body>
+</html>

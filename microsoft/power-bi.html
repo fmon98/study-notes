@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PowerBI学習ガイド：入門から実践まで</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; font-family:Consolas,"MS Gothic",monospace; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; font-family:inherit; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; list-style:none; padding-left:6px; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  .lv { display:inline-block; font-size:0.62em; font-weight:700; padding:1px 9px; border-radius:10px; margin-left:8px; vertical-align:middle; color:#fff; }
+  .lv1 { background:#1a7f37; } .lv2 { background:#c77700; } .lv3 { background:#0b5cad; }
+  .legend { color:var(--muted); font-size:0.93em; }
+  .fig { margin:14px 0 20px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .fig svg { width:100%; height:auto; display:block; font-family:"Yu Gothic UI","Meiryo",sans-serif; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre, .fig { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+  h4 { font-size:1.02em; margin-top:1.3em; }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>PowerBI学習ガイド：入門から実践まで</h1>
+<p class="date">作成日：2026-12-14（2026年12月時点の情報）　対象：入門〜実務　関連資料：<a href="planner.html">Planner学習ガイド</a>、<a href="power-apps.html">PowerApps学習ガイド</a>、<a href="project-plan.html">ProjectPlan学習ガイド</a>、<a href="power-automate.html">PowerAutomate学習ガイド</a>、<a href="copilot-studio.html">CopilotStudio学習ガイド</a>、<a href="power-pages.html">PowerPages学習ガイド</a></p>
+<p class="legend">各章のタイトルにレベルを付けています。<strong><span class="lv lv1">入門</span></strong> 全体像をつかむ／<strong><span class="lv lv2">基礎</span></strong> 仕組みを理解する／<strong><span class="lv lv3">実務</span></strong> 開発・運用で使う。入門だけ読む場合は1〜4章で全体像がつかめます。手を動かして覚えたい場合は、4章でサンプルのレポートを作ってから、5〜7章（Power Query・モデル・DAX）を順に試してください。この3つが Power BI の力の大部分です。</p>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">1. 結論（3行まとめ）</a></li>
+<li><a href="#s2">2. Power BI とは<span class="lv lv1">入門</span></a></li>
+<li><a href="#s3">3. ライセンスと料金<span class="lv lv1">入門</span></a></li>
+<li><a href="#s4">4. ハンズオン：最初のレポートを作る<span class="lv lv1">入門</span></a></li>
+<li><a href="#s5">5. Power Query：データを取り込んで整える<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s6">6. データモデル：スタースキーマとリレーションシップ<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s7">7. DAX 入門：メジャーで計算する<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s8">8. 見やすいレポートの作り方<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s9">9. Power BI サービスで共有する<span class="lv lv3">実務</span></a></li>
+<li><a href="#s10">10. データの更新と接続方式<span class="lv lv3">実務</span></a></li>
+<li><a href="#s11">11. セキュリティ：行レベルセキュリティと秘密度ラベル<span class="lv lv3">実務</span></a></li>
+<li><a href="#s12">12. Copilot と AI 機能<span class="lv lv3">実務</span></a></li>
+<li><a href="#s13">13. パフォーマンスの改善<span class="lv lv3">実務</span></a></li>
+<li><a href="#s14">14. チーム開発：PBIP・Git・デプロイパイプライン<span class="lv lv3">実務</span></a></li>
+<li><a href="#s15">15. Microsoft Fabric との関係<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s16">16. 2026年の動向<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s17">17. 認定資格と学習ロードマップ</a></li>
+<li><a href="#s18">付録A DAX 早見表</a></li>
+<li><a href="#s19">付録B 用語集</a></li>
+<li><a href="#s20">付録C 出典</a></li>
+</ol>
+</nav>
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary">
+<ul>
+<li>Power BI は、<strong>Excel・データベース・クラウドサービスなどのデータを集めて、グラフや表のレポート（ダッシュボード）にし、組織で共有する BI ツール</strong>（BI：ビジネスインテリジェンス。データを分析して意思決定に使うこと）です。作るのは無料の <strong>Power BI Desktop</strong>、共有するのはクラウドの <strong>Power BI サービス</strong> です。</li>
+<li>上達の近道は、見た目より先に <strong>Power Query（取り込みと整形）→ データモデル（スタースキーマ）→ DAX（計算式）</strong> の3段階を身につけることです。レポートが遅い・数字が合わないという問題の多くは、モデルの設計で解決します。</li>
+<li>実務では、<strong>ワークスペースとアプリによる共有、スケジュール更新とゲートウェイ、行レベルセキュリティ、PBIP と Git によるチーム開発</strong> が要になります。2026年は Copilot と Microsoft Fabric との一体化が中心テーマです。</li>
+</ul>
+</div>
+<h2 id="s2">2. Power BI とは<span class="lv lv1">入門</span></h2>
+<h3>2.1 何ができるか</h3>
+<ul>
+<li>複数のデータ（Excel、CSV、SharePoint リスト、SQL Server、Salesforce、Dataverse など数百種類）を <strong>1つのモデルにまとめる</strong></li>
+<li>売上の推移、地域別の比較、目標との差などを <strong>対話的なグラフ</strong> で見る（グラフをクリックすると他のグラフも絞り込まれる）</li>
+<li>データが更新されると <strong>レポートも自動で最新になる</strong></li>
+<li>Teams・SharePoint・PowerPoint・スマホから見られる</li>
+</ul>
+<h3>2.2 Power BI の部品</h3>
+<div class="fig"><svg viewBox="0 0 900 260" role="img" aria-label="データソースからPower BI Desktopで作成し、Power BIサービスに公開して閲覧者が見る流れ">
+<defs><marker id="arf" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b5cad"/></marker></defs>
+<g font-size="15" text-anchor="middle">
+<rect x="15" y="30" width="170" height="200" rx="12" fill="#f3f6fa" stroke="#59636e" stroke-width="2"/><text x="100" y="60" font-weight="700">データソース</text>
+<g font-size="13"><text x="100" y="92">Excel・CSV</text><text x="100" y="117">SharePoint リスト</text><text x="100" y="142">SQL Server</text><text x="100" y="167">Dataverse・Planner</text><text x="100" y="192">クラウドサービス</text></g>
+<rect x="245" y="55" width="200" height="150" rx="12" fill="#fff8e6" stroke="#c77700" stroke-width="2"/><text x="345" y="85" font-weight="700">Power BI Desktop</text>
+<g font-size="13"><text x="345" y="115">① Power Query（整形）</text><text x="345" y="140">② モデル（リレーション）</text><text x="345" y="165">③ DAX（メジャー）</text><text x="345" y="190">④ ビジュアル</text></g>
+<rect x="505" y="55" width="200" height="150" rx="12" fill="#e8f1fb" stroke="#0b5cad" stroke-width="2"/><text x="605" y="85" font-weight="700">Power BI サービス</text>
+<g font-size="13"><text x="605" y="115">ワークスペース</text><text x="605" y="140">スケジュール更新</text><text x="605" y="165">アプリで配布・RLS</text><text x="605" y="190">Copilot（F2 以上）</text></g>
+<rect x="765" y="55" width="120" height="150" rx="12" fill="#e9f7ef" stroke="#1a7f37" stroke-width="2"/><text x="825" y="85" font-weight="700">閲覧者</text>
+<g font-size="13"><text x="825" y="115">ブラウザ</text><text x="825" y="140">Teams</text><text x="825" y="165">スマホ</text><text x="825" y="190">メール購読</text></g>
+<line x1="185" y1="130" x2="240" y2="130" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#arf)"/>
+<line x1="445" y1="130" x2="500" y2="130" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#arf)"/><text x="473" y="120" font-size="12">公開</text>
+<line x1="705" y1="130" x2="760" y2="130" stroke="#0b5cad" stroke-width="2.5" marker-end="url(#arf)"/><text x="733" y="120" font-size="12">共有</text>
+<text x="100" y="252" font-size="12" fill="#59636e">社内のデータはゲートウェイ経由</text>
+</g></svg></div>
+<table><thead><tr><th>部品</th><th>役割</th><th>料金</th></tr></thead><tbody>
+<tr><td>Power BI Desktop</td><td>Windows 用のレポート作成アプリ。取り込み・モデル・DAX・グラフを作る</td><td>無料</td></tr>
+<tr><td>Power BI サービス</td><td>クラウド（app.powerbi.com）。レポートの公開・共有・自動更新</td><td>ライセンスが必要（3章）</td></tr>
+<tr><td>Power BI Mobile</td><td>スマホ・タブレットでレポートを見る</td><td>閲覧権限があれば利用可</td></tr>
+<tr><td>オンプレミスデータゲートウェイ</td><td>社内のサーバーやファイルのデータをクラウドに安全に渡す中継ソフト</td><td>無料</td></tr>
+<tr><td>Power BI Report Server</td><td>社内サーバーで動かす版（クラウドを使えない組織向け）</td><td>特定のライセンスに含まれる</td></tr>
+</tbody></table>
+<h3>2.3 Excel との違い</h3>
+<table><thead><tr><th>観点</th><th>Excel</th><th>Power BI</th></tr></thead><tbody>
+<tr><td>データ量</td><td>約100万行まで（シート）</td><td>数千万行以上（圧縮して保持）</td></tr>
+<tr><td>複数のデータの結合</td><td>VLOOKUP や XLOOKUP で列を足す</td><td>リレーションシップで表をつなぐ（6章）</td></tr>
+<tr><td>更新</td><td>手作業でコピーし直すことが多い</td><td>接続先から自動更新</td></tr>
+<tr><td>共有</td><td>ファイルを送る（版が増える）</td><td>1つのレポートを権限付きで共有</td></tr>
+<tr><td>向いている用途</td><td>自由な計算、少量のデータ、一度きりの分析</td><td>定期的に見る指標、大量データ、組織での共有</td></tr>
+</tbody></table>
+<div class="note">ポイント：Power BI の「Power Query」は Excel にも入っています。Excel で Power Query を使ったことがあれば、5章の内容はほぼそのまま使えます。</div>
+<h2 id="s3">3. ライセンスと料金<span class="lv lv1">入門</span></h2>
+<p>金額は米国の年払いの参考価格（1ユーザー・1か月あたり）です。2025年4月に Pro と PPU が値上げされました。日本円の価格は公式ページで確認してください。</p>
+<table><thead><tr><th>ライセンス</th><th>参考価格</th><th>できること</th></tr></thead><tbody>
+<tr><td>Free（無料）</td><td>0ドル</td><td>Desktop でレポートを作る。サービスでは「マイワークスペース」で自分だけが見る</td></tr>
+<tr><td>Pro</td><td>約14ドル</td><td>レポートの公開・共有・共同作業。<strong>作る人と見る人の両方に必要</strong></td></tr>
+<tr><td>Premium Per User（PPU）</td><td>約24ドル</td><td>Pro の内容＋大きなモデル、高頻度の更新、高度な機能。見る人も PPU が必要</td></tr>
+<tr><td>Fabric 容量（F SKU）</td><td>容量の大きさで時間課金（F2 から）</td><td>組織で計算資源を買う方式。<strong>F64 以上なら、閲覧者は無料ライセンスで見られる</strong></td></tr>
+</tbody></table>
+<ul>
+<li>Microsoft 365 E5 には Power BI Pro が含まれます</li>
+<li>以前の Power BI Premium 容量（P SKU）は新規販売が終わり、Fabric 容量（F SKU）に置き換わりました</li>
+<li>Copilot（12章）を使うには、<strong>F2 以上の有料 Fabric 容量</strong>（または P SKU）にワークスペースを割り当てる必要があります。Pro や PPU だけでは使えません</li>
+</ul>
+<div class="note">ポイント：小さく始めるなら「作る人と見る人が全員 Pro」が最も簡単です。閲覧者が数百人を超えると、Fabric 容量（F64 以上）の方が安くなる場合があります。</div>
+<h2 id="s4">4. ハンズオン：最初のレポートを作る<span class="lv lv1">入門</span></h2>
+<h3>4.1 Power BI Desktop を入れる</h3>
+<p>Microsoft Store から「Power BI Desktop」を入れるのが簡単です（自動で更新されます）。Desktop は毎月更新されるので、手順書と画面が少し違うことがあります。</p>
+<pre><code># winget でインストールする場合（PowerShell）
+winget install --id Microsoft.PowerBI -e</code></pre>
+<h3>4.2 サンプルデータを用意する</h3>
+<p>Excel で次の2つのシートを持つ <code>sales.xlsx</code> を作ります（10〜20行で十分です）。</p>
+<p><strong>シート「売上」</strong></p>
+<table><thead><tr><th>日付</th><th>商品ID</th><th>店舗</th><th>数量</th><th>単価</th></tr></thead><tbody>
+<tr><td>2026-10-01</td><td>P01</td><td>東京</td><td>3</td><td>1200</td></tr>
+<tr><td>2026-10-01</td><td>P02</td><td>大阪</td><td>1</td><td>5800</td></tr>
+<tr><td>2026-10-02</td><td>P01</td><td>大阪</td><td>2</td><td>1200</td></tr>
+<tr><td>2026-10-03</td><td>P03</td><td>東京</td><td>5</td><td>450</td></tr>
+</tbody></table>
+<p><strong>シート「商品」</strong></p>
+<table><thead><tr><th>商品ID</th><th>商品名</th><th>分類</th></tr></thead><tbody>
+<tr><td>P01</td><td>ノート</td><td>文具</td></tr>
+<tr><td>P02</td><td>ヘッドセット</td><td>機器</td></tr>
+<tr><td>P03</td><td>ボールペン</td><td>文具</td></tr>
+</tbody></table>
+<h3>4.3 手順</h3>
+<ol>
+<li>Desktop を開き、<strong>「データを取得」→「Excel ブック」</strong> で <code>sales.xlsx</code> を選ぶ</li>
+<li>「売上」と「商品」にチェックを入れ、<strong>「データの変換」</strong> を押す（Power Query エディターが開く）</li>
+<li>「売上」の「日付」列の型が日付、「数量」「単価」が整数になっていることを確認し、<strong>「閉じて適用」</strong></li>
+<li>左の <strong>「モデル」ビュー</strong> で、「売上」の商品ID と「商品」の商品ID が線（リレーションシップ）でつながっていることを確認する（自動でつながらない場合はドラッグしてつなぐ）</li>
+<li><strong>「レポート」ビュー</strong> に戻り、「売上」テーブルを右クリック →「新しいメジャー」で次を入力する</li>
+</ol>
+<pre><code>売上金額 = SUMX ( '売上', '売上'[数量] * '売上'[単価] )</code></pre>
+<ol>
+<li>次のビジュアル（グラフ）を置く<ul><li><strong>カード</strong>：売上金額</li><li><strong>集合縦棒グラフ</strong>：X 軸＝商品[分類]、Y 軸＝売上金額</li><li><strong>折れ線グラフ</strong>：X 軸＝売上[日付]、Y 軸＝売上金額</li><li><strong>スライサー</strong>（絞り込み用の部品）：売上[店舗]</li></ul></li>
+<li>スライサーで「東京」を選び、すべてのグラフが東京の数字に変わることを確かめる</li>
+<li><strong>ファイル → 名前を付けて保存</strong> で <code>.pbix</code>（または <code>.pbip</code>、14章）として保存する</li>
+</ol>
+<div class="note">ポイント：手順5では「売上金額」という列を表に追加するのではなく、「メジャー」（集計のたびに計算する式）として作っています。Power BI では、合計や比率などの数字は原則メジャーで作ります（7章）。</div>
+<h2 id="s5">5. Power Query：データを取り込んで整える<span class="lv lv2">基礎</span></h2>
+<p>Power Query は、データの取り込みと整形の手順を <strong>「適用したステップ」として記録</strong> し、更新のたびに同じ手順を自動で繰り返す仕組みです。裏では M 言語（Power Query の式の言語）のコードが作られています。</p>
+<h3>5.1 よく使う整形</h3>
+<table><thead><tr><th>操作</th><th>使う場面</th></tr></thead><tbody>
+<tr><td>1行目をヘッダーとして使用</td><td>Excel や CSV の見出しが1行目に入っているとき</td></tr>
+<tr><td>型の変更</td><td>日付が文字列になっている、数値が文字になっている</td></tr>
+<tr><td>列の削除・選択</td><td>使わない列を消す（ファイルが軽く、速くなる）</td></tr>
+<tr><td>行のフィルター</td><td>不要な行（合計行、テストデータ）を除く</td></tr>
+<tr><td>値の置換・トリミング</td><td>表記ゆれ（全角・半角、前後の空白）を直す</td></tr>
+<tr><td>列のピボット解除</td><td>「4月・5月・6月…」が横に並んだ表を、縦長（月・値）にする</td></tr>
+<tr><td>クエリのマージ</td><td>2つの表を キー で結合する（SQL の JOIN）</td></tr>
+<tr><td>クエリの追加</td><td>同じ形の表を縦に積む（毎月のファイルを1つにする）</td></tr>
+<tr><td>フォルダーから取得</td><td>フォルダー内の複数ファイルをまとめて読み込む</td></tr>
+</tbody></table>
+<h3>5.2 「ピボット解除」が大事な理由</h3>
+<p>Excel でよくある横長の表は、Power BI では扱いにくい形です。</p>
+<table><thead><tr><th>店舗</th><th>4月</th><th>5月</th><th>6月</th></tr></thead><tbody>
+<tr><td>東京</td><td>100</td><td>120</td><td>90</td></tr>
+</tbody></table>
+<p>「4月〜6月」の列を選んで <strong>「列のピボット解除」</strong> をすると、次の縦長の形になります。この形なら、月でフィルターしたり、月ごとの推移を描いたりできます。</p>
+<table><thead><tr><th>店舗</th><th>月</th><th>売上</th></tr></thead><tbody>
+<tr><td>東京</td><td>4月</td><td>100</td></tr>
+<tr><td>東京</td><td>5月</td><td>120</td></tr>
+<tr><td>東京</td><td>6月</td><td>90</td></tr>
+</tbody></table>
+<h3>5.3 M 言語の例</h3>
+<p>「詳細エディター」を開くと、記録されたステップが M 言語で見られます。</p>
+<pre><code>let
+    Source   = Excel.Workbook(File.Contents("C:\Data\sales.xlsx"), null, true),
+    Sheet    = Source{[Item="売上", Kind="Sheet"]}[Data],
+    Promoted = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+    Typed    = Table.TransformColumnTypes(Promoted, {
+                 {"日付", type date}, {"商品ID", type text}, {"店舗", type text},
+                 {"数量", Int64.Type}, {"単価", Int64.Type}}),
+    Filtered = Table.SelectRows(Typed, each [数量] &gt; 0)
+in
+    Filtered</code></pre>
+<h3>5.4 パラメーター</h3>
+<p>ファイルのパスや接続先のサーバー名を <strong>パラメーター</strong> にしておくと、テスト用と本番用の切り替えが簡単になります（「パラメーターの管理」から作る）。</p>
+<div class="note">ポイント：整形はできるだけ「元のデータに近い場所」で行います。データベースなら Power Query の操作の多くが SQL に変換されてデータベース側で実行されます（クエリの折りたたみ）。こうすると取り込みが速くなります。</div>
+<h2 id="s6">6. データモデル：スタースキーマとリレーションシップ<span class="lv lv2">基礎</span></h2>
+<h3>6.1 ファクトとディメンション</h3>
+<p>Power BI のモデルは、<strong>スタースキーマ</strong>（中心に「出来事」の表、周りに「分類」の表を置く形）で作るのが基本です。</p>
+<div class="fig"><svg viewBox="0 0 900 300" role="img" aria-label="中央に売上ファクトテーブル、周りに日付・商品・店舗・顧客のディメンションテーブルを置くスタースキーマ">
+<g font-size="15" text-anchor="middle">
+<line x1="450" y1="150" x2="170" y2="70" stroke="#59636e" stroke-width="2"/><line x1="450" y1="150" x2="730" y2="70" stroke="#59636e" stroke-width="2"/>
+<line x1="450" y1="150" x2="170" y2="235" stroke="#59636e" stroke-width="2"/><line x1="450" y1="150" x2="730" y2="235" stroke="#59636e" stroke-width="2"/>
+<rect x="340" y="95" width="220" height="115" rx="12" fill="#fff8e6" stroke="#c77700" stroke-width="2.5"/><text x="450" y="123" font-weight="700">売上（ファクト）</text>
+<g font-size="12"><text x="450" y="147">日付キー・商品ID・店舗ID・顧客ID</text><text x="450" y="168">数量・単価・金額</text><text x="450" y="192" fill="#b42318">行が多い（明細）</text></g>
+<g>
+<rect x="60" y="30" width="220" height="80" rx="10" fill="#e8f1fb" stroke="#0b5cad" stroke-width="2"/><text x="170" y="62" font-weight="700">日付（ディメンション）</text><text x="170" y="86" font-size="12">年・月・曜日</text>
+<rect x="620" y="30" width="220" height="80" rx="10" fill="#e8f1fb" stroke="#0b5cad" stroke-width="2"/><text x="730" y="62" font-weight="700">商品（ディメンション）</text><text x="730" y="86" font-size="12">商品名・分類</text>
+<rect x="60" y="195" width="220" height="80" rx="10" fill="#e8f1fb" stroke="#0b5cad" stroke-width="2"/><text x="170" y="227" font-weight="700">店舗（ディメンション）</text><text x="170" y="251" font-size="12">店舗名・地域</text>
+<rect x="620" y="195" width="220" height="80" rx="10" fill="#e8f1fb" stroke="#0b5cad" stroke-width="2"/><text x="730" y="227" font-weight="700">顧客（ディメンション）</text><text x="730" y="251" font-size="12">年代・会員区分</text>
+</g>
+<g font-size="13" font-weight="700" fill="#0b5cad"><text x="300" y="100">1</text><text x="600" y="100">1</text><text x="300" y="212">1</text><text x="600" y="212">1</text><text x="328" y="108">*</text><text x="572" y="108">*</text><text x="328" y="210">*</text><text x="572" y="210">*</text></g>
+</g></svg></div>
+<table><thead><tr><th>種類</th><th>中身</th><th>例</th><th>特徴</th></tr></thead><tbody>
+<tr><td>ファクト（事実）テーブル</td><td>出来事や数値の記録</td><td>売上明細、受注、勤怠、タスク</td><td>行が多い。数値列と、各ディメンションへのキーを持つ</td></tr>
+<tr><td>ディメンション（分類）テーブル</td><td>分類・属性</td><td>商品、店舗、顧客、日付</td><td>行が少ない。スライサーやグラフの軸に使う</td></tr>
+</tbody></table>
+<h3>6.2 リレーションシップの設定</h3>
+<table><thead><tr><th>設定</th><th>推奨</th><th>意味</th></tr></thead><tbody>
+<tr><td>カーディナリティ</td><td>一対多（1:*）</td><td>ディメンション1行に対して、ファクトが多数</td></tr>
+<tr><td>クロスフィルターの方向</td><td>単一</td><td>ディメンション → ファクトの向きに絞り込む</td></tr>
+<tr><td>アクティブ</td><td>1組の表の間に1本</td><td>2本目以上は非アクティブになり、DAX の USERELATIONSHIP で使う</td></tr>
+</tbody></table>
+<div class="note">注意：双方向のクロスフィルターや多対多のリレーションシップは、便利そうに見えて「数字が合わない」「遅い」の原因になりがちです。まずは一対多・単一方向だけでモデルを作り、どうしても必要な場合だけ使います。</div>
+<h3>6.3 日付テーブルを必ず作る</h3>
+<p>前年比や累計などの時間の計算（タイムインテリジェンス）には、<strong>連続した日付を持つ日付テーブル</strong> が必要です。</p>
+<pre><code>日付 =
+ADDCOLUMNS (
+    CALENDAR ( DATE ( 2024, 1, 1 ), DATE ( 2027, 12, 31 ) ),
+    "年", YEAR ( [Date] ),
+    "月番号", MONTH ( [Date] ),
+    "年月", FORMAT ( [Date], "yyyy-mm" ),
+    "曜日", FORMAT ( [Date], "aaa" )
+)</code></pre>
+<p>作ったら、テーブルを選んで <strong>「日付テーブルとしてマーク」</strong> し、日付テーブルの Date 列とファクトの日付列をリレーションシップでつなぎます。</p>
+<h3>6.4 モデルを良くする習慣</h3>
+<ul>
+<li>使わない列は Power Query の段階で消す（列が少ないほど速く、軽い）</li>
+<li>ファクトの ID や数値列は、レポートで直接使わないなら <strong>非表示</strong> にする</li>
+<li>テーブル名・列名は利用者にわかる日本語にする</li>
+<li>数値の書式（桁区切り、%、通貨）はメジャー側で設定する</li>
+</ul>
+<h2 id="s7">7. DAX 入門：メジャーで計算する<span class="lv lv2">基礎</span></h2>
+<p>DAX（Data Analysis Expressions：Power BI の計算式の言語）は Excel の関数に似ていますが、<strong>「セル」ではなく「表と列」を相手に計算する</strong> 点が違います。</p>
+<h3>7.1 計算列とメジャーの違い</h3>
+<table><thead><tr><th>項目</th><th>計算列</th><th>メジャー</th></tr></thead><tbody>
+<tr><td>計算するタイミング</td><td>データの更新時に1行ずつ</td><td>グラフを表示するたびに、その場の絞り込み条件で</td></tr>
+<tr><td>結果の保存</td><td>モデルに保存される（容量を使う）</td><td>保存されない</td></tr>
+<tr><td>主な用途</td><td>行ごとの分類（例：金額帯「大・中・小」）</td><td>合計・平均・比率・前年比などの集計</td></tr>
+<tr><td>おすすめ</td><td>必要なら Power Query で作る方がよい</td><td><strong>数字はメジャーで作るのが基本</strong></td></tr>
+</tbody></table>
+<h3>7.2 基本のメジャー</h3>
+<pre><code>売上金額 = SUMX ( '売上', '売上'[数量] * '売上'[単価] )
+
+数量合計 = SUM ( '売上'[数量] )
+
+取引件数 = COUNTROWS ( '売上' )
+
+平均単価 = DIVIDE ( [売上金額], [数量合計] )   -- 0 で割ってもエラーにならない</code></pre>
+<h3>7.3 フィルターコンテキストと CALCULATE</h3>
+<p>DAX を理解する鍵は <strong>フィルターコンテキスト</strong>（その数字を計算するときに効いている絞り込み条件）です。グラフの「東京」の棒の中では「店舗＝東京」、スライサーで「2026年」を選んでいれば「年＝2026」が自動で効いています。</p>
+<p><strong>CALCULATE</strong> は、このフィルターを書き換えて計算する関数です。</p>
+<pre><code>-- 文具だけの売上（グラフの分類の絞り込みを上書きする）
+文具の売上 = CALCULATE ( [売上金額], '商品'[分類] = "文具" )
+
+-- 全店舗の売上（店舗の絞り込みを外す）
+全店舗売上 = CALCULATE ( [売上金額], REMOVEFILTERS ( '売上'[店舗] ) )
+
+-- 構成比
+店舗構成比 = DIVIDE ( [売上金額], [全店舗売上] )</code></pre>
+<h3>7.4 時間の計算（タイムインテリジェンス）</h3>
+<pre><code>前年売上 = CALCULATE ( [売上金額], SAMEPERIODLASTYEAR ( '日付'[Date] ) )
+
+前年比 = DIVIDE ( [売上金額] - [前年売上], [前年売上] )
+
+年累計 = TOTALYTD ( [売上金額], '日付'[Date] )
+
+直近3か月 =
+CALCULATE (
+    [売上金額],
+    DATESINPERIOD ( '日付'[Date], MAX ( '日付'[Date] ), -3, MONTH )
+)</code></pre>
+<h3>7.5 変数（VAR）で読みやすく</h3>
+<pre><code>目標達成率 =
+VAR 実績 = [売上金額]
+VAR 目標 = SUM ( '目標'[目標金額] )
+RETURN
+    IF ( 目標 &gt; 0, DIVIDE ( 実績, 目標 ) )</code></pre>
+<h3>7.6 Planner のタスクで使う例</h3>
+<p>Planner のタスクを取り込んだ表（Planner学習ガイド 13章）では、次のようなメジャーがよく使われます。</p>
+<pre><code>未完了タスク = CALCULATE ( COUNTROWS ( 'タスク' ), 'タスク'[進捗] &lt; 100 )
+
+期限切れタスク =
+CALCULATE (
+    COUNTROWS ( 'タスク' ),
+    'タスク'[進捗] &lt; 100,
+    'タスク'[期限] &lt; TODAY ()
+)
+
+完了率 = DIVIDE ( CALCULATE ( COUNTROWS ( 'タスク' ), 'タスク'[進捗] = 100 ), COUNTROWS ( 'タスク' ) )</code></pre>
+<div class="note">ポイント：DAX は Desktop の <strong>DAX クエリビュー</strong> で試すと理解が早まります。<code>EVALUATE SUMMARIZECOLUMNS ( '商品'[分類], "売上", [売上金額] )</code> のように書くと、メジャーの結果を表で確かめられます。</div>
+<h2 id="s8">8. 見やすいレポートの作り方<span class="lv lv2">基礎</span></h2>
+<h3>8.1 グラフの選び方</h3>
+<table><thead><tr><th>伝えたいこと</th><th>向いているビジュアル</th><th>避けたいもの</th></tr></thead><tbody>
+<tr><td>1つの大事な数字</td><td>カード、KPI</td><td>—</td></tr>
+<tr><td>項目の比較</td><td>横棒グラフ（項目が多いとき）、縦棒グラフ</td><td>円グラフ（項目が5つを超えると読めない）</td></tr>
+<tr><td>時間の推移</td><td>折れ線グラフ、面グラフ</td><td>3D グラフ</td></tr>
+<tr><td>構成の内訳</td><td>積み上げ棒、ツリーマップ</td><td>円グラフの多用</td></tr>
+<tr><td>2つの数値の関係</td><td>散布図</td><td>—</td></tr>
+<tr><td>詳細の確認</td><td>テーブル、マトリックス（ピボット）</td><td>1ページに大きな表をいくつも置く</td></tr>
+<tr><td>地域の比較</td><td>塗り分け地図、マップ</td><td>—</td></tr>
+</tbody></table>
+<h3>8.2 ページの組み立て</h3>
+<ol>
+<li><strong>上に結論</strong>：左上に最も大事な KPI（売上、達成率など）をカードで並べる</li>
+<li><strong>中段に推移と比較</strong>：折れ線と棒グラフ</li>
+<li><strong>下に詳細</strong>：テーブルやマトリックス</li>
+<li><strong>絞り込みは左か上にまとめる</strong>：スライサーの位置をページ間でそろえる</li>
+</ol>
+<h3>8.3 便利な機能</h3>
+<table><thead><tr><th>機能</th><th>内容</th></tr></thead><tbody>
+<tr><td>ドリルスルー</td><td>「東京」を右クリック →「店舗詳細」ページへ、東京で絞り込んだ状態で移動する</td></tr>
+<tr><td>ドリルダウン</td><td>年 → 四半期 → 月 と階層を下りて見る</td></tr>
+<tr><td>ツールチップページ</td><td>グラフにマウスを乗せたときに、小さなページを表示する</td></tr>
+<tr><td>ブックマーク</td><td>絞り込みや表示状態を保存して、ボタンで切り替える</td></tr>
+<tr><td>条件付き書式</td><td>目標未達を赤、達成を緑にする</td></tr>
+<tr><td>フィールドパラメーター</td><td>利用者が「売上／数量／件数」を切り替えて同じグラフで見る</td></tr>
+<tr><td>視覚的な計算</td><td>ビジュアルの中だけで使う計算（累計や前の行との差）を簡単に書く</td></tr>
+</tbody></table>
+<div class="note">ポイント：色は意味を持たせる場所だけに使います（例：目標未達だけ赤）。全部のグラフに違う色を付けると、どこを見ればよいかがわからなくなります。</div>
+<h2 id="s9">9. Power BI サービスで共有する<span class="lv lv3">実務</span></h2>
+<h3>9.1 ワークスペース</h3>
+<p>ワークスペースは、レポートやセマンティックモデル（旧称：データセット。Desktop で作ったデータと計算式のまとまり）を置く <strong>共同作業の場所</strong> です。</p>
+<table><thead><tr><th>役割</th><th>できること</th></tr></thead><tbody>
+<tr><td>管理者</td><td>すべて（メンバーの追加・削除、ワークスペースの削除）</td></tr>
+<tr><td>メンバー</td><td>コンテンツの公開・更新、アプリの公開、他の人の追加（管理者以外）</td></tr>
+<tr><td>共同作成者</td><td>コンテンツの作成・編集</td></tr>
+<tr><td>ビューアー</td><td>見るだけ</td></tr>
+</tbody></table>
+<h3>9.2 共有の方法</h3>
+<table><thead><tr><th>方法</th><th>向いている場面</th><th>注意点</th></tr></thead><tbody>
+<tr><td>アプリ（組織のアプリ）</td><td>部署全体・多数の閲覧者に配る</td><td><strong>最もおすすめ</strong>。作業中の版を見せずに、完成版だけを公開できる</td></tr>
+<tr><td>共有リンク・直接共有</td><td>少人数に1つのレポートを見せる</td><td>共有が散らばりやすい</td></tr>
+<tr><td>ワークスペースのビューアー</td><td>少人数のチーム</td><td>作業中のコンテンツも見えてしまう</td></tr>
+<tr><td>Teams のタブ</td><td>チームの会話の横に置く</td><td>閲覧者にもライセンスが必要</td></tr>
+<tr><td>SharePoint・PowerPoint への埋め込み</td><td>社内ポータルや会議資料</td><td>同上</td></tr>
+<tr><td>Web に公開</td><td>完全公開のデータ</td><td><strong>だれでも見られる</strong>。社内データでは絶対に使わない</td></tr>
+</tbody></table>
+<h3>9.3 見る人に便利な機能</h3>
+<ul>
+<li><strong>サブスクリプション</strong>：毎朝、レポートの画像をメールで届ける</li>
+<li><strong>アラート</strong>：カードやゲージの値がしきい値を超えたら通知する</li>
+<li><strong>Excel で分析</strong>：セマンティックモデルにつないで、Excel のピボットテーブルで自由に集計する</li>
+<li><strong>メトリック（スコアカード）</strong>：目標と実績を一覧で管理する</li>
+</ul>
+<h2 id="s10">10. データの更新と接続方式<span class="lv lv3">実務</span></h2>
+<h3>10.1 3つの接続方式</h3>
+<table><thead><tr><th>方式</th><th>仕組み</th><th>長所</th><th>短所</th></tr></thead><tbody>
+<tr><td>インポート</td><td>データをモデルに取り込む（圧縮して保持）</td><td>最も速い。DAX の機能をすべて使える</td><td>更新するまで古いまま。容量の制限がある</td></tr>
+<tr><td>DirectQuery</td><td>グラフを表示するたびに元のデータベースに問い合わせる</td><td>常に最新。大量データも扱える</td><td>遅くなりやすい。元のデータベースに負荷がかかる</td></tr>
+<tr><td>Direct Lake（Fabric）</td><td>OneLake のファイル（Delta 形式）を直接読む</td><td>インポートに近い速さで、取り込みが不要</td><td>Fabric（OneLake）にデータがあることが前提</td></tr>
+</tbody></table>
+<div class="note">ポイント：迷ったらまずインポートで作ります。「数分前のデータが必要」「データが大きすぎて取り込めない」場合にだけ DirectQuery や Direct Lake を検討します。</div>
+<h3>10.2 スケジュール更新</h3>
+<ul>
+<li>サービスのセマンティックモデルの設定 → <strong>「最新の情報に更新」</strong> で時刻を指定します</li>
+<li>Pro では1日8回まで、PPU や容量では1日48回まで設定できます</li>
+<li>更新が失敗するとメールで通知されます（通知先を担当者のグループにしておく）</li>
+</ul>
+<h3>10.3 オンプレミスデータゲートウェイ</h3>
+<p>社内のファイルサーバーや SQL Server のデータを更新するには、<strong>ゲートウェイ</strong>（社内のパソコンやサーバーに入れる中継ソフト）が必要です。</p>
+<ul>
+<li>個人のパソコンではなく、<strong>常に起動しているサーバー</strong> に入れる</li>
+<li>担当者の異動に備えて、ゲートウェイの管理者を複数人にする</li>
+<li>クラウドのデータ（SharePoint Online、Azure SQL など）にはゲートウェイは不要です</li>
+</ul>
+<h3>10.4 増分更新</h3>
+<p>数年分の売上明細のような大きな表は、<strong>増分更新</strong>（直近の期間だけを取り込み直す設定）にすると、更新時間が大幅に短くなります。Power Query で <code>RangeStart</code> と <code>RangeEnd</code> という日付型のパラメーターを作り、表をその期間で絞り込んでから、テーブルの「増分更新」を設定します。</p>
+<h2 id="s11">11. セキュリティ：行レベルセキュリティと秘密度ラベル<span class="lv lv3">実務</span></h2>
+<h3>11.1 行レベルセキュリティ（RLS）</h3>
+<p>RLS は、<strong>同じレポートでも、見る人によって表示する行を変える</strong> 仕組みです（例：営業担当者は自分の地域の売上だけを見られる）。</p>
+<ol>
+<li>Desktop の <strong>「モデリング」→「ロールの管理」</strong> でロールを作る</li>
+<li>テーブルにフィルター式を書く</li>
+</ol>
+<pre><code>-- 静的なロール：東京の担当者用
+'売上'[店舗] = "東京"
+
+-- 動的なロール：担当者表のメールアドレスとサインインした人を照合する
+'担当者'[メール] = USERPRINCIPALNAME ()</code></pre>
+<ol>
+<li><strong>「ロールとして表示」</strong> で動きを確かめる</li>
+<li>サービスに公開後、セマンティックモデルの <strong>「セキュリティ」</strong> でロールにユーザーやグループを割り当てる</li>
+</ol>
+<div class="note">注意：RLS が効くのは「ビューアー」の役割の人だけです。ワークスペースの管理者・メンバー・共同作成者には RLS が効かず、すべてのデータが見えます。</div>
+<h3>11.2 その他のセキュリティ</h3>
+<table><thead><tr><th>機能</th><th>内容</th></tr></thead><tbody>
+<tr><td>オブジェクトレベルセキュリティ（OLS）</td><td>給与などの列やテーブルそのものを特定の人から隠す</td></tr>
+<tr><td>秘密度ラベル</td><td>Microsoft Purview のラベル（社外秘など）を付け、Excel や PDF に書き出しても保護を引き継ぐ</td></tr>
+<tr><td>テナント設定</td><td>管理者が「Web に公開」「外部共有」「エクスポート」などを組織単位で制御する</td></tr>
+</tbody></table>
+<h2 id="s12">12. Copilot と AI 機能<span class="lv lv3">実務</span></h2>
+<h3>12.1 Copilot でできること</h3>
+<table><thead><tr><th>場所</th><th>できること</th></tr></thead><tbody>
+<tr><td>レポートの Copilot</td><td>「このページの要点をまとめて」「売上が落ちた理由は？」と聞く、ページの下書きを作る</td></tr>
+<tr><td>DAX クエリビュー・Web でのモデリング</td><td>「前年比のメジャーを作って」と頼んで DAX を書かせる、DAX の説明をさせる</td></tr>
+<tr><td>ナラティブ（説明文）ビジュアル</td><td>レポートの数字を文章で要約する</td></tr>
+<tr><td>Microsoft Copilot（Microsoft 365 全体の Copilot）</td><td>権限のあるレポートやモデルを横断して質問に答える</td></tr>
+</tbody></table>
+<h3>12.2 使う前の準備</h3>
+<ul>
+<li><strong>F2 以上の有料 Fabric 容量</strong>（または P SKU）にワークスペースを割り当て、テナント設定で Copilot を有効にする</li>
+<li>Copilot が正しく答えられるよう、<strong>テーブル名・列名・メジャー名をわかりやすくし、説明（description）を書く</strong>。不要な列は非表示にする</li>
+<li>「AI 用にデータを準備する」機能で、Copilot に見せる列の範囲や、言葉の言い換え（例：「売上」＝「売上金額」）を設定する</li>
+</ul>
+<h3>12.3 2026年12月の変更</h3>
+<p>2026年12月8日から、<strong>Microsoft Copilot が既定でオン、Power BI 単体の Copilot（スタンドアロン）が既定でオフ</strong> に変わりました（管理者がすでに設定を選んでいる場合はそのまま）。Web・Teams・モバイルでのスタンドアロンの Copilot のサポートは2027年1月末までに終わる予定です。レポートの Copilot、Web でのモデリング、DAX クエリビューの Copilot は引き続き使えます。</p>
+<div class="note">注意：Copilot の答えは間違うことがあります。特に数字は、必ず元のレポートのグラフや DAX クエリで確かめてから使ってください。</div>
+<h2 id="s13">13. パフォーマンスの改善<span class="lv lv3">実務</span></h2>
+<h3>13.1 調べ方</h3>
+<ol>
+<li>Desktop の <strong>「最適化」→「パフォーマンスアナライザー」</strong> で記録を開始し、ページを操作する</li>
+<li>ビジュアルごとに「DAX クエリ」「ビジュアルの表示」にかかった時間が表示される</li>
+<li>遅いビジュアルの DAX クエリをコピーして、DAX クエリビュー（または無料の外部ツール DAX Studio）で詳しく調べる</li>
+</ol>
+<h3>13.2 よく効く対策</h3>
+<table><thead><tr><th>対策</th><th>理由</th></tr></thead><tbody>
+<tr><td>使わない列・行を消す</td><td>モデルが小さくなり、すべてが速くなる</td></tr>
+<tr><td>日時は「日付」と「時刻」に分けるか、時刻を捨てる</td><td>値の種類（カーディナリティ）が減り、圧縮が効く</td></tr>
+<tr><td>スタースキーマにする（6章）</td><td>DAX が単純になり、計算が速くなる</td></tr>
+<tr><td>計算列よりメジャー、メジャーより Power Query</td><td>計算する場所を適切に選ぶ</td></tr>
+<tr><td>1ページのビジュアルを減らす（目安15個以下）</td><td>ビジュアルごとにクエリが走る</td></tr>
+<tr><td>双方向フィルター・多対多を避ける</td><td>計算が複雑になる</td></tr>
+<tr><td>FILTER ( テーブル全体, … ) より列の条件</td><td><code>CALCULATE ( [売上], '商品'[分類] = "文具" )</code> の方が速い</td></tr>
+</tbody></table>
+<h2 id="s14">14. チーム開発：PBIP・Git・デプロイパイプライン<span class="lv lv3">実務</span></h2>
+<h3>14.1 PBIP 形式</h3>
+<p>従来の <code>.pbix</code> は1つのバイナリ（中身を人が読めない）ファイルでした。<strong>PBIP 形式</strong>（Power BI プロジェクト）で保存すると、レポートとモデルがフォルダーとテキストファイルに分かれます。</p>
+<pre><code>売上分析.pbip
+売上分析.Report/
+    definition/pages/…        ← PBIR 形式：ページやビジュアルごとの JSON
+売上分析.SemanticModel/
+    definition/tables/売上.tmdl ← TMDL 形式：テーブル・メジャーの定義</code></pre>
+<ul>
+<li><strong>TMDL</strong>（Tabular Model Definition Language）：モデルを人が読めるテキストで表す形式。メジャーの変更が差分で見える</li>
+<li><strong>PBIR</strong>：レポートを JSON ファイル群で表す形式。2026年に PBIX・PBIP の既定のレポート形式になりました</li>
+</ul>
+<h3>14.2 Git で管理する</h3>
+<p>PBIP のフォルダーを Git（ファイルの変更履歴を管理するツール）で管理すると、次のことができます。</p>
+<ul>
+<li>だれがいつどのメジャーを変えたかを追える</li>
+<li>ブランチで並行して開発し、レビューしてから取り込める</li>
+<li>Fabric のワークスペースを Azure DevOps や GitHub のリポジトリと同期できる（Git 統合）</li>
+</ul>
+<pre><code>git init
+git add 売上分析.pbip 売上分析.Report 売上分析.SemanticModel
+git commit -m "売上分析レポートの初版"</code></pre>
+<div class="note">注意：<code>.pbi/localSettings.json</code> や <code>cache.abf</code> など、個人の設定やデータのキャッシュは Git に入れません。PBIP で保存すると、これらを除外する <code>.gitignore</code> が自動で作られます。</div>
+<h3>14.3 デプロイパイプライン</h3>
+<p><strong>開発 → テスト → 本番</strong> の3つのワークスペースを用意し、ボタン1つで内容を次の段階へ移す仕組みです。段階ごとに接続先（テスト用 DB／本番 DB）を切り替えるルールを設定できます。利用には Fabric 容量や PPU が必要です。</p>
+<h2 id="s15">15. Microsoft Fabric との関係<span class="lv lv2">基礎</span></h2>
+<p>Microsoft Fabric は、<strong>データの収集・保存・加工・分析・可視化を1つにまとめた Microsoft の分析基盤</strong> です。Power BI は Fabric の一部（可視化の担当）になっています。</p>
+<table><thead><tr><th>Fabric の部品</th><th>役割</th></tr></thead><tbody>
+<tr><td>OneLake</td><td>組織で1つのデータレイク（データの置き場所）</td></tr>
+<tr><td>Data Factory</td><td>データの取り込み・変換（Power Query のデータフローもここ）</td></tr>
+<tr><td>Lakehouse・Warehouse</td><td>データを保存して SQL や Spark で加工する</td></tr>
+<tr><td>Real-Time Intelligence</td><td>秒単位で流れてくるデータの分析</td></tr>
+<tr><td>Data Science</td><td>機械学習のモデルづくり</td></tr>
+<tr><td>Power BI</td><td>レポートとセマンティックモデル</td></tr>
+</tbody></table>
+<div class="note">ポイント：小〜中規模の分析なら、Power BI だけ（Pro ライセンス）で十分です。複数のシステムのデータを大量に集めて全社で使う段階になったら、Fabric の Lakehouse にデータを集め、Power BI は Direct Lake で読む構成を検討します。</div>
+<h2 id="s16">16. 2026年の動向<span class="lv lv2">基礎</span></h2>
+<table><thead><tr><th>時期</th><th>出来事</th></tr></thead><tbody>
+<tr><td>2025年4月</td><td>Pro が10ドル→14ドル、PPU が20ドル→24ドルに値上げ（米国）</td></tr>
+<tr><td>2026年</td><td>PBIP（Power BI プロジェクト）が一般提供、PBIR が既定のレポート形式に</td></tr>
+<tr><td>2026年</td><td>Copilot の強化（ページの作成、DAX の作成、AI 用のデータ準備）</td></tr>
+<tr><td>2026年12月8日</td><td>Microsoft Copilot が既定でオン、スタンドアロンの Power BI Copilot が既定でオフに</td></tr>
+<tr><td>2027年1月末まで</td><td>Web・Teams・モバイルでのスタンドアロン Copilot のサポート終了予定</td></tr>
+</tbody></table>
+<p>Power BI Desktop は毎月更新され、その内容は「Power BI 月次機能概要（Feature Summary）」として公式ブログで公開されます。月1回読む習慣を付けると、変化に置いていかれません。</p>
+<h2 id="s17">17. 認定資格と学習ロードマップ</h2>
+<h3>17.1 関連する資格</h3>
+<table><thead><tr><th>資格</th><th>対象</th><th>内容</th></tr></thead><tbody>
+<tr><td>PL-900（Power Platform Fundamentals）</td><td>入門</td><td>Power BI・Power Apps・Power Automate の基礎</td></tr>
+<tr><td><strong>PL-300（Power BI Data Analyst Associate）</strong></td><td>基礎〜実務</td><td>データの準備・モデル・可視化・展開。<strong>Power BI の中心となる資格</strong></td></tr>
+<tr><td>DP-600（Fabric Analytics Engineer Associate）</td><td>実務</td><td>Fabric を使った分析ソリューションの設計と実装</td></tr>
+</tbody></table>
+<h3>17.2 8週間のロードマップ</h3>
+<table><thead><tr><th>週</th><th>やること</th><th>到達目標</th></tr></thead><tbody>
+<tr><td>1週目</td><td>2〜4章。Desktop を入れて4章のレポートを作る</td><td>取り込み → メジャー → グラフ の流れがわかる</td></tr>
+<tr><td>2週目</td><td>5章。自分の業務の Excel を Power Query で整形する</td><td>ピボット解除・マージ・追加ができる</td></tr>
+<tr><td>3週目</td><td>6章。日付テーブルを作り、スタースキーマのモデルを組む</td><td>ファクトとディメンションを分けられる</td></tr>
+<tr><td>4週目</td><td>7章。CALCULATE と時間の計算を練習する</td><td>前年比・累計・構成比を自分で書ける</td></tr>
+<tr><td>5週目</td><td>8〜9章。レポートを整えてサービスに公開し、アプリで共有する</td><td>同僚に見てもらえるレポートができる</td></tr>
+<tr><td>6週目</td><td>10〜11章。スケジュール更新と RLS を設定する</td><td>自動更新と権限制御ができる</td></tr>
+<tr><td>7週目</td><td>12〜14章。Copilot を試し、PBIP で保存して Git で管理する</td><td>チームで開発できる</td></tr>
+<tr><td>8週目</td><td>Microsoft Learn の PL-300 ラーニングパスと模擬試験</td><td>PL-300 の受験準備ができる</td></tr>
+</tbody></table>
+<h2 id="s18">付録A DAX 早見表</h2>
+<table><thead><tr><th>関数</th><th>用途</th><th>例</th></tr></thead><tbody>
+<tr><td>SUM／AVERAGE／MIN／MAX</td><td>列の集計</td><td><code>SUM ( '売上'[数量] )</code></td></tr>
+<tr><td>COUNTROWS</td><td>行数</td><td><code>COUNTROWS ( '売上' )</code></td></tr>
+<tr><td>DISTINCTCOUNT</td><td>重複を除いた数</td><td><code>DISTINCTCOUNT ( '売上'[顧客ID] )</code></td></tr>
+<tr><td>SUMX など X 関数</td><td>1行ずつ計算してから集計</td><td><code>SUMX ( '売上', [数量] * [単価] )</code></td></tr>
+<tr><td>DIVIDE</td><td>安全な割り算</td><td><code>DIVIDE ( [利益], [売上] )</code></td></tr>
+<tr><td>CALCULATE</td><td>フィルターを変えて計算</td><td><code>CALCULATE ( [売上], '商品'[分類] = "文具" )</code></td></tr>
+<tr><td>REMOVEFILTERS／ALL</td><td>フィルターを外す</td><td><code>CALCULATE ( [売上], REMOVEFILTERS ( '店舗' ) )</code></td></tr>
+<tr><td>FILTER</td><td>条件で表を絞る</td><td><code>FILTER ( '売上', [数量] &gt; 10 )</code></td></tr>
+<tr><td>RELATED</td><td>関連する表の値を取る（計算列で）</td><td><code>RELATED ( '商品'[分類] )</code></td></tr>
+<tr><td>USERELATIONSHIP</td><td>非アクティブなリレーションを使う</td><td><code>CALCULATE ( [売上], USERELATIONSHIP ( '売上'[出荷日], '日付'[Date] ) )</code></td></tr>
+<tr><td>SAMEPERIODLASTYEAR</td><td>前年の同じ期間</td><td>7.4 参照</td></tr>
+<tr><td>TOTALYTD</td><td>年初からの累計</td><td>7.4 参照</td></tr>
+<tr><td>DATESINPERIOD</td><td>直近 n 期間</td><td>7.4 参照</td></tr>
+<tr><td>SELECTEDVALUE</td><td>スライサーで選ばれた1つの値</td><td><code>SELECTEDVALUE ( '店舗'[店舗], "全店" )</code></td></tr>
+<tr><td>RANKX</td><td>順位</td><td><code>RANKX ( ALL ( '商品' ), [売上] )</code></td></tr>
+<tr><td>USERPRINCIPALNAME</td><td>サインインした人のメール</td><td>RLS で使う</td></tr>
+</tbody></table>
+<h2 id="s19">付録B 用語集</h2>
+<table><thead><tr><th>用語</th><th>意味</th></tr></thead><tbody>
+<tr><td>BI</td><td>ビジネスインテリジェンス。データを分析して意思決定に使うこと</td></tr>
+<tr><td>セマンティックモデル</td><td>データ・リレーションシップ・メジャーのまとまり（旧称：データセット）</td></tr>
+<tr><td>Power Query</td><td>データの取り込みと整形の機能。M 言語で記録される</td></tr>
+<tr><td>スタースキーマ</td><td>ファクトの周りにディメンションを置くモデルの形</td></tr>
+<tr><td>ファクトテーブル</td><td>出来事や数値の記録の表</td></tr>
+<tr><td>ディメンションテーブル</td><td>分類・属性の表</td></tr>
+<tr><td>リレーションシップ</td><td>表と表のつながり</td></tr>
+<tr><td>DAX</td><td>Power BI の計算式の言語</td></tr>
+<tr><td>メジャー</td><td>表示のたびに計算される集計式</td></tr>
+<tr><td>フィルターコンテキスト</td><td>計算するときに効いている絞り込み条件</td></tr>
+<tr><td>ワークスペース</td><td>サービス上の共同作業の場所</td></tr>
+<tr><td>アプリ</td><td>ワークスペースの内容を閲覧者向けにまとめて配る仕組み</td></tr>
+<tr><td>ゲートウェイ</td><td>社内のデータをクラウドに渡す中継ソフト</td></tr>
+<tr><td>RLS</td><td>行レベルセキュリティ。人によって見える行を変える</td></tr>
+<tr><td>PBIP・PBIR・TMDL</td><td>レポートとモデルをテキストで保存する形式</td></tr>
+<tr><td>Fabric</td><td>Microsoft の統合データ分析基盤</td></tr>
+<tr><td>F SKU</td><td>Fabric 容量の大きさの単位（F2〜F2048）</td></tr>
+</tbody></table>
+<h2 id="s20">付録C 出典</h2>
+<ul class="sources">
+<li>Microsoft Learn「Power BI のドキュメント」<a href="https://learn.microsoft.com/ja-jp/power-bi/">https://learn.microsoft.com/ja-jp/power-bi/</a></li>
+<li>Power BI の料金 <a href="https://www.microsoft.com/en-us/power-platform/products/power-bi/pricing">https://www.microsoft.com/en-us/power-platform/products/power-bi/pricing</a></li>
+<li>Fabric Community「Power BI November 2026 Feature Summary」<a href="https://community.fabric.microsoft.com/blog/fbc_pbiupdatesblog/power-bi-november-2026-feature-summary/5414287">https://community.fabric.microsoft.com/blog/fbc_pbiupdatesblog/power-bi-november-2026-feature-summary/5414287</a></li>
+<li>Microsoft Learn「スター スキーマと Power BI での重要性」<a href="https://learn.microsoft.com/ja-jp/power-bi/guidance/star-schema">https://learn.microsoft.com/ja-jp/power-bi/guidance/star-schema</a></li>
+<li>Microsoft Learn「DAX リファレンス」<a href="https://learn.microsoft.com/ja-jp/dax/">https://learn.microsoft.com/ja-jp/dax/</a></li>
+<li>Microsoft Learn「Power BI Desktop プロジェクト（PBIP）」<a href="https://learn.microsoft.com/ja-jp/power-bi/developer/projects/projects-overview">https://learn.microsoft.com/ja-jp/power-bi/developer/projects/projects-overview</a></li>
+<li>Microsoft Learn「Power BI の行レベル セキュリティ（RLS）」<a href="https://learn.microsoft.com/ja-jp/fabric/security/service-admin-row-level-security">https://learn.microsoft.com/ja-jp/fabric/security/service-admin-row-level-security</a></li>
+<li>Microsoft Learn「PL-300 試験」<a href="https://learn.microsoft.com/ja-jp/credentials/certifications/data-analyst-associate/">https://learn.microsoft.com/ja-jp/credentials/certifications/data-analyst-associate/</a></li>
+<li>powerbiconsulting.com「Power BI Pricing 2026: Pro vs Premium vs PPU」<a href="https://powerbiconsulting.com/blog/power-bi-pricing-licensing-guide-2026">https://powerbiconsulting.com/blog/power-bi-pricing-licensing-guide-2026</a></li>
+<li>citizendevelopmentacademy.com「Power BI Copilot to Microsoft Copilot transition」<a href="https://citizendevelopmentacademy.com/power-bi-copilot-microsoft-copilot-transition/">https://citizendevelopmentacademy.com/power-bi-copilot-microsoft-copilot-transition/</a></li>
+<li>Intelegain「Why Power BI 2026 Update Is a Game Changer for Enterprise BI」<a href="https://www.intelegain.com/power-bi-biggest-2026-update-file-format-upgrade-git-control-smarter-ai/">https://www.intelegain.com/power-bi-biggest-2026-update-file-format-upgrade-git-control-smarter-ai/</a></li>
+</ul>
+<div class="note">注：Power BI は毎月更新され、機能・画面の名前・料金は変わることがあります。使う前に公式ドキュメントで最新の情報を確認してください。この資料は 2026年12月時点の情報をもとにしています。</div>
+</main>
+</body>
+</html>

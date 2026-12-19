@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeminiNotebook学習ガイド：入門から実践まで</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; font-family:Consolas,"MS Gothic",monospace; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; font-family:inherit; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; list-style:none; padding-left:6px; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  .lv { display:inline-block; font-size:0.62em; font-weight:700; padding:1px 9px; border-radius:10px; margin-left:8px; vertical-align:middle; color:#fff; }
+  .lv1 { background:#1a7f37; } .lv2 { background:#c77700; } .lv3 { background:#0b5cad; }
+  .legend { color:var(--muted); font-size:0.93em; }
+  .fig { margin:14px 0 20px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .fig svg { width:100%; height:auto; display:block; font-family:"Yu Gothic UI","Meiryo",sans-serif; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre, .fig { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+</style>
+</head>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>GeminiNotebook学習ガイド：入門から実践まで</h1>
+<p class="date">作成日：2026-12-17（2026年12月時点の情報）　対象：入門〜実務　関連資料：<a href="ollama.html">Ollama学習ガイド</a>（自分の PC で RAG を作る）、<a href="amazon-bedrock.html">AmazonBedrock学習ガイド</a>（クラウドで RAG を作る）、<a href="python.html">Python学習ガイド</a>（11章の Python の準備）</p>
+<p class="legend">各章のタイトルにレベルを付けています。<strong><span class="lv lv1">入門</span></strong> 全体像をつかむ／<strong><span class="lv lv2">基礎</span></strong> 仕組みを理解する／<strong><span class="lv lv3">実務</span></strong> 仕事・開発で使う。入門だけ読む場合は1〜5章で全体像がつかめます。手を動かして覚えたい場合は、4章のハンズオンで最初のノートブックを作ってから、6〜7章（チャット・Studio）を試してください。<strong>GitHub に置いたファイルを使いたい場合は10章</strong> を読んでください。</p>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">1. 結論（3行まとめ）</a></li>
+<li><a href="#s2">2. Gemini Notebook とは<span class="lv lv1">入門</span></a></li>
+<li><a href="#s3">3. プランと上限<span class="lv lv1">入門</span></a></li>
+<li><a href="#s4">4. ハンズオン：最初のノートブックを作る<span class="lv lv1">入門</span></a></li>
+<li><a href="#s5">5. ソースの追加と管理<span class="lv lv1">入門</span></a></li>
+<li><a href="#s6">6. チャットと出典の確認<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s7">7. Studio：音声・動画・資料を作る<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s8">8. 共有と共同作業<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s9">9. Gemini アプリ・Google 検索との連携<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s10">10. GitHub のファイルを使う5つの方法<span class="lv lv3">実務</span></a></li>
+<li><a href="#s11">11. Gemini Notebook API と MCP サーバー<span class="lv lv3">実務</span></a></li>
+<li><a href="#s12">12. 実務での使い方<span class="lv lv3">実務</span></a></li>
+<li><a href="#s13">13. 回答の質を上げるコツとトラブル対処<span class="lv lv3">実務</span></a></li>
+<li><a href="#s14">14. セキュリティとデータの扱い<span class="lv lv3">実務</span></a></li>
+<li><a href="#s15">15. 学習ロードマップ</a></li>
+<li><a href="#s16">付録A プロンプト集</a></li>
+<li><a href="#s17">付録B 用語集</a></li>
+<li><a href="#s18">付録C 出典</a></li>
+</ol>
+</nav>
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary">
+<ul>
+<li>Gemini Notebook は、<strong>自分で集めた資料（PDF・Web ページ・YouTube・Google ドキュメントなど）だけを根拠に、AI が答えたり要約したりしてくれる Google のサービス</strong> です。2026年7月16日に <strong>NotebookLM から名前が変わりました</strong>。中身は同じで、回答には必ず「どの資料のどこに書いてあるか」の出典が付きます。</li>
+<li>最初は <strong>ノートブックを1つ作り、資料を入れて、チャットで質問し、Studio で音声解説やマインドマップを作る</strong> ところまで試すのが近道です。無料で使え、日本語にも対応しています。</li>
+<li><strong>GitHub のファイルは直接は読み込めません。</strong> 公開ページの URL を渡す、手元に複製してアップロードする、Gemini アプリで読み込んだ会話をソースにする、API や MCP で自動登録する、の5つの方法から選びます（10章）。非公開のリポジトリは URL では読めないので、必要なファイルだけを選んで入れてください。</li>
+</ul>
+</div>
+<h2 id="s2">2. Gemini Notebook とは<span class="lv lv1">入門</span></h2>
+<h3>2.1 何ができるか</h3>
+<table>
+<tr><th>やりたいこと</th><th>Gemini Notebook でできること</th></tr>
+<tr><td>資料を読む時間を減らす</td><td>何十本もの PDF をまとめて要約し、要点を表にする</td></tr>
+<tr><td>資料について質問する</td><td>「この契約書の解約条件は？」と聞くと、該当箇所の出典付きで答える</td></tr>
+<tr><td>勉強する</td><td>学習ガイド・フラッシュカード・クイズを自動で作る</td></tr>
+<tr><td>移動中に聞く</td><td>資料の内容を、2人の会話形式の音声（ポッドキャスト風）にする</td></tr>
+<tr><td>人に説明する</td><td>スライド・インフォグラフィック（図解）・動画の解説を作る</td></tr>
+<tr><td>調べものをする</td><td>Web から関連資料を探して、ノートブックに追加する（Deep Research）</td></tr>
+<tr><td>データを分析する</td><td>表のデータを読み込み、コードを実行して集計・グラフ化する（上位プラン）</td></tr>
+</table>
+<h3>2.2 普通のチャット AI との違い</h3>
+<table>
+<tr><th>項目</th><th>普通のチャット AI（Gemini アプリなど）</th><th>Gemini Notebook</th></tr>
+<tr><td>答えの根拠</td><td>AI が学習した知識全体と Web 検索</td><td><strong>自分が入れた資料（ソース）だけ</strong></td></tr>
+<tr><td>出典</td><td>付かないことが多い</td><td>回答の文ごとに番号が付き、クリックで原文が開く</td></tr>
+<tr><td>間違い（ハルシネーション）</td><td>起きやすい</td><td>起きにくい（資料にないことは「資料にない」と答える）</td></tr>
+<tr><td>向いている使い方</td><td>アイデア出し、一般的な質問</td><td>決まった資料の読み込み、調査、学習</td></tr>
+</table>
+<div class="note">注：ハルシネーションとは、AI がもっともらしい嘘を答えてしまうことです。Gemini Notebook でもゼロにはならないので、大事な箇所は出典をクリックして原文を確認してください。</div>
+<h3>2.3 仕組み：RAG</h3>
+<p>Gemini Notebook は <strong>RAG（検索拡張生成：質問に関係する部分を資料から探し、それを AI に渡して答えさせる仕組み）</strong> で動いています。</p>
+<pre><code>資料（ソース）を入れる → 文章を細かく分けて索引を作る
+質問する → 関係する部分を探す → Gemini（AI モデル）に渡す → 出典付きで回答</code></pre>
+<p>自分で RAG を作る方法は <code>../Ollama/Ollama学習ガイド</code> の9章で学べます。Gemini Notebook は、その仕組みを画面操作だけで使えるようにしたものです。</p>
+<h3>2.4 名前の変更（NotebookLM → Gemini Notebook）</h3>
+<table>
+<tr><th>時期</th><th>出来事</th></tr>
+<tr><td>2023年5月</td><td>Google I/O で「Project Tailwind」として発表。のちに NotebookLM になる</td></tr>
+<tr><td>2024年9月</td><td>音声解説（Audio Overview）が登場し、利用者が急増</td></tr>
+<tr><td>2025年7月〜</td><td>動画解説、フラッシュカード、クイズ、スライド、インフォグラフィックなどが順次追加</td></tr>
+<tr><td>2025年12月</td><td>Gemini アプリから NotebookLM のノートブックを参照できるようになる</td></tr>
+<tr><td>2026年4月</td><td>Gemini アプリに「ノートブック」機能。NotebookLM と同期する</td></tr>
+<tr><td><strong>2026年7月16日</strong></td><td><strong>NotebookLM が Gemini Notebook に名前を変更</strong>。ノートブックごとにコードを実行できる「クラウドコンピューター」が付く</td></tr>
+</table>
+<ul>
+<li>古い URL や共有リンクは <strong>自動で転送</strong> されるので、そのまま使えます。</li>
+<li>ネット上の記事やツールには、まだ「NotebookLM」と書かれているものが多くあります。<strong>同じものだと考えて読んでください。</strong></li>
+</ul>
+<h3>2.5 画面の構成</h3>
+<p>ノートブックを開くと、3つの区画（パネル）に分かれています。</p>
+<table>
+<tr><th>パネル</th><th>位置</th><th>役割</th></tr>
+<tr><td>ソース</td><td>左</td><td>資料の追加・一覧・選択。チェックを外した資料は回答に使われない</td></tr>
+<tr><td>チャット</td><td>中央</td><td>資料について質問する。回答に出典番号が付く</td></tr>
+<tr><td>Studio</td><td>右</td><td>音声解説・動画解説・マインドマップ・レポート・スライドなどを作る。メモもここに保存される</td></tr>
+</table>
+<p>使える端末は次のとおりです。</p>
+<table>
+<tr><th>端末</th><th>使い方</th></tr>
+<tr><td>PC</td><td>ブラウザで <a href="https://notebooklm.google/">https://notebooklm.google/</a> を開く（新しい名前の URL に転送される）</td></tr>
+<tr><td>スマートフォン</td><td>Android・iOS のアプリ。音声解説を聞く、資料を共有メニューから追加するのに便利</td></tr>
+<tr><td>Gemini アプリ</td><td>9章を参照</td></tr>
+</table>
+<h2 id="s3">3. プランと上限<span class="lv lv1">入門</span></h2>
+<h3>3.1 プラン別の上限</h3>
+<p>Gemini Notebook は無料で使えます。Google AI のプラン（Google One の有料プラン）に入ると、上限が増えます。</p>
+<table>
+<tr><th>プラン</th><th>ノートブック数</th><th>1ノートブックのソース数</th><th>主な違い</th></tr>
+<tr><td>無料</td><td>100</td><td>50</td><td>基本機能はすべて使える。生成の回数に上限あり</td></tr>
+<tr><td>Google AI Plus</td><td>200</td><td>100</td><td>回数の上限が増える</td></tr>
+<tr><td>Google AI Pro</td><td>500</td><td>300</td><td>回数がさらに増える。コード実行（Web 版、順次提供）</td></tr>
+<tr><td>Google AI Ultra</td><td>500</td><td>600</td><td>最も多い。コード実行、上位の機能が先に使える</td></tr>
+</table>
+<div class="note">注：表の数値は Google の Gemini Notebook API のドキュメント（2026年12月時点）の値です。Ultra は資料によって「500」とするものもあります。料金と最新の上限は Google One の公式ページで確認してください。Google Workspace（会社・学校のアカウント）は、契約している版と管理者の設定で使える機能が変わります。</div>
+<h3>3.2 1つのソースの上限</h3>
+<table>
+<tr><th>項目</th><th>上限</th></tr>
+<tr><td>文字数</td><td>1ソースあたり <strong>50万語</strong></td></tr>
+<tr><td>ファイルサイズ</td><td>アップロードは1ファイル <strong>200MB</strong></td></tr>
+<tr><td>Google スライド</td><td>100 枚まで</td></tr>
+<tr><td>Google スプレッドシート</td><td>10万トークンまで</td></tr>
+</table>
+<h3>3.3 回数の上限</h3>
+<ul>
+<li>チャットの質問数や、音声解説などの生成回数には上限があります。</li>
+<li>2026年9月からは、<strong>数時間ごとに回復し、1週間の上限もある方式</strong> に変わったと報じられています。上限に達すると画面に表示されるので、時間をおいて使います。</li>
+</ul>
+<h2 id="s4">4. ハンズオン：最初のノートブックを作る<span class="lv lv1">入門</span></h2>
+<p>ここでは、<strong>このリポジトリの学習ガイド（PDF）を読み込ませて、質問と音声解説を試す</strong> 流れで説明します。所要時間は15分ほどです。</p>
+<h3>4.1 ノートブックを作る</h3>
+<ol>
+<li>ブラウザで <a href="https://notebooklm.google/">https://notebooklm.google/</a> を開き、Google アカウントでログインする</li>
+<li>「ノートブックを新規作成」（＋ 新規作成）をクリックする</li>
+<li>ソースを追加する画面が開く</li>
+</ol>
+<h3>4.2 ソースを入れる</h3>
+<ol>
+<li>「ファイルをアップロード」を選び、例として <code>ITStudy/Ollama/Ollama学習ガイド.pdf</code> と <code>ITStudy/Docker/Docker学習ガイド.pdf</code> を選ぶ</li>
+<li>左のソースパネルに2つの資料が並び、読み込みが終わると自動で「概要」が表示される</li>
+<li>左上のノートブック名をクリックして「ローカル AI の勉強」などに変える</li>
+</ol>
+<h3>4.3 質問する</h3>
+<p>中央のチャットに次のように入力します。</p>
+<pre><code>Ollama を Docker で動かす手順を、初心者向けに5つのステップでまとめてください。</code></pre>
+<ul>
+<li>回答の中の <strong>[1] [2] などの番号にマウスを当てると、元の資料の該当箇所</strong> が表示されます。</li>
+<li>役に立った回答は、回答の下の「メモに保存」で Studio パネルに残せます。</li>
+</ul>
+<h3>4.4 音声解説を作る</h3>
+<ol>
+<li>右の Studio パネルで「音声解説」をクリックする</li>
+<li>数分待つと、2人のホストが資料について話す音声ができる</li>
+<li>再生して聞く。スマートフォンのアプリからも聞ける</li>
+</ol>
+<div class="note">注：出力の言語は、設定（歯車のアイコン）の「出力言語」で日本語にします。英語で出てしまう場合はここを確認してください。</div>
+<h3>4.5 ここまでで覚えること</h3>
+<table>
+<tr><th>操作</th><th>場所</th></tr>
+<tr><td>資料を入れる</td><td>左のソースパネル</td></tr>
+<tr><td>一部の資料だけで答えさせる</td><td>ソースのチェックボックスを外す</td></tr>
+<tr><td>質問する</td><td>中央のチャット</td></tr>
+<tr><td>回答を残す</td><td>「メモに保存」</td></tr>
+<tr><td>音声や図を作る</td><td>右の Studio パネル</td></tr>
+</table>
+<h2 id="s5">5. ソースの追加と管理<span class="lv lv1">入門</span></h2>
+<h3>5.1 追加できるソース</h3>
+<table>
+<tr><th>種類</th><th>例・注意</th></tr>
+<tr><td>PDF・Word（docx）・PowerPoint（pptx）</td><td>社内資料、論文、マニュアル</td></tr>
+<tr><td>テキスト（txt）・Markdown（md）・CSV</td><td>メモ、ドキュメント、表データ</td></tr>
+<tr><td>ePub</td><td>電子書籍</td></tr>
+<tr><td>画像</td><td>png・jpg・webp など。写真や図の中の文字も読む</td></tr>
+<tr><td>音声</td><td>mp3・wav・m4a など。読み込むときに文字起こしされる。話し声がないものは不可</td></tr>
+<tr><td>Google ドキュメント・スライド・スプレッドシート</td><td>Google ドライブから選ぶ。<strong>自動で同期される</strong></td></tr>
+<tr><td>Web ページの URL</td><td>ページの <strong>本文の文字だけ</strong> を読む。リンク先のページはたどらない。有料記事やログインが必要なページは不可</td></tr>
+<tr><td>YouTube の URL</td><td>字幕のある公開動画。アップロードから72時間以内の動画は読めないことがある</td></tr>
+<tr><td>コピーしたテキスト</td><td>「コピーしたテキスト」に貼り付ける</td></tr>
+<tr><td>Gemini アプリの会話</td><td>Gemini アプリでのチャットをソースにできる（9章）</td></tr>
+<tr><td>Google Play ブックス</td><td>購入した本（文字のみ）</td></tr>
+</table>
+<div class="note">注：<strong>GitHub のリポジトリ（GitHub に置いたプロジェクトのフォルダ）は、ソースの種類にありません。</strong> 使い方は10章で説明します。</div>
+<h3>5.2 Google ドライブの自動同期</h3>
+<ul>
+<li>Google ドライブから追加したファイルは、<strong>数分おきに自動で同期</strong> され、元のファイルを直すとノートブック側も新しくなります。</li>
+<li>すぐに反映したいときは、ソースを開いて「Google ドライブと同期」をクリックします。</li>
+<li>PC からアップロードしたファイル、コピーしたテキストは同期されません。直したら、入れ直します。</li>
+</ul>
+<h3>5.3 ソースを探してもらう（Fast Research・Deep Research）</h3>
+<p>ソースの追加画面の「ソースを検索」（Discover）を使うと、テーマを入れるだけで資料を探してくれます。</p>
+<table>
+<tr><th>方法</th><th>内容</th><th>向いている場面</th></tr>
+<tr><td>Fast Research</td><td>短時間で Web や Google ドライブを検索し、候補を出す</td><td>まず資料を数本集めたい</td></tr>
+<tr><td>Deep Research</td><td>時間をかけて多くのサイトを調べ、報告書と資料一覧を作る</td><td>テーマを深く調べたい</td></tr>
+</table>
+<p>候補の中から必要なものを選んで「インポート」すると、ソースに追加されます。</p>
+<h3>5.4 ソース管理のコツ</h3>
+<ul>
+<li><strong>1つのノートブックは1つのテーマ</strong> にします。関係のない資料が混ざると、回答の質が下がります。</li>
+<li>ソースの名前は、内容がわかるものに変えます（ソースの「︙」→「ソース名を変更」）。</li>
+<li>メモをソースに変換すると、自分のまとめも回答の根拠にできます。</li>
+<li>資料が多いときは、<strong>ソースのチェックを付け外しして、使う資料を絞って質問</strong> します。</li>
+</ul>
+<h2 id="s6">6. チャットと出典の確認<span class="lv lv2">基礎</span></h2>
+<h3>6.1 出典の見方</h3>
+<ul>
+<li>回答の文末に付く番号をクリックすると、左のパネルで元の資料の <strong>該当する段落</strong> が強調表示されます。</li>
+<li>数字や固有名詞、契約・法律に関わる内容は、<strong>必ず出典を開いて原文と照らし合わせて</strong> ください。</li>
+<li>資料に書かれていないことを聞くと、「ソースには記載がありません」と答えます。これは正しい動きです。</li>
+</ul>
+<h3>6.2 チャットの設定（カスタマイズ）</h3>
+<p>チャットの右上の設定から、回答の仕方を変えられます。</p>
+<table>
+<tr><th>設定</th><th>選べるもの</th><th>使いどころ</th></tr>
+<tr><td>会話のスタイル（目標）</td><td>デフォルト／学習ガイド／カスタム</td><td>学習なら「学習ガイド」。カスタムでは役割を文章で指定できる</td></tr>
+<tr><td>回答の長さ</td><td>短く／デフォルト／長く</td><td>要点だけほしいときは「短く」</td></tr>
+</table>
+<p>カスタムの例です。</p>
+<pre><code>あなたは社内の情報システム部の担当者です。
+専門用語には必ず日本語の説明を付け、結論を先に、箇条書きで答えてください。
+資料に書かれていないことは推測せず「資料にない」と答えてください。</code></pre>
+<h3>6.3 よく使う質問の型</h3>
+<table>
+<tr><th>目的</th><th>質問の例</th></tr>
+<tr><td>全体をつかむ</td><td>「この資料群の要点を5つ、出典付きで挙げてください」</td></tr>
+<tr><td>比較する</td><td>「資料Aと資料Bで、料金の考え方の違いを表にしてください」</td></tr>
+<tr><td>探す</td><td>「セキュリティについて書かれている箇所をすべて挙げてください」</td></tr>
+<tr><td>矛盾を見つける</td><td>「資料の間で、数字や説明が食い違っている箇所はありますか」</td></tr>
+<tr><td>足りないものを探す</td><td>「この手順書で、初心者がつまずきそうなのに説明がない点は？」</td></tr>
+<tr><td>学ぶ</td><td>「この内容を理解できたか確かめる問題を5問出して、答え合わせをしてください」</td></tr>
+</table>
+<h3>6.4 メモ</h3>
+<ul>
+<li>回答の「メモに保存」で、Studio パネルにメモとして残せます。自分で書くメモも作れます。</li>
+<li>メモは <strong>チャットの履歴とは別に残る</strong> ので、大事な結論はメモにします。</li>
+<li>複数のメモを選んで「ソースに変換」すると、まとめた内容を次の質問の根拠にできます。</li>
+</ul>
+<h2 id="s7">7. Studio：音声・動画・資料を作る<span class="lv lv2">基礎</span></h2>
+<h3>7.1 作れるもの</h3>
+<table>
+<tr><th>機能</th><th>内容</th><th>主な設定</th></tr>
+<tr><td>音声解説（Audio Overview）</td><td>2人のホストが資料を会話形式で解説する音声</td><td>形式（詳しく解説・要約・批評・討論）、長さ、言語、焦点を当てる内容</td></tr>
+<tr><td>動画解説（Video Overview）</td><td>スライドとナレーションの解説動画</td><td>形式（解説・要約）、見た目のスタイル、焦点</td></tr>
+<tr><td>マインドマップ</td><td>資料の構造を枝分かれの図にする。項目をクリックすると、その内容をチャットで質問できる</td><td>—</td></tr>
+<tr><td>レポート</td><td>概要説明資料、学習ガイド、ブログ記事など</td><td>形式の選択、自分で指示を書く</td></tr>
+<tr><td>フラッシュカード</td><td>表に質問、裏に答えのカード</td><td>枚数、難しさ</td></tr>
+<tr><td>クイズ</td><td>選択式の問題。間違えると解説が出る</td><td>問題数、難しさ</td></tr>
+<tr><td>インフォグラフィック</td><td>要点を1枚の図解にした画像</td><td>向き、詳しさ</td></tr>
+<tr><td>スライド</td><td>発表用のスライド</td><td>詳しさ、焦点</td></tr>
+<tr><td>データテーブル</td><td>資料から項目を抜き出した表。スプレッドシートに出力できる</td><td>抜き出す項目の指示</td></tr>
+</table>
+<div class="note">注：機能名と設定項目は画面の更新で変わることがあります。画面の表示が違う場合は、近い名前の機能を探してください。</div>
+<h3>7.2 音声解説を使いこなす</h3>
+<ul>
+<li>「カスタマイズ」で <strong>焦点を文章で指定</strong> できます。例：「初心者向けに、用語の説明を多めに。セキュリティの話を中心に」</li>
+<li><strong>インタラクティブモード</strong>（対応している場合）では、再生中に「参加」を押して、ホストに質問できます。</li>
+<li>作った音声はダウンロードできます。通勤中に聞く、チームに配るなどに使えます。</li>
+</ul>
+<h3>7.3 コード実行（クラウドコンピューター）</h3>
+<ul>
+<li>2026年7月から、ノートブックごとに <strong>安全に隔離された実行環境（クラウドコンピューター）</strong> が付き、AI が Python のコードを書いて実行できるようになりました。</li>
+<li>CSV やスプレッドシートを入れて「月別に集計してグラフにして」と頼むと、計算した結果とグラフを返します。表計算ファイルやスライドとして出力することもできます。</li>
+<li>使えるのは Google AI Ultra と一部の Workspace の契約が先で、Google AI Pro（Web 版）にも順次提供されています。無料プランへの提供は発表されていません（2026年12月時点）。</li>
+</ul>
+<div class="note">ポイント：数字の集計は、チャットだけで頼むと計算を間違えることがあります。コード実行を使うと、実際に計算するので正確になります。使えない場合は、集計は表計算ソフトで行い、結果を資料として入れてください。</div>
+<h2 id="s8">8. 共有と共同作業<span class="lv lv2">基礎</span></h2>
+<h3>8.1 共有の種類</h3>
+<p>右上の「共有」から設定します。</p>
+<table>
+<tr><th>共有のしかた</th><th>できること</th></tr>
+<tr><td>閲覧者</td><td>チャットで質問する、Studio で作ったものを見る。ソースの中身の編集はできない</td></tr>
+<tr><td>編集者</td><td>ソースの追加・削除、Studio での生成もできる</td></tr>
+<tr><td>リンクを知っている全員</td><td>個人アカウントでは、ノートブックを一般公開できる（Workspace は管理者の設定による）</td></tr>
+</table>
+<h3>8.2 使い方の例</h3>
+<ul>
+<li><strong>チームの FAQ</strong>：社内規程や手順書を入れたノートブックを「閲覧者」で共有すると、メンバーが自分で質問できる窓口になります。</li>
+<li><strong>授業・研修</strong>：資料と学習ガイド・クイズをまとめたノートブックを配ります。</li>
+<li>共有したノートブックの <strong>利用状況（何人が何回質問したか）</strong> は、所有者が確認できます（対応している場合）。</li>
+</ul>
+<div class="note">注：共有すると、<strong>ソースの中身も相手に見えます</strong>。見せてはいけない資料が入っていないか、共有の前に確認してください。</div>
+<h2 id="s9">9. Gemini アプリ・Google 検索との連携<span class="lv lv2">基礎</span></h2>
+<h3>9.1 Gemini アプリの「ノートブック」</h3>
+<p>2026年4月から、Gemini アプリ（<a href="https://gemini.google.com/">https://gemini.google.com/</a>）にも「ノートブック」があります。</p>
+<table>
+<tr><th>項目</th><th>内容</th></tr>
+<tr><td>作り方</td><td>Gemini アプリの左のパネルで「新しいノートブック」</td></tr>
+<tr><td>できること</td><td>会話とファイルをテーマごとにまとめる。カスタム指示（毎回守らせたい指示）を付ける</td></tr>
+<tr><td>同期</td><td><strong>Gemini Notebook と同期</strong> する。片方で追加したソースは、もう片方にも出る</td></tr>
+<tr><td>使い分け</td><td>Gemini アプリ＝会話しながら作業を進める場所。Gemini Notebook＝資料を深く読む、音声解説やスライドを作る場所</td></tr>
+<tr><td>対象</td><td>開始時は Google AI の有料プランの Web 版から。18歳未満、Workspace・教育機関のアカウントは対象外（2026年4月の発表時点）</td></tr>
+</table>
+<h3>9.2 Gemini アプリの会話でノートブックを参照する</h3>
+<ul>
+<li>Gemini アプリの入力欄の「＋」から、既存のノートブックを会話の資料として追加できます。</li>
+<li>「接続アプリ」の Gemini Notebook を使うと、「○○のノートブックに、この資料を追加して」のように <strong>会話でノートブックを操作</strong> できます（設定 → 接続アプリで管理）。</li>
+</ul>
+<h3>9.3 Google 検索の AI モード</h3>
+<ul>
+<li>Google は、ノートブックを Google 検索の <strong>AI モード</strong> でも使えるようにすると発表しています（2026年12月時点では「近日中」とされている）。</li>
+</ul>
+<h2 id="s10">10. GitHub のファイルを使う5つの方法<span class="lv lv3">実務</span></h2>
+<h3>10.1 前提：直接は読み込めない</h3>
+<ul>
+<li>Gemini Notebook のソースの種類に <strong>GitHub はありません</strong>。</li>
+<li>github.com のリポジトリの URL を「ウェブサイト」として入れても、<strong>その1ページの文字（README の表示とメニュー）しか読まれません</strong>。フォルダの中のファイルはたどりません。</li>
+<li><strong>非公開（private）のリポジトリ</strong> は、ログインが必要なので URL では読めません。</li>
+</ul>
+<p>そこで、目的に合わせて次の5つから選びます。</p>
+<table>
+<tr><th>方法</th><th>向いている場面</th><th>公開リポジトリ</th><th>非公開リポジトリ</th><th>自動で最新になるか</th></tr>
+<tr><td>A. 公開ページの URL を渡す</td><td>GitHub Pages で公開している HTML</td><td>○</td><td>×</td><td>× 入れ直しが必要</td></tr>
+<tr><td>B. 手元に複製してアップロード</td><td>一番確実。少数のファイル</td><td>○</td><td>○</td><td>× 入れ直しが必要</td></tr>
+<tr><td>C. Google ドライブ経由</td><td>定期的に更新される文書</td><td>○</td><td>○</td><td>○（Google ドキュメントにした場合）</td></tr>
+<tr><td>D. Gemini アプリで読み込んだ会話をソースにする</td><td>コード全体について質問したい</td><td>○</td><td>○（GitHub と連携）</td><td>× 読み込んだ時点の内容</td></tr>
+<tr><td>E. API・MCP で自動登録</td><td>push のたびに登録したい</td><td>○</td><td>○</td><td>△ 新しい版を追加する形</td></tr>
+</table>
+<div class="fig"><svg viewBox="0 0 900 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GitHub のファイルを使う方法の選び方">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#59636e"/></marker></defs>
+<g stroke="#59636e" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+<path d="M380,50 L230,50 L230,100"/>
+<path d="M520,50 L680,50 L680,100"/>
+<path d="M230,150 L230,170 L120,170 L120,250"/>
+<path d="M330,125 L560,125"/>
+<path d="M800,125 L820,125 L820,250"/>
+<path d="M680,150 L680,190 L560,190 L560,240"/>
+<path d="M450,265 L330,265 L330,320"/>
+<path d="M670,265 L705,265 L705,320"/>
+</g>
+<g font-size="13" fill="#59636e">
+<text x="290" y="42">はい</text><text x="580" y="42">いいえ</text>
+<text x="128" y="190">はい</text><text x="400" y="117">いいえ</text>
+<text x="828" y="190">はい</text><text x="620" y="182">いいえ</text>
+<text x="350" y="257">はい</text><text x="672" y="257">いいえ</text>
+</g>
+<g fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5">
+<rect x="380" y="28" width="140" height="44" rx="22"/>
+<rect x="130" y="100" width="200" height="50" rx="25"/>
+<rect x="560" y="100" width="240" height="50" rx="25"/>
+<rect x="450" y="240" width="220" height="50" rx="25"/>
+</g>
+<g fill="#e8f3ec" stroke="#1a7f37" stroke-width="1.5">
+<rect x="40" y="250" width="160" height="44" rx="6"/>
+<rect x="740" y="250" width="150" height="44" rx="6"/>
+<rect x="230" y="320" width="200" height="44" rx="6"/>
+<rect x="660" y="320" width="230" height="44" rx="6"/>
+</g>
+<g font-size="14" fill="#1f2328" text-anchor="middle">
+<text x="450" y="55">リポジトリは公開？</text>
+<text x="230" y="121">GitHub Pages などの</text><text x="230" y="139">公開ページがある？</text>
+<text x="680" y="130">自動で登録したい？</text>
+<text x="560" y="270">コードについて質問したい？</text>
+<text x="120" y="277" font-weight="700">A. URL を渡す</text>
+<text x="815" y="277" font-weight="700">E. API・MCP</text>
+<text x="330" y="347" font-weight="700">D. Gemini アプリ経由</text>
+<text x="775" y="347" font-weight="700">B. アップロード／C. ドライブ</text>
+</g>
+</svg>
+</div>
+<h3>10.2 方法A：公開ページの URL を渡す</h3>
+<p>GitHub Pages（GitHub のリポジトリから Web サイトを公開する無料の機能）で公開している HTML は、普通の Web ページとして読み込めます。</p>
+<ol>
+<li>ソースの追加 →「ウェブサイト」を選ぶ</li>
+<li>URL を貼り付ける。複数の URL は改行やスペースで区切って、まとめて入れられる</li>
+</ol>
+<pre><code>https://fmon98.github.io/car-study/
+https://fmon98.github.io/car-study/engine/note.html
+https://fmon98.github.io/car-study/transmission/note.html</code></pre>
+<table>
+<tr><th>URL の種類</th><th>読み込めるか</th></tr>
+<tr><td>GitHub Pages のページ（<code>https://ユーザー名.github.io/...</code>）</td><td>○ 本文がそのまま読める。<strong>最もおすすめ</strong></td></tr>
+<tr><td>github.com のファイル表示画面（<code>.../blob/main/...</code>）</td><td>△ 画面のメニューなど余計な文字が混ざる</td></tr>
+<tr><td>raw の URL（<code>https://raw.githubusercontent.com/...</code>）</td><td>△ 読めることもあるが、保証されていない。読めなければ方法Bに切り替える</td></tr>
+<tr><td>非公開リポジトリのすべての URL</td><td>× ログインが必要なため読めない</td></tr>
+</table>
+<ul>
+<li><strong>リンク先のページはたどらない</strong> ので、目次ページだけでなく、各ページの URL を1つずつ入れます。</li>
+<li>ページを更新しても、ノートブック側は自動で更新されません。ソースを削除して入れ直します。</li>
+</ul>
+<h3>10.3 方法B：手元に複製してアップロードする（最も確実）</h3>
+<h4>手順</h4>
+<p>まず、リポジトリを手元に複製します（初回のみ <code>git clone</code>。2回目からは <code>git pull</code> で最新にします）。</p>
+<pre><code>git clone https://github.com/ユーザー名/リポジトリ名.git
+cd リポジトリ名
+git pull</code></pre>
+<p>次に、ノートブックの「ファイルをアップロード」で、必要なファイルを選びます（ドラッグ＆ドロップでもよい）。</p>
+<table>
+<tr><th>ファイル</th><th>そのまま入れられるか</th></tr>
+<tr><td><code>.md</code>・<code>.txt</code>・<code>.pdf</code>・<code>.docx</code>・<code>.pptx</code>・<code>.csv</code></td><td>○</td></tr>
+<tr><td><code>.html</code></td><td>× ファイルとしては非対応。PDF に印刷するか、方法A の URL で入れる</td></tr>
+<tr><td><code>.py</code>・<code>.js</code>・<code>.ps1</code>・<code>.json</code> などのコード</td><td>× 拡張子を <code>.txt</code> に変えるか、次の方法で1つにまとめる</td></tr>
+</table>
+<h4>複数のファイルを1つにまとめる</h4>
+<p>ソースの数には上限（無料は50）があるので、<strong>フォルダの中のファイルを1つの Markdown にまとめて</strong> 入れると効率的です。次の PowerShell は、指定したフォルダの中の <code>.md</code> と <code>.py</code> を、ファイル名の見出し付きで1つのファイルにまとめます。</p>
+<pre><code># まとめたいフォルダと出力先（出力先はリポジトリの外にする）
+$src = "C:\Work\MyProject\Python"
+$out = "$env:USERPROFILE\Desktop\bundle_Python.md"
+
+$files = Get-ChildItem -Path $src -Recurse -File -Include *.md, *.py |
+    Where-Object { $_.FullName -notmatch '\\(\.git|node_modules|\.venv)\\' }
+
+$sb = [System.Text.StringBuilder]::new()
+foreach ($f in $files) {
+    $rel = $f.FullName.Substring($src.Length + 1)
+    $lang = if ($f.Extension -eq '.py') { 'python' } else { '' }
+    [void]$sb.AppendLine("# ファイル: $rel")
+    [void]$sb.AppendLine()
+    if ($lang) { [void]$sb.AppendLine('```' + $lang) }
+    [void]$sb.AppendLine((Get-Content -Path $f.FullName -Raw -Encoding UTF8))
+    if ($lang) { [void]$sb.AppendLine('```') }
+    [void]$sb.AppendLine()
+}
+[System.IO.File]::WriteAllText($out, $sb.ToString(), [System.Text.UTF8Encoding]::new($false))
+"{0} 個のファイルを {1} にまとめました" -f $files.Count, $out</code></pre>
+<ul>
+<li>見出しにファイル名を入れておくと、回答の出典から <strong>どのファイルの話か</strong> がわかります。</li>
+<li>1ソースは50万語までです。大きいリポジトリはフォルダごとに分けてまとめます。</li>
+</ul>
+<div class="note">注：<strong>非公開のリポジトリに個人情報や機密の資料が入っている場合は、必要なフォルダだけを選んでまとめて</strong> ください。リポジトリ全体をまとめて入れると、見せるつもりのない資料まで Google のサービスに送ることになります。共有するノートブックでは特に注意します（14章）。</div>
+<h3>10.4 方法C：Google ドライブ経由で自動更新する</h3>
+<p>Google ドライブから入れた Google ドキュメントは、数分おきに自動で同期されます（5.2）。これを使うと、<strong>ドライブ側を更新するだけでノートブックも最新</strong> になります。</p>
+<ol>
+<li>Google ドライブ（PC 版アプリ「Google ドライブ for desktop」でも可）に、GitHub から取ってきたファイルを置く</li>
+<li>Markdown やテキストは、ドライブで右クリック →「アプリで開く」→「Google ドキュメント」で Google ドキュメントに変換する</li>
+<li>ノートブックの「ソースを追加」→「Google ドライブ」から、そのドキュメントを選ぶ</li>
+<li>次回からは、Google ドキュメントの中身を書き換えると、ノートブックに反映される</li>
+</ol>
+<div class="note">注：自動同期が確実に働くのは、Google ドキュメント・スライド・スプレッドシートの形式です。ドライブに置いた PDF などは、画面に同期のボタンが出るか確認してください。ドライブに置いたファイルをノートブックが読めなくなると（権限の変更など）、そのソースは数には数えられるのに回答には使われなくなります。</div>
+<h3>10.5 方法D：Gemini アプリで読み込んだ会話をソースにする</h3>
+<p>Gemini アプリ（Web 版）には、<strong>GitHub のリポジトリを丸ごと読み込む「コードをインポート」機能</strong> があります。読み込んで会話した内容を、Gemini Notebook のソースにできます。</p>
+<h4>手順</h4>
+<ol>
+<li>PC のブラウザで <a href="https://gemini.google.com/">https://gemini.google.com/</a> を開く</li>
+<li>入力欄の「ファイルを追加」（＋）→「その他のアップロード」→「コードをインポート」を選ぶ</li>
+<li>リポジトリまたはブランチの URL を入れて「インポート」をクリックする<ul><li>非公開のリポジトリは、GitHub のアカウントを Google アカウントに連携する画面が出るので、指示に従う</li></ul>
+</li>
+<li>「このリポジトリの構成と、主要なファイルの役割を説明して」などと質問する</li>
+<li>その会話を、Gemini Notebook のソースの追加画面で「Gemini の会話」から選んで追加する（または、9章のノートブック機能でその会話を同じノートブックに入れる）</li>
+</ol>
+<h4>条件と制限</h4>
+<table>
+<tr><th>項目</th><th>内容</th></tr>
+<tr><td>対象</td><td>18歳以上。PC の Web 版のみ（スマートフォンのアプリは不可）。アクティビティをオンにしておく</td></tr>
+<tr><td>職場・学校のアカウント</td><td>対象の Workspace の版で、管理者が Gemini のアプリの利用を許可している場合のみ</td></tr>
+<tr><td>上限</td><td>1つの会話に1リポジトリ、<strong>5,000 ファイル・100MB</strong> まで</td></tr>
+<tr><td>更新</td><td>読み込んだ時点の内容。GitHub を更新しても反映されない</td></tr>
+<tr><td>できないこと</td><td>コミット履歴やプルリクエストの取得、リポジトリへの書き込み、プロンプトに書いた GitHub の URL を読むこと</td></tr>
+<tr><td>連携の解除</td><td>Gemini の「設定」→「接続アプリ」で GitHub を管理する</td></tr>
+</table>
+<div class="note">ポイント：コードそのものを詳しく読むのは Gemini アプリ、説明資料・音声解説・クイズを作るのは Gemini Notebook、と分けると使いやすくなります。</div>
+<h3>10.6 方法E：API・MCP で自動登録する</h3>
+<p>Gemini Notebook API（11章）を使うと、<strong>GitHub に push したときに、変更したファイルを自動でノートブックに登録</strong> できます。</p>
+<h4>仕組み</h4>
+<pre><code>git push → GitHub Actions（GitHub 上で自動で処理を動かす機能）が起動
+        → 変更された .md を取り出す
+        → Gemini Notebook API でソースとして登録</code></pre>
+<h4>現時点（2026年12月、公開プレビュー）の制約</h4>
+<table>
+<tr><th>制約</th><th>影響と対策</th></tr>
+<tr><td>個人の Google アカウントのみ</td><td>Workspace のアカウントでは使えない</td></tr>
+<tr><td><strong>ソースの削除・更新の API がない</strong></td><td>同じファイルを何度も登録すると古い版が残る。ソース名に日付やコミット ID を入れ、古いものは画面から削除する。または、版ごとに新しいノートブックを作る</td></tr>
+<tr><td>Google ドライブの URL は登録できない</td><td>ファイルの中身を送る（text_content）か、アップロードする</td></tr>
+<tr><td>質問・音声解説の生成の API がない</td><td>登録までを自動にし、質問や生成は画面で行う</td></tr>
+<tr><td>認証は OAuth（ユーザーの許可を得てアクセスする仕組み）のみ。API キーは使えない</td><td>CI（自動処理）で使うには、更新用のトークンを安全に保管する必要がある</td></tr>
+</table>
+<h4>例：push した Markdown を登録する GitHub Actions</h4>
+<div class="note">注：これは公式のドキュメントにない応用例です。認証情報（更新トークン）を GitHub のシークレットに置くので、<strong>自分だけが使う非公開リポジトリで、リスクを理解したうえで</strong> 試してください。</div>
+<p>事前準備（手元の PC で1回だけ行う）は次のとおりです。</p>
+<ol>
+<li>Google Cloud でプロジェクトを作り、11.2 の手順で API を有効にして <code>gcloud auth application-default login</code> を実行する</li>
+<li>作られた認証ファイル <code>%APPDATA%\gcloud\application_default_credentials.json</code> の中身を、GitHub のリポジトリの「Settings」→「Secrets and variables」→「Actions」に <code>GOOGLE_ADC_JSON</code> という名前で登録する</li>
+<li>同じ場所に、<code>GCP_PROJECT_ID</code>（プロジェクト ID）と <code>NOTEBOOK_NAME</code>（登録先のノートブック。<code>notebooks/xxxxxxxx</code> の形。11.3 で確認）を登録する</li>
+</ol>
+<p><code>.github/workflows/notebook-sync.yml</code>：</p>
+<pre><code>name: Sync docs to Gemini Notebook
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**/*.md"]   # 登録したいフォルダに合わせて変える
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests google-auth
+      - name: Add changed files as sources
+        env:
+          GOOGLE_ADC_JSON: ${{ secrets.GOOGLE_ADC_JSON }}
+          GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+          NOTEBOOK_NAME: ${{ secrets.NOTEBOOK_NAME }}
+        run: |
+          echo "$GOOGLE_ADC_JSON" &gt; "$RUNNER_TEMP/adc.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/adc.json"
+          git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'docs/**/*.md' &gt; changed.txt
+          python scripts/notebook_sync.py changed.txt</code></pre>
+<p><code>scripts/notebook_sync.py</code>：</p>
+<pre><code>import os, sys, time, pathlib, requests, google.auth
+from google.auth.transport.requests import Request
+
+API = "https://notebook.googleapis.com/v1"
+creds, _ = google.auth.default()
+creds.refresh(Request())                     # 更新トークンから1時間有効のトークンを取得
+headers = {
+    "Authorization": f"Bearer {creds.token}",
+    "x-goog-user-project": os.environ["GCP_PROJECT_ID"],
+    "Content-Type": "application/json",
+}
+notebook = os.environ["NOTEBOOK_NAME"]       # 例: notebooks/550e8400-...
+sha = os.environ.get("GITHUB_SHA", "local")[:7]
+
+for path in pathlib.Path(sys.argv[1]).read_text().split():
+    text = pathlib.Path(path).read_text(encoding="utf-8")
+    body = {
+        "display_name": f"{path} ({sha})",   # 版がわかるようにコミット ID を付ける
+        "mime_type": "text/markdown",
+        "text_content": {"content": text},   # 1MB・50万語まで
+    }
+    r = requests.post(f"{API}/{notebook}/sources", headers=headers, json=body)
+    if r.status_code == 429:                 # 回数の上限。少し待って1回だけやり直す
+        time.sleep(10)
+        r = requests.post(f"{API}/{notebook}/sources", headers=headers, json=body)
+    r.raise_for_status()
+    print("added:", r.json().get("name"), path)
+    time.sleep(3)                            # ソースの登録は1人あたり毎分20回まで</code></pre>
+<ul>
+<li><strong>Claude Code などの AI ツールから</strong> 登録したい場合は、11.7 の MCP サーバーを使います。「このリポジトリの docs フォルダの Markdown を、Gemini Notebook の○○ノートブックに登録して」と頼むだけで済みます。</li>
+</ul>
+<h3>10.7 どれを選ぶか（まとめ）</h3>
+<table>
+<tr><th>やりたいこと</th><th>おすすめ</th></tr>
+<tr><td>GitHub Pages で公開している学習ノートを読ませたい</td><td>A（URL）</td></tr>
+<tr><td>非公開リポジトリの一部の資料で勉強したい</td><td>B（アップロード、まとめて1ファイル）</td></tr>
+<tr><td>毎週更新する手順書を常に最新で使いたい</td><td>C（Google ドキュメントにして同期）</td></tr>
+<tr><td>プログラムの構成や処理の流れを理解したい</td><td>D（Gemini アプリでインポート）</td></tr>
+<tr><td>更新のたびに自動で資料を追加したい</td><td>E（API・MCP）</td></tr>
+</table>
+<h2 id="s11">11. Gemini Notebook API と MCP サーバー<span class="lv lv3">実務</span></h2>
+<h3>11.1 概要</h3>
+<table>
+<tr><th>項目</th><th>内容</th></tr>
+<tr><td>状態</td><td>公開プレビュー（早期アクセス）。プレビュー期間中は無料</td></tr>
+<tr><td>対象</td><td><strong>個人の Google アカウントのみ</strong>（Workspace は未対応。403 エラーになる）。一度 Gemini Notebook の画面にログインしたことが必要</td></tr>
+<tr><td>できること</td><td>ノートブックの作成・取得・一覧・名前の変更、ソースの追加・取得・一覧、ファイルのアップロード</td></tr>
+<tr><td>まだできないこと</td><td>削除、質問（チャット）、音声解説などの生成、Google ドライブの URL の登録（今後の予定に挙がっている）</td></tr>
+<tr><td>URL</td><td><code>https://notebook.googleapis.com/v1</code></td></tr>
+<tr><td>認証</td><td>OAuth 2.0 のアクセストークン（API キーは不可）。ヘッダー <code>x-goog-user-project</code> にプロジェクト ID</td></tr>
+</table>
+<h3>11.2 準備（gcloud を使う）</h3>
+<p>gcloud（Google Cloud を操作するコマンド）を入れて、次を実行します。</p>
+<pre><code>gcloud services enable notebook.googleapis.com --project="$PROJECT_ID"
+gcloud auth application-default login \
+  --scopes="https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/notebook"
+export ACCESS_TOKEN=$(gcloud auth application-default print-access-token)
+export API_ROOT="https://notebook.googleapis.com/v1"</code></pre>
+<ul>
+<li>アクセストークンは <strong>1時間で切れる</strong> ので、切れたら <code>print-access-token</code> をもう一度実行します。</li>
+<li>スコープ（許可の範囲）は、読み書きが <code>https://www.googleapis.com/auth/notebook</code>、読み取りだけが <code>.../notebook.readonly</code> です。</li>
+</ul>
+<h3>11.3 ノートブックを作ってソースを追加する（curl）</h3>
+<pre><code># ノートブックを作る → 返ってくる name（notebooks/xxxx）を控える
+curl -s -X POST "$API_ROOT/notebooks" \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H "x-goog-user-project: $PROJECT_ID" \
+  -H "Content-Type: application/json" \
+  -d '{"display_name": "Q3 Engineering Roadmap"}'
+
+# Web ページをソースに追加する
+curl -s -X POST "$API_ROOT/$NOTEBOOK_NAME/sources" \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H "x-goog-user-project: $PROJECT_ID" \
+  -H "Content-Type: application/json" \
+  -d '{"display_name": "Gemini API Docs", "web_content": {"url": "https://ai.google.dev/gemini-api/docs"}}'
+
+# Markdown の本文をソースに追加する
+curl -s -X POST "$API_ROOT/$NOTEBOOK_NAME/sources" \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H "x-goog-user-project: $PROJECT_ID" \
+  -H "Content-Type: application/json" \
+  -d '{"display_name": "Architecture Notes", "mime_type": "text/markdown",
+       "text_content": {"content": "# System Architecture\n\nServices communicate over gRPC."}}'</code></pre>
+<p>既存のノートブックの <code>name</code> は、一覧から確認できます。</p>
+<pre><code>curl -s "$API_ROOT/notebooks" \
+  -H "Authorization: Bearer $ACCESS_TOKEN" -H "x-goog-user-project: $PROJECT_ID"</code></pre>
+<h3>11.4 PowerShell で手元のファイルを登録する</h3>
+<p>Windows で curl の代わりに PowerShell を使う例です。手元の Markdown を1つ登録します。</p>
+<pre><code>$token   = gcloud auth application-default print-access-token
+$project = "my-project-id"
+$nb      = "notebooks/xxxxxxxx"            # 11.3 で控えた name
+$path    = "C:\Work\MyProject\Ollama\Ollama学習ガイド.md"
+
+$body = @{
+    display_name = (Split-Path $path -Leaf)
+    mime_type    = "text/markdown"
+    text_content = @{ content = (Get-Content $path -Raw -Encoding UTF8) }
+} | ConvertTo-Json -Depth 3
+
+$headers = @{ Authorization = "Bearer $token"; "x-goog-user-project" = $project }
+Invoke-RestMethod -Method Post -Uri "https://notebook.googleapis.com/v1/$nb/sources" `
+    -Headers $headers -ContentType "application/json; charset=utf-8" `
+    -Body ([System.Text.Encoding]::UTF8.GetBytes($body))</code></pre>
+<ul>
+<li>日本語が文字化けしないように、本文を UTF-8 のバイト列にして送っています。</li>
+<li>PDF などのファイルは、アップロード用の URL（<code>https://notebook.googleapis.com/upload/v1/{ノートブック}/sources:upload</code>）に送ります。名前を付けるにはマルチパート形式で送ります（公式ドキュメントの「Sources」に curl の例があります）。</li>
+</ul>
+<h3>11.5 登録の状態を確認する</h3>
+<p>ソースは登録直後は <code>PROCESSING</code>（処理中）で、読み込みが終わると <code>ACTIVE</code>、失敗すると <code>FAILED</code> になります。</p>
+<table>
+<tr><th>状態</th><th>意味</th></tr>
+<tr><td>PROCESSING</td><td>読み込み中</td></tr>
+<tr><td>ACTIVE</td><td>使える</td></tr>
+<tr><td>FAILED</td><td>失敗。<code>error</code> に理由（有料記事、ページに届かない など）</td></tr>
+<tr><td>DELETING</td><td>削除中</td></tr>
+</table>
+<pre><code>curl -s "https://notebook.googleapis.com/v1/${SOURCE_NAME}" \
+  -H "Authorization: Bearer $ACCESS_TOKEN" -H "x-goog-user-project: $PROJECT_ID"</code></pre>
+<h3>11.6 上限</h3>
+<table>
+<tr><th>項目</th><th>上限</th></tr>
+<tr><td>読み取り・書き込みの回数</td><td>プロジェクトごとに毎分100回</td></tr>
+<tr><td>ソースの追加（CreateSource）</td><td>1人あたり毎分20回</td></tr>
+<tr><td>アップロード（UploadSource）</td><td>1人あたり毎分20回</td></tr>
+<tr><td>そのほかの操作</td><td>1人あたり操作ごとに毎分60回</td></tr>
+<tr><td>本文で送る場合（text_content）</td><td>1MB・50万語まで</td></tr>
+<tr><td>アップロード</td><td>200MiB まで</td></tr>
+</table>
+<p>上限を超えると <code>429 Too Many Requests</code> が返るので、少し待ってからやり直します（待ち時間を少しずつ延ばす方法が勧められています）。</p>
+<h3>11.7 MCP サーバー（AI ツールから使う）</h3>
+<p>MCP（Model Context Protocol：AI ツールが外部のサービスを操作するための共通の仕組み）のサーバーも用意されています。Claude Code や Cursor などから、会話でノートブックを操作できます。</p>
+<table>
+<tr><th>項目</th><th>内容</th></tr>
+<tr><td>URL</td><td><code>https://notebook.googleapis.com/mcp</code></td></tr>
+<tr><td>通信方式</td><td>Streamable HTTP</td></tr>
+<tr><td>使えるツール</td><td><code>create_notebook</code>、<code>get_notebook</code>、<code>list_notebooks</code>、<code>update_notebook</code>、<code>create_source</code>、<code>upload_source</code>（4MiB まで）、<code>get_source</code>、<code>list_sources</code></td></tr>
+</table>
+<p>Claude Code への登録：</p>
+<pre><code>claude mcp add gemini-notebook-api \
+  --transport http https://notebook.googleapis.com/mcp \
+  --header "Authorization: Bearer $ACCESS_TOKEN" \
+  --header "x-goog-user-project: $PROJECT_ID"</code></pre>
+<p>Cursor などの設定ファイル（<code>mcp.json</code>）：</p>
+<pre><code>{
+  "mcpServers": {
+    "gemini-notebook-api": {
+      "url": "https://notebook.googleapis.com/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_ACCESS_TOKEN",
+        "x-goog-user-project": "YOUR_PROJECT_ID"
+      }
+    }
+  }
+}</code></pre>
+<p>使い方の例（Claude Code に頼む）：</p>
+<pre><code>ITStudy/Microsoft フォルダの学習ガイド（.md）を、Gemini Notebook に
+「Microsoft 学習」という新しいノートブックを作って登録して。
+登録後、すべてのソースが ACTIVE になったか確認して。</code></pre>
+<div class="note">注：アクセストークンは1時間で切れるので、切れたら取り直して登録し直します。トークンを設定ファイルに書いた場合、そのファイルを Git にコミットしないでください。</div>
+<h3>11.8 非公式のツールについて</h3>
+<p>GitHub には、Gemini Notebook（NotebookLM）を操作する非公式のツール（<code>notebooklm-py</code>、<code>nlm</code> など）もあります。画面の操作をまねて動くものが多く、<strong>Google の仕様変更で突然動かなくなる、利用規約に触れるおそれがある</strong> ため、仕事では公式の API を優先してください。</p>
+<h2 id="s12">12. 実務での使い方<span class="lv lv3">実務</span></h2>
+<h3>12.1 用途別の例</h3>
+<table>
+<tr><th>用途</th><th>入れるソース</th><th>使う機能</th></tr>
+<tr><td>新しい技術の学習</td><td>公式ドキュメントの URL、学習ガイドの PDF</td><td>学習ガイド、フラッシュカード、クイズ、音声解説</td></tr>
+<tr><td>社内の FAQ 窓口</td><td>規程、手順書、過去の Q&amp;A</td><td>チャット（閲覧者で共有）</td></tr>
+<tr><td>会議の準備</td><td>議事録、資料、関連する報告書</td><td>概要説明資料、「論点と反対意見を挙げて」</td></tr>
+<tr><td>調査レポート</td><td>Deep Research で集めた資料</td><td>レポート、データテーブル、インフォグラフィック</td></tr>
+<tr><td>製品・仕様の比較</td><td>各社のカタログ、仕様書</td><td>データテーブル、比較の質問</td></tr>
+<tr><td>開発チームの引き継ぎ</td><td>設計書、README、コードのまとめ（10章）</td><td>マインドマップ、「新しいメンバー向けの説明」</td></tr>
+<tr><td>動画・講演の復習</td><td>YouTube の URL</td><td>要約、クイズ</td></tr>
+</table>
+<h3>12.2 このリポジトリでの使い方の例</h3>
+<table>
+<tr><th>目的</th><th>やり方</th></tr>
+<tr><td>ITStudy の学習ガイドで勉強する</td><td>分野ごとに1ノートブック（例：「Microsoft Power Platform」）を作り、各ガイドの PDF を入れる。クイズとフラッシュカードで復習する</td></tr>
+<tr><td>CarStudy を音声で復習する</td><td>GitHub Pages で公開している car-study の各ページの URL を入れ（方法A）、音声解説を作って移動中に聞く</td></tr>
+<tr><td>複数のガイドを横断して調べる</td><td>「Power Automate と Copilot Studio で、同じことができる場面と使い分けを表にして」のように質問する</td></tr>
+</table>
+<div class="note">注：非公開のリポジトリには、公開しない資料が含まれることがあります。ノートブックに入れるのは <strong>学習ガイドなど必要なフォルダだけ</strong> にし、リポジトリ全体をまとめて入れないでください。</div>
+<h3>12.3 ノートブックの作り方の型</h3>
+<ol>
+<li><strong>テーマを1つに決める</strong>（例：「Ollama の運用」）</li>
+<li><strong>一次資料（公式ドキュメント）を中心に</strong> 入れる。まとめ記事だけにしない</li>
+<li>最初に「要点」「用語集」「わかりにくい点」を聞いて、メモに保存する</li>
+<li>メモをソースに変換し、次の質問の土台にする</li>
+<li>Studio で目的に合う形（音声・スライド・クイズ）にする</li>
+<li>古くなった資料は削除し、新しい版を入れる</li>
+</ol>
+<h2 id="s13">13. 回答の質を上げるコツとトラブル対処<span class="lv lv3">実務</span></h2>
+<h3>13.1 回答の質を上げるコツ</h3>
+<table>
+<tr><th>コツ</th><th>理由</th></tr>
+<tr><td>関係のない資料はチェックを外す</td><td>検索の対象が絞られ、的外れな回答が減る</td></tr>
+<tr><td>資料の名前をわかりやすくする</td><td>「どの資料に基づいて答えて」と指定しやすくなる</td></tr>
+<tr><td>スキャンした PDF は文字が読めるか確認する</td><td>画像だけの PDF は読み取りの精度が落ちる。可能なら文字入りの PDF にする</td></tr>
+<tr><td>表は CSV やスプレッドシートで入れる</td><td>PDF の表より正確に読める</td></tr>
+<tr><td>質問に条件を書く</td><td>「表で」「3つ」「初心者向けに」「出典を必ず付けて」</td></tr>
+<tr><td>1回で全部聞かない</td><td>「全体の要点 → 気になる章の詳細」の順に掘り下げる</td></tr>
+<tr><td>大事な数字は出典を確認する</td><td>AI は資料を読み違えることがある</td></tr>
+</table>
+<h3>13.2 よくあるトラブル</h3>
+<table>
+<tr><th>症状</th><th>原因と対処</th></tr>
+<tr><td>Web ページを追加すると失敗する</td><td>有料記事・ログインが必要・自動取得を拒否しているページ。PDF に保存してアップロードする</td></tr>
+<tr><td>GitHub の URL を入れたのに中身を答えない</td><td>リポジトリのトップの画面しか読まれていない。10章の方法に切り替える</td></tr>
+<tr><td>YouTube を追加できない</td><td>字幕がない、非公開、公開直後（72時間以内）。字幕付きの公開動画か確認する</td></tr>
+<tr><td>音声解説が英語になる</td><td>設定の「出力言語」を日本語にする</td></tr>
+<tr><td>回答が古い内容のまま</td><td>アップロードしたファイルは自動で更新されない。入れ直すか、Google ドライブ経由にする</td></tr>
+<tr><td>ソースを追加できない</td><td>ソース数の上限（無料は50）。資料をまとめて1つにする（10.3）</td></tr>
+<tr><td>「上限に達しました」と出る</td><td>回数の上限。時間をおくか、プランを上げる</td></tr>
+<tr><td>Workspace のアカウントで機能が出ない</td><td>管理者が Gemini Notebook を有効にしていない、または契約の版が対象外。管理者に確認する</td></tr>
+<tr><td>API が 403 を返す</td><td>Workspace のアカウントで呼んでいる。個人アカウントにする</td></tr>
+<tr><td>API が 401 を返す</td><td>アクセストークンの期限切れ（1時間）。取り直す</td></tr>
+</table>
+<h2 id="s14">14. セキュリティとデータの扱い<span class="lv lv3">実務</span></h2>
+<h3>14.1 入れてよい資料か確認する</h3>
+<ul>
+<li>ソースに入れた資料は、Google のサーバーに送られます。<strong>会社の規程で外部の AI サービスに入れてよい情報か</strong> を先に確認します。</li>
+<li>個人情報、顧客情報、パスワードや API キー（<code>.env</code> などの設定ファイル）は入れないでください。GitHub のリポジトリをまとめて入れるときは、特に設定ファイルが混ざらないようにします。</li>
+<li>仕事で使う場合は、<strong>会社の Google Workspace のアカウント</strong> で使うと、Workspace の契約によるデータ保護（学習に使わない、管理者が管理できる など）が適用されます。個人アカウントの扱いは、Google の公式のプライバシーの説明を確認してください。</li>
+</ul>
+<h3>14.2 共有の注意</h3>
+<ul>
+<li>共有したノートブックは、<strong>ソースの中身まで相手が見られます</strong>。</li>
+<li>「リンクを知っている全員」に公開すると、URL を知った人はだれでも見られます。公開する前に、ソースの一覧をもう一度確認します。</li>
+<li>共有をやめるときは、共有の設定から相手を削除するか、公開をやめます。</li>
+</ul>
+<h3>14.3 API・MCP の認証情報の管理</h3>
+<table>
+<tr><th>情報</th><th>管理のしかた</th></tr>
+<tr><td>アクセストークン</td><td>1時間で切れる。画面やログに表示したまま残さない</td></tr>
+<tr><td>更新トークン（<code>application_default_credentials.json</code>）</td><td>長く使えるので最も重要。Git にコミットしない。GitHub Actions では必ずシークレットに置く</td></tr>
+<tr><td>MCP の設定ファイル</td><td>トークンを書いた <code>mcp.json</code> を Git に入れない（<code>.gitignore</code> に追加）</td></tr>
+</table>
+<ul>
+<li>不要になった認証は、<code>gcloud auth application-default revoke</code> で取り消し、Google アカウントの「サードパーティのアプリとサービス」からもアクセスを削除します。</li>
+</ul>
+<h3>14.4 AI の出力の扱い</h3>
+<ul>
+<li>出典付きでも、読み違いや要約の誤りは起きます。<strong>社外に出す文書や判断に使う数字は、原文で確認</strong> します。</li>
+<li>音声解説や動画解説は、資料の内容を会話形式に言い換えたものです。言い回しが原文と違うことがあるので、正式な説明の代わりにはしないでください。</li>
+</ul>
+<h2 id="s15">15. 学習ロードマップ</h2>
+<h3>15.1 4週間の計画</h3>
+<table>
+<tr><th>週</th><th>テーマ</th><th>やること</th></tr>
+<tr><td>1週目</td><td>基本操作</td><td>4章のハンズオン。PDF・URL・YouTube をそれぞれ入れて質問する。出典をクリックして原文を確認する習慣をつける</td></tr>
+<tr><td>2週目</td><td>Studio</td><td>音声解説（形式と焦点を変えて比べる）、マインドマップ、学習ガイド、クイズ、スライドを作る</td></tr>
+<tr><td>3週目</td><td>調査と共有</td><td>Deep Research でテーマを調べ、レポートにまとめる。ノートブックを閲覧者で共有して、相手に使ってもらう</td></tr>
+<tr><td>4週目</td><td>GitHub と自動化</td><td>10章の方法A〜D を試す。API を使える人は11章で、ノートブックの作成とソースの登録をスクリプトで行う</td></tr>
+</table>
+<h3>15.2 練習課題</h3>
+<ol>
+<li>ITStudy の好きな学習ガイドの PDF を3つ入れて、「3つの資料に共通する考え方」を出典付きで答えさせる</li>
+<li>同じ資料で、音声解説を「要約」と「討論」の2つの形式で作り、違いを比べる</li>
+<li>GitHub Pages で公開しているページの URL と、同じ内容の PDF をそれぞれ入れ、回答の質に違いがあるか比べる</li>
+<li>10.3 の PowerShell で、Python のフォルダを1つの Markdown にまとめて入れ、「このフォルダのコードで使われているライブラリの一覧」を答えさせる</li>
+<li>（API を使える人）11.4 の PowerShell で、学習ガイドの Markdown を新しいノートブックに登録し、状態が <code>ACTIVE</code> になるまで確認する</li>
+</ol>
+<h2 id="s16">付録A プロンプト集</h2>
+<table>
+<tr><th>目的</th><th>プロンプト</th></tr>
+<tr><td>要点</td><td>「このノートブックの資料の要点を、重要な順に5つ挙げてください。各項目に出典を付けてください」</td></tr>
+<tr><td>用語集</td><td>「資料に出てくる専門用語を、初心者向けの説明付きで表にしてください」</td></tr>
+<tr><td>比較</td><td>「資料ごとの主張の違いを、観点・資料A・資料B の表にしてください」</td></tr>
+<tr><td>手順化</td><td>「資料の内容から、作業手順をチェックリストにしてください」</td></tr>
+<tr><td>弱点探し</td><td>「この手順書で、説明が足りない・あいまいな箇所を指摘してください」</td></tr>
+<tr><td>試験対策</td><td>「この範囲で出題されそうな問題を10問作り、答えと出典を付けてください」</td></tr>
+<tr><td>説明資料</td><td>「上司に3分で説明するための要約を、結論・理由・次のアクションの順で作ってください」</td></tr>
+<tr><td>コード理解</td><td>「（まとめたコードについて）処理の流れを、入力から出力まで順に説明してください」</td></tr>
+<tr><td>音声解説の焦点</td><td>「初心者向けに、用語の説明を多めにしてください。後半は実務での注意点を中心に話してください」</td></tr>
+</table>
+<h2 id="s17">付録B 用語集</h2>
+<table>
+<tr><th>用語</th><th>説明</th></tr>
+<tr><td>Gemini Notebook</td><td>Google の、自分の資料に基づいて答える AI ノート。2026年7月に NotebookLM から名前を変更</td></tr>
+<tr><td>NotebookLM</td><td>Gemini Notebook の旧名</td></tr>
+<tr><td>ノートブック</td><td>テーマごとの作業場所。ソース・チャット・メモ・Studio の成果物をまとめたもの</td></tr>
+<tr><td>ソース</td><td>ノートブックに入れる資料。回答の根拠になる</td></tr>
+<tr><td>出典（引用）</td><td>回答の根拠になった資料の該当箇所。番号をクリックすると表示される</td></tr>
+<tr><td>Studio</td><td>音声解説・動画解説・マインドマップ・レポートなどを作るパネル</td></tr>
+<tr><td>音声解説（Audio Overview）</td><td>資料を2人の会話形式で解説する音声</td></tr>
+<tr><td>Deep Research</td><td>時間をかけて Web を調べ、報告書と資料一覧を作る機能</td></tr>
+<tr><td>RAG</td><td>検索拡張生成。資料から関係する部分を探し、それを AI に渡して答えさせる仕組み</td></tr>
+<tr><td>ハルシネーション</td><td>AI がもっともらしい誤りを答えること</td></tr>
+<tr><td>GitHub Pages</td><td>GitHub のリポジトリから Web サイトを無料で公開する機能</td></tr>
+<tr><td>リポジトリ</td><td>Git で管理するプロジェクトのフォルダ。GitHub に置いて共有する</td></tr>
+<tr><td>raw の URL</td><td>GitHub のファイルの中身だけを返す URL（<code>raw.githubusercontent.com</code>）</td></tr>
+<tr><td>GitHub Actions</td><td>GitHub 上で、push などをきっかけに自動で処理を動かす機能</td></tr>
+<tr><td>API</td><td>プログラムからサービスを操作するための窓口</td></tr>
+<tr><td>OAuth 2.0</td><td>利用者の許可を得て、アプリが代わりにサービスにアクセスする仕組み</td></tr>
+<tr><td>アクセストークン</td><td>API を呼ぶときに使う一時的な鍵。Gemini Notebook API では1時間有効</td></tr>
+<tr><td>MCP</td><td>Model Context Protocol。AI ツールが外部のサービスを操作するための共通の仕組み</td></tr>
+<tr><td>gcloud</td><td>Google Cloud を操作するコマンド</td></tr>
+</table>
+<h2 id="s18">付録C 出典</h2>
+<ul class="sources">
+<li>Google Blog「NotebookLM is now Gemini Notebook」（2026-07-16）<a href="https://blog.google/innovation-and-ai/products/gemini-notebook/notebooklm-gemini-notebook/">https://blog.google/innovation-and-ai/products/gemini-notebook/notebooklm-gemini-notebook/</a></li>
+<li>Google Workspace Updates「NotebookLM is now Gemini Notebook」（2026-07-16）<a href="https://workspaceupdates.googleblog.com/2026/07/notebooklm-now-gemini-notebook.html">https://workspaceupdates.googleblog.com/2026/07/notebooklm-now-gemini-notebook.html</a></li>
+<li>Google Blog「Try notebooks in Gemini to easily keep track of projects」（2026-04-08）<a href="https://blog.google/innovation-and-ai/products/gemini-app/notebooks-gemini-notebooklm/">https://blog.google/innovation-and-ai/products/gemini-app/notebooks-gemini-notebooklm/</a></li>
+<li>Google Workspace Updates「Take your notebooks further by adding NotebookLM as a source in the Gemini app」（2026-01）<a href="https://workspaceupdates.googleblog.com/2026/01/take-notebooks-further-notebooklm-gemini.html">https://workspaceupdates.googleblog.com/2026/01/take-notebooks-further-notebooklm-gemini.html</a></li>
+<li>Gemini Notebook ヘルプ「Add or discover new sources for your notebook」<a href="https://support.google.com/notebooklm/answer/16215270">https://support.google.com/notebooklm/answer/16215270</a></li>
+<li>Gemini Notebook ヘルプ「Create a notebook in Gemini Notebook」<a href="https://support.google.com/notebooklm/answer/16206563">https://support.google.com/notebooklm/answer/16206563</a></li>
+<li>Gemini アプリ ヘルプ「Import a GitHub repository and ask about it in the Gemini web app」<a href="https://support.google.com/gemini/answer/16176929">https://support.google.com/gemini/answer/16176929</a></li>
+<li>Google Workspace Updates「Upload code folders or import your GitHub repositories directly into the Gemini app」（2025-06）<a href="https://workspaceupdates.googleblog.com/2025/06/upload-code-folders-and-github-repositories-to-gemini.html">https://workspaceupdates.googleblog.com/2025/06/upload-code-folders-and-github-repositories-to-gemini.html</a></li>
+<li>Gemini Notebook API 概要 <a href="https://developers.google.com/notebook">https://developers.google.com/notebook</a></li>
+<li>Gemini Notebook API「Quickstart」<a href="https://developers.google.com/notebook/docs/quickstart">https://developers.google.com/notebook/docs/quickstart</a></li>
+<li>Gemini Notebook API「Authentication」<a href="https://developers.google.com/notebook/docs/authentication">https://developers.google.com/notebook/docs/authentication</a></li>
+<li>Gemini Notebook API「Notebooks」<a href="https://developers.google.com/notebook/docs/notebooks">https://developers.google.com/notebook/docs/notebooks</a></li>
+<li>Gemini Notebook API「Sources」<a href="https://developers.google.com/notebook/docs/sources">https://developers.google.com/notebook/docs/sources</a></li>
+<li>Gemini Notebook API「MCP server」<a href="https://developers.google.com/notebook/docs/mcp">https://developers.google.com/notebook/docs/mcp</a></li>
+<li>Gemini Notebook API「Rate limits and quotas」<a href="https://developers.google.com/notebook/docs/rate-limits">https://developers.google.com/notebook/docs/rate-limits</a></li>
+<li>Gemini Notebook API「Roadmap」<a href="https://developers.google.com/notebook/docs/roadmap">https://developers.google.com/notebook/docs/roadmap</a></li>
+<li>9to5Google「Google renames NotebookLM to Gemini Notebook」（2026-07-16）<a href="https://9to5google.com/2026/07/16/notebooklm-gemini-notebook/">https://9to5google.com/2026/07/16/notebooklm-gemini-notebook/</a></li>
+<li>The Next Web「Google renames NotebookLM to Gemini Notebook and expands code execution to Pro users」<a href="https://thenextweb.com/news/google-notebooklm-gemini-notebook-rebrand">https://thenextweb.com/news/google-notebooklm-gemini-notebook-rebrand</a></li>
+<li>9to5Google「Gemini app rolling out ‘notebooks’」（2026-04-08）<a href="https://9to5google.com/2026/04/08/gemini-app-notebooks/">https://9to5google.com/2026/04/08/gemini-app-notebooks/</a></li>
+<li>NotebookTools「NotebookLM Updates: What's New (November 2026)」（非公式のまとめ）<a href="https://www.notebooktools.com/blog/notebooklm-updates">https://www.notebooktools.com/blog/notebooklm-updates</a></li>
+</ul>
+<div class="note">注：Gemini Notebook は更新が速く、画面の名前、機能、上限、料金は変わることがあります。使う前に公式のヘルプで最新の情報を確認してください。この資料は 2026年12月時点の情報をもとにしています。API は公開プレビューのため、仕様が変わる可能性があります。</div>
+</main>
+</body>
+</html>

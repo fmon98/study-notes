@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulink モデルと AI の連携ガイド（つなぎ方とできること）</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  .rec td { background:#eaf4ff !important; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>Simulink モデルと AI の連携ガイド（つなぎ方とできること）</h1>
+<p class="date">作成日：2026-12-08（最新リリース：R2026b 時点）　関連資料：<a href="matlab-ai.html">MATLAB_AI連携ガイド</a></p>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">結論（3行まとめ）</a></li>
+<li><a href="#s2">全体像</a></li>
+<li><a href="#s3">① Simulink Agentic Toolkit</a></li>
+<li><a href="#s4">① Simulink Copilot</a></li>
+<li><a href="#s5">① MBSE（システム設計）への応用</a></li>
+<li><a href="#s6">② AI のモデルを Simulink に組み込む</a></li>
+<li><a href="#s7">目的別の選び方</a></li>
+<li><a href="#s8">注意事項</a></li>
+<li><a href="#s9">出典</a></li>
+</ol>
+</nav>
+
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary"><ul>
+<li>Simulink と AI のつなぎ方は、<strong>①AI に Simulink モデルを操作させる（開発を手伝わせる）</strong>と、<strong>②AI のモデルを Simulink の中に組み込む（制御や推定に AI を使う）</strong>の2つの方向に分かれます。</li>
+<li>①の中心は無料の <strong>Simulink Agentic Toolkit</strong>（2026年4月公開）です。Claude Code などの AI エージェント（自分で考えて道具を使い、作業を進めるAI）が、<strong>モデルを読む・作る・直す・チェックする・テストする</strong>まで行えます。MATLAB の画面の中で相談したいときは <strong>Simulink Copilot</strong>（有料アドオン）を使います。</li>
+<li>②では、学習済みのニューラルネットワークを <strong>Predict ブロック</strong>などで Simulink に入れて、制御器や対象モデルと一緒にシミュレーションできます。そのまま <strong>C/C++ コードを生成して ECU（車などに載る制御用コンピューター）に載せる</strong>ところまでつなげられます。</li>
+</ul></div>
+
+<h2 id="s2">2. 全体像</h2>
+<table><thead><tr><th>方向</th><th>方式</th><th>主な製品・ツール</th><th>費用</th><th>向いている用途</th></tr></thead><tbody>
+<tr class="rec"><td>① AI がモデルを操作</td><td><strong>AI エージェント＋Simulink Agentic Toolkit</strong>（おすすめ）</td><td>Simulink Agentic Toolkit、MATLAB MCP Server</td><td>無料（MATLAB / Simulink・各 Toolbox のライセンスと AI サービスの契約が別に必要）</td><td>モデルの作成・修正・テスト・規格チェックを AI に任せる</td></tr>
+<tr><td></td><td><strong>Simulink Copilot</strong></td><td>Simulink Copilot（R2026a〜）</td><td>有料アドオン</td><td>モデルの説明、エラーの解説、作業の相談</td></tr>
+<tr><td></td><td><strong>MBSE への応用</strong></td><td>Agentic Toolkit＋System Composer＋Requirements Toolbox</td><td>各製品のライセンス</td><td>要件・システム構成図・トレーサビリティ（要件と設計の対応関係）を AI に下書きさせる</td></tr>
+<tr><td>② AI をモデルに組み込む</td><td><strong>AI ブロック</strong></td><td>Deep Learning Toolbox（Predict、PyTorch Model Predict など）</td><td>有料 Toolbox</td><td>仮想センサー、異常検知、状態推定</td></tr>
+<tr><td></td><td><strong>強化学習</strong></td><td>Reinforcement Learning Toolbox（RL Agent ブロック）</td><td>有料 Toolbox</td><td>試行錯誤で制御則を学習</td></tr>
+<tr><td></td><td><strong>組込み向けコード生成</strong></td><td>Embedded Coder、GPU Coder など</td><td>有料</td><td>AI を含む制御ソフトを ECU に載せる</td></tr>
+</tbody></table>
+<pre><code>(1) [Claude Code / Codex / Copilot] ──MCP──▶ [MATLAB MCP Server + Simulink の道具] ──▶ Simulink モデル（.slx）
+(2) [PyTorch / TensorFlow / ONNX / MATLAB で学習したモデル] ──▶ [Predict ブロック等] ──▶ Simulink モデル ──▶ C/C++ コード</code></pre>
+<p>MCP（Model Context Protocol）は、AI に外部ツールを使わせるための共通規格です。</p>
+
+<h2 id="s3">3. ① AI エージェントで Simulink モデルを操作する（Simulink Agentic Toolkit）</h2>
+<h3>3.1 概要</h3>
+<table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody>
+<tr><td>提供元</td><td>MathWorks（GitHub: <code>matlab/simulink-agentic-toolkit</code>、オープンソース）</td></tr>
+<tr><td>公開</td><td>2026年4月17日（以後も随時更新。新機能の一部は「試作公開版」）</td></tr>
+<tr><td>必要なもの</td><td>MATLAB R2023a 以降＋Simulink、MCP とスキルに対応した AI エージェント。<code>model_test</code> を使うには Simulink Test。スキルによっては System Composer、Simscape、Stateflow なども必要</td></tr>
+<tr><td>対応 AI</td><td>Claude Code、GitHub Copilot（VS Code / Copilot CLI）、OpenAI Codex。その他の AI は手動設定の手順あり（MathWorks の紹介では Cursor、Gemini CLI、Sourcegraph Amp にも言及）</td></tr>
+<tr><td>仕組み</td><td>MATLAB MCP Server（MATLAB を AI から動かす土台）の上に、Simulink 専用の「道具」（MCP ツール）と「スキル」（AI 向けの作業手順書）を追加</td></tr>
+</tbody></table>
+
+<h3>3.2 AI が使える Simulink 専用の道具（9つ）</h3>
+<table><thead><tr><th>道具</th><th>できること</th></tr></thead><tbody>
+<tr><td><code>model_overview</code></td><td>モデル全体の構成と階層（サブシステムのつながり）を把握</td></tr>
+<tr><td><code>model_read</code></td><td>ブロック、式、パラメーターを読み取る</td></tr>
+<tr><td><code>model_edit</code></td><td>ブロックの追加、信号線の接続、サブシステムの作成、パラメーターの設定</td></tr>
+<tr><td><code>model_check</code></td><td>未接続のポートや、つながっていない信号線を検出</td></tr>
+<tr><td><code>model_read_diagnostics</code></td><td>コンパイル・シミュレーション・コード生成のあとのエラーや警告を読み取る</td></tr>
+<tr><td><code>model_test</code></td><td>テストハーネス（テスト用の外枠モデル）を作り、Gherkin 形式（「〜のとき、〜なら、〜になる」と自然な文で書くテスト記法）のテストを実行（Simulink Test が必要）</td></tr>
+<tr><td><code>model_query_params</code></td><td>ブロック、信号、ソルバー（計算方法）、ログ出力の設定を調べる</td></tr>
+<tr><td><code>model_resolve_params</code></td><td><code>Kp</code> などのワークスペース変数が、実際にどの値になるかを調べる</td></tr>
+<tr><td><code>model_scan</code></td><td>保存済みの <code>.slx</code> ファイルの中を、パターン（正規表現）で検索する</td></tr>
+</tbody></table>
+<p>このほか、MATLAB MCP Server の道具（MATLAB のコードの実行、スクリプトの実行、テストの実行など5つ）も使えます。</p>
+
+<h3>3.3 スキル（15分野）</h3>
+<table><thead><tr><th>分野</th><th>主な内容</th></tr></thead><tbody>
+<tr><td>Model-Based Design の基本</td><td>モデルの組み立て方、仕様書（制御アルゴリズム・プラント（制御対象）モデル）の作成</td></tr>
+<tr><td>MBSE（System Composer）</td><td>システム構成図（アーキテクチャモデル）の作成</td></tr>
+<tr><td>検証・妥当性確認・テスト</td><td>Model Advisor（モデルの規約チェック機能）の実行、MISRA / ISO 26262 / DO-178C への適合レビュー、Simulink Design Verifier の指摘の修正</td></tr>
+<tr><td>シミュレーション</td><td>シミュレーションの実行と設定</td></tr>
+<tr><td>モデリング</td><td>C/C++ や Python を呼ぶブロック、データディクショナリ（パラメーターや信号の定義をまとめて管理するファイル）</td></tr>
+<tr><td>制御系</td><td>制御器の設計</td></tr>
+<tr><td>信号処理</td><td>DSP System Toolbox を使ったモデル</td></tr>
+<tr><td>物理モデリング</td><td>Simscape（電気・機械・油圧などを部品の組み合わせで表すモデル）</td></tr>
+<tr><td>コード生成</td><td>Embedded Coder、A2L ファイル（ECU の適合（パラメーター調整）ツール用の定義ファイル）</td></tr>
+<tr><td>コード検証</td><td>Polyspace（C/C++ コードの静的解析）</td></tr>
+<tr><td>リアルタイムシミュレーション・テスト</td><td>実機に近い環境での試験</td></tr>
+<tr><td>ブロック作成</td><td>自作ブロック・ブロックセットの作成（SVG アイコンなど）</td></tr>
+<tr><td>環境の基本</td><td>例題モデルの使い方</td></tr>
+<tr><td>航空宇宙</td><td>Aerospace Blockset</td></tr>
+<tr><td>RF・ミックスドシグナル</td><td>無線・アナログ／デジタル混在回路</td></tr>
+</tbody></table>
+<p>スキルの一覧は随時更新されます。各スキルに必要な製品は、リポジトリの <code>skills-catalog/*/manifest.yaml</code> に書かれています。</p>
+
+<h3>3.4 導入手順</h3>
+<ol>
+<li><strong>インストール</strong>：<code>https://github.com/matlab/agentic-toolkit-installer</code> のインストーラーを実行します。Toolkit と MATLAB MCP Server の導入、必要な Toolbox の追加、AI エージェントへの登録まで自動で行います。毎回の設定作業は不要です。</li>
+<li><strong>動作確認</strong>
+<pre><code>satk_doctor                                                % MATLAB で：設定の診断
+openExample('simulink_general/sldemo_househeatExample')    % MATLAB で：例題モデル（住宅の暖房）を開く</code></pre>
+<pre><code>agentic-toolkit-installer status   # ターミナルで：導入状態の確認
+# Claude Code で /skills と入力 → スキルが一覧に出れば OK
+# 「Describe the structure of the currently open model.」と頼んで、モデルの説明が返れば完了</code></pre></li>
+<li><strong>開いている MATLAB に AI をつなぐ場合</strong>：MATLAB で <code>shareMATLABSession</code> を実行します。</li>
+<li><strong>使うブロックライブラリの指定</strong>（任意）：AI が使ってよいブロックの範囲を指定できます。
+<pre><code>satk.Configuration.setToolboxes({'Aerospace Blockset', 'Simscape'})   % 使う Toolbox を指定
+satk.Configuration.setToolboxes('Simscape', Mode="add")               % 追加
+satk.Configuration.setCustomLibraries("C:\libs\valveLib.slx", Mode="add")  % 自社のブロックライブラリを登録（索引作成に3〜5分）</code></pre></li>
+</ol>
+<div class="note">以前の手順で <code>startup.m</code> に <code>satk_initialize</code> を書いていた場合は、削除するよう案内されています（今はインストーラーで設定する方式）。</div>
+
+<h3>3.5 できること・頼み方の例</h3>
+<table><thead><tr><th>やりたいこと</th><th>AI への頼み方の例</th><th>AI が行うこと</th></tr></thead><tbody>
+<tr><td>モデルの理解</td><td>「開いているモデルの構造と信号の流れを説明して」</td><td><code>model_overview</code> / <code>model_read</code> で読み取り、要約する</td></tr>
+<tr><td>新しいモデルの作成</td><td>「ディスクブレーキの温度モデルを作って」</td><td>仕様書（Markdown）→ サブシステム付きのモデル → パラメーター設定スクリプト → テストの順に作成（MathWorks のブログで紹介）</td></tr>
+<tr><td>モデルの修正</td><td>「このサブシステムに飽和ブロックを入れて、上限を変数 umax にして」</td><td><code>model_edit</code> でブロックを追加・接続し、<code>model_check</code> で未接続がないか確認</td></tr>
+<tr><td>エラーの解決</td><td>「シミュレーションが止まる原因を調べて直して」</td><td><code>model_read_diagnostics</code> でエラーを読み、修正して再実行</td></tr>
+<tr><td>パラメーターの追跡</td><td>「Kp が実際にいくつになっているか、どこで定義されているか調べて」</td><td><code>model_resolve_params</code> で変数の値と定義場所を特定</td></tr>
+<tr><td>テストの作成</td><td>「車速が 100 km/h を超えたら警告が出ることをテストして」</td><td>テストハーネスを作り、Gherkin 形式のテストを実行</td></tr>
+<tr><td>規格への対応</td><td>「ISO 26262 の観点で Model Advisor のチェックをして、指摘を直して」</td><td>Model Advisor を実行し、指摘箇所を修正</td></tr>
+<tr><td>リファクタリング（動作を変えずに構造を整理すること）</td><td>「同じ処理が3か所にあるので部品化して」</td><td>サブシステム化・モデル参照化して、結果が変わらないか確認</td></tr>
+<tr><td>物理モデル</td><td>「Simscape でモーターとギアのモデルを作って」</td><td>Simscape のブロックで物理モデルを組み立てる</td></tr>
+<tr><td>コード生成</td><td>「このモデルから Embedded Coder で C コードを生成して、警告を確認して」</td><td>コード生成を実行し、警告を読み取って対応</td></tr>
+</tbody></table>
+<p><strong>試作公開版の機能</strong>：<code>slAgenticTaskExplorer</code> を実行すると、「モデルの理解・作成・編集・テスト・バグ修正・検証」の練習課題が開きます。課題ごとに、AI への頼み方が段階的に示されます。</p>
+
+<h3>3.6 上手に使うコツ</h3>
+<ul>
+<li>作業が長くなると、AI が Simulink 専用の道具を使わずに汎用の <code>evaluate_matlab_code</code> で済ませようとすることがあります。その場合は「Simulink Agentic Toolkit の道具を使って」と指示します。</li>
+<li>自分で作ったスキルが Toolkit のスキルとぶつかることがあります。挙動がおかしいときは、自作スキルを一時的に外して確認します。</li>
+<li>AI の操作は1つずつ確認・承認する設定で使います（MathWorks も「人が確認する」使い方を推奨）。</li>
+</ul>
+
+<h2 id="s4">4. ① Simulink Copilot（MATLAB の画面の中の AI アシスタント）</h2>
+<table><thead><tr><th>リリース</th><th>追加された機能</th></tr></thead><tbody>
+<tr><td>R2026a（登場）</td><td>モデルの説明（選んだブロックの説明を含む）、機能とモデル要素の対応づけ、設計の改善方法の提案、エラー・警告の原因と直し方の解説、MBD（モデルベース開発）の学習支援、Process Advisor の作業の実行と監視（CI/CD Automation for Simulink Check サポートパッケージが必要）。2026年5月から Simulink Online でも利用可（ただし Process Advisor の実行は不可）</td></tr>
+<tr><td>R2026b</td><td>別インストールのアドオンに変更（MATLAB・Simulink・MATLAB Copilot が前提）。<strong>Bring Your Own Key</strong>（自社が認めた LLM（大規模言語モデル）の接続先を使える機能）に対応。更新があるとチャット画面に通知が出る</td></tr>
+</tbody></table>
+<ul>
+<li><strong>Simulink Profiler との連携</strong>：シミュレーションのどこが遅いかを解説します。</li>
+<li><strong>Agentic Toolkit との違い</strong>：公式の説明では、Copilot はモデルの変更について「手順を提案する」立場で、モデルを直接書き換える機能は書かれていません。<strong>モデルの作成・修正まで AI に任せたい場合は Agentic Toolkit</strong> を使います。</li>
+<li><strong>向いている人</strong>：AI エージェントの準備をせずに、MATLAB / Simulink の画面の中で気軽に質問したい人。社内ルールで、決められた LLM しか使えない場合にも使えます（R2026b の Bring Your Own Key）。</li>
+</ul>
+
+<h2 id="s5">5. ① MBSE（システム設計）への応用</h2>
+<p>MathWorks のブログ（2026年4月26日）で、Claude Code と Simulink Agentic Toolkit を使ってシステム設計の資料一式を作った例が紹介されています。</p>
+<p><strong>進め方（各段階を繰り返す）</strong>：AI が提案 → 人が確認・承認 → AI が MATLAB のスクリプトを作成 → MCP 経由で実行 → 結果を見せて人が確認</p>
+<p><strong>AI が行ったこと</strong></p>
+<ol>
+<li>利害関係者の要求とシステム要件を Requirements Toolbox に取り込み、要求と要件をつなぐ</li>
+<li>機能・論理・物理の3段階のシステム構成図を System Composer で作成（構成要素やインターフェース（部品間でやり取りする信号の定義）は AI が提案）</li>
+<li>インターフェースの定義をデータディクショナリにまとめる</li>
+<li>構成図と要件をつなぐ（トレーサビリティ）</li>
+<li>機能 → 論理 → 物理の割り当て（アロケーション）</li>
+<li>物理構成に設計パラメーター（コスト・質量など）を持たせ、目的別のビューを作成</li>
+<li>コストと質量の積み上げ計算、検証要件の作成</li>
+</ol>
+<ul>
+<li>RFLP（要件 → 機能 → 論理 → 物理の順に設計を詳しくしていく手法）に沿って進めています。使ったスキルは GitHub（<code>simulink/blog</code> リポジトリ）で公開されています。</li>
+<li><strong>注意</strong>：著者自身が「たたき台」と述べています。人のレビューを前提に、初版を短時間で作る使い方が現実的です。</li>
+</ul>
+
+<h2 id="s6">6. ② AI のモデルを Simulink に組み込む</h2>
+<h3>6.1 AI 用のブロック（Deep Learning Toolbox）</h3>
+<table><thead><tr><th>ブロック</th><th>できること</th><th>コード生成</th></tr></thead><tbody>
+<tr><td>Predict / Classify</td><td>MATLAB で学習した（または取り込んだ）ニューラルネットワークで予測・分類</td><td>可</td></tr>
+<tr><td>Stateful Predict / Stateful Classify</td><td>LSTM など、過去の状態を持つネットワーク（時系列向け）で予測・分類</td><td>可</td></tr>
+<tr><td>PyTorch / TensorFlow / ONNX Model Predict、Custom Python Model Predict（R2024a〜）</td><td>Python のモデルを<strong>変換せずにそのまま</strong>シミュレーション（Python 環境の設定が必要）</td><td><strong>不可</strong>（初期評価用）</td></tr>
+<tr><td>PyTorch Exported Program（R2026a〜）</td><td>PyTorch の <code>.pt2</code> ファイルを実行</td><td>可（C/C++、CUDA）</td></tr>
+<tr><td>層ごとのブロック（<code>exportNetworkToSimulink</code> で自動作成、R2024b〜）</td><td>ネットワークを層（Convolution、LSTM、ReLU など）ごとのブロックに展開。固定小数点（小数を整数で近似する方式。安いマイコン向け）の細かい設定ができる</td><td>可</td></tr>
+<tr><td>Deep Learning Object Detector（Computer Vision Toolbox）</td><td>カメラ画像から物体を検出</td><td>可</td></tr>
+</tbody></table>
+<p><strong>ほかのツールで作ったモデルの取り込み</strong>：<code>importNetworkFromPyTorch</code>、<code>importNetworkFromONNX</code>、<code>importNetworkFromTensorFlow</code>、<code>importModelFromXGBoost</code> など。MATLAB の形式に変換すると、Predict ブロックで使えてコード生成もできます。</p>
+
+<h3>6.2 強化学習（Reinforcement Learning Toolbox）</h3>
+<ul>
+<li>Simulink モデルを「学習環境」にして、<strong>RL Agent ブロック</strong>で制御則（方策）を試行錯誤で学習させます。</li>
+<li>例題：水タンクの水位制御、アダプティブクルーズコントロール（前の車に合わせて速度を自動調整する機能）、車線維持、経路追従。</li>
+<li>学習した方策からコードを生成できます。</li>
+</ul>
+
+<h3>6.3 組込み向けの流れ（学習 → ECU まで）</h3>
+<table><thead><tr><th>段階</th><th>内容</th><th>主な関数・製品</th></tr></thead><tbody>
+<tr><td>1. 学習・取り込み</td><td>学習する、または PyTorch などから取り込む</td><td><code>trainnet</code>、Deep Network Designer、<code>importNetworkFromPyTorch</code></td></tr>
+<tr><td>2. 軽量化</td><td>枝刈り（不要な結合の削除：50〜70%削減）→ 射影（20〜85%削減）→ 量子化（数値の桁数を減らす：約1/4）</td><td><code>compressNetworkUsingTaylorPruning</code>、<code>compressNetworkUsingProjection</code>、<code>dlquantizer</code></td></tr>
+<tr><td>3. AI の検証</td><td>入力の小さな乱れへの強さ、出力の範囲、想定外の入力の検出</td><td><code>verifyNetworkRobustness</code>、<code>estimateNetworkOutputBounds</code>、<code>networkDistributionDiscriminator</code></td></tr>
+<tr><td>4. Simulink に統合</td><td>制御器・センサー・対象モデルと一緒にシミュレーション</td><td>Predict ブロックなど</td></tr>
+<tr><td>5. コード生成</td><td>C/C++（量産向け）、CUDA（GPU）、VHDL / Verilog（FPGA）</td><td>Embedded Coder、GPU Coder、HDL Coder</td></tr>
+<tr><td>6. 段階的な確認</td><td>MIL（モデル）→ SIL（生成コードを PC で実行）→ PIL（生成コードを実機のプロセッサーで実行）→ HIL（実機の入出力を接続）</td><td>Simulink Test など</td></tr>
+</tbody></table>
+<p>MISRA C に沿ったコードの生成や、ISO 26262・DO-178C・IEC 61508 向けのトレーサビリティに対応しています（MathWorks の説明。製品が認証を取ったという意味ではありません）。</p>
+
+<h3>6.4 使用例</h3>
+<table><thead><tr><th>用途</th><th>内容</th></tr></thead><tbody>
+<tr><td>仮想センサー</td><td>実際には測れない値（温度など）を、LSTM で作った簡易モデル（ROM：低次元化モデル）で推定</td></tr>
+<tr><td>バッテリー SOC 推定</td><td>ニューラルネットワークで充電率を推定し、AUTOSAR（車載ソフトの標準規格）対応の C コードを生成</td></tr>
+<tr><td>余寿命予測</td><td>Stateful Predict で部品の残り寿命（RUL）を予測</td></tr>
+<tr><td>自動運転の認識</td><td>カメラ画像から車線や車両を検出し、制御と組み合わせて検証</td></tr>
+<tr><td>制御則の学習</td><td>強化学習で、従来の方法では調整が難しい制御則を作る</td></tr>
+</tbody></table>
+
+<h2 id="s7">7. 目的別の選び方</h2>
+<table><thead><tr><th>やりたいこと</th><th>おすすめ</th></tr></thead><tbody>
+<tr><td>他人が作った大きなモデルを短時間で理解したい</td><td>Simulink Copilot（手軽）または Agentic Toolkit の <code>model_overview</code></td></tr>
+<tr><td>モデルの作成・修正・テストを AI に任せたい</td><td>Simulink Agentic Toolkit＋Claude Code など</td></tr>
+<tr><td>規格（ISO 26262 など）のチェックと修正を効率化したい</td><td>Agentic Toolkit の検証スキル、Copilot で Process Advisor の作業を実行</td></tr>
+<tr><td>要件やシステム構成図の初版を早く作りたい</td><td>Agentic Toolkit＋System Composer＋Requirements Toolbox（MBSE）</td></tr>
+<tr><td>PyTorch で作ったモデルを、まず Simulink で試したい</td><td>PyTorch Model Predict ブロック（変換不要。コード生成は不可）</td></tr>
+<tr><td>AI を含む制御ソフトを ECU に載せたい</td><td>取り込み → 軽量化 → Predict / PyTorch Exported Program ブロック → Embedded Coder</td></tr>
+<tr><td>試行錯誤で制御則を作りたい</td><td>Reinforcement Learning Toolbox（RL Agent ブロック）</td></tr>
+</tbody></table>
+
+<h2 id="s8">8. 注意事項</h2>
+<div class="note"><ul>
+<li><strong>AI がモデルを書き換える危険</strong>：Agentic Toolkit では、AI が <code>.slx</code> ファイルを実際に変更します。<strong>Git などで変更前の状態を残し、AI の操作は人が確認・承認する</strong>設定で使ってください。</li>
+<li><strong>AI が作ったモデルは「たたき台」</strong>：量産開発では、人によるレビュー、規格に沿った検証（MIL / SIL / HIL）を省略できません。</li>
+<li><strong>ライセンス</strong>：1つの MCP Server を複数人で共有することはできません。AI ができることは、持っている製品の範囲に限られます（例：<code>model_test</code> には Simulink Test が必要）。</li>
+<li><strong>データの送信先</strong>：モデルの構造やパラメーターが AI サービスに送られます。機密性の高いモデルは社内ルールを確認してください。Simulink Copilot は R2026b から、社内で認められた LLM を指定できます。</li>
+<li><strong>Python ブロックの限界</strong>：PyTorch Model Predict などのブロックはシミュレーション専用で、コード生成はできません。量産向けには MATLAB の形式に変換するか、PyTorch Exported Program ブロックを使います。</li>
+<li><strong>情報の更新が速い</strong>：Agentic Toolkit は道具・スキルとも頻繁に追加・変更されます（公開時は道具7つ、現在は9つ）。導入前に GitHub の README で最新情報を確認してください。</li>
+</ul></div>
+
+<h2 id="s9">9. 出典</h2>
+<ul class="sources">
+<li>Simulink Agentic Toolkit（GitHub）：<a href="https://github.com/matlab/simulink-agentic-toolkit">https://github.com/matlab/simulink-agentic-toolkit</a></li>
+<li>Simulink Agentic Toolkit（MathWorks Blog, 2026-04-17）：<a href="https://blogs.mathworks.com/simulink/2026/04/17/simulink-agentic-toolkit/">https://blogs.mathworks.com/simulink/2026/04/17/simulink-agentic-toolkit/</a></li>
+<li>Simulink Agentic Toolkit（製品ページ）：<a href="https://www.mathworks.com/products/simulink-agentic-toolkit.html">https://www.mathworks.com/products/simulink-agentic-toolkit.html</a></li>
+<li>Model-Based Systems Engineering and Agentic AI（MathWorks Blog, 2026-04-26）：<a href="https://blogs.mathworks.com/simulink/2026/04/26/model-based-systems-engineering-and-agentic-ai/">https://blogs.mathworks.com/simulink/2026/04/26/model-based-systems-engineering-and-agentic-ai/</a></li>
+<li>Get Started with Simulink Copilot：<a href="https://www.mathworks.com/help/simulink-copilot/get-started-with-simulink-copilot.html">https://www.mathworks.com/help/simulink-copilot/get-started-with-simulink-copilot.html</a></li>
+<li>Simulink Copilot Release Notes：<a href="https://www.mathworks.com/help/simulink-copilot/release-notes-content.html">https://www.mathworks.com/help/simulink-copilot/release-notes-content.html</a></li>
+<li>Deep Learning with Simulink：<a href="https://www.mathworks.com/help/nnet/deep-learning-with-simulink.html">https://www.mathworks.com/help/nnet/deep-learning-with-simulink.html</a></li>
+<li>Embedded AI with MATLAB and Simulink（チートシート）：<a href="https://www.mathworks.com/campaigns/offers/embedded-ai-cheat-sheet.html">https://www.mathworks.com/campaigns/offers/embedded-ai-cheat-sheet.html</a></li>
+<li>Simulate PyTorch and Other Python-Based Models with Simulink Co-Execution Blocks（MathWorks Blog）：<a href="https://blogs.mathworks.com/deep-learning/?p=15715">https://blogs.mathworks.com/deep-learning/?p=15715</a></li>
+<li>Agentic AI - MATLAB &amp; Simulink（製品ページ）：<a href="https://www.mathworks.com/products/matlab/agentic-ai.html">https://www.mathworks.com/products/matlab/agentic-ai.html</a></li>
+</ul>
+</main>
+</body>
+</html>

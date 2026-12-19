@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amazon Bedrock学習ガイド：入門から実践まで</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; font-family:Consolas,"MS Gothic",monospace; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; font-family:inherit; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; list-style:none; padding-left:6px; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  .lv { display:inline-block; font-size:0.62em; font-weight:700; padding:1px 9px; border-radius:10px; margin-left:8px; vertical-align:middle; color:#fff; }
+  .lv1 { background:#1a7f37; } .lv2 { background:#c77700; } .lv3 { background:#0b5cad; }
+  .legend { color:var(--muted); font-size:0.93em; }
+  .fig { margin:14px 0 20px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .fig svg { width:100%; height:auto; display:block; font-family:"Yu Gothic UI","Meiryo",sans-serif; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre, .fig { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>Amazon Bedrock学習ガイド：入門から実践まで</h1>
+<p class="date">作成日：2026-12-14（2026年12月時点の情報。re:Invent 2026 の発表までを反映）　対象：入門〜実務　関連資料：<a href="aws.html">AWS学習ガイド</a>（AWS の基本。先に2〜4章と9章を読むと理解しやすい）、<a href="ollama.html">Ollama学習ガイド</a>（ローカル LLM）、<a href="python.html">Python学習ガイド</a></p>
+<p class="legend">各章のタイトルにレベルを付けています。<strong><span class="lv lv1">入門</span></strong> 全体像をつかむ／<strong><span class="lv lv2">基礎</span></strong> 仕組みを理解する／<strong><span class="lv lv3">実務</span></strong> 開発・運用で使う。入門だけ読む場合は1〜5章と17章で全体像がつかめます。手を動かして覚えたい場合は、4章の準備をしてから6章・8章・9章のコードを上から順に試してください。</p>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">1. 結論（3行まとめ）</a></li>
+<li><a href="#s2">2. Amazon Bedrock とは<span class="lv lv1">入門</span></a></li>
+<li><a href="#s3">3. 使えるモデルと選び方<span class="lv lv1">入門</span></a></li>
+<li><a href="#s4">4. 利用開始の準備：リージョン・モデルアクセス・権限<span class="lv lv1">入門</span></a></li>
+<li><a href="#s5">5. コンソールのプレイグラウンドで試す<span class="lv lv1">入門</span></a></li>
+<li><a href="#s6">6. API で呼び出す：Converse API と SDK<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s7">7. プロンプト設計と推論の設定<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s8">8. ツール呼び出しと構造化出力<span class="lv lv3">実務</span></a></li>
+<li><a href="#s9">9. RAG：Knowledge Bases で社内文書に答える<span class="lv lv3">実務</span></a></li>
+<li><a href="#s10">10. エージェント：AgentCore と Bedrock Agents<span class="lv lv3">実務</span></a></li>
+<li><a href="#s11">11. Guardrails：安全な入出力にする<span class="lv lv3">実務</span></a></li>
+<li><a href="#s12">12. 料金とコスト最適化<span class="lv lv3">実務</span></a></li>
+<li><a href="#s13">13. セキュリティ・ガバナンス・運用<span class="lv lv3">実務</span></a></li>
+<li><a href="#s14">14. 評価とカスタマイズ<span class="lv lv3">実務</span></a></li>
+<li><a href="#s15">15. ほかのツールとの連携：Claude Code・LangChain・Strands<span class="lv lv3">実務</span></a></li>
+<li><a href="#s16">16. 2026年の動向<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s17">17. 学習ロードマップ</a></li>
+<li><a href="#s18">付録A コード・コマンド早見表</a></li>
+<li><a href="#s19">付録B 用語集</a></li>
+<li><a href="#s20">付録C 出典</a></li>
+</ol>
+</nav>
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary">
+<ul>
+<li>Amazon Bedrock（ベッドロック）は、<strong>Claude（Anthropic）、Amazon Nova、Llama、Mistral、OpenAI の gpt-oss など、多くの生成 AI モデルを、AWS の中から1つの API で使えるサービス</strong> です。サーバーの準備は不要で、使ったトークン（文字数の単位）の分だけ支払います。</li>
+<li>覚えることの中心は <strong>4つの部品（モデル呼び出し・Knowledge Bases・Guardrails・AgentCore）</strong> です。モデルを Converse API で呼び、社内文書は Knowledge Bases で検索させ（RAG）、不適切な入出力は Guardrails で防ぎ、エージェントは AgentCore で本番運用します。</li>
+<li>実務で使うときは、<strong>IAM による権限管理とデータの保護（入力は学習に使われない・VPC 内で完結できる）、推論プロファイルとサービス階層によるコスト調整、CloudWatch と呼び出しログによる監視</strong> の3点が要になります。</li>
+</ul>
+</div>
+<h2 id="s2">2. Amazon Bedrock とは<span class="lv lv1">入門</span></h2>
+<h3>2.1 生成 AI と基盤モデル</h3>
+<p><strong>基盤モデル</strong>（FM：Foundation Model）は、大量のデータで事前に学習された大きな AI モデルです。文章を作る LLM（大規模言語モデル）のほか、画像を作るモデル、音声で会話するモデル、文章の意味を数値にする <strong>埋め込みモデル</strong> などがあります。</p>
+<p>基盤モデルを自分で動かすには、高価な GPU と運用の手間がかかります。Bedrock は、<strong>AWS が基盤モデルを動かしておき、利用者は API で呼ぶだけ</strong> にしてくれるサービスです。</p>
+<div class="fig"><svg viewBox="0 0 900 300" role="img" aria-label="アプリからAmazon Bedrockを通して、複数の提供元の基盤モデルと、Knowledge Bases、Guardrails、AgentCoreを使う構成">
+<defs><marker id="ar3" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b5cad"/></marker></defs>
+<g font-size="15" text-anchor="middle">
+<rect x="20" y="105" width="150" height="90" rx="10" fill="#f3f6fa" stroke="#59636e" stroke-width="2"/><text x="95" y="140" font-weight="700">あなたのアプリ</text><text x="95" y="164" font-size="12">Python・Lambda など</text>
+<rect x="240" y="20" width="400" height="260" rx="14" fill="#fff" stroke="#0b5cad" stroke-width="2"/>
+<text x="440" y="48" font-weight="700" fill="#0b5cad" font-size="17">Amazon Bedrock（AWS の中）</text>
+<rect x="260" y="65" width="360" height="50" rx="8" fill="#e8f0fb"/><text x="440" y="96">API（Converse・OpenAI 互換・IAM で認証）</text>
+<rect x="260" y="130" width="110" height="60" rx="8" fill="#fff8e6" stroke="#d4a017"/><text x="315" y="157" font-size="13" font-weight="700">Guardrails</text><text x="315" y="177" font-size="11">安全チェック</text>
+<rect x="385" y="130" width="110" height="60" rx="8" fill="#e8f5ec" stroke="#1a7f37"/><text x="440" y="157" font-size="13" font-weight="700">Knowledge</text><text x="440" y="177" font-size="11">Bases（RAG）</text>
+<rect x="510" y="130" width="110" height="60" rx="8" fill="#fdecea" stroke="#b42318"/><text x="565" y="157" font-size="13" font-weight="700">AgentCore</text><text x="565" y="177" font-size="11">エージェント</text>
+<rect x="260" y="205" width="360" height="55" rx="8" fill="#f3f6fa"/><text x="440" y="230" font-size="13">ログ・監視：CloudTrail／CloudWatch</text><text x="440" y="250" font-size="11">データはモデルの学習に使われない</text>
+<rect x="710" y="30" width="170" height="240" rx="12" fill="#fff" stroke="#59636e" stroke-width="2"/>
+<text x="795" y="58" font-weight="700">基盤モデル</text>
+<g font-size="13"><text x="795" y="92">Anthropic Claude</text><text x="795" y="122">Amazon Nova・Ergo</text><text x="795" y="152">OpenAI gpt-oss</text><text x="795" y="182">Meta Llama</text><text x="795" y="212">Mistral・Cohere</text><text x="795" y="242">ほか多数</text></g>
+</g>
+<g stroke="#0b5cad" stroke-width="2" fill="none" marker-end="url(#ar3)"><path d="M170,150 L236,150"/><path d="M640,150 L706,150"/></g>
+</svg></div>
+<h3>2.2 Bedrock でできること</h3>
+<table><thead><tr><th>機能</th><th>内容</th><th>章</th></tr></thead><tbody>
+<tr><td>モデルの呼び出し</td><td>文章生成、要約、翻訳、分類、画像の読み取り、コード生成</td><td>6〜8章</td></tr>
+<tr><td>Knowledge Bases</td><td>社内文書を登録し、検索結果をもとに答えさせる（RAG）</td><td>9章</td></tr>
+<tr><td>AgentCore / Agents</td><td>ツールを使って自律的に仕事をするエージェントを作り、本番で動かす</td><td>10章</td></tr>
+<tr><td>Guardrails</td><td>不適切な内容、個人情報、根拠のない回答（ハルシネーション）を防ぐ</td><td>11章</td></tr>
+<tr><td>評価</td><td>モデルや RAG の回答の質を比べる</td><td>14章</td></tr>
+<tr><td>カスタマイズ</td><td>ファインチューニング（追加学習）、蒸留、自作モデルの取り込み</td><td>14章</td></tr>
+<tr><td>Flows / Prompt management</td><td>処理の流れの作成、プロンプトのバージョン管理</td><td>7章</td></tr>
+</tbody></table>
+<h3>2.3 ほかの選択肢との違い</h3>
+<table><thead><tr><th>方法</th><th>特徴</th><th>向いている場合</th></tr></thead><tbody>
+<tr><td><strong>Amazon Bedrock</strong></td><td>AWS の中で多数のモデルを使える。IAM・VPC・CloudTrail など AWS の管理機能がそのまま使える。請求も AWS にまとまる</td><td>業務システムが AWS にある、データを AWS の外に出したくない、複数モデルを使い分けたい</td></tr>
+<tr><td>モデル提供元の API（例：Claude API）</td><td>新機能が最も早く使える</td><td>最新機能をすぐ試したい、AWS を使っていない</td></tr>
+<tr><td>SageMaker AI</td><td>自分でモデルを選んで GPU で動かす・学習する</td><td>独自モデル、細かい制御が必要</td></tr>
+<tr><td>ローカル LLM（Ollama など）</td><td>自分の PC で動かす。外にデータが出ない</td><td>試作、オフライン、機密データの小規模処理</td></tr>
+</tbody></table>
+<div class="note">ポイント：Bedrock の大きな価値は「モデルの性能」より <strong>「AWS の管理機能の中で安全に使えること」</strong> にあります。入力したデータはモデルの学習に使われず、モデル提供元（Anthropic など）にも共有されません。</div>
+<h2 id="s3">3. 使えるモデルと選び方<span class="lv lv1">入門</span></h2>
+<h3>3.1 主なモデル（2026年12月時点の代表例）</h3>
+<table><thead><tr><th>提供元</th><th>モデル</th><th>特徴</th></tr></thead><tbody>
+<tr><td>Anthropic</td><td><strong>Claude Opus 5.5</strong></td><td>最上位クラス。複雑な推論、長時間のエージェント作業、コーディング</td></tr>
+<tr><td>Anthropic</td><td><strong>Claude Sonnet 5.5</strong></td><td>性能と速さ・価格のバランスが良い。日常の業務やエージェントの標準</td></tr>
+<tr><td>Anthropic</td><td><strong>Claude Haiku 5.5</strong></td><td>高速・低価格。分類、抽出、大量処理</td></tr>
+<tr><td>Amazon</td><td>Nova 2 Lite / Nova 2 Pro（プレビュー）</td><td>Amazon 製。Lite は安くて速い推論モデル。ファインチューニングに対応</td></tr>
+<tr><td>Amazon</td><td>Nova 2 Sonic</td><td>音声で直接会話するモデル（音声入力→音声出力）</td></tr>
+<tr><td>Amazon</td><td><strong>Ergo</strong></td><td>2026年12月発表。Amazon 初のオープンウェイトモデル。ソフトウェア開発・エージェント向け</td></tr>
+<tr><td>Amazon</td><td>Titan Text Embeddings V2、Nova Multimodal Embeddings</td><td>埋め込み（RAG の検索に使う）</td></tr>
+<tr><td>OpenAI</td><td>gpt-oss-120b / 20b（オープンウェイト）</td><td>OpenAI のオープンウェイトモデル。OpenAI 互換 API で使える</td></tr>
+<tr><td>Meta</td><td>Llama 系</td><td>オープンウェイト。軽量なものから大型まで</td></tr>
+<tr><td>Mistral AI</td><td>Mistral Large など</td><td>欧州の提供元。多言語</td></tr>
+<tr><td>そのほか</td><td>DeepSeek、Qwen、Cohere（Embed・Rerank）、Stability AI（画像）など</td><td>用途に応じて</td></tr>
+</tbody></table>
+<div class="note">注意：使えるモデルはリージョンによって違い、新しいモデルが毎月のように追加されます。コンソールの「モデルカタログ」で、使いたいリージョンに対応しているかを必ず確認してください。古いモデルは「レガシー」になり、いずれ提供終了（サポート終了日がモデルカードに書かれる）になります。</div>
+<h3>3.2 選び方の目安</h3>
+<table><thead><tr><th>やりたいこと</th><th>まず試すモデル</th></tr></thead><tbody>
+<tr><td>迷ったとき、社内チャット、文書作成</td><td>Claude Sonnet 5.5</td></tr>
+<tr><td>難しい分析、長いコードの作成、重要な判断の下書き</td><td>Claude Opus 5.5</td></tr>
+<tr><td>大量の分類・抽出・要約、即答が必要な画面</td><td>Claude Haiku 5.5、Nova 2 Lite</td></tr>
+<tr><td>音声で会話するアプリ</td><td>Nova 2 Sonic</td></tr>
+<tr><td>RAG の検索（埋め込み）</td><td>Titan Text Embeddings V2、Cohere Embed（日本語を含む多言語に対応）</td></tr>
+<tr><td>自分の環境でも同じモデルを動かしたい</td><td>gpt-oss、Llama、Ergo などのオープンウェイト</td></tr>
+</tbody></table>
+<p>選び方の基本は、<strong>「性能の高いモデルで品質を確かめてから、品質が保てる範囲で安いモデルに下げる」</strong> です。同じ質問を複数のモデルで比べるには、5章のプレイグラウンドの比較モードや14章の評価機能を使います。</p>
+<h3>3.3 モデル ID と推論プロファイル</h3>
+<p>プログラムからモデルを指定するときは <strong>モデル ID</strong> を使います。最近のモデルの多くは、<strong>推論プロファイル</strong>（複数のリージョンに処理を分散させる設定）経由でしか呼べません。</p>
+<table><thead><tr><th>書き方</th><th>例</th><th>処理されるリージョン</th></tr></thead><tbody>
+<tr><td>基本のモデル ID</td><td><code>anthropic.claude-sonnet-5-5</code></td><td>（新しいモデルは直接呼べないことが多い）</td></tr>
+<tr><td>日本の推論プロファイル</td><td><code>jp.anthropic.claude-sonnet-5-5</code></td><td>東京・大阪（日本国内）</td></tr>
+<tr><td>米国の推論プロファイル</td><td><code>us.anthropic.claude-sonnet-5-5</code></td><td>米国内のリージョン</td></tr>
+<tr><td>グローバル推論プロファイル</td><td><code>global.anthropic.claude-sonnet-5-5</code></td><td>世界中の対応リージョン</td></tr>
+</tbody></table>
+<div class="note">選び方：<strong>データを日本国内で処理する必要があれば <code>jp.</code></strong>、特に制約がなければ <strong><code>global.</code></strong> を選びます。グローバルの方が混雑に強く、料金も地域限定のプロファイルより1割ほど安い設定になっています（モデルによって異なります）。どちらの場合も、保存されるデータ（ログなど）は呼び出し元のリージョンに残ります。</div>
+<h2 id="s4">4. 利用開始の準備：リージョン・モデルアクセス・権限<span class="lv lv1">入門</span></h2>
+<p>前提：AWS アカウントがあり、安全設定（MFA・予算アラート）が済んでいること（<code>AWS学習ガイド</code> 3章）。</p>
+<h3>4.1 リージョンを選ぶ</h3>
+<p>コンソール右上で、<strong>東京（ap-northeast-1）</strong> または、最新モデルを早く使いたい場合は <strong>米国東部・バージニア北部（us-east-1）／米国西部・オレゴン（us-west-2）</strong> を選びます。</p>
+<h3>4.2 モデルアクセス</h3>
+<p>2025年10月から、Bedrock のサーバーレスのモデルは <strong>最初から使える状態（自動で有効）</strong> になりました。以前のように、モデルごとに「アクセスをリクエスト」する必要はほぼありません。ただし次の点に注意します。</p>
+<ul>
+<li><strong>Anthropic（Claude）のモデル</strong>：アカウントごとに1回だけ、<strong>利用目的の入力フォーム</strong>（用途の説明と Web サイトの URL など）を送る必要があります。コンソールの「モデルカタログ」で Claude を選ぶと表示されます。送信するとすぐ使えます。組織（AWS Organizations）の管理アカウントで送れば、配下のアカウント全体に適用されます。</li>
+<li><strong>一部のモデル</strong>（AWS Marketplace 経由のモデルなど）は、Marketplace の購読の権限が必要です。</li>
+<li>組織の管理者は、IAM ポリシーや SCP で <strong>使ってよいモデルを制限</strong> できます（13章）。</li>
+</ul>
+<h3>4.3 IAM の権限</h3>
+<p>学習用には AWS 管理ポリシー <code>AmazonBedrockFullAccess</code> を付けると手軽です。本番のアプリには、呼び出しだけを許可する最小限のポリシーを使います。</p>
+<pre><code>{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "InvokeClaudeSonnetViaJpProfile",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock:InvokeModel",
+        "bedrock:InvokeModelWithResponseStream"
+      ],
+      "Resource": [
+        "arn:aws:bedrock:ap-northeast-1:123456789012:inference-profile/jp.anthropic.claude-sonnet-5-5",
+        "arn:aws:bedrock:*::foundation-model/anthropic.claude-sonnet-5-5"
+      ]
+    }
+  ]
+}</code></pre>
+<div class="note">ポイント：推論プロファイルを使う場合は、<strong>プロファイルの ARN と、処理先のリージョンにある基盤モデルの ARN の両方</strong> を許可する必要があります（上の例の2行目でリージョンを <code>*</code> にしているのはこのため）。Converse API も、権限は <code>bedrock:InvokeModel</code> で管理します。</div>
+<h3>4.4 Bedrock API キー（手軽な認証）</h3>
+<p>2025年から、Bedrock 専用の <strong>API キー</strong> も使えるようになりました。IAM の設定に慣れていなくても、キー1つで呼び出せます。</p>
+<table><thead><tr><th>種類</th><th>有効期間</th><th>用途</th></tr></thead><tbody>
+<tr><td>短期キー</td><td>最長12時間（コンソールのセッションと同じ）</td><td>試すとき</td></tr>
+<tr><td>長期キー</td><td>期限を指定（1日〜無期限）</td><td>検証用。本番には向かない</td></tr>
+</tbody></table>
+<p>環境変数 <code>AWS_BEARER_TOKEN_BEDROCK</code> にキーを入れると、boto3 や各種 SDK が自動で使います。</p>
+<div class="note">注意：API キーは漏れるとそのまま悪用されます。本番では IAM ロール（Lambda や ECS の実行ロール）による一時的な認証情報を使い、長期キーは使わないのが原則です。</div>
+<h3>4.5 開発環境の準備</h3>
+<pre><code># Python のライブラリ
+pip install boto3            # AWS の公式 SDK（Converse API など）
+pip install anthropic        # Anthropic の SDK（Claude を Bedrock 経由で使う場合。6.5節）
+
+# 認証の確認（AWS学習ガイド 9章で設定したプロファイル）
+$env:AWS_PROFILE = "study"
+$env:AWS_REGION  = "ap-northeast-1"
+aws sts get-caller-identity
+aws bedrock list-foundation-models --by-provider anthropic --query "modelSummaries[].modelId"</code></pre>
+<h2 id="s5">5. コンソールのプレイグラウンドで試す<span class="lv lv1">入門</span></h2>
+<p>コードを書く前に、コンソールで動きを確かめるのが近道です。</p>
+<ol>
+<li>コンソールで「Amazon Bedrock」を開く</li>
+<li>左のメニューから <strong>「プレイグラウンド」→「チャット／テキスト」</strong> を選ぶ</li>
+<li>「モデルを選択」で Claude Sonnet 5.5 などを選ぶ</li>
+<li>質問を入力して実行する。右側で <strong>システムプロンプト</strong>（AI への前提の指示）や最大トークン数を変えられる</li>
+<li><strong>比較モード</strong> を使うと、同じ質問を2〜3個のモデルに同時に送り、回答・速さ・トークン数を比べられる</li>
+<li>「API リクエストを表示」で、同じ内容を呼び出すコードを確認できる</li>
+</ol>
+<p>試すと良い質問の例：</p>
+<ul>
+<li>「次の議事録を、決定事項・宿題・期限の表にまとめてください：（議事録を貼る）」</li>
+<li>「AWS の S3 と EBS の違いを、新人向けに3行で説明してください」</li>
+<li>画像を添付して「この表の数値を CSV にしてください」</li>
+</ul>
+<div class="note">補足：プレイグラウンドでの利用も通常どおり課金されます（数回試す程度なら数円〜数十円）。また、Amazon Bedrock の画面とは別に、ブラウザだけで生成 AI アプリを作れる <strong>Amazon Bedrock IDE（SageMaker Unified Studio 内）</strong> もあります。</div>
+<h2 id="s6">6. API で呼び出す：Converse API と SDK<span class="lv lv2">基礎</span></h2>
+<h3>6.1 API の種類</h3>
+<table><thead><tr><th>API</th><th>特徴</th><th>おすすめ度</th></tr></thead><tbody>
+<tr><td><strong>Converse API</strong>（<code>converse</code> / <code>converse_stream</code>）</td><td>どのモデルでも同じ書き方で呼べる。ツール呼び出し・画像・文書の入力、Guardrails に対応</td><td><strong>まずはこれ</strong></td></tr>
+<tr><td>InvokeModel API（<code>invoke_model</code>）</td><td>モデルごとの独自の形式（JSON）で呼ぶ。そのモデル固有の新機能をすぐ使える</td><td>モデル固有の機能が必要なとき</td></tr>
+<tr><td>OpenAI 互換 API（bedrock-mantle エンドポイント）</td><td>OpenAI の SDK（Chat Completions / Responses）でそのまま呼べる</td><td>OpenAI 向けに書いたコードを移すとき</td></tr>
+<tr><td>Anthropic SDK の Bedrock クライアント</td><td>Claude API と同じ書き方で Bedrock の Claude を呼べる</td><td>Claude 専用で、Claude API の機能をそのまま使いたいとき</td></tr>
+</tbody></table>
+<h3>6.2 Converse API の最小コード</h3>
+<pre><code># converse_basic.py
+import boto3
+
+client = boto3.client("bedrock-runtime", region_name="ap-northeast-1")
+MODEL_ID = "jp.anthropic.claude-opus-5-5"   # 日本国内で処理する推論プロファイル
+
+response = client.converse(
+    modelId=MODEL_ID,
+    system=[{"text": "あなたは AWS に詳しい講師です。初心者向けに簡潔に答えてください。"}],
+    messages=[
+        {"role": "user", "content": [{"text": "リージョンとアベイラビリティゾーンの違いは？"}]}
+    ],
+    inferenceConfig={"maxTokens": 2000},
+)
+
+# 返答の content には、考えた過程（reasoningContent）と本文（text）が入ることがあるので、text だけを取り出す
+for block in response["output"]["message"]["content"]:
+    if "text" in block:
+        print(block["text"])
+
+print(response["stopReason"])   # end_turn（正常終了）、max_tokens（途中で切れた）など
+print(response["usage"])        # inputTokens / outputTokens：料金の計算に使う</code></pre>
+<div class="note">ポイント：<code>content[0]["text"]</code> のように決め打ちで取り出すと、推論（考える過程）のブロックが先頭に来たときにエラーになります。<strong>ブロックの種類を見て <code>text</code> を探す</strong> 書き方にしておくと、モデルを変えても動きます。</div>
+<h3>6.3 会話を続ける（マルチターン）</h3>
+<p>API は前の会話を覚えていません。<strong>これまでのやり取りを毎回 <code>messages</code> に入れて送ります</strong>。</p>
+<pre><code>messages = []
+
+def chat(user_text):
+    messages.append({"role": "user", "content": [{"text": user_text}]})
+    res = client.converse(modelId=MODEL_ID, messages=messages, inferenceConfig={"maxTokens": 2000})
+    out = res["output"]["message"]
+    messages.append(out)                       # AI の返答（考えた過程も含めて）をそのまま履歴に戻す
+    return "".join(b["text"] for b in out["content"] if "text" in b)
+
+print(chat("S3 のストレージクラスを3つ教えて"))
+print(chat("その中で一番安いのはどれ？"))     # 「その中で」が前の回答を指していると理解できる</code></pre>
+<h3>6.4 ストリーミング（少しずつ表示する）</h3>
+<p>長い回答は、全部できあがるまで待つと時間がかかります。<code>converse_stream</code> を使うと、できた部分から順に表示できます。</p>
+<pre><code>res = client.converse_stream(
+    modelId=MODEL_ID,
+    messages=[{"role": "user", "content": [{"text": "Lambda の使いどころを5つ説明して"}]}],
+    inferenceConfig={"maxTokens": 4000},
+)
+for event in res["stream"]:
+    if "contentBlockDelta" in event:
+        delta = event["contentBlockDelta"]["delta"]
+        if "text" in delta:
+            print(delta["text"], end="", flush=True)
+    elif "metadata" in event:
+        print("\n", event["metadata"]["usage"])</code></pre>
+<h3>6.5 画像や文書を入力する</h3>
+<pre><code>with open("invoice.png", "rb") as f:
+    image_bytes = f.read()
+
+res = client.converse(
+    modelId=MODEL_ID,
+    messages=[{
+        "role": "user",
+        "content": [
+            {"image": {"format": "png", "source": {"bytes": image_bytes}}},
+            {"text": "この請求書から、請求元・金額・支払期限を抜き出してください。"},
+        ],
+    }],
+    inferenceConfig={"maxTokens": 1000},
+)</code></pre>
+<p>PDF や Word などの文書は <code>{"document": {"format": "pdf", "name": "report", "source": {"bytes": ...}}}</code> の形で渡せます。</p>
+<h3>6.6 Anthropic SDK から Bedrock の Claude を使う</h3>
+<p>Claude API 向けのコードを Bedrock で動かしたい場合は、Anthropic SDK の Bedrock 用クライアントを使います。認証は AWS の認証情報（プロファイルや IAM ロール）がそのまま使われます。</p>
+<pre><code># anthropic_on_bedrock.py
+from anthropic import AnthropicBedrockMantle
+
+client = AnthropicBedrockMantle(aws_region="us-east-1")
+
+message = client.messages.create(
+    model="anthropic.claude-opus-5-5",     # Bedrock では先頭に anthropic. を付ける
+    max_tokens=2000,
+    messages=[{"role": "user", "content": "IAM ロールを使うべき理由を3つ挙げてください。"}],
+)
+
+if message.stop_reason == "refusal":       # 安全上の理由で回答を断った場合
+    print("回答できない内容でした")
+else:
+    print("".join(b.text for b in message.content if b.type == "text"))</code></pre>
+<div class="note">補足：Claude の最新モデルでは、<code>temperature</code> などのサンプリング設定や、回答の書き出しを指定する「プリフィル」が使えない（エラーになる）ものがあります。古い解説のコードをそのまま使うと失敗することがあるので、7.3節を参照してください。</div>
+<h3>6.7 OpenAI 互換 API で呼ぶ</h3>
+<p>OpenAI の SDK 用に書いたコードは、接続先と認証を変えるだけで Bedrock のモデルを呼べます（bedrock-mantle エンドポイント）。</p>
+<pre><code># openai_compatible.py（環境変数 AWS_BEARER_TOKEN_BEDROCK に Bedrock API キーを設定しておく）
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://bedrock-mantle.us-east-1.api.aws/v1",
+    api_key=os.environ["AWS_BEARER_TOKEN_BEDROCK"],
+)
+res = client.chat.completions.create(
+    model="openai.gpt-oss-120b",   # モデル ID はドキュメントの対応表で確認する
+    messages=[{"role": "user", "content": "こんにちは"}],
+)
+print(res.choices[0].message.content)</code></pre>
+<div class="note">注意：OpenAI 互換の接続先に対応しているモデルとリージョンは限られます。使う前にドキュメントの「サポートされているモデル」を確認してください。</div>
+<h3>6.8 エラーと再試行</h3>
+<table><thead><tr><th>エラー</th><th>意味</th><th>対処</th></tr></thead><tbody>
+<tr><td><code>ThrottlingException</code>（429）</td><td>呼び出しが多すぎる（クォータ超過）</td><td>少し待って再試行（boto3 は自動で数回再試行する）。グローバル推論プロファイルに変える、クォータの引き上げを申請</td></tr>
+<tr><td><code>ValidationException</code></td><td>パラメータの誤り、そのモデルが対応していない設定</td><td>エラーメッセージを読む。モデル ID と設定を確認</td></tr>
+<tr><td><code>AccessDeniedException</code></td><td>権限がない、モデルの利用フォーム未送信</td><td>IAM ポリシー、4.2節のフォームを確認</td></tr>
+<tr><td><code>ModelTimeoutException</code> / <code>ServiceUnavailableException</code></td><td>一時的な混雑・障害</td><td>再試行。ストリーミングにする</td></tr>
+</tbody></table>
+<pre><code>from botocore.config import Config
+client = boto3.client(
+    "bedrock-runtime", region_name="ap-northeast-1",
+    config=Config(retries={"max_attempts": 8, "mode": "adaptive"}, read_timeout=600),
+)</code></pre>
+<h2 id="s7">7. プロンプト設計と推論の設定<span class="lv lv2">基礎</span></h2>
+<h3>7.1 良いプロンプトの基本</h3>
+<table><thead><tr><th>コツ</th><th>例</th></tr></thead><tbody>
+<tr><td>役割と読み手を伝える</td><td>「あなたは経理の専門家です。読み手は新入社員です」</td></tr>
+<tr><td>目的と背景を書く</td><td>「来週の部内会議で配る資料に使います」</td></tr>
+<tr><td>出力の形を指定する</td><td>「表で」「300字以内で」「JSON で」</td></tr>
+<tr><td>例を見せる</td><td>「入力：〇〇 → 出力：△△」の例を2〜3個</td></tr>
+<tr><td>材料をタグで区切る</td><td><code>&lt;document&gt;…&lt;/document&gt;</code> の中に資料を入れ、「document の内容だけを根拠に」と指示</td></tr>
+<tr><td>分からないときの扱いを決める</td><td>「資料に書かれていなければ『不明』と答えてください」</td></tr>
+</tbody></table>
+<h3>7.2 システムプロンプト</h3>
+<p>アプリ全体で共通の指示（役割、口調、禁止事項、出力の形式）は <code>system</code> に書き、ユーザーの質問は <code>messages</code> に入れます。システムプロンプトを毎回同じにしておくと、<strong>プロンプトキャッシュ</strong>（12章）が効いて料金と待ち時間が減ります。</p>
+<h3>7.3 推論の設定（inferenceConfig）</h3>
+<table><thead><tr><th>設定</th><th>意味</th><th>注意</th></tr></thead><tbody>
+<tr><td><code>maxTokens</code></td><td>出力の最大トークン数</td><td>小さすぎると途中で切れる（<code>stopReason</code> が <code>max_tokens</code>）。長文は余裕を持たせ、ストリーミングにする</td></tr>
+<tr><td><code>stopSequences</code></td><td>この文字列が出たら止める</td><td>区切り文字の制御に使う</td></tr>
+<tr><td><code>temperature</code> / <code>topP</code></td><td>出力のばらつき</td><td><strong>Claude の最新モデルでは、初期値以外を指定するとエラーになるものがある</strong>。古いモデルや他社モデルでのみ使う</td></tr>
+</tbody></table>
+<p>Claude の最新モデルでは、考える深さを <strong>effort（努力度：low / medium / high など）</strong> で調整します。Converse API では、モデル固有の設定を <code>additionalModelRequestFields</code> で渡します。</p>
+<pre><code>res = client.converse(
+    modelId=MODEL_ID,
+    messages=[{"role": "user", "content": [{"text": "この設計の問題点を指摘して：..."}]}],
+    inferenceConfig={"maxTokens": 8000},
+    additionalModelRequestFields={"output_config": {"effort": "high"}},
+)</code></pre>
+<div class="note">使い分け：簡単な分類やチャットは <code>low</code>、通常の業務は <code>medium</code>、難しい分析やコーディングは <code>high</code> 以上が目安です。高いほど質は上がりますが、トークン（料金）と時間が増えます。</div>
+<h3>7.4 プロンプトの管理</h3>
+<p><strong>Prompt management</strong> を使うと、プロンプトをバージョン付きで保存し、変数（例：<code>{{customer_name}}</code>）を埋めて呼び出せます。コードを変えずにプロンプトだけを改善でき、チームで共有しやすくなります。</p>
+<h2 id="s8">8. ツール呼び出しと構造化出力<span class="lv lv3">実務</span></h2>
+<h3>8.1 ツール呼び出し（Tool use）とは</h3>
+<p>モデルは自分でデータベースを調べたり、計算したりできません。そこで、<strong>「こういう道具（関数）があります」と伝えておき、モデルが「この道具をこの引数で使いたい」と返したら、アプリ側で実行して結果を返す</strong> 仕組みがツール呼び出しです。エージェントの基本になる仕組みです。</p>
+<h3>8.2 Converse API でのツール呼び出し</h3>
+<pre><code># tool_use.py：在庫を調べる道具を持たせる
+import json, boto3
+
+client = boto3.client("bedrock-runtime", region_name="ap-northeast-1")
+MODEL_ID = "jp.anthropic.claude-opus-5-5"
+
+def get_stock(product_code: str) -&gt; dict:          # 本当は DB や API を呼ぶ
+    return {"product_code": product_code, "stock": 42, "warehouse": "大阪"}
+
+tool_config = {"tools": [{
+    "toolSpec": {
+        "name": "get_stock",
+        "description": "商品コードを受け取り、現在の在庫数と倉庫を返す",
+        "inputSchema": {"json": {
+            "type": "object",
+            "properties": {"product_code": {"type": "string", "description": "例：A-100"}},
+            "required": ["product_code"],
+        }},
+    }
+}]}
+
+messages = [{"role": "user", "content": [{"text": "A-100 の在庫はいくつ？"}]}]
+
+while True:
+    res = client.converse(modelId=MODEL_ID, messages=messages,
+                          toolConfig=tool_config, inferenceConfig={"maxTokens": 2000})
+    out = res["output"]["message"]
+    messages.append(out)
+    if res["stopReason"] != "tool_use":               # 道具を使わずに答えた → 終了
+        print("".join(b["text"] for b in out["content"] if "text" in b))
+        break
+    results = []
+    for block in out["content"]:                      # 道具の呼び出しをすべて実行する
+        if "toolUse" in block:
+            tu = block["toolUse"]
+            data = get_stock(**tu["input"])
+            results.append({"toolResult": {"toolUseId": tu["toolUseId"], "content": [{"json": data}]}})
+    messages.append({"role": "user", "content": results})   # 結果はまとめて1つのメッセージで返す</code></pre>
+<div class="note">ポイント：モデルは一度に複数のツール呼び出しを返すことがあります。<strong>すべて実行し、結果を1つの user メッセージにまとめて返す</strong> のが正しい書き方です。ツールの実行に失敗した場合も、結果を省かずに <code>"status": "error"</code> を付けて返します。</div>
+<h3>8.3 構造化出力（JSON で受け取る）</h3>
+<p>システムに組み込むときは、自由な文章より <strong>決まった形の JSON</strong> で受け取れると便利です。方法は2つあります。</p>
+<ol>
+<li><strong>プロンプトで指示し、受け取った JSON を検証する</strong>（どのモデルでも使える）</li>
+<li><strong>ツール定義を「出力の型」として使う</strong>：上の <code>inputSchema</code> に欲しい JSON の形を書き、「結果は record_result ツールで返して」と指示する。Bedrock には JSON スキーマどおりの出力を保証する <strong>構造化出力</strong> 機能もあり、対応モデルでは型が崩れない</li>
+</ol>
+<p>受け取った JSON は、必ず <code>json.loads</code> で読み込み、必要な項目がそろっているかを確認してから使います。</p>
+<h2 id="s9">9. RAG：Knowledge Bases で社内文書に答える<span class="lv lv3">実務</span></h2>
+<h3>9.1 RAG とは</h3>
+<p>RAG（Retrieval-Augmented Generation：検索拡張生成）は、<strong>質問に関係する文書を先に検索し、その内容を材料としてモデルに渡して答えさせる</strong> 方法です。モデルが知らない社内規程やマニュアルにも答えられ、根拠（引用元）も示せます。</p>
+<div class="fig"><svg viewBox="0 0 900 290" role="img" aria-label="RAGの流れ：文書を分割して埋め込みにしベクトルストアに保存し、質問時に検索して結果をモデルに渡して回答する">
+<defs><marker id="ar4" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b5cad"/></marker></defs>
+<text x="20" y="30" font-size="15" font-weight="700" fill="#1a7f37">① 準備（同期のとき）</text>
+<text x="20" y="175" font-size="15" font-weight="700" fill="#0b5cad">② 質問のとき</text>
+<g font-size="14" text-anchor="middle">
+<rect x="20" y="45" width="150" height="60" rx="8" fill="#fff" stroke="#1a7f37" stroke-width="2"/><text x="95" y="72" font-weight="700">文書（S3）</text><text x="95" y="93" font-size="11">PDF・Word・Markdown</text>
+<rect x="220" y="45" width="150" height="60" rx="8" fill="#fff" stroke="#1a7f37" stroke-width="2"/><text x="295" y="72" font-weight="700">チャンク分割</text><text x="295" y="93" font-size="11">検索しやすい長さに</text>
+<rect x="420" y="45" width="150" height="60" rx="8" fill="#fff" stroke="#1a7f37" stroke-width="2"/><text x="495" y="72" font-weight="700">埋め込みモデル</text><text x="495" y="93" font-size="11">意味を数値に</text>
+<rect x="640" y="85" width="220" height="90" rx="10" fill="#e8f5ec" stroke="#1a7f37" stroke-width="2"/><text x="750" y="122" font-weight="700">ベクトルストア</text><text x="750" y="146" font-size="12">S3 Vectors／OpenSearch など</text>
+<rect x="20" y="195" width="150" height="60" rx="8" fill="#f3f6fa" stroke="#59636e" stroke-width="2"/><text x="95" y="222" font-weight="700">質問</text><text x="95" y="243" font-size="11">「出張の日当は？」</text>
+<rect x="220" y="195" width="150" height="60" rx="8" fill="#fff" stroke="#0b5cad" stroke-width="2"/><text x="295" y="222" font-weight="700">検索</text><text x="295" y="243" font-size="11">似た内容を上位 N 件</text>
+<rect x="420" y="195" width="150" height="60" rx="8" fill="#fff" stroke="#0b5cad" stroke-width="2"/><text x="495" y="222" font-weight="700">生成モデル</text><text x="495" y="243" font-size="11">検索結果を材料に回答</text>
+<rect x="640" y="205" width="220" height="50" rx="8" fill="#e8f0fb" stroke="#0b5cad" stroke-width="2"/><text x="750" y="236" font-weight="700">回答＋引用元</text>
+</g>
+<g stroke="#0b5cad" stroke-width="2" fill="none" marker-end="url(#ar4)">
+<path d="M170,75 L216,75"/><path d="M370,75 L416,75"/><path d="M570,75 L636,110"/>
+<path d="M170,225 L216,225"/><path d="M370,225 L416,225"/><path d="M570,225 L636,230"/>
+<path d="M660,175 L340,192" stroke-dasharray="5 4"/>
+</g>
+</svg></div>
+<h3>9.2 Knowledge Bases の構成要素</h3>
+<table><thead><tr><th>要素</th><th>役割</th><th>主な選択肢</th></tr></thead><tbody>
+<tr><td>データソース</td><td>元の文書の置き場所</td><td><strong>S3</strong>、Web クローラー、Confluence、SharePoint、Salesforce など</td></tr>
+<tr><td>解析（パース）</td><td>PDF の表や図も含めて文字にする</td><td>標準の解析、Bedrock Data Automation、基盤モデルによる解析</td></tr>
+<tr><td>チャンク分割</td><td>文書を検索しやすい長さに区切る</td><td>固定長、階層、意味の区切り（セマンティック）</td></tr>
+<tr><td>埋め込みモデル</td><td>文章の意味を数値（ベクトル）にする</td><td>Titan Text Embeddings V2、Cohere Embed</td></tr>
+<tr><td>ベクトルストア</td><td>ベクトルを保存して似たものを探す</td><td><strong>S3 Vectors</strong>（安い）、OpenSearch Serverless（キーワード検索との併用に強い）、Aurora PostgreSQL、Pinecone など</td></tr>
+<tr><td>生成モデル</td><td>検索結果を使って答えを書く</td><td>Claude、Nova など</td></tr>
+</tbody></table>
+<p>ベクトルストアの選び方：</p>
+<table><thead><tr><th>選択肢</th><th>長所</th><th>短所</th></tr></thead><tbody>
+<tr><td>S3 Vectors</td><td>とても安い（保存・検索の費用を大幅に減らせる）。管理がほぼ不要</td><td>キーワード検索との併用（ハイブリッド検索）ができない。応答はやや遅め</td></tr>
+<tr><td>OpenSearch Serverless</td><td>ハイブリッド検索に対応し、精度を上げやすい</td><td>最低料金がかかる（使っていなくても課金）</td></tr>
+<tr><td>Aurora PostgreSQL（pgvector）</td><td>既存の DB と一緒に管理できる</td><td>DB の運用が必要</td></tr>
+</tbody></table>
+<div class="note">おすすめ：<strong>学習や小規模な社内利用なら S3 Vectors</strong> で始めると、費用をほとんど気にせず試せます。検索の精度が足りなくなったら OpenSearch Serverless とリランク（検索結果の並べ替え）を検討します。</div>
+<h3>9.3 作成手順（コンソール）</h3>
+<ol>
+<li>S3 バケットを作り、文書（PDF、Word、テキスト、Markdown など）をアップロード</li>
+<li>Bedrock の「ナレッジベース」→「作成」→「ベクトルストアを使用」</li>
+<li>データソースに S3 バケットを指定。チャンク分割の方法を選ぶ（最初は既定値で可）</li>
+<li>埋め込みモデル（Titan Text Embeddings V2 など）と、ベクトルストア（「S3 Vectors で新しく作成」など）を選ぶ</li>
+<li>作成後、<strong>「同期」</strong> を押して文書を取り込む（文書を追加・更新したら再度同期）</li>
+<li>画面右の「テスト」で質問し、回答と引用元を確認する</li>
+</ol>
+<h3>9.4 コードから使う</h3>
+<pre><code># kb_query.py
+import boto3
+
+kb = boto3.client("bedrock-agent-runtime", region_name="ap-northeast-1")
+KB_ID = "XXXXXXXXXX"   # ナレッジベースの ID
+MODEL_ARN = "arn:aws:bedrock:ap-northeast-1:123456789012:inference-profile/jp.anthropic.claude-sonnet-5-5"
+
+# 検索から回答まで一度に行う
+res = kb.retrieve_and_generate(
+    input={"text": "出張の日当はいくらですか？"},
+    retrieveAndGenerateConfiguration={
+        "type": "KNOWLEDGE_BASE",
+        "knowledgeBaseConfiguration": {"knowledgeBaseId": KB_ID, "modelArn": MODEL_ARN},
+    },
+)
+print(res["output"]["text"])
+for c in res["citations"]:                         # 根拠になった文書
+    for ref in c["retrievedReferences"]:
+        print("-", ref["location"])
+
+# 検索だけを行い、生成は自分で Converse API を呼ぶ（プロンプトを細かく制御したいとき）
+hits = kb.retrieve(knowledgeBaseId=KB_ID, retrievalQuery={"text": "出張 日当"},
+                   retrievalConfiguration={"vectorSearchConfiguration": {"numberOfResults": 5}})
+for r in hits["retrievalResults"]:
+    print(round(r["score"], 3), r["content"]["text"][:80])</code></pre>
+<h3>9.5 精度を上げるコツ</h3>
+<table><thead><tr><th>問題</th><th>対策</th></tr></thead><tbody>
+<tr><td>関係ない文書が引っかかる</td><td>メタデータ（部署、年度など）で絞り込む。リランクモデルを使う</td></tr>
+<tr><td>表や図の内容に答えられない</td><td>解析に Bedrock Data Automation や基盤モデルによる解析を使う</td></tr>
+<tr><td>回答が長い文書の一部しか見ていない</td><td>チャンクの長さと重なりを調整。階層チャンクを試す</td></tr>
+<tr><td>製品コードなど固有名詞で探せない</td><td>ハイブリッド検索（OpenSearch Serverless）を使う</td></tr>
+<tr><td>根拠のない回答をする</td><td>プロンプトで「検索結果にないことは答えない」と指示。Guardrails の根拠チェック（11章）</td></tr>
+<tr><td>数値データの質問（売上の集計など）</td><td>構造化データ用のナレッジベース（Redshift などに SQL を自動生成して問い合わせる）を使う</td></tr>
+</tbody></table>
+<h2 id="s10">10. エージェント：AgentCore と Bedrock Agents<span class="lv lv3">実務</span></h2>
+<h3>10.1 エージェントとは</h3>
+<p><strong>エージェント</strong> は、目的を与えられると、自分で手順を考え、ツール（検索、API、コード実行、ブラウザ操作など）を何度も使いながら仕事を進める AI です。8章のツール呼び出しを、モデルが自分で繰り返す形と考えると分かりやすいです。</p>
+<h3>10.2 Bedrock でエージェントを作る3つの方法</h3>
+<table><thead><tr><th>方法</th><th>特徴</th><th>向いている場合</th></tr></thead><tbody>
+<tr><td><strong>Bedrock AgentCore</strong></td><td>どのフレームワーク（Strands、LangGraph、CrewAI など）・どのモデルで作ったエージェントでも、本番用の実行環境・記憶・認証・監視を提供する。2025年10月に一般提供</td><td><strong>新しく作るならこれが推奨</strong></td></tr>
+<tr><td>Bedrock Agents（従来型）</td><td>画面の設定だけでエージェントを作れる。Knowledge Bases や Lambda と連携</td><td>小さな業務フローを手早く作りたい</td></tr>
+<tr><td>自分で組む</td><td>8章のループを自分で書き、Lambda や ECS で動かす</td><td>処理の流れを完全に制御したい</td></tr>
+</tbody></table>
+<h3>10.3 AgentCore の部品</h3>
+<table><thead><tr><th>部品</th><th>役割</th></tr></thead><tbody>
+<tr><td>Runtime</td><td>エージェントを動かすサーバーレスの実行環境。セッションごとに分離され、最大8時間の長い処理にも対応</td></tr>
+<tr><td>Gateway</td><td>既存の API や Lambda 関数を、エージェントが使えるツール（MCP 形式）に変換する</td></tr>
+<tr><td>Memory</td><td>会話の短期記憶と、ユーザーの好みなどの長期記憶</td></tr>
+<tr><td>Identity</td><td>エージェントが利用者に代わって外部サービス（Google、Slack など）にアクセスするための認証と同意の管理</td></tr>
+<tr><td>Code Interpreter</td><td>安全な隔離環境でコードを実行する</td></tr>
+<tr><td>Browser</td><td>安全なクラウド上のブラウザで Web を操作する</td></tr>
+<tr><td>Observability</td><td>エージェントの動き（どのツールを何回使ったか、時間、トークン）を CloudWatch で見える化</td></tr>
+<tr><td>Policy / Evaluations</td><td>エージェントにできることの制限、品質の評価</td></tr>
+<tr><td>harness</td><td>エージェントのループ自体を AWS が管理する仕組み（2026年6月に一般提供）</td></tr>
+</tbody></table>
+<div class="note">補足：MCP（Model Context Protocol）は、AI とツールをつなぐための共通の規格です。AgentCore Gateway を使うと、社内の API を MCP のツールとして公開し、Claude Code などのツールからも使えるようになります。</div>
+<h3>10.4 Strands Agents で作って AgentCore で動かす（例）</h3>
+<p><strong>Strands Agents</strong> は AWS が公開しているオープンソースのエージェント開発キット（Python・TypeScript）です。数行でエージェントが作れます。</p>
+<pre><code># agent.py
+from strands import Agent, tool
+from strands.models import BedrockModel
+
+@tool
+def get_stock(product_code: str) -&gt; dict:
+    """商品コードを受け取り、在庫数を返す"""
+    return {"product_code": product_code, "stock": 42}
+
+model = BedrockModel(model_id="jp.anthropic.claude-sonnet-5-5", region_name="ap-northeast-1")
+agent = Agent(model=model, tools=[get_stock],
+              system_prompt="あなたは在庫担当のアシスタントです。")
+
+print(agent("A-100 と B-200 の在庫を調べて、少ない方を教えて"))</code></pre>
+<p>AgentCore Runtime に載せる流れ：</p>
+<pre><code>pip install strands-agents bedrock-agentcore bedrock-agentcore-starter-toolkit
+agentcore configure --entrypoint agent.py   # 設定ファイルを作る
+agentcore launch                            # コンテナを作って Runtime に配置
+agentcore invoke '{"prompt": "A-100 の在庫は？"}'</code></pre>
+<p>（コマンドやパッケージ名はバージョンで変わることがあります。AgentCore のスタートガイドで最新の手順を確認してください。）</p>
+<h3>10.5 エージェントを作るときの注意</h3>
+<ul>
+<li><strong>本当にエージェントが必要か</strong> を先に考える。手順が決まっている処理なら、普通のプログラム＋1回のモデル呼び出しの方が安く確実</li>
+<li>ツールには <strong>必要最小限の権限</strong> だけを与える（削除や送金などの操作は人の承認を挟む）</li>
+<li>1つの依頼で何十回もモデルを呼ぶことがあるので、<strong>費用の上限と回数の上限</strong> を決めておく</li>
+<li>外部の Web ページや文書に「指示」が埋め込まれていて、エージェントが乗っ取られる <strong>プロンプトインジェクション</strong> に注意する</li>
+</ul>
+<h2 id="s11">11. Guardrails：安全な入出力にする<span class="lv lv3">実務</span></h2>
+<h3>11.1 Guardrails でできること</h3>
+<table><thead><tr><th>ポリシー</th><th>内容</th><th>例</th></tr></thead><tbody>
+<tr><td>コンテンツフィルター</td><td>暴力、性的、ヘイト、侮辱などの内容と、プロンプト攻撃（脱獄の試み）を強さを決めて防ぐ</td><td>不適切な質問をブロック</td></tr>
+<tr><td>拒否トピック</td><td>扱わない話題を文章で定義する</td><td>「投資の助言はしない」</td></tr>
+<tr><td>単語フィルター</td><td>特定の単語・言い回しを防ぐ</td><td>競合他社名、社内の禁止用語</td></tr>
+<tr><td>機密情報フィルター</td><td>個人情報（氏名、電話、メール、クレジットカード番号など）を検出し、ブロックまたは伏せ字にする</td><td>回答中のメールアドレスを <code>{EMAIL}</code> に置換</td></tr>
+<tr><td>コンテキストグラウンディングチェック</td><td>回答が検索結果（根拠）に基づいているか、質問に関係しているかを点数で判定</td><td>RAG のハルシネーション対策</td></tr>
+<tr><td>自動推論チェック</td><td>規程などのルールを論理式にして、回答が矛盾していないかを数学的に検証</td><td>就業規則、保険の約款</td></tr>
+</tbody></table>
+<h3>11.2 使い方</h3>
+<ol>
+<li>コンソールの「ガードレール」→「作成」で、上のポリシーを選んで設定する</li>
+<li>ブロックしたときに返す文（例：「申し訳ありませんが、その質問にはお答えできません」）を決める</li>
+<li>テスト画面で確認し、<strong>バージョンを作成</strong>（本番ではバージョン番号を指定して使う）</li>
+</ol>
+<pre><code>res = client.converse(
+    modelId=MODEL_ID,
+    messages=[{"role": "user", "content": [{"text": "（ユーザーの入力）"}]}],
+    inferenceConfig={"maxTokens": 1000},
+    guardrailConfig={"guardrailIdentifier": "gr-xxxxxxxx", "guardrailVersion": "1", "trace": "enabled"},
+)
+if res["stopReason"] == "guardrail_intervened":
+    print("ガードレールが作動しました")</code></pre>
+<p><strong>ApplyGuardrail API</strong> を使うと、モデルを呼ばずにテキストのチェックだけを行えます。Bedrock 以外のモデル（自社モデルや他社の API）の入出力にも同じガードレールを使えます。</p>
+<div class="note">補足：re:Invent 2026 では、会話の履歴やシステムプロンプトも考慮して判定する <strong>ステートフルなガードレール</strong>（プレビュー）が発表されました。複数回のやり取りで少しずつ誘導する攻撃にも対応しやすくなります。</div>
+<h2 id="s12">12. 料金とコスト最適化<span class="lv lv3">実務</span></h2>
+<h3>12.1 料金の仕組み</h3>
+<table><thead><tr><th>方式</th><th>内容</th><th>向いている用途</th></tr></thead><tbody>
+<tr><td>オンデマンド</td><td><strong>入力トークンと出力トークンの数</strong> で課金。出力の方が単価が高い</td><td>ほとんどの用途</td></tr>
+<tr><td>バッチ推論</td><td>大量の依頼を S3 にまとめて置き、時間をかけて処理。<strong>オンデマンドの約半額</strong></td><td>夜間の一括要約・分類</td></tr>
+<tr><td>サービス階層</td><td>1回ごとに <strong>Priority（約75%増し・優先処理）／Standard（標準）／Flex（約50%引き・混雑時は後回し）</strong> を選べる</td><td>急ぐ処理と急がない処理の使い分け</td></tr>
+<tr><td>プロビジョンドスループット／予約</td><td>一定の処理量を時間単位で確保</td><td>大量で安定した利用、カスタムモデル</td></tr>
+</tbody></table>
+<p>参考：Claude の主なモデルの基準価格（Anthropic の API 価格。100万トークンあたり、2026年12月時点）</p>
+<table><thead><tr><th>モデル</th><th>入力</th><th>出力</th></tr></thead><tbody>
+<tr><td>Claude Opus 5.5</td><td>4ドル</td><td>20ドル</td></tr>
+<tr><td>Claude Sonnet 5.5</td><td>2ドル</td><td>10ドル</td></tr>
+<tr><td>Claude Haiku 5.5</td><td>0.10ドル（10万トークン以下の場合）</td><td>0.50ドル</td></tr>
+</tbody></table>
+<div class="note">注意：Bedrock での価格は、リージョンや推論プロファイル（<code>global.</code> か <code>jp.</code> か）によって異なります。実際の価格は必ず <strong>Amazon Bedrock の料金ページ</strong> で確認してください。日本語はおおむね「1文字＝1トークン前後」で数えると目安になります。</div>
+<h3>12.2 費用の見積もり例</h3>
+<p>社内チャットで「1回の質問が入力3,000トークン（RAG の検索結果を含む）、出力700トークン」、1日1,000回、月20日使う場合（Sonnet 5.5 の基準価格で計算）：</p>
+<ul>
+<li>入力：3,000 × 1,000 × 20 = 6,000万トークン → 60 × 2ドル = 120ドル</li>
+<li>出力：700 × 1,000 × 20 = 1,400万トークン → 14 × 10ドル = 140ドル</li>
+<li>合計：約260ドル／月（これに Knowledge Bases のベクトルストアなどの費用が加わる）</li>
+</ul>
+<h3>12.3 安くするための手段</h3>
+<ol>
+<li><strong>モデルを使い分ける</strong>：簡単な処理は Haiku や Nova Lite へ。難しいものだけ上位モデルへ（re:Invent 2026 で発表された「スマートルーティング」はこれを自動で行う）</li>
+<li><strong>プロンプトキャッシュ</strong>：毎回同じシステムプロンプトや長い資料は、キャッシュに置くと2回目以降の入力料金が大幅に下がり、応答も速くなる。変わらない部分を先頭に、変わる部分（質問）を後ろに置くのがコツ</li>
+<li><strong>バッチ推論・Flex 階層</strong>：急がない処理は半額で</li>
+<li><strong>出力を短くする</strong>：「300字以内」「表だけ」など形式を指定する。effort（7.3節）を下げる</li>
+<li><strong>RAG で渡す量を絞る</strong>：検索結果の件数を必要最小限にする</li>
+<li><strong>予算と上限</strong>：AWS Budgets のアラート、アプリ側での回数制限。Bedrock Gateway（プレビュー）ではユーザーやアプリごとに金額の上限を設定できる</li>
+<li><strong>費用の見える化</strong>：<strong>アプリケーション推論プロファイル</strong> にタグ（<code>Project=chatbot</code> など）を付けると、アプリごと・部署ごとの費用を Cost Explorer で分けて見られる</li>
+</ol>
+<h2 id="s13">13. セキュリティ・ガバナンス・運用<span class="lv lv3">実務</span></h2>
+<h3>13.1 データの扱い</h3>
+<ul>
+<li>入力（プロンプト）と出力は、<strong>基盤モデルの学習に使われず、モデル提供元とも共有されない</strong></li>
+<li>通信は TLS で暗号化。保存されるデータ（カスタムモデル、ナレッジベースなど）は KMS で暗号化できる</li>
+<li><strong>VPC エンドポイント（PrivateLink）</strong> を使うと、インターネットを通らずに VPC の中から Bedrock を呼べる</li>
+<li>ISO、SOC、HIPAA 対象、GDPR などのコンプライアンスに対応</li>
+</ul>
+<h3>13.2 ガバナンス（組織で安全に使う）</h3>
+<table><thead><tr><th>やりたいこと</th><th>方法</th></tr></thead><tbody>
+<tr><td>使ってよいモデルを限定する</td><td>IAM ポリシーや SCP で、許可するモデルの ARN を指定</td></tr>
+<tr><td>必ずガードレールを通させる</td><td>IAM の条件キー <code>bedrock:GuardrailIdentifier</code> で、指定したガードレール付きの呼び出しだけを許可</td></tr>
+<tr><td>データを国内で処理させる</td><td><code>jp.</code> の推論プロファイルだけを許可し、<code>global.</code> を拒否</td></tr>
+<tr><td>だれが何を呼んだかを記録する</td><td>CloudTrail（API の操作記録）</td></tr>
+<tr><td>入力と出力の中身を記録する</td><td><strong>モデル呼び出しログ</strong>（Model invocation logging）を有効にし、S3 や CloudWatch Logs に保存。個人情報を含む可能性があるので、保存先のアクセス権と保存期間に注意</td></tr>
+</tbody></table>
+<h3>13.3 監視</h3>
+<p>CloudWatch に自動で集まる主な指標：</p>
+<table><thead><tr><th>指標</th><th>見るポイント</th></tr></thead><tbody>
+<tr><td><code>Invocations</code></td><td>呼び出し回数</td></tr>
+<tr><td><code>InvocationLatency</code></td><td>応答時間</td></tr>
+<tr><td><code>InputTokenCount</code> / <code>OutputTokenCount</code></td><td>トークン数＝費用</td></tr>
+<tr><td><code>InvocationThrottles</code></td><td>制限による失敗。増えていたらクォータの引き上げや再試行の調整</td></tr>
+<tr><td><code>InvocationClientErrors</code> / <code>ServerErrors</code></td><td>エラーの数</td></tr>
+</tbody></table>
+<h3>13.4 クォータ（利用上限）</h3>
+<p>Bedrock には、モデル・リージョンごとに <strong>1分あたりのリクエスト数（RPM）とトークン数（TPM）</strong> の上限があります。新しいアカウントは上限が低めに設定されていることがあります。</p>
+<ul>
+<li>「Service Quotas」画面で現在の上限を確認し、足りなければ引き上げを申請する</li>
+<li>グローバル推論プロファイルを使うと、混雑に強くなる</li>
+<li>アプリ側で、失敗したら少し待って再試行（指数バックオフ）する</li>
+</ul>
+<h2 id="s14">14. 評価とカスタマイズ<span class="lv lv3">実務</span></h2>
+<h3>14.1 評価（Evaluations）</h3>
+<p>プロンプトやモデルを変えたとき、<strong>「良くなったか」を感覚でなく数字で確かめる</strong> ための機能です。</p>
+<table><thead><tr><th>種類</th><th>内容</th></tr></thead><tbody>
+<tr><td>自動評価</td><td>用意した質問と正解のデータで、正確さ・頑健さ・有害性などを測る</td></tr>
+<tr><td>LLM-as-a-judge</td><td>別のモデルを「採点者」にして、回答の質（正しさ、分かりやすさ、根拠など）を点数化</td></tr>
+<tr><td>人による評価</td><td>社内の担当者が回答を採点</td></tr>
+<tr><td>RAG の評価</td><td>Knowledge Bases の検索の正確さと、回答の根拠の確かさを測る</td></tr>
+</tbody></table>
+<div class="note">実務のコツ：<strong>実際の質問を50〜100件集めて「評価用データ」を作っておく</strong> と、モデルの更新やプロンプトの変更のたびに同じ物差しで比べられます。生成 AI アプリの品質管理の土台になります。</div>
+<h3>14.2 カスタマイズの方法</h3>
+<table><thead><tr><th>方法</th><th>内容</th><th>使いどころ</th></tr></thead><tbody>
+<tr><td>プロンプトの工夫・RAG</td><td>モデルは変えずに、指示や資料を工夫する</td><td><strong>まずはここから</strong>（多くの課題はこれで解決する）</td></tr>
+<tr><td>ファインチューニング</td><td>自分のデータで追加学習する。教師ありの学習のほか、採点ルールで強化する強化学習型（RFT）もある</td><td>決まった文体・形式、特定の分類</td></tr>
+<tr><td>蒸留（Distillation）</td><td>大きなモデルの回答で小さなモデルを学習させ、安く速くする</td><td>大量の定型処理</td></tr>
+<tr><td>Custom Model Import</td><td>自分で学習したオープンウェイトモデルを Bedrock に取り込む</td><td>独自モデルをサーバーレスで動かしたい</td></tr>
+<tr><td>Nova Forge</td><td>Amazon Nova を自社データで大規模に作り込む</td><td>大企業向けの本格的なモデル開発</td></tr>
+</tbody></table>
+<h2 id="s15">15. ほかのツールとの連携：Claude Code・LangChain・Strands<span class="lv lv3">実務</span></h2>
+<h3>15.1 Claude Code を Bedrock で使う</h3>
+<p>Claude Code（ターミナルで動く AI コーディングツール）は、環境変数を設定すると Bedrock 経由で Claude を使えます。会社の AWS アカウントで請求と権限を管理したい場合に便利です。</p>
+<pre><code>$env:CLAUDE_CODE_USE_BEDROCK = "1"
+$env:AWS_REGION  = "ap-northeast-1"
+$env:AWS_PROFILE = "study"
+claude</code></pre>
+<p>使うモデルは Claude Code の <code>/model</code> コマンドや設定で変えられます。必要な IAM 権限（InvokeModel、ListInferenceProfiles など）は Claude Code のドキュメントの「Amazon Bedrock」の章に書かれています。</p>
+<h3>15.2 開発フレームワーク</h3>
+<table><thead><tr><th>フレームワーク</th><th>特徴</th></tr></thead><tbody>
+<tr><td>Strands Agents</td><td>AWS 製のエージェント開発キット。Bedrock・AgentCore と相性が良い（10.4節）</td></tr>
+<tr><td>LangChain / LangGraph</td><td>広く使われている LLM アプリの部品集。<code>langchain-aws</code> パッケージで Bedrock・Knowledge Bases を使える</td></tr>
+<tr><td>LlamaIndex</td><td>RAG に強い</td></tr>
+<tr><td>LiteLLM</td><td>複数の LLM の API を1つの書き方にそろえる</td></tr>
+</tbody></table>
+<h3>15.3 ほかの AWS サービスとの組み合わせ</h3>
+<table><thead><tr><th>組み合わせ</th><th>例</th></tr></thead><tbody>
+<tr><td>Lambda + API Gateway</td><td>チャット API（<code>AWS学習ガイド</code> 10章のメモ帳アプリに要約機能を付けるなど）</td></tr>
+<tr><td>Step Functions</td><td>「文書を読む → 分類 → 担当者に通知」のような処理の流れに Bedrock を組み込む（Bedrock を直接呼べる）</td></tr>
+<tr><td>S3 + EventBridge</td><td>ファイルが置かれたら自動で要約</td></tr>
+<tr><td>Amazon Connect</td><td>コールセンターの通話要約、自動応答</td></tr>
+<tr><td>Amazon Q Business / Quick Suite</td><td>プログラムを書かずに社内データに答える AI を使いたい場合</td></tr>
+</tbody></table>
+<h2 id="s16">16. 2026年の動向<span class="lv lv2">基礎</span></h2>
+<h3>16.1 2025〜2026年の主な変化</h3>
+<table><thead><tr><th>時期</th><th>出来事</th></tr></thead><tbody>
+<tr><td>2025年7月</td><td>AgentCore のプレビュー、S3 Vectors のプレビュー、Bedrock API キーの提供</td></tr>
+<tr><td>2025年10月</td><td>AgentCore の一般提供。サーバーレスのモデルが自動で有効になり、モデルアクセスの申請が不要に</td></tr>
+<tr><td>2025年11〜12月</td><td>サービス階層（Priority / Flex）、Amazon Nova 2、OpenAI 互換の新しい接続先（Mantle）</td></tr>
+<tr><td>2026年</td><td>Claude 5.5 世代（Opus・Sonnet・Haiku）の提供、AgentCore harness の一般提供、日本国内の推論プロファイルの拡充</td></tr>
+<tr><td>2026年12月（re:Invent 2026）</td><td>Amazon Ergo、Bedrock Gateway とスマートルーティング（プレビュー）、ステートフルなガードレール（プレビュー）、IAM for agents（プレビュー）、Claude Managed Agents for Amazon Bedrock（プレビュー）、利用者のデータセンター内での Bedrock モデルの提供（AWS AI Factories）</td></tr>
+</tbody></table>
+<h3>16.2 これからの流れ</h3>
+<ul>
+<li><strong>チャットからエージェントへ</strong>：1回の質問に答える AI から、何時間も自律的に仕事を進めるエージェントへ。AgentCore やエージェント用の ID（IAM for agents）など「エージェントを安全に管理する仕組み」が重要になっている</li>
+<li><strong>コスト管理の重要性</strong>：利用量が増え、モデルの自動振り分けや部署ごとの予算管理が求められている</li>
+<li><strong>モデルの選択肢の拡大</strong>：Claude、Nova、OpenAI、オープンウェイトモデルを用途ごとに使い分けるのが当たり前になっている</li>
+</ul>
+<div class="note">注意：プレビューの機能は仕様や料金が変わることがあります。本番で使う前に、一般提供（GA）になっているかを確認してください。</div>
+<h2 id="s17">17. 学習ロードマップ</h2>
+<table><thead><tr><th>週</th><th>テーマ</th><th>やること</th><th>本書の章</th></tr></thead><tbody>
+<tr><td>0</td><td>AWS の基本</td><td>アカウントの安全設定、IAM、CLI の準備</td><td><code>AWS学習ガイド</code> 2〜4章・9章</td></tr>
+<tr><td>1</td><td>触ってみる</td><td>プレイグラウンドでモデルを比べる。Claude の利用フォームを送る</td><td>2〜5章</td></tr>
+<tr><td>2</td><td>API の基本</td><td>Converse API で会話・ストリーミング・画像入力</td><td>6〜7章</td></tr>
+<tr><td>3</td><td>ツール呼び出し</td><td>8章の在庫ツールを自分の題材（天気、社内 API など）に変える</td><td>8章</td></tr>
+<tr><td>4</td><td>RAG</td><td>自分の PDF を S3 Vectors のナレッジベースに入れて質問する</td><td>9章</td></tr>
+<tr><td>5</td><td>安全と評価</td><td>ガードレールを付ける。評価用の質問を20件作って比べる</td><td>11章・14章</td></tr>
+<tr><td>6</td><td>エージェント</td><td>Strands でエージェントを作り、AgentCore Runtime に載せる</td><td>10章</td></tr>
+<tr><td>7</td><td>本番に向けて</td><td>最小権限の IAM、呼び出しログ、CloudWatch のアラーム、費用の見積もり</td><td>12〜13章</td></tr>
+<tr><td>8</td><td>仕上げ</td><td>Lambda + API Gateway で社内向けチャット API を作る。資格の勉強（AI Practitioner → Generative AI Developer – Professional）</td><td>15章</td></tr>
+</tbody></table>
+<div class="note">学習のコツ：最初の1か月は <strong>「同じ題材（自分の業務の文書）を使い続ける」</strong> のがおすすめです。プロンプト → RAG → ガードレール → エージェントと段階的に機能を足していくと、それぞれの効果がよく分かります。</div>
+<h2 id="s18">付録A コード・コマンド早見表</h2>
+<table><thead><tr><th>やりたいこと</th><th>コード・コマンド</th></tr></thead><tbody>
+<tr><td>使えるモデルの一覧</td><td><code>aws bedrock list-foundation-models --query "modelSummaries[].modelId"</code></td></tr>
+<tr><td>推論プロファイルの一覧</td><td><code>aws bedrock list-inference-profiles --query "inferenceProfileSummaries[].inferenceProfileId"</code></td></tr>
+<tr><td>クライアントの作成</td><td><code>boto3.client("bedrock-runtime", region_name="ap-northeast-1")</code></td></tr>
+<tr><td>1回の呼び出し</td><td><code>client.converse(modelId=..., messages=[...], inferenceConfig={"maxTokens": 2000})</code></td></tr>
+<tr><td>ストリーミング</td><td><code>client.converse_stream(...)</code> → <code>for e in res["stream"]</code></td></tr>
+<tr><td>システムプロンプト</td><td><code>system=[{"text": "..."}]</code></td></tr>
+<tr><td>画像の入力</td><td><code>{"image": {"format": "png", "source": {"bytes": b}}}</code></td></tr>
+<tr><td>ツール定義</td><td><code>toolConfig={"tools": [{"toolSpec": {...}}]}</code> → <code>stopReason == "tool_use"</code></td></tr>
+<tr><td>ガードレール</td><td><code>guardrailConfig={"guardrailIdentifier": "...", "guardrailVersion": "1"}</code></td></tr>
+<tr><td>モデル固有の設定</td><td><code>additionalModelRequestFields={...}</code></td></tr>
+<tr><td>ナレッジベースで回答</td><td><code>boto3.client("bedrock-agent-runtime").retrieve_and_generate(...)</code></td></tr>
+<tr><td>ナレッジベースで検索のみ</td><td><code>.retrieve(knowledgeBaseId=..., retrievalQuery={"text": ...})</code></td></tr>
+<tr><td>Anthropic SDK で Claude</td><td><code>AnthropicBedrockMantle(aws_region=...)</code> → <code>messages.create(model="anthropic.claude-...")</code></td></tr>
+<tr><td>API キーの環境変数</td><td><code>AWS_BEARER_TOKEN_BEDROCK</code></td></tr>
+<tr><td>Claude Code を Bedrock で</td><td><code>CLAUDE_CODE_USE_BEDROCK=1</code> と <code>AWS_REGION</code> を設定</td></tr>
+</tbody></table>
+<h2 id="s19">付録B 用語集</h2>
+<table><thead><tr><th>用語</th><th>意味</th></tr></thead><tbody>
+<tr><td>基盤モデル（FM）</td><td>大量のデータで事前に学習された大きな AI モデル</td></tr>
+<tr><td>LLM</td><td>大規模言語モデル。文章を理解・生成する AI</td></tr>
+<tr><td>トークン</td><td>モデルが文章を数える単位。料金の基準。日本語は1文字＝1トークン前後が目安</td></tr>
+<tr><td>推論</td><td>学習済みのモデルに入力して結果を出すこと</td></tr>
+<tr><td>推論プロファイル</td><td>複数のリージョンに処理を分散させるための設定（<code>jp.</code>、<code>us.</code>、<code>global.</code>）</td></tr>
+<tr><td>埋め込み（エンベディング）</td><td>文章の意味を数値の並び（ベクトル）にしたもの。似た意味は近い数値になる</td></tr>
+<tr><td>ベクトルストア</td><td>埋め込みを保存し、似たものを高速に探すデータベース</td></tr>
+<tr><td>RAG</td><td>検索した資料をもとに回答を作らせる方法</td></tr>
+<tr><td>チャンク</td><td>検索のために文書を区切った一片</td></tr>
+<tr><td>ハルシネーション</td><td>AI がもっともらしい誤りを答えること</td></tr>
+<tr><td>ツール呼び出し</td><td>モデルが外部の関数や API の実行を依頼する仕組み</td></tr>
+<tr><td>エージェント</td><td>目的に向けて自分で手順を考え、ツールを繰り返し使う AI</td></tr>
+<tr><td>MCP</td><td>AI とツールをつなぐ共通の規格（Model Context Protocol）</td></tr>
+<tr><td>プロンプトキャッシュ</td><td>繰り返し使う入力を保存し、料金と時間を減らす仕組み</td></tr>
+<tr><td>プロンプトインジェクション</td><td>入力や文書に悪意のある指示を紛れ込ませて AI を操る攻撃</td></tr>
+<tr><td>ファインチューニング</td><td>自分のデータでモデルを追加学習させること</td></tr>
+<tr><td>蒸留</td><td>大きなモデルの知識を小さなモデルに移すこと</td></tr>
+<tr><td>effort</td><td>Claude の最新モデルで、考える深さ（と使うトークン量）を決める設定</td></tr>
+</tbody></table>
+<h2 id="s20">付録C 出典</h2>
+<ul class="sources">
+<li>Amazon Bedrock <a href="https://aws.amazon.com/bedrock/">https://aws.amazon.com/bedrock/</a></li>
+<li>Amazon Bedrock ユーザーガイド <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/">https://docs.aws.amazon.com/bedrock/latest/userguide/</a></li>
+<li>Amazon Bedrock 料金 <a href="https://aws.amazon.com/bedrock/pricing/">https://aws.amazon.com/bedrock/pricing/</a></li>
+<li>Amazon Bedrock「Access Amazon Bedrock foundation models」<a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html">https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html</a></li>
+<li>What's New「Amazon Bedrock simplifies access with automatic enablement of serverless foundation models」（2025年10月）<a href="https://aws.amazon.com/about-aws/whats-new/2025/10/amazon-bedrock-automatic-enablement-serverless-foundation-models">https://aws.amazon.com/about-aws/whats-new/2025/10/amazon-bedrock-automatic-enablement-serverless-foundation-models</a></li>
+<li>AWS Security Blog「Simplified Amazon Bedrock model access」<a href="https://aws.amazon.com/blogs/security/simplified-amazon-bedrock-model-access">https://aws.amazon.com/blogs/security/simplified-amazon-bedrock-model-access</a></li>
+<li>Amazon Bedrock「Use an Amazon Bedrock API key」<a href="https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys-use.html">https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys-use.html</a></li>
+<li>Amazon Bedrock「Invoke a model with the OpenAI Chat Completions API」<a href="https://docs.aws.amazon.com/bedrock/latest/userguide/inference-chat-completions.html">https://docs.aws.amazon.com/bedrock/latest/userguide/inference-chat-completions.html</a></li>
+<li>Amazon Bedrock サービス階層 <a href="https://aws.amazon.com/bedrock/service-tiers/">https://aws.amazon.com/bedrock/service-tiers/</a></li>
+<li>AWS News Blog「New Amazon Bedrock service tiers help you match AI workload performance with cost」<a href="https://aws.amazon.com/blogs/aws/new-amazon-bedrock-service-tiers-help-you-match-ai-workload-performance-with-cost">https://aws.amazon.com/blogs/aws/new-amazon-bedrock-service-tiers-help-you-match-ai-workload-performance-with-cost</a></li>
+<li>Amazon Bedrock モデルカード「Claude Sonnet 5.5」<a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-sonnet-5-5.html">https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-sonnet-5-5.html</a></li>
+<li>AWS Machine Learning Blog「Claude Opus 5.5 is now available on AWS」<a href="https://aws.amazon.com/blogs/machine-learning/claude-opus-5-5-is-now-available-on-aws/">https://aws.amazon.com/blogs/machine-learning/claude-opus-5-5-is-now-available-on-aws/</a></li>
+<li>AWS Machine Learning Blog「Introducing Claude Sonnet 5.5 on AWS」<a href="https://aws.amazon.com/blogs/machine-learning/introducing-claude-sonnet-5-5-on-aws/">https://aws.amazon.com/blogs/machine-learning/introducing-claude-sonnet-5-5-on-aws/</a></li>
+<li>Claude Docs「Claude on Amazon Bedrock」<a href="https://platform.claude.com/docs/en/api/claude-on-amazon-bedrock">https://platform.claude.com/docs/en/api/claude-on-amazon-bedrock</a></li>
+<li>Claude Docs「Pricing」<a href="https://platform.claude.com/docs/en/about-claude/pricing">https://platform.claude.com/docs/en/about-claude/pricing</a></li>
+<li>What's New「Announcing Amazon Nova 2 foundation models now available in Amazon Bedrock」<a href="https://aws.amazon.com/about-aws/whats-new/2025/12/nova-2-foundation-models-amazon-bedrock">https://aws.amazon.com/about-aws/whats-new/2025/12/nova-2-foundation-models-amazon-bedrock</a></li>
+<li>Amazon S3 ユーザーガイド「Using S3 Vectors with Amazon Bedrock Knowledge Bases」<a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-bedrock-kb.html">https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-bedrock-kb.html</a></li>
+<li>AWS Machine Learning Blog「Building cost-effective RAG applications with Amazon Bedrock Knowledge Bases and Amazon S3 Vectors」<a href="https://aws.amazon.com/blogs/machine-learning/building-cost-effective-rag-applications-with-amazon-bedrock-knowledge-bases-and-amazon-s3-vectors">https://aws.amazon.com/blogs/machine-learning/building-cost-effective-rag-applications-with-amazon-bedrock-knowledge-bases-and-amazon-s3-vectors</a></li>
+<li>What's New「Amazon Bedrock AgentCore is now generally available」<a href="https://aws.amazon.com/about-aws/whats-new/2025/10/amazon-bedrock-agentcore-available">https://aws.amazon.com/about-aws/whats-new/2025/10/amazon-bedrock-agentcore-available</a></li>
+<li>Amazon Bedrock AgentCore リリースノート <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/release-notes.html">https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/release-notes.html</a></li>
+<li>What's New「AgentCore harness is now generally available」（2026年6月）<a href="https://aws.amazon.com/about-aws/whats-new/2026/06/amazon-bedrock-agentcore-harness-generally-available">https://aws.amazon.com/about-aws/whats-new/2026/06/amazon-bedrock-agentcore-harness-generally-available</a></li>
+<li>About Amazon「2026 AWS re:Invent News Briefing」<a href="https://www.aboutamazon.com/news/aws/aws-re-invent-2026-ai-news-updates">https://www.aboutamazon.com/news/aws/aws-re-invent-2026-ai-news-updates</a></li>
+<li>Claude Code Docs「Amazon Bedrock」<a href="https://code.claude.com/docs/en/amazon-bedrock">https://code.claude.com/docs/en/amazon-bedrock</a></li>
+<li>Strands Agents <a href="https://strandsagents.com/">https://strandsagents.com/</a></li>
+</ul>
+<div class="note">注：Amazon Bedrock は更新が非常に速く、対応モデル、モデル ID、料金、API の仕様は変わることがあります。使う前に公式ドキュメントとモデルカードで最新の情報を確認してください。この資料は 2026年12月時点の情報をもとにしています。</div>
+</main>
+</body>
+</html>

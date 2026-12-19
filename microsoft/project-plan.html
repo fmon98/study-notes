@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProjectPlan学習ガイド：入門から実践まで</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; font-family:Consolas,"MS Gothic",monospace; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; font-family:inherit; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; list-style:none; padding-left:6px; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  .lv { display:inline-block; font-size:0.62em; font-weight:700; padding:1px 9px; border-radius:10px; margin-left:8px; vertical-align:middle; color:#fff; }
+  .lv1 { background:#1a7f37; } .lv2 { background:#c77700; } .lv3 { background:#0b5cad; }
+  .legend { color:var(--muted); font-size:0.93em; }
+  .fig { margin:14px 0 20px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .fig svg { width:100%; height:auto; display:block; font-family:"Yu Gothic UI","Meiryo",sans-serif; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre, .fig { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+  h4 { font-size:1.02em; margin-top:1.3em; }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>ProjectPlan学習ガイド：入門から実践まで</h1>
+<p class="date">作成日：2026-12-14（2026年12月時点の情報）　対象：入門〜実務　関連資料：<a href="planner.html">Planner学習ガイド</a>（Planner の基本）、<a href="power-bi.html">PowerBI学習ガイド</a>、<a href="power-apps.html">PowerApps学習ガイド</a>、<a href="power-automate.html">PowerAutomate学習ガイド</a>、<a href="copilot-studio.html">CopilotStudio学習ガイド</a>、<a href="power-pages.html">PowerPages学習ガイド</a></p>
+<p>この資料の「Project Plan」は、Microsoft のプロジェクト管理用ライセンス <strong>Planner Plan 1（旧 Project Plan 1）</strong>、<strong>Planner and Project Plan 3（旧 Project Plan 3）</strong>、<strong>Planner and Project Plan 5（旧 Project Plan 5）</strong> と、それで使える <strong>Planner のプレミアムプラン</strong> と <strong>Project デスクトップ</strong> を指します。</p>
+<p class="legend">各章のタイトルにレベルを付けています。<strong><span class="lv lv1">入門</span></strong> 全体像をつかむ／<strong><span class="lv lv2">基礎</span></strong> 仕組みを理解する／<strong><span class="lv lv3">実務</span></strong> プロジェクトの計画・運用で使う。入門だけ読む場合は1〜4章で全体像がつかめます。手を動かして覚えたい場合は、7章のハンズオンで小さなプロジェクトの計画を作ってください。</p>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">1. 結論（3行まとめ）</a></li>
+<li><a href="#s2">2. Microsoft Project ファミリーの今<span class="lv lv1">入門</span></a></li>
+<li><a href="#s3">3. ライセンスの選び方<span class="lv lv1">入門</span></a></li>
+<li><a href="#s4">4. プロジェクト管理の基礎知識<span class="lv lv1">入門</span></a></li>
+<li><a href="#s5">5. Planner のプレミアムプランで計画する（Plan 1）<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s6">6. Project デスクトップの基本（Plan 3）<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s7">7. ハンズオン：社内システム導入の計画を作る<span class="lv lv3">実務</span></a></li>
+<li><a href="#s8">8. リソース（要員）の管理<span class="lv lv3">実務</span></a></li>
+<li><a href="#s9">9. 進捗の管理と報告<span class="lv lv3">実務</span></a></li>
+<li><a href="#s10">10. 複数プロジェクトの管理：Project Online 終了後の選択肢<span class="lv lv3">実務</span></a></li>
+<li><a href="#s11">11. Copilot と Planner エージェント<span class="lv lv3">実務</span></a></li>
+<li><a href="#s12">12. Power BI・Power Apps・Power Automate との連携<span class="lv lv3">実務</span></a></li>
+<li><a href="#s13">13. つまずきやすいポイントと対策<span class="lv lv3">実務</span></a></li>
+<li><a href="#s14">14. 2026年の動向<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s15">15. 学習ロードマップと資格</a></li>
+<li><a href="#s16">付録A Project デスクトップ早見表</a></li>
+<li><a href="#s17">付録B 用語集</a></li>
+<li><a href="#s18">付録C 出典</a></li>
+</ol>
+</nav>
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary">
+<ul>
+<li>Microsoft のプロジェクト管理製品は2024〜2026年に大きく整理され、<strong>「Planner」に一本化</strong> されつつあります。旧 Project for the web は Planner の <strong>プレミアムプラン</strong> になり、ライセンス名も <strong>Planner Plan 1／Planner and Project Plan 3／Plan 5</strong> に変わりました。<strong>Project Online は2026年9月30日に終了</strong> しています。</li>
+<li>選び方の目安は、<strong>依存関係とガントチャートが必要なら Plan 1（約10ドル）</strong>、<strong>要員の負荷や作業時間（工数）まで厳密に計画するなら Project デスクトップが使える Plan 3（約30ドル）</strong> です。Plan 5 は2026年5月に新規販売を終えました。</li>
+<li>道具より大事なのは、<strong>WBS（作業の分解）・依存関係・クリティカルパス・ベースライン（当初計画の保存）</strong> というプロジェクト管理の基本です。この4つを押さえれば、どの製品でも使いこなせます。</li>
+</ul>
+</div>
+<h2 id="s2">2. Microsoft Project ファミリーの今<span class="lv lv1">入門</span></h2>
+<h3>2.1 製品の移り変わり</h3>
+<table><thead><tr><th>時期</th><th>出来事</th></tr></thead><tbody>
+<tr><td>2024年4月30日</td><td>Project Plan 1 → <strong>Planner Plan 1</strong> に名称変更</td></tr>
+<tr><td>2024年9月18日</td><td>Project Plan 3 → <strong>Planner and Project Plan 3</strong>、Project Plan 5 → <strong>Planner and Project Plan 5</strong> に名称変更</td></tr>
+<tr><td>2025年8月</td><td><strong>Project for the web</strong> と Teams の Project・Roadmap アプリが終了し、Planner のプレミアムプランに統合</td></tr>
+<tr><td>2025年10月1日</td><td>Project Online の新規販売終了</td></tr>
+<tr><td>2026年5月1日</td><td>Planner and Project Plan 5 の新規販売終了（既存契約は継続）</td></tr>
+<tr><td>2026年9月30日</td><td><strong>Project Online の提供終了</strong></td></tr>
+</tbody></table>
+<h3>2.2 2026年12月時点の製品</h3>
+<table><thead><tr><th>製品</th><th>形</th><th>向いている用途</th></tr></thead><tbody>
+<tr><td>Planner（ベーシックプラン）</td><td>Web・Teams</td><td>チームの ToDo（Planner学習ガイド）</td></tr>
+<tr><td>Planner（プレミアムプラン）</td><td>Web・Teams</td><td>依存関係のある小〜中規模プロジェクト。データは Dataverse に保存</td></tr>
+<tr><td>Project デスクトップ（Plan 3／Plan 5 に含まれる版）</td><td>Windows アプリ</td><td>大規模・厳密なスケジュールと要員の計画。<code>.mpp</code> ファイル</td></tr>
+<tr><td>Project Standard／Professional 2024</td><td>Windows アプリ（買い切り）</td><td>クラウド契約を使わない個人・部署</td></tr>
+<tr><td>Project Server Subscription Edition</td><td>社内サーバー</td><td>社内設置でのポートフォリオ管理</td></tr>
+</tbody></table>
+<div class="fig"><svg viewBox="0 0 900 270" role="img" aria-label="Microsoft 365のベーシックプラン、Planner Plan 1のプレミアムプラン、Plan 3のProjectデスクトップへと機能が広がるライセンスの段階">
+<g font-size="15">
+<rect x="20" y="170" width="860" height="80" rx="12" fill="#e9f7ef" stroke="#1a7f37" stroke-width="2"/>
+<text x="40" y="200" font-weight="700">Microsoft 365（Business／E3／E5 など）</text><text x="40" y="226" font-size="13">Planner ベーシックプラン：ボード・グリッド・スケジュール・グラフ、To Do 連携、プレミアムプランの閲覧</text>
+<rect x="120" y="95" width="760" height="70" rx="12" fill="#e8f1fb" stroke="#0b5cad" stroke-width="2"/>
+<text x="140" y="124" font-weight="700">Planner Plan 1（約10ドル）</text><text x="140" y="148" font-size="13">プレミアムプラン：タイムライン・依存関係・クリティカルパス・目標・スプリント・カスタム列</text>
+<rect x="220" y="20" width="660" height="70" rx="12" fill="#fff8e6" stroke="#c77700" stroke-width="2"/>
+<text x="240" y="49" font-weight="700">Planner and Project Plan 3（約30ドル）</text><text x="240" y="73" font-size="13">＋ Project デスクトップ、リソース管理、作業時間・コスト・ベースライン</text>
+<text x="20" y="40" font-size="12" fill="#59636e">機能が多い ↑</text>
+<text x="20" y="78" font-size="11" fill="#b42318">Plan 5：新規販売終了</text>
+<text x="20" y="92" font-size="11" fill="#b42318">Project Online：終了</text>
+</g></svg></div>
+<div class="note">ポイント：古い記事や書籍の「Project for the web」「Project Online」「Project Plan 1」は、2026年時点ではそれぞれ「Planner のプレミアムプラン」「（終了）」「Planner Plan 1」に読み替えてください。</div>
+<h2 id="s3">3. ライセンスの選び方<span class="lv lv1">入門</span></h2>
+<p>金額は米国の年払いの参考価格（1ユーザー・1か月あたり）です。日本円や最新の価格・条件は公式ページか販売代理店で確認してください。</p>
+<table><thead><tr><th>機能</th><th>Microsoft 365（ベーシック）</th><th>Planner Plan 1</th><th>Plan 3</th><th>Plan 5（既存のみ）</th></tr></thead><tbody>
+<tr><td>参考価格</td><td>各プランに含まれる</td><td>約10ドル</td><td>約30ドル</td><td>新規販売終了</td></tr>
+<tr><td>ベーシックプラン</td><td>○</td><td>○</td><td>○</td><td>○</td></tr>
+<tr><td>プレミアムプランの閲覧</td><td>○</td><td>○</td><td>○</td><td>○</td></tr>
+<tr><td>プレミアムプランの作成・編集（タイムライン、依存関係、目標、スプリント）</td><td>×</td><td>○</td><td>○</td><td>○</td></tr>
+<tr><td>Project デスクトップ</td><td>×</td><td>×</td><td>○</td><td>○</td></tr>
+<tr><td>リソース管理・作業時間の詳細な計画</td><td>×</td><td>×</td><td>○</td><td>○</td></tr>
+<tr><td>ポートフォリオ管理（複数プロジェクトの選定・全社の要員計画）</td><td>×</td><td>×</td><td>一部</td><td>○（Project Online 終了で縮小）</td></tr>
+<tr><td>Planner エージェント</td><td>Microsoft 365 Copilot ライセンスで利用（Planner のライセンスとは別）</td><td>←</td><td>←</td><td>←</td></tr>
+</tbody></table>
+<h3>3.1 選び方の早見</h3>
+<ol>
+<li><strong>チームの ToDo、期限の管理だけ</strong> → Microsoft 365 のベーシックプランで十分</li>
+<li><strong>「A が終わったら B」の依存関係、ガントチャート、マイルストーンが欲しい</strong> → プロジェクトマネージャーに <strong>Planner Plan 1</strong></li>
+<li><strong>数百タスク以上、複数の要員の稼働率、工数とコスト、ベースラインとの比較が必要</strong> → <strong>Plan 3</strong>（Project デスクトップ）</li>
+<li><strong>社内のプロジェクト群をまとめて選定・管理したい</strong> → Plan 3＋Power BI／Dataverse での仕組みづくり、または他社の PPM（プロジェクトポートフォリオ管理）製品を検討（10章）</li>
+</ol>
+<div class="note">ポイント：ライセンスは「計画を組み立てる人」に付けるのが基本です。メンバーが自分のタスクを更新するだけなら、Microsoft 365 のライセンスで足りる場合が多いです（範囲は公式の FAQ で確認）。</div>
+<h2 id="s4">4. プロジェクト管理の基礎知識<span class="lv lv1">入門</span></h2>
+<p>ツールの操作の前に、どの製品にも共通する考え方を押さえます。</p>
+<h3>4.1 計画を作る5つのステップ</h3>
+<ol>
+<li><strong>目的とゴールを決める</strong>：何のために、何ができたら完了か（成果物と完了の条件）</li>
+<li><strong>WBS を作る</strong>：WBS（Work Breakdown Structure：作業分解構成図）は、成果物を作るための作業を <strong>階層的に細かく分解</strong> したものです。1つの作業が「1人で、数日〜2週間程度で終わる」大きさになるまで分けます</li>
+<li><strong>所要期間を見積もる</strong>：作業ごとに何日かかるか</li>
+<li><strong>依存関係をつなぐ</strong>：どの作業が終わったら次に進めるか</li>
+<li><strong>担当者を割り当てて調整する</strong>：同じ人に作業が重なっていないか</li>
+</ol>
+<h3>4.2 依存関係の4種類</h3>
+<table><thead><tr><th>種類</th><th>略号</th><th>意味</th><th>例</th></tr></thead><tbody>
+<tr><td>終了 → 開始</td><td>FS</td><td>A が終わったら B を始める（最も多い）</td><td>設計が終わったら開発を始める</td></tr>
+<tr><td>開始 → 開始</td><td>SS</td><td>A が始まったら B も始められる</td><td>開発が始まったらテスト計画も始める</td></tr>
+<tr><td>終了 → 終了</td><td>FF</td><td>A が終わったら B も終われる</td><td>開発が終わったらマニュアルも仕上げる</td></tr>
+<tr><td>開始 → 終了</td><td>SF</td><td>A が始まったら B を終われる（まれ）</td><td>新システムの稼働開始で旧システムの運用を終える</td></tr>
+</tbody></table>
+<p><strong>ラグ</strong>（待ち時間）と <strong>リード</strong>（前倒し）も設定できます。例：「塗装が終わってから乾燥に2日置いて組立を始める」は「FS＋2日」です。</p>
+<h3>4.3 クリティカルパス</h3>
+<div class="fig"><svg viewBox="0 0 900 270" role="img" aria-label="ガントチャートで、赤いバーのクリティカルパスと、余裕のある灰色のタスクを示す例">
+<defs><marker id="arp" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#59636e"/></marker></defs>
+<g font-size="13">
+<g stroke="#d0d7de"><line x1="200" y1="20" x2="200" y2="240"/><line x1="320" y1="20" x2="320" y2="240"/><line x1="440" y1="20" x2="440" y2="240"/><line x1="560" y1="20" x2="560" y2="240"/><line x1="680" y1="20" x2="680" y2="240"/><line x1="800" y1="20" x2="800" y2="240"/></g>
+<g fill="#59636e" text-anchor="middle"><text x="260" y="15">1週</text><text x="380" y="15">2週</text><text x="500" y="15">3週</text><text x="620" y="15">4週</text><text x="740" y="15">5週</text></g>
+<text x="20" y="50">要件を決める</text><rect x="200" y="36" width="120" height="20" rx="4" fill="#b42318"/>
+<text x="20" y="90">製品を選ぶ</text><rect x="320" y="76" width="120" height="20" rx="4" fill="#b42318"/>
+<text x="20" y="130">設定する</text><rect x="440" y="116" width="180" height="20" rx="4" fill="#b42318"/>
+<text x="20" y="170">規則を照合する</text><rect x="440" y="156" width="60" height="20" rx="4" fill="#8c959f"/><rect x="500" y="156" width="120" height="20" rx="4" fill="none" stroke="#8c959f" stroke-dasharray="4 3"/><text x="560" y="171" text-anchor="middle" fill="#59636e" font-size="11">余裕（フロート）</text>
+<text x="20" y="210">テスト</text><rect x="620" y="196" width="120" height="20" rx="4" fill="#b42318"/>
+<polygon points="752,206 762,196 772,206 762,216" fill="#1f2328"/><text x="780" y="211">本番稼働</text>
+<g stroke="#59636e" stroke-width="1.5" fill="none" marker-end="url(#arp)"><path d="M320,46 h10 v30"/><path d="M440,86 h10 v30"/><path d="M620,126 h8 v70"/></g>
+<rect x="200" y="236" width="14" height="10" fill="#b42318"/><text x="220" y="246">クリティカルパス（1日遅れると全体が1日遅れる）</text>
+<rect x="560" y="236" width="14" height="10" fill="#8c959f"/><text x="580" y="246">余裕のあるタスク</text>
+</g></svg></div>
+<p>依存関係でつながった作業の流れのうち、<strong>最も長い流れ</strong> をクリティカルパスと呼びます。クリティカルパス上の作業が1日遅れると、プロジェクト全体の完了が1日遅れます。逆に、クリティカルパス以外の作業には <strong>余裕（フロート、スラック）</strong> があります。</p>
+<ul>
+<li>遅れを取り戻したいときは、<strong>クリティカルパス上の作業</strong> に人を足す・並行させる</li>
+<li>余裕のある作業の担当者を、クリティカルパス上の作業の応援に回す</li>
+</ul>
+<h3>4.4 マイルストーンとベースライン</h3>
+<ul>
+<li><strong>マイルストーン</strong>：期間ゼロの節目（例：要件確定、リリース）。報告や合意の単位になります</li>
+<li><strong>ベースライン</strong>：計画が確定した時点の日程・工数・コストの <strong>写し</strong>。あとで「当初の計画と比べてどれだけずれたか」を測る物差しです。<strong>ベースラインを取らないと、遅れを数字で説明できません</strong></li>
+</ul>
+<h3>4.5 作業時間・期間・割り当て単位の関係（Project デスクトップの考え方）</h3>
+<p>Project デスクトップでは、次の式で3つの値が結び付いています。</p>
+<pre><code>作業時間（Work） ＝ 期間（Duration） × 割り当て単位（Units）
+
+例：期間 5日 × 割り当て 50%（1日4時間）＝ 作業時間 20時間</code></pre>
+<p>どれか1つを変えると、残りの1つが自動で変わります。どれを固定するかを決めるのが <strong>タスクの種類</strong>（6.4）です。</p>
+<h2 id="s5">5. Planner のプレミアムプランで計画する（Plan 1）<span class="lv lv2">基礎</span></h2>
+<h3>5.1 プレミアムプランを作る</h3>
+<ol>
+<li>Planner（Web または Teams）で <strong>「新しいプラン」→「プレミアムプラン」</strong> を選ぶ</li>
+<li>名前とメンバー（Microsoft 365 グループ）を選ぶ</li>
+<li>テンプレートを選ぶか、空のプランで始める</li>
+</ol>
+<h3>5.2 グリッドで WBS を作る</h3>
+<ol>
+<li><strong>グリッド</strong> ビューでタスクを入力する</li>
+<li>タスクを選んで <strong>「サブタスクにする」（インデント）</strong> と階層ができる。上位のタスクは「概要タスク」となり、期間は配下のタスクから自動で計算される</li>
+<li>各タスクに <strong>期間（日数）</strong> を入れる</li>
+<li>節目は期間を0にして <strong>マイルストーン</strong> にする</li>
+</ol>
+<h3>5.3 タイムラインで依存関係をつなぐ</h3>
+<ol>
+<li><strong>タイムライン</strong> ビュー（ガントチャート）を開く</li>
+<li>タスクのバーの端からドラッグして、次のタスクにつなぐ（または「依存関係」列で先行タスクの番号を入れる）</li>
+<li><strong>「クリティカルパスの表示」</strong> をオンにすると、クリティカルパス上のタスクが強調表示される</li>
+</ol>
+<h3>5.4 プレミアムプランの便利な機能</h3>
+<table><thead><tr><th>機能</th><th>使い方</th></tr></thead><tbody>
+<tr><td>カスタム列</td><td>「費用」「リスク度」「顧客」などの列を追加する</td></tr>
+<tr><td>条件付きの色分け</td><td>「遅延なら赤」などの規則でバーやカードに色を付ける</td></tr>
+<tr><td>ユーザービュー</td><td>メンバーごとのタスクと作業量を見て、偏りを調整する</td></tr>
+<tr><td>目標（Goals）</td><td>プランの成果を目標として定義し、タスクを結び付ける</td></tr>
+<tr><td>スプリント</td><td>2週間などの期間ごとにタスクを割り振る（アジャイル開発）</td></tr>
+<tr><td>カスタムカレンダー</td><td>稼働日・休日（会社の休日、夏季休暇）を設定する</td></tr>
+<tr><td>ボード・グラフ</td><td>ベーシックと同じかんばんと集計</td></tr>
+</tbody></table>
+<div class="note">注意：プレミアムプランは手軽ですが、Project デスクトップのような「ベースラインとの比較」「要員の平準化（自動の負荷調整）」「詳細なコスト計算」は限られています。これらが必要なら Plan 3 の Project デスクトップを使います。</div>
+<h2 id="s6">6. Project デスクトップの基本（Plan 3）<span class="lv lv2">基礎</span></h2>
+<h3>6.1 インストールと保存先</h3>
+<ul>
+<li>Microsoft 365 管理センター、または <code>https://www.office.com</code> の「アプリをインストール」→ Project からインストールします（Plan 3 以上のライセンスが必要）</li>
+<li>計画は <code>.mpp</code> ファイルとして、OneDrive や SharePoint に保存して共有します。Project Online は終了したため、<strong>クラウドのプロジェクト管理サーバーに発行する使い方はできません</strong>（社内の Project Server は可）</li>
+</ul>
+<h3>6.2 画面の構成</h3>
+<table><thead><tr><th>部分</th><th>内容</th></tr></thead><tbody>
+<tr><td>左：表（シート）</td><td>タスク名・期間・開始日・終了日・先行タスク・リソース名</td></tr>
+<tr><td>右：ガントチャート</td><td>バーで日程を表示</td></tr>
+<tr><td>上：タイムライン</td><td>主要なタスクとマイルストーンの要約（報告用）</td></tr>
+<tr><td>リボン</td><td>タスク・リソース・レポート・プロジェクト・表示 のタブ</td></tr>
+</tbody></table>
+<h3>6.3 最初に設定すること</h3>
+<ol>
+<li><strong>「プロジェクト」→「プロジェクト情報」</strong> で開始日を入れる（開始日から前向きに計画する）</li>
+<li><strong>「プロジェクト」→「稼働時間の変更」</strong> で会社の休日を入れる（祝日、年末年始、夏季休暇）</li>
+<li><strong>「ファイル」→「オプション」→「スケジュール」</strong> で、新しいタスクを <strong>「自動スケジュール」</strong> にする</li>
+</ol>
+<table><thead><tr><th>項目</th><th>手動スケジュール</th><th>自動スケジュール</th></tr></thead><tbody>
+<tr><td>日程の決まり方</td><td>入力した日付のまま</td><td>期間・依存関係・カレンダーから自動計算</td></tr>
+<tr><td>向いている場面</td><td>計画の初期のメモ、決まっていない作業</td><td>通常の計画（<strong>基本はこちら</strong>）</td></tr>
+</tbody></table>
+<h3>6.4 タスクの種類と工数ベース</h3>
+<table><thead><tr><th>タスクの種類</th><th>固定するもの</th><th>例</th></tr></thead><tbody>
+<tr><td>単位固定（既定）</td><td>割り当て単位</td><td>1人が100%で作業する通常のタスク</td></tr>
+<tr><td>期間固定</td><td>期間</td><td>5日間の研修（人を増やしても5日は変わらない）</td></tr>
+<tr><td>作業時間固定</td><td>作業時間</td><td>40時間のデータ入力（人を2人にすると期間が半分）</td></tr>
+</tbody></table>
+<p><strong>工数ベース</strong>（人を追加すると、全体の作業時間を保ったまま1人あたりが減る設定）をオンにするかどうかも、タスクごとに決めます。</p>
+<h3>6.5 よく使うビュー</h3>
+<table><thead><tr><th>ビュー</th><th>用途</th></tr></thead><tbody>
+<tr><td>ガントチャート</td><td>計画の作成と全体の確認</td></tr>
+<tr><td>進捗管理ガントチャート</td><td>ベースライン（灰色）と現在の計画を上下に並べて比べる</td></tr>
+<tr><td>ネットワーク図</td><td>依存関係を箱と矢印で見る</td></tr>
+<tr><td>リソースシート</td><td>要員の一覧（名前・単価・最大単位）</td></tr>
+<tr><td>リソース配分状況</td><td>人ごとの日別の作業時間。過負荷が赤く表示される</td></tr>
+<tr><td>チームプランナー</td><td>人ごとの行にタスクを並べ、ドラッグで担当を入れ替える</td></tr>
+<tr><td>タスク配分状況</td><td>タスクごとの日別の作業時間</td></tr>
+</tbody></table>
+<h2 id="s7">7. ハンズオン：社内システム導入の計画を作る<span class="lv lv3">実務</span></h2>
+<p>「勤怠管理システムを3か月で導入する」プロジェクトの計画を作ります。Project デスクトップを想定していますが、5章のプレミアムプランでもほぼ同じ手順で作れます。</p>
+<h3>7.1 手順1：WBS と期間を入力する</h3>
+<table><thead><tr><th>ID</th><th>タスク名</th><th>期間</th><th>先行タスク</th><th>担当</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>1 企画</strong></td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>2</td><td>現状の課題を整理する</td><td>5日</td><td>—</td><td>佐藤</td></tr>
+<tr><td>3</td><td>要件を決める</td><td>10日</td><td>2</td><td>佐藤、鈴木</td></tr>
+<tr><td>4</td><td>◆ 要件確定</td><td>0日</td><td>3</td><td>—</td></tr>
+<tr><td>5</td><td><strong>2 選定・契約</strong></td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>6</td><td>製品を比較する</td><td>10日</td><td>4</td><td>鈴木</td></tr>
+<tr><td>7</td><td>見積もりを取り、稟議を通す</td><td>10日</td><td>6</td><td>佐藤</td></tr>
+<tr><td>8</td><td>◆ 契約</td><td>0日</td><td>7</td><td>—</td></tr>
+<tr><td>9</td><td><strong>3 設定・移行</strong></td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>10</td><td>システムを設定する</td><td>15日</td><td>8</td><td>田中</td></tr>
+<tr><td>11</td><td>社員データを移行する</td><td>5日</td><td>10</td><td>田中</td></tr>
+<tr><td>12</td><td>就業規則との照合</td><td>5日</td><td>8</td><td>佐藤</td></tr>
+<tr><td>13</td><td><strong>4 テスト・展開</strong></td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>14</td><td>受け入れテスト</td><td>10日</td><td>11, 12</td><td>鈴木</td></tr>
+<tr><td>15</td><td>マニュアルを作る</td><td>8日</td><td>10SS+5日</td><td>鈴木</td></tr>
+<tr><td>16</td><td>説明会を開く</td><td>3日</td><td>14, 15</td><td>佐藤</td></tr>
+<tr><td>17</td><td>◆ 本番稼働</td><td>0日</td><td>16</td><td>—</td></tr>
+</tbody></table>
+<p>手順：</p>
+<ol>
+<li>タスク名と期間を上から入力する</li>
+<li>2〜4行目を選んで <strong>「タスク」→「インデント」</strong>（Alt＋Shift＋→）すると、1行目が概要タスクになる。他のフェーズも同様にする</li>
+<li>「先行タスク」列に ID を入れる。15行目の <code>10SS+5日</code> は「10が始まって5日後に始める（開始→開始＋ラグ5日）」の意味</li>
+<li>期間0日のタスクは自動でマイルストーン（◆）になる</li>
+</ol>
+<h3>7.2 手順2：要員を登録して割り当てる</h3>
+<ol>
+<li><strong>「表示」→「リソースシート」</strong> で、佐藤・鈴木・田中を登録し、<strong>最大単位</strong>（例：100%、兼務なら50%）と <strong>標準単価</strong>（時間あたりの費用）を入れる</li>
+<li>ガントチャートに戻り、「リソース名」列で担当者を選ぶ</li>
+</ol>
+<h3>7.3 手順3：クリティカルパスを確かめる</h3>
+<ol>
+<li><strong>「ガントチャートツール」→「書式」→「クリティカルタスク」</strong> にチェックを入れる</li>
+<li>赤いバーの流れ（この例では 2→3→4→6→7→8→10→11→14→16→17）がクリティカルパスになる</li>
+<li>12「就業規則との照合」は余裕がある（赤くならない）ことを確かめる</li>
+</ol>
+<h3>7.4 手順4：過負荷を直す</h3>
+<ol>
+<li><strong>「表示」→「リソース配分状況」</strong> で、赤く表示される人（同じ日に100%を超える割り当て）を探す</li>
+<li>直し方は3つ<ul><li>作業を別の人に替える（チームプランナーでドラッグ）</li><li>余裕のあるタスクをずらす</li><li><strong>「リソース」→「平準化」</strong> で自動調整する（結果は必ず確認する。終了日が延びることがある）</li></ul></li>
+</ol>
+<h3>7.5 手順5：ベースラインを保存する</h3>
+<p>関係者と計画を合意したら、<strong>「プロジェクト」→「ベースラインの設定」</strong> で保存します。ベースラインは最大11個（ベースライン、ベースライン1〜10）まで保存でき、大きな計画変更のたびに別の番号に残せます。</p>
+<div class="note">ポイント：ベースラインは「合意した計画」です。遅れたからといって上書きすると、遅れの記録が消えてしまいます。計画を正式に見直したとき（変更管理で承認されたとき）だけ取り直してください。</div>
+<h2 id="s8">8. リソース（要員）の管理<span class="lv lv3">実務</span></h2>
+<h3>8.1 リソースの種類</h3>
+<table><thead><tr><th>種類</th><th>例</th><th>単位</th></tr></thead><tbody>
+<tr><td>作業リソース</td><td>人、設備</td><td>時間（稼働率％）</td></tr>
+<tr><td>資材リソース</td><td>用紙、部品</td><td>数量（例：100枚）</td></tr>
+<tr><td>コストリソース</td><td>出張費、ライセンス費</td><td>金額</td></tr>
+</tbody></table>
+<h3>8.2 負荷の見方と調整</h3>
+<ul>
+<li><strong>リソース配分状況</strong> ビューで、週単位・人ごとの作業時間を見る</li>
+<li>1人の担当者に複数のプロジェクトがある場合、<code>.mpp</code> ファイル同士を <strong>リソース共有</strong>（共通のリソースファイルを使う）でつなぐと、プロジェクトをまたいだ負荷が見えます</li>
+<li>兼務の人は <strong>最大単位を50%</strong> などに設定し、他業務の時間を最初から差し引いておきます</li>
+</ul>
+<h3>8.3 コストの計画</h3>
+<p>リソースの単価と作業時間から、タスクごと・プロジェクト全体のコストが自動で計算されます。<strong>「レポート」→「コスト」→「コストの概要」</strong> で、予算と実績の比較を確認できます。</p>
+<h2 id="s9">9. 進捗の管理と報告<span class="lv lv3">実務</span></h2>
+<h3>9.1 進捗の入力方法</h3>
+<table><thead><tr><th>方法</th><th>内容</th><th>向いている場面</th></tr></thead><tbody>
+<tr><td>達成率（％）</td><td>0／25／50／75／100% のボタンで入力</td><td>小さなタスク、簡単な管理</td></tr>
+<tr><td>実績の作業時間・残りの作業時間</td><td>実際にかかった時間と、残り何時間かを入れる</td><td>工数を厳密に管理したい場合</td></tr>
+<tr><td>「予定どおりに更新」</td><td>指定した日までの作業を予定どおり完了したとみなす</td><td>遅れのないタスクをまとめて更新する</td></tr>
+<tr><td>「プロジェクトの更新」</td><td>状況報告日までの進捗をまとめて入力・未完了分を後ろに移す</td><td>週次の更新</td></tr>
+</tbody></table>
+<h3>9.2 週次の進捗管理の流れ</h3>
+<ol>
+<li><strong>状況報告日</strong> を設定する（「プロジェクト」→「状況報告日」）</li>
+<li>担当者から進捗を集める（Planner のタスクや Teams で回答をもらう）</li>
+<li>達成率または実績を入力する</li>
+<li>遅れたタスクを <strong>状況報告日より後ろへ移動</strong> する（「プロジェクト」→「プロジェクトの更新」→「未完了の作業を状況報告日以降に再スケジュール」）</li>
+<li><strong>進捗管理ガントチャート</strong> でベースラインとの差を見る</li>
+<li>クリティカルパスが変わっていないかを確認し、対策を決める</li>
+</ol>
+<h3>9.3 遅れを数字で示す</h3>
+<table><thead><tr><th>指標</th><th>意味</th></tr></thead><tbody>
+<tr><td>終了日の差異</td><td>ベースラインの終了日と現在の予定終了日の差（日数）</td></tr>
+<tr><td>作業時間の差異</td><td>ベースラインの作業時間と現在の見込みの差</td></tr>
+<tr><td>コストの差異</td><td>ベースラインのコストと現在の見込みの差</td></tr>
+<tr><td>EVM（アーンドバリュー管理）</td><td>出来高（EV）・計画値（PV）・実コスト（AC）から、進み具合（SPI）と費用効率（CPI）を出す方法</td></tr>
+</tbody></table>
+<p>EVM の基本式は次のとおりです。</p>
+<pre><code>SPI（スケジュール効率） ＝ EV ÷ PV   … 1より小さいと遅れている
+CPI（コスト効率）       ＝ EV ÷ AC   … 1より小さいと予算超過</code></pre>
+<h3>9.4 報告書を作る</h3>
+<ul>
+<li><strong>「レポート」タブ</strong> の「ダッシュボード」→「プロジェクトの概要」「バーンダウン」「作業時間の概要」を使う</li>
+<li>上部の <strong>タイムライン</strong> に主要なマイルストーンを載せ、コピーして PowerPoint やメールに貼る</li>
+<li>経営層向けには、マイルストーンの予定と実績、主要なリスク、次の判断事項の3点に絞る</li>
+</ul>
+<h2 id="s10">10. 複数プロジェクトの管理：Project Online 終了後の選択肢<span class="lv lv3">実務</span></h2>
+<p>Project Online（Plan 5 の中心機能）は2026年9月30日に終了しました。複数のプロジェクトをまとめて管理したい場合の選択肢を整理します。</p>
+<table><thead><tr><th>選択肢</th><th>内容</th><th>向いている組織</th></tr></thead><tbody>
+<tr><td>Planner のプレミアムプラン＋Power BI</td><td>各プロジェクトをプレミアムプランで管理し、Dataverse のデータを Power BI でまとめる</td><td>Microsoft 365 中心で、軽めの全社管理をしたい</td></tr>
+<tr><td>Power Apps（モデル駆動）＋Dataverse</td><td>案件の申請・選定・承認の流れをモデル駆動アプリで作る</td><td>独自のプロジェクト選定ルールがある</td></tr>
+<tr><td>Project Server Subscription Edition</td><td>社内サーバーで従来の仕組みを続ける</td><td>社外クラウドに置けない、既存の仕組みを当面維持したい</td></tr>
+<tr><td>他社の PPM 製品</td><td>専用のポートフォリオ管理サービス</td><td>全社で本格的な PPM を行う</td></tr>
+<tr><td>Project デスクトップ＋共有フォルダー</td><td><code>.mpp</code> ファイルを SharePoint に置き、リソース共有で負荷を見る</td><td>少数のプロジェクトを1人の PMO が管理する</td></tr>
+</tbody></table>
+<div class="note">注意：Project Online のデータは終了と同時に使えなくなります。まだ移行していない古いデータがある場合は、管理者に確認してください。今後の新しい仕組みは、Planner（Dataverse）を中心にした構成を前提に考えるのが無難です。</div>
+<h2 id="s11">11. Copilot と Planner エージェント<span class="lv lv3">実務</span></h2>
+<p>Microsoft 365 Copilot のライセンスがあれば、Planner（ベーシック・プレミアム）で <strong>Planner エージェント</strong>（2026年3月に Project Manager エージェントから名称変更）が使えます。</p>
+<table><thead><tr><th>使い方</th><th>頼み方の例</th></tr></thead><tbody>
+<tr><td>計画の下書き</td><td>「勤怠システムの導入を3か月で行う計画を、企画・選定・設定・テストのフェーズで作って」</td></tr>
+<tr><td>タスクの分解</td><td>「受け入れテストを、テスト項目の作成・実施・不具合対応に分けて」</td></tr>
+<tr><td>目標の作成</td><td>「本番稼働と、全社員の打刻率95%を目標にして」</td></tr>
+<tr><td>状況報告</td><td>「今週の進み具合と遅れているタスク、リスクを報告書にまとめて」</td></tr>
+</tbody></table>
+<div class="note">ポイント：AI が作る計画は「たたき台」です。期間の見積もり、依存関係、担当者の割り当ては、必ず担当者と話して決めてください。特にクリティカルパス上の作業の期間は、経験者の見積もりで確かめます。</div>
+<h2 id="s12">12. Power BI・Power Apps・Power Automate との連携<span class="lv lv3">実務</span></h2>
+<table><thead><tr><th>組み合わせ</th><th>内容</th></tr></thead><tbody>
+<tr><td>Power BI</td><td>プレミアムプランのデータ（Dataverse）を読み、複数プロジェクトの進み具合・マイルストーン・要員の負荷をまとめたレポートを作る。公式のレポートテンプレートも公開されている</td></tr>
+<tr><td>Power Apps</td><td>新しいプロジェクトの申請画面、リスク・課題の登録画面をモデル駆動アプリで作り、プロジェクトと結び付ける</td></tr>
+<tr><td>Power Automate</td><td>マイルストーンの期限が近づいたら関係者に通知する、課題が「高」で登録されたら PM にメールする、承認されたらプレミアムプランを作る</td></tr>
+<tr><td>Teams</td><td>チャネルにプランをタブとして置き、会話とタスクを同じ場所で扱う</td></tr>
+<tr><td>Excel</td><td>Project デスクトップの「ファイル」→「エクスポート」で Excel に書き出し、Power BI や報告資料に使う</td></tr>
+</tbody></table>
+<div class="note">注意：プレミアムプランのデータは Dataverse の専用のテーブルに保存されます。Power Automate などから直接書き換えると計画の整合性が崩れることがあるため、読み取り（集計・通知）を中心に使い、書き込みは公式に用意された方法を使ってください。</div>
+<h2 id="s13">13. つまずきやすいポイントと対策<span class="lv lv3">実務</span></h2>
+<table><thead><tr><th>よくある問題</th><th>原因</th><th>対策</th></tr></thead><tbody>
+<tr><td>日付を直接入力したら依存関係が効かない</td><td>開始日を手で入れると「指定日以降に開始」などの制約が付く</td><td>日付は入れず、期間と依存関係で決める。制約は「できるだけ早く」に戻す</td></tr>
+<tr><td>人を足したら期間が勝手に縮んだ／延びた</td><td>タスクの種類と工数ベースの設定</td><td>4.5・6.4 の式を理解し、タスクの種類を意図どおりにする</td></tr>
+<tr><td>概要タスクに担当者を割り当ててしまった</td><td>工数が二重に数えられる</td><td>担当者は一番下のタスクにだけ割り当てる</td></tr>
+<tr><td>概要タスクに依存関係を付けた</td><td>依存関係の流れが追いにくくなる</td><td>依存関係も一番下のタスク同士でつなぐ</td></tr>
+<tr><td>遅れが見えない</td><td>ベースラインを保存していない</td><td>計画の合意時に必ずベースラインを保存する</td></tr>
+<tr><td>計画が細かすぎて更新できない</td><td>タスクが数時間単位</td><td>1タスクは数日〜2週間を目安にまとめる</td></tr>
+<tr><td>計画と現場の Planner がばらばら</td><td>2重管理</td><td>全体日程は Project／プレミアムプラン、細かい作業は各チームのベーシックプラン、と役割を決める</td></tr>
+</tbody></table>
+<h2 id="s14">14. 2026年の動向<span class="lv lv2">基礎</span></h2>
+<table><thead><tr><th>時期</th><th>出来事</th></tr></thead><tbody>
+<tr><td>2026年3月</td><td>Project Manager エージェントが Planner エージェントに名称変更・一般提供</td></tr>
+<tr><td>2026年5月1日</td><td>Planner and Project Plan 5 の新規販売終了</td></tr>
+<tr><td>2026年9月30日</td><td>Project Online の提供終了</td></tr>
+<tr><td>2026年11月〜</td><td>To Do・ベーシックプラン・プレミアムプランが共通の基盤に移行開始（ライセンス体系は変わらない）</td></tr>
+<tr><td>予定</td><td>ベーシック → プレミアムへの変換、作業量（キャパシティ）ビュー、タスク履歴、カスタムビュー、タスクの開始・終了時刻</td></tr>
+</tbody></table>
+<p>Microsoft のプロジェクト管理は <strong>「Planner＋Copilot」を中心に、重い計画は Project デスクトップ</strong> という形に整理されています。新しく学ぶ人は、まずプレミアムプランで依存関係とクリティカルパスに慣れ、必要に応じて Project デスクトップに進むのが効率的です。</p>
+<h2 id="s15">15. 学習ロードマップと資格</h2>
+<h3>15.1 6週間のロードマップ</h3>
+<table><thead><tr><th>週</th><th>やること</th><th>到達目標</th></tr></thead><tbody>
+<tr><td>1週目</td><td>2〜4章を読む。身近な行事（引っ越し、イベント）の WBS を紙に書く</td><td>WBS・依存関係・クリティカルパスを説明できる</td></tr>
+<tr><td>2週目</td><td>5章。プレミアムプランで 7.1 の計画を作る（試用版や職場のライセンスで）</td><td>タイムラインと依存関係を操作できる</td></tr>
+<tr><td>3週目</td><td>6章。Project デスクトップで同じ計画を作る</td><td>自動スケジュールとタスクの種類がわかる</td></tr>
+<tr><td>4週目</td><td>7〜8章。要員の割り当て、過負荷の調整、ベースラインの保存</td><td>現実的な計画を作れる</td></tr>
+<tr><td>5週目</td><td>9章。架空の進捗を2〜3週分入力し、進捗管理ガントチャートで差を見る</td><td>遅れを数字で報告できる</td></tr>
+<tr><td>6週目</td><td>10〜12章。Power BI で複数プランの進捗レポートを作る</td><td>複数プロジェクトを横断して見られる</td></tr>
+</tbody></table>
+<h3>15.2 関連する資格</h3>
+<p>Microsoft Project 専用の現行の認定資格はありません。プロジェクト管理の知識を体系的に学ぶなら、次の資格が参考になります。</p>
+<table><thead><tr><th>資格</th><th>内容</th></tr></thead><tbody>
+<tr><td>PMP（Project Management Professional）</td><td>PMI の国際資格。実務経験が必要</td></tr>
+<tr><td>CAPM</td><td>PMI の入門資格</td></tr>
+<tr><td>情報処理技術者試験 プロジェクトマネージャ試験</td><td>IPA の国家試験（高度区分）</td></tr>
+<tr><td>PL-900</td><td>Power Platform の基礎（12章の連携を学ぶ場合）</td></tr>
+</tbody></table>
+<h2 id="s16">付録A Project デスクトップ早見表</h2>
+<table><thead><tr><th>やりたいこと</th><th>操作</th></tr></thead><tbody>
+<tr><td>タスクを下の階層にする／戻す</td><td>Alt＋Shift＋→ ／ Alt＋Shift＋←</td></tr>
+<tr><td>選んだタスクを順につなぐ（FS）</td><td>Ctrl＋F2</td></tr>
+<tr><td>つながりを外す</td><td>Ctrl＋Shift＋F2</td></tr>
+<tr><td>タスクの詳細を開く</td><td>Shift＋F2（またはダブルクリック）</td></tr>
+<tr><td>今日の日付へスクロール</td><td>「タスク」→「タスクへスクロール」</td></tr>
+<tr><td>クリティカルパスを表示</td><td>「ガントチャートツール」→「書式」→「クリティカルタスク」</td></tr>
+<tr><td>ベースラインを保存</td><td>「プロジェクト」→「ベースラインの設定」</td></tr>
+<tr><td>状況報告日を設定</td><td>「プロジェクト」→「状況報告日」</td></tr>
+<tr><td>進捗をまとめて更新</td><td>「プロジェクト」→「プロジェクトの更新」</td></tr>
+<tr><td>休日を設定</td><td>「プロジェクト」→「稼働時間の変更」</td></tr>
+<tr><td>負荷を自動調整</td><td>「リソース」→「平準化」</td></tr>
+<tr><td>Excel に書き出す</td><td>「ファイル」→「エクスポート」→「ファイルの種類の変更」</td></tr>
+</tbody></table>
+<h2 id="s17">付録B 用語集</h2>
+<table><thead><tr><th>用語</th><th>意味</th></tr></thead><tbody>
+<tr><td>WBS</td><td>作業分解構成図。成果物を作るための作業を階層的に分解したもの</td></tr>
+<tr><td>概要タスク</td><td>下位のタスクをまとめる上位のタスク</td></tr>
+<tr><td>マイルストーン</td><td>期間ゼロの節目</td></tr>
+<tr><td>依存関係</td><td>タスク同士の前後関係（FS・SS・FF・SF）</td></tr>
+<tr><td>ラグ／リード</td><td>依存関係の待ち時間／前倒し</td></tr>
+<tr><td>クリティカルパス</td><td>遅れると全体が遅れる作業の流れ</td></tr>
+<tr><td>フロート（スラック）</td><td>全体を遅らせずに遅らせられる余裕</td></tr>
+<tr><td>ベースライン</td><td>合意した計画の写し。実績と比べる物差し</td></tr>
+<tr><td>状況報告日</td><td>進捗を締める基準の日</td></tr>
+<tr><td>割り当て単位</td><td>担当者がそのタスクに使う時間の割合（％）</td></tr>
+<tr><td>平準化</td><td>過負荷を解消するためにタスクをずらす調整</td></tr>
+<tr><td>EVM</td><td>出来高で進み具合と費用効率を測る方法</td></tr>
+<tr><td>PMO</td><td>プロジェクトマネジメントオフィス。組織のプロジェクトを支援・管理する部署</td></tr>
+<tr><td>PPM</td><td>プロジェクトポートフォリオ管理。複数のプロジェクトの選定と資源配分</td></tr>
+<tr><td>プレミアムプラン</td><td>旧 Project for the web。Planner の有料機能</td></tr>
+<tr><td>Dataverse</td><td>Power Platform のデータベース。プレミアムプランのデータの保存先</td></tr>
+</tbody></table>
+<h2 id="s18">付録C 出典</h2>
+<ul class="sources">
+<li>Microsoft サポート「Frequently asked questions about Microsoft Planner」<a href="https://support.microsoft.com/en-US/Planner/frequently-asked-questions-about-microsoft-planner">https://support.microsoft.com/en-US/Planner/frequently-asked-questions-about-microsoft-planner</a></li>
+<li>Microsoft サポート「Advanced capabilities with premium plans in Planner」<a href="https://support.microsoft.com/en-us/planner/teams/advanced-capabilities-with-premium-plans-in-planner">https://support.microsoft.com/en-us/planner/teams/advanced-capabilities-with-premium-plans-in-planner</a></li>
+<li>Microsoft Planner の料金 <a href="https://www.microsoft.com/en-us/microsoft-365/planner/microsoft-planner-plans-and-pricing">https://www.microsoft.com/en-us/microsoft-365/planner/microsoft-planner-plans-and-pricing</a></li>
+<li>Microsoft Learn「Prepare for Project Online retirement」<a href="https://learn.microsoft.com/planner/prepare-for-project-online-retirement">https://learn.microsoft.com/planner/prepare-for-project-online-retirement</a></li>
+<li>Microsoft Tech Community「Microsoft Project Online is retiring: What you need to know」<a href="https://techcommunity.microsoft.com/blog/plannerblog/microsoft-project-online-is-retiring-what-you-need-to-know/4450558">https://techcommunity.microsoft.com/blog/plannerblog/microsoft-project-online-is-retiring-what-you-need-to-know/4450558</a></li>
+<li>Microsoft サポート「Project デスクトップのヘルプ」<a href="https://support.microsoft.com/ja-jp/project">https://support.microsoft.com/ja-jp/project</a></li>
+<li>o365hq「Planner Plan 1 vs Plan 3 vs Plan 5 Licensing 2026」<a href="https://o365hq.com/blog/planner-plan-1-vs-plan-3-vs-plan-5-formerly-project-plans-licensing-2026">https://o365hq.com/blog/planner-plan-1-vs-plan-3-vs-plan-5-formerly-project-plans-licensing-2026</a></li>
+<li>Arco Software「Planner and Project Plan 5 Review: Portfolio Tools on a Retirement Clock」<a href="https://arcosw.com/kb/project-plan-5-review-2026/">https://arcosw.com/kb/project-plan-5-review-2026/</a></li>
+<li>BrightWork「Microsoft Project Online Is Retiring in 2026 - What Should You Do Next?」<a href="https://www.brightwork.com/blog/microsoft-project-online-retiring-2026-what-should-you-do-next">https://www.brightwork.com/blog/microsoft-project-online-retiring-2026-what-should-you-do-next</a></li>
+<li>Level Up M365「Project for the Web vs. Planner P1: What Microsoft's Retirement Announcement Really Means」<a href="https://levelupm365.com/2026/02/11/project-for-the-web-vs-planner-p1-what-microsofts-retirement-announcement-really-means/">https://levelupm365.com/2026/02/11/project-for-the-web-vs-planner-p1-what-microsofts-retirement-announcement-really-means/</a></li>
+<li>PPM Express「Microsoft Planner vs Project in 2026」<a href="https://www.ppm.express/blog/microsoft-project-vs-microsoft-planner">https://www.ppm.express/blog/microsoft-project-vs-microsoft-planner</a></li>
+<li>A Guide to Cloud「The Planner Agent (formerly Project Manager Agent)」<a href="https://www.aguidetocloud.com/blog/microsoft-365-project-manager-agent/">https://www.aguidetocloud.com/blog/microsoft-365-project-manager-agent/</a></li>
+</ul>
+<div class="note">注：Microsoft のプロジェクト管理製品は2024〜2026年に名称・ライセンス・提供形態が大きく変わりました。使う前に公式ドキュメントで最新の情報を確認してください。この資料は 2026年12月時点の情報をもとにしています。</div>
+</main>
+</body>
+</html>

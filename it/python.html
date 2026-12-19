@@ -1,0 +1,1329 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python学習ガイド：入門から実践まで</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; font-family:Consolas,"MS Gothic",monospace; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; font-family:inherit; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; list-style:none; padding-left:6px; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  .lv { display:inline-block; font-size:0.62em; font-weight:700; padding:1px 9px; border-radius:10px; margin-left:8px; vertical-align:middle; color:#fff; }
+  .lv1 { background:#1a7f37; } .lv2 { background:#c77700; } .lv3 { background:#0b5cad; }
+  .legend { color:var(--muted); font-size:0.93em; }
+  .fig { margin:14px 0 20px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .fig svg { width:100%; height:auto; display:block; font-family:"Yu Gothic UI","Meiryo",sans-serif; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre, .fig { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>Python学習ガイド：入門から実践まで</h1>
+<p class="date">作成日：2026-12-12（2026年12月時点の情報）　対象：入門〜実務　関連資料：<a href="docker.html">Docker学習ガイド</a>（Python の Web アプリをコンテナにして配る）</p>
+<p class="legend">各章のタイトルにレベルを付けています。<strong><span class="lv lv1">入門</span></strong> 全体像をつかむ／<strong><span class="lv lv2">基礎</span></strong> 仕組みを理解する／<strong><span class="lv lv3">実務</span></strong> 開発で使う。入門だけ読む場合は1〜5章と16章で全体像がつかめます。手を動かして覚えたい場合は、3章で環境を作り、4〜5章のコードを試してから、13章のハンズオンに進んでください。</p>
+<div class="note">注：このガイドのサンプルコードは、作成した PC に Python が入っていないため<strong>実行して確認していません</strong>（目視での確認のみ）。エラーが出たときは付録B を見てください。</div>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">1. 結論（3行まとめ）</a></li>
+<li><a href="#s2">2. Pythonとは：特徴とバージョン<span class="lv lv1">入門</span></a></li>
+<li><a href="#s3">3. インストールと開発環境（Windows）<span class="lv lv1">入門</span></a></li>
+<li><a href="#s4">4. 基本文法：値・条件分岐・繰り返し<span class="lv lv1">入門</span></a></li>
+<li><a href="#s5">5. データ構造と関数<span class="lv lv1">入門</span></a></li>
+<li><a href="#s6">6. モジュール・ファイル操作・例外処理<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s7">7. クラスと型ヒント<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s8">8. 一歩進んだ書き方：ジェネレーター・デコレーター・非同期・新機能<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s9">9. プロジェクト管理：仮想環境と uv<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s10">10. コンパイルと実行ファイル化<span class="lv lv3">実務</span></a></li>
+<li><a href="#s11">11. テスト：pytest<span class="lv lv3">実務</span></a></li>
+<li><a href="#s12">12. デバッグと品質管理：ログ・Ruff・mypy<span class="lv lv3">実務</span></a></li>
+<li><a href="#s13">13. 実践：家計簿ツールを設計からexe化まで作る<span class="lv lv3">実務</span></a></li>
+<li><a href="#s14">14. 用途別の入り口：Web API・データ分析・自動化<span class="lv lv3">実務</span></a></li>
+<li><a href="#s15">15. 公開と運用：CI・パッケージ公開・セキュリティ<span class="lv lv3">実務</span></a></li>
+<li><a href="#s16">16. 学習ロードマップ</a></li>
+<li><a href="#s17">付録A コマンド早見表</a></li>
+<li><a href="#s18">付録B よくあるエラーと対処</a></li>
+<li><a href="#s19">付録C 用語集</a></li>
+<li><a href="#s20">付録D 出典</a></li>
+</ol>
+</nav>
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary">
+<ul>
+<li>Python は、<strong>読みやすい文法と豊富なライブラリ（再利用できる部品集）</strong> を持つ言語です。自動化、データ分析、AI、Web まで1つの言語で扱えます。2026年12月時点の最新安定版は <strong>3.15.3</strong> です。</li>
+<li>Windows では <strong>Python Install Manager（公式の導入ツール）で Python を入れ、uv（プロジェクト管理ツール）で開発する</strong>のが、今の分かりやすい進め方です。Python は手動でコンパイルしなくても動きます。配布用の exe が必要なときだけ PyInstaller や Nuitka を使います。</li>
+<li>実務では、<strong>仮想環境で部品を分ける、型ヒントを書く、pytest でテストする、Ruff と mypy で点検する、CI で自動化する</strong>、の5点を習慣にすると、安心して直せるコードになります。</li>
+</ul>
+</div>
+<h2 id="s2">2. Pythonとは：特徴とバージョン<span class="lv lv1">入門</span></h2>
+<h3>2.1 特徴</h3>
+<table>
+<thead><tr><th>特徴</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td>読みやすい</td><td>波かっこではなくインデント（字下げ）でまとまりを表すため、誰が書いても似た見た目になる</td></tr>
+<tr><td>すぐ動かせる</td><td>事前のビルド作業なしで、書いたファイルをそのまま実行できる</td></tr>
+<tr><td>動的型付け</td><td>変数の型を書かなくても動く。型ヒントを書いて、ツールに点検させることもできる</td></tr>
+<tr><td>ライブラリが豊富</td><td>標準ライブラリに加え、PyPI（パイピーアイ：公式の部品置き場）から追加できる</td></tr>
+<tr><td>弱点</td><td>純粋な計算の繰り返しは C や Rust より遅い。重い処理は NumPy など、内部が C で書かれたライブラリに任せて補う</td></tr>
+</tbody></table>
+<h3>2.2 何に使えるか</h3>
+<table>
+<thead><tr><th>分野</th><th>代表的な道具</th><th>例</th></tr></thead>
+<tbody>
+<tr><td>自動化</td><td>pathlib、openpyxl</td><td>ファイル整理、Excel 集計</td></tr>
+<tr><td>データ分析</td><td>pandas、Matplotlib</td><td>売上の集計とグラフ化</td></tr>
+<tr><td>AI・機械学習</td><td>PyTorch、scikit-learn</td><td>画像認識、予測モデル</td></tr>
+<tr><td>Web</td><td>FastAPI、Django</td><td>Web API、業務システム</td></tr>
+<tr><td>テスト・制御</td><td>pytest、PySerial</td><td>機器の自動試験</td></tr>
+</tbody></table>
+<h3>2.3 どのバージョンを使うか</h3>
+<p>Python は毎年10月ごろに新しい版が出て、<strong>約5年間サポート</strong>されます。2026年12月12日時点の状況は次のとおりです。</p>
+<table>
+<thead><tr><th>バージョン</th><th>状態</th><th>最新版</th><th>サポート終了</th></tr></thead>
+<tbody>
+<tr><td>3.15</td><td>バグ修正あり（最新）</td><td>3.15.3（2026-12-08）</td><td>2031年10月</td></tr>
+<tr><td>3.14</td><td>バグ修正あり</td><td>3.14.11（2026-12-08）</td><td>2030年10月</td></tr>
+<tr><td>3.13</td><td>セキュリティ修正のみ</td><td>3.13.18</td><td>2029年10月</td></tr>
+<tr><td>3.12</td><td>セキュリティ修正のみ</td><td>3.12.16</td><td>2028年10月</td></tr>
+<tr><td>3.11</td><td>セキュリティ修正のみ</td><td>3.11.18</td><td>2027年10月</td></tr>
+<tr><td>3.10 以前</td><td><strong>サポート終了</strong></td><td>—</td><td>2026年10月1日（3.10）</td></tr>
+</tbody></table>
+<p><strong>選び方</strong>：学習なら <strong>3.15</strong> で問題ありません。仕事で多くの外部ライブラリを使う場合は、1つ前の <strong>3.14</strong> が無難です。新しい版が出た直後は、対応が間に合っていないライブラリがあるためです。</p>
+<div class="note">注：古い入門書やブログには Python 2 の書き方（<code>print "hello"</code> など）が残っています。Python 2 は2020年にサポートが終わっているので、参考にしないでください。</div>
+<h2 id="s3">3. インストールと開発環境（Windows）<span class="lv lv1">入門</span></h2>
+<h3>3.1 全体の流れ</h3>
+<table>
+<thead><tr><th>順番</th><th>入れるもの</th><th>役割</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Python Install Manager</td><td>Python 本体を入れ、複数のバージョンを管理する公式ツール</td></tr>
+<tr><td>2</td><td>VS Code ＋ 拡張機能</td><td>コードを書くエディター</td></tr>
+<tr><td>3</td><td>uv</td><td>仮想環境とライブラリを管理するツール（9章で使う）</td></tr>
+</tbody></table>
+<h3>3.2 Python を入れる</h3>
+<p>PowerShell（Windows のコマンド入力画面）を開き、次を実行します。Microsoft Store で「Python Install Manager」を探して入れても同じです。</p>
+<pre><code># Python Install Manager を入れる
+winget install 9NQ7512CXL7T -e --accept-package-agreements
+
+# PowerShell を開き直してから、初期設定と本体の導入
+py install --configure
+py install 3.15
+
+# 確認
+py list
+py -V:3.15 --version</code></pre>
+<p><code>Python 3.15.x</code> と表示されれば成功です。</p>
+<table>
+<thead><tr><th>コマンド</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td><code>py</code></td><td>既定の Python を起動する</td></tr>
+<tr><td><code>py -V:3.14 app.py</code></td><td>バージョンを指定して実行する</td></tr>
+<tr><td><code>py list --online</code></td><td>入れられるバージョンを表示する</td></tr>
+<tr><td><code>py install --update 3.15</code></td><td>3.15 系を最新の修正版に更新する</td></tr>
+<tr><td><code>py uninstall 3.14</code></td><td>指定した版を取り除く</td></tr>
+</tbody></table>
+<div class="note">注：ダウンロードしてダブルクリックする従来型のインストーラー（<code>python-3.15.3-amd64.exe</code> など）は非推奨になっており、<strong>3.16 以降は提供されません</strong>。「Add python.exe to PATH にチェックを入れる」という説明は、この従来型の手順です。</div>
+<h3>3.3 「python と打つと Microsoft Store が開く」とき</h3>
+<p>Windows には、Python が入っていないときに Store へ案内するだけの仮の <code>python.exe</code> があります。Install Manager を入れても直らない場合は、Windows の設定で「アプリ実行エイリアス」を検索し、Python の項目の切り替えを確認してください。</p>
+<h3>3.4 VS Code の設定</h3>
+<ol>
+<li>VS Code の拡張機能で「Python」（Microsoft 製）を入れます。デバッガーも一緒に入ります。</li>
+<li>同じ画面で「Ruff」（Astral 製）を入れます。コードの自動整形と点検に使います。</li>
+<li>作業用フォルダを開きます。</li>
+<li><code>Ctrl+Shift+P</code> →「Python: Select Interpreter」で、使う Python を選びます。</li>
+</ol>
+<h3>3.5 最初のプログラム</h3>
+<p><code>hello.py</code> というファイルを作ります。</p>
+<pre><code>name = input("お名前は？ ")
+print(f"こんにちは、{name}さん！")</code></pre>
+<pre><code>python hello.py</code></pre>
+<p>1行ずつ試したいときは、<code>python</code> とだけ打つと <strong>REPL（レプル：入力した式をすぐ実行する対話画面）</strong> が開きます。終了は <code>exit</code> です。</p>
+<h2 id="s4">4. 基本文法：値・条件分岐・繰り返し<span class="lv lv1">入門</span></h2>
+<h3>4.1 変数と基本の型</h3>
+<pre><code>price = 1200          # int（整数）
+tax_rate = 0.1        # float（小数）
+item = "ノート"        # str（文字列）
+in_stock = True       # bool（真偽値）
+discount = None       # None（値がない）
+
+print(type(price))    # &lt;class 'int'&gt;</code></pre>
+<table>
+<thead><tr><th>演算</th><th>例</th><th>結果</th></tr></thead>
+<tbody>
+<tr><td>割り算（小数）</td><td><code>7 / 2</code></td><td><code>3.5</code></td></tr>
+<tr><td>割り算（切り捨て）</td><td><code>7 // 2</code></td><td><code>3</code></td></tr>
+<tr><td>余り</td><td><code>7 % 2</code></td><td><code>1</code></td></tr>
+<tr><td>べき乗</td><td><code>2 ** 10</code></td><td><code>1024</code></td></tr>
+<tr><td>等しいか</td><td><code>7 == 7.0</code></td><td><code>True</code></td></tr>
+<tr><td>組み合わせ</td><td><code>1 &lt; 3 and not False</code></td><td><code>True</code></td></tr>
+</tbody></table>
+<div class="note">注：小数は2進数で近似されるため、<code>0.1 + 0.2</code> は <code>0.30000000000000004</code> になります。お金の計算では、円単位の整数か <code>decimal.Decimal("0.1")</code> を使ってください。</div>
+<h3>4.2 文字列</h3>
+<pre><code>item = "ノート"
+price = 1200
+
+print(f"{item}は{price:,}円")        # ノートは1,200円
+print(f"{0.1234:.1%}")              # 12.3%
+print("a,b,c".split(","))           # ['a', 'b', 'c']
+print("-".join(["2026", "12"]))     # 2026-12
+print("  余白 ".strip())             # 余白
+print("Python"[0], "Python"[-1])    # P n
+print("Python"[0:3])                # Pyt</code></pre>
+<p>先頭に <code>f</code> を付けた文字列を <strong>f文字列</strong> と呼び、<code>{}</code> の中に変数や式を書けます。<code>[0:3]</code> のような範囲指定は<strong>スライス</strong>で、終わりの位置（3）は含みません。</p>
+<h3>4.3 条件分岐</h3>
+<pre><code>score = 75
+
+if score &gt;= 80:
+    print("優")
+elif score &gt;= 60:
+    print("可")
+else:
+    print("不可")
+
+label = "合格" if score &gt;= 60 else "不合格"   # 1行で書く形</code></pre>
+<p>インデントは<strong>半角スペース4つ</strong>が標準です。空文字 <code>""</code>、<code>0</code>、空のリスト <code>[]</code>、<code>None</code> は、条件の中では偽として扱われます。</p>
+<p>値の形で分けるときは <code>match</code> が便利です。</p>
+<pre><code>command = ["add", "食費", "1200"]
+
+match command:
+    case ["add", category, amount]:
+        print(f"{category}に{amount}円を追加")
+    case ["list"]:
+        print("一覧を表示")
+    case _:
+        print("不明なコマンド")</code></pre>
+<h3>4.4 繰り返し</h3>
+<pre><code>for i in range(3):                  # 0, 1, 2
+    print(i)
+
+fruits = ["りんご", "みかん", "ぶどう"]
+for number, fruit in enumerate(fruits, start=1):
+    print(number, fruit)
+
+count = 0
+while True:
+    count += 1
+    if count == 2:
+        continue                    # この回だけ飛ばす
+    if count &gt; 3:
+        break                       # 繰り返しを終える
+    print(count)                    # 1, 3</code></pre>
+<h2 id="s5">5. データ構造と関数<span class="lv lv1">入門</span></h2>
+<h3>5.1 4つの入れ物</h3>
+<table>
+<thead><tr><th>型</th><th>書き方</th><th>特徴</th><th>使いどころ</th></tr></thead>
+<tbody>
+<tr><td>リスト（list）</td><td><code>[1, 2, 3]</code></td><td>順番あり、変更できる</td><td>並んだデータ</td></tr>
+<tr><td>タプル（tuple）</td><td><code>(35.6, 139.7)</code></td><td>順番あり、変更できない</td><td>座標など、組で決まる値</td></tr>
+<tr><td>辞書（dict）</td><td><code>{"name": "太郎"}</code></td><td>キーで値を引く</td><td>名前と値の対応</td></tr>
+<tr><td>集合（set）</td><td><code>{1, 2, 3}</code></td><td>重複なし</td><td>重複の除去、共通部分の計算</td></tr>
+</tbody></table>
+<pre><code>nums = [3, 1, 2]
+nums.append(5)
+print(sorted(nums))              # [1, 2, 3, 5]
+print(nums)                      # [3, 1, 2, 5]（元は変わらない）
+
+prices = {"りんご": 150, "みかん": 80}
+prices["ぶどう"] = 400
+print(prices.get("もも", 0))      # 0（なければ既定値）
+for name, price in prices.items():
+    print(name, price)
+
+print({1, 2, 3} &amp; {2, 3, 4})     # {2, 3}</code></pre>
+<h3>5.2 内包表記</h3>
+<p>繰り返しと条件から、新しいリストや辞書を1行で作る書き方です。</p>
+<pre><code>nums = [1, 2, 3, 4, 5]
+squares = [n ** 2 for n in nums]              # [1, 4, 9, 16, 25]
+evens = [n for n in nums if n % 2 == 0]       # [2, 4]
+table = {n: n ** 2 for n in nums if n &gt; 3}    # {4: 16, 5: 25}</code></pre>
+<p>条件が2つ以上になって読みにくいときは、普通の <code>for</code> に戻すほうが親切です。</p>
+<h3>5.3 関数</h3>
+<pre><code>def with_tax(price: int, rate_percent: int = 10) -&gt; int:
+    """税込み価格を返す（1円未満は切り捨て）。"""
+    return price * (100 + rate_percent) // 100
+
+
+print(with_tax(1000))                    # 1100
+print(with_tax(1000, rate_percent=8))    # 1080</code></pre>
+<table>
+<thead><tr><th>書き方</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td><code>rate_percent: int = 10</code></td><td>省略したときの値（既定値）</td></tr>
+<tr><td><code>-&gt; int</code></td><td>戻り値の型の説明（型ヒント。7章）</td></tr>
+<tr><td><code>"""…"""</code></td><td>docstring（ドックストリング：関数の説明文）</td></tr>
+<tr><td><code>def f(*args, **kwargs)</code></td><td>個数の決まっていない引数を受け取る</td></tr>
+<tr><td><code>def f(a, *, b)</code></td><td><code>b</code> は必ず <code>b=1</code> のように名前付きで渡す</td></tr>
+</tbody></table>
+<h3>5.4 初心者がつまずく2つの落とし穴</h3>
+<p><strong>落とし穴1：代入はコピーではない。</strong> リストを別の変数に入れても、同じリストに名前が2つ付くだけです。</p>
+<pre><code>a = [1, 2]
+b = a
+b.append(3)
+print(a)            # [1, 2, 3]（a も変わる）
+
+c = a.copy()        # 別のリストにしたいとき</code></pre>
+<p><strong>落とし穴2：既定値にリストを使わない。</strong> 既定値は関数を定義したときに1回だけ作られ、使い回されます。</p>
+<pre><code>def bad(item, items=[]):           # 呼ぶたびに中身がたまっていく
+    items.append(item)
+    return items
+
+
+def good(item, items=None):        # こちらが正しい書き方
+    if items is None:
+        items = []
+    items.append(item)
+    return items</code></pre>
+<h2 id="s6">6. モジュール・ファイル操作・例外処理<span class="lv lv2">基礎</span></h2>
+<h3>6.1 モジュールとパッケージ</h3>
+<p><code>.py</code> ファイル1つを<strong>モジュール</strong>、モジュールをまとめたフォルダを<strong>パッケージ</strong>と呼びます。</p>
+<pre><code>import math
+from datetime import date
+from pathlib import Path
+
+print(math.sqrt(16))                 # 4.0
+print(date(2026, 12, 12).isoformat())   # 2026-12-12
+print(Path("data") / "a.csv")        # data\a.csv（Windows の場合）</code></pre>
+<p>自作のファイルには、次の形をよく使います。<code>if</code> の中は、<strong>直接実行したときだけ</strong>動き、ほかのファイルから <code>import</code> されたときは動きません。</p>
+<pre><code>def main() -&gt; None:
+    print("処理を始めます")
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+<div class="note">注：自作ファイルに <code>random.py</code>、<code>csv.py</code>、<code>test.py</code> のような標準ライブラリと同じ名前を付けないでください。本物の代わりに自作ファイルが読み込まれ、分かりにくいエラーになります。</div>
+<h3>6.2 よく使う標準ライブラリ</h3>
+<table>
+<thead><tr><th>モジュール</th><th>用途</th></tr></thead>
+<tbody>
+<tr><td><code>pathlib</code></td><td>ファイルやフォルダのパス操作</td></tr>
+<tr><td><code>datetime</code></td><td>日付と時刻</td></tr>
+<tr><td><code>json</code> / <code>csv</code> / <code>tomllib</code></td><td>データファイルの読み書き（<code>tomllib</code> は読み込みのみ）</td></tr>
+<tr><td><code>collections</code></td><td><code>Counter</code>（数える）、<code>defaultdict</code>（既定値つき辞書）</td></tr>
+<tr><td><code>re</code></td><td>正規表現（文字のパターン検索）</td></tr>
+<tr><td><code>argparse</code></td><td>コマンドライン引数の解析</td></tr>
+<tr><td><code>logging</code></td><td>ログの記録</td></tr>
+<tr><td><code>subprocess</code></td><td>外部コマンドの実行</td></tr>
+<tr><td><code>sqlite3</code></td><td>ファイル1つで動くデータベース</td></tr>
+</tbody></table>
+<h3>6.3 ファイルの読み書き</h3>
+<pre><code>import json
+from pathlib import Path
+
+path = Path("memo.txt")
+path.write_text("1行目\n2行目\n", encoding="utf-8")
+
+with path.open(encoding="utf-8") as f:     # with を抜けると自動で閉じる
+    for line in f:
+        print(line.rstrip())
+
+data = {"name": "太郎", "scores": [80, 92]}
+Path("data.json").write_text(
+    json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
+)
+loaded = json.loads(Path("data.json").read_text(encoding="utf-8"))
+print(loaded["scores"][0])                 # 80</code></pre>
+<div class="note">注：<strong>文字化け対策として <code>encoding="utf-8"</code> は必ず書いてください。</strong> Python 3.15 から省略時も UTF-8 になりましたが、3.14 以前の日本語 Windows では cp932（Shift_JIS 系）になります。Excel で開く CSV を作るときは <code>encoding="utf-8-sig"</code> にすると文字化けしません。</div>
+<h3>6.4 例外処理</h3>
+<p><strong>例外</strong>は、実行中に起きたエラーを知らせる仕組みです。</p>
+<pre><code>def read_age(text: str) -&gt; int:
+    try:
+        age = int(text)
+    except ValueError as e:
+        raise ValueError(f"年齢は数字で入力してください: {text!r}") from e
+    if age &lt; 0:
+        raise ValueError("年齢は0以上で入力してください")
+    return age
+
+
+try:
+    print(read_age("abc"))
+except ValueError as e:
+    print(f"入力エラー: {e}")
+else:
+    print("成功したときだけ実行")
+finally:
+    print("成功でも失敗でも実行")</code></pre>
+<p>守りたいルールは3つです。</p>
+<ul>
+<li><strong>捕まえる例外を具体的に書く。</strong> <code>except:</code> や <code>except Exception: pass</code> は、本当のバグまで隠します。</li>
+<li><strong><code>try</code> の中を短くする。</strong> どの行が失敗するのかを明確にします。</li>
+<li><strong>対処できないときは捕まえない。</strong> そのまま上に伝えるほうが、原因を早く見つけられます。</li>
+</ul>
+<h2 id="s7">7. クラスと型ヒント<span class="lv lv2">基礎</span></h2>
+<h3>7.1 クラス</h3>
+<p><strong>クラス</strong>は、データとそれを扱う処理をまとめた設計図です。クラスから作った実物を<strong>インスタンス</strong>と呼びます。</p>
+<pre><code>class Account:
+    def __init__(self, owner: str, balance: int = 0) -&gt; None:
+        self.owner = owner
+        self._balance = balance      # 先頭の _ は「外から直接触らない」の目印
+
+    @property
+    def balance(self) -&gt; int:        # account.balance と、値のように読める
+        return self._balance
+
+    def deposit(self, amount: int) -&gt; None:
+        if amount &lt;= 0:
+            raise ValueError("入金額は1円以上にしてください")
+        self._balance += amount
+
+
+account = Account("太郎")
+account.deposit(1000)
+print(account.balance)               # 1000</code></pre>
+<h3>7.2 データを持つだけなら dataclass</h3>
+<pre><code>from dataclasses import dataclass
+
+
+@dataclass(frozen=True, slots=True)
+class Point:
+    x: float
+    y: float
+
+    def distance_to(self, other: "Point") -&gt; float:
+        return ((self.x - other.x) ** 2 + (self.y - other.y) ** 2) ** 0.5
+
+
+p = Point(0, 0)
+print(p)                             # Point(x=0, y=0)
+print(p.distance_to(Point(3, 4)))    # 5.0</code></pre>
+<p><code>__init__</code> や表示用の処理を自動で作ってくれます。<code>frozen=True</code> は作成後の変更を禁止し、<code>slots=True</code> はメモリを節約します。</p>
+<h3>7.3 継承より、まず組み合わせ</h3>
+<p><strong>継承</strong>は、既存のクラスを引き継いで拡張する仕組みです（<code>class Dog(Animal):</code>）。便利ですが、深くなると追いにくくなります。「A は B の一種である」と言えるときだけ継承を使い、それ以外は「A が B を持つ」形にするのがおすすめです。</p>
+<h3>7.4 型ヒント</h3>
+<p><strong>型ヒント</strong>は、変数や引数の型を書き添える記法です。実行時には強制されませんが、エディターの補完が効き、mypy などのツールでミスを実行前に見つけられます。</p>
+<pre><code>from collections.abc import Callable, Iterable
+from typing import Protocol
+
+
+def average(values: Iterable[float]) -&gt; float | None:
+    items = list(values)
+    return sum(items) / len(items) if items else None
+
+
+def apply(func: Callable[[int], int], value: int) -&gt; int:
+    return func(value)
+
+
+def first[T](items: list[T]) -&gt; T:       # どの型でも使える関数（3.12 以降）
+    return items[0]
+
+
+class Notifier(Protocol):                # 「send を持つもの」という約束
+    def send(self, message: str) -&gt; None: ...</code></pre>
+<table>
+<thead><tr><th>書き方</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td><code>list[int]</code>、<code>dict[str, int]</code></td><td>中身の型まで指定する</td></tr>
+<tr><td><code>int | None</code></td><td>整数か None</td></tr>
+<tr><td><code>Callable[[int], str]</code></td><td>整数を受け取り、文字列を返す関数</td></tr>
+<tr><td><code>Literal["asc", "desc"]</code></td><td>決まった値だけを許す</td></tr>
+<tr><td><code>type UserId = int</code></td><td>型に別名を付ける（3.12 以降）</td></tr>
+</tbody></table>
+<h2 id="s8">8. 一歩進んだ書き方：ジェネレーター・デコレーター・非同期・新機能<span class="lv lv2">基礎</span></h2>
+<h3>8.1 ジェネレーター：少しずつ作る</h3>
+<p><code>yield</code> を使うと、値を1つずつ渡す関数になります。全部をメモリに載せないので、大きなファイルの処理に向いています。</p>
+<pre><code>from collections.abc import Iterator
+from pathlib import Path
+
+
+def error_lines(path: Path) -&gt; Iterator[str]:
+    with path.open(encoding="utf-8") as f:
+        for line in f:
+            if "ERROR" in line:
+                yield line.rstrip()
+
+
+for line in error_lines(Path("app.log")):
+    print(line)</code></pre>
+<h3>8.2 デコレーター：関数に機能を足す</h3>
+<pre><code>import time
+from collections.abc import Callable
+from functools import wraps
+
+
+def timed[**P, R](func: Callable[P, R]) -&gt; Callable[P, R]:
+    @wraps(func)
+    def wrapper(*args: P.args, **kwargs: P.kwargs) -&gt; R:
+        start = time.perf_counter()
+        try:
+            return func(*args, **kwargs)
+        finally:
+            print(f"{func.__name__}: {time.perf_counter() - start:.3f}秒")
+
+    return wrapper
+
+
+@timed
+def heavy() -&gt; int:
+    return sum(range(1_000_000))
+
+
+heavy()</code></pre>
+<p>標準の <code>functools.lru_cache</code>（同じ引数の結果を覚えて使い回す）は、そのまま実務で使えます。</p>
+<h3>8.3 コンテキストマネージャー：後片付けを任せる</h3>
+<p><code>with</code> で使える仕組みです。自作もできます。</p>
+<pre><code>from collections.abc import Iterator
+from contextlib import contextmanager
+
+
+@contextmanager
+def section(title: str) -&gt; Iterator[None]:
+    print(f"--- {title} 開始")
+    try:
+        yield
+    finally:
+        print(f"--- {title} 終了")
+
+
+with section("集計"):
+    print("処理中")</code></pre>
+<h3>8.4 並行処理の選び方</h3>
+<table>
+<thead><tr><th>処理の種類</th><th>使うもの</th><th>理由</th></tr></thead>
+<tbody>
+<tr><td>通信待ちが多い（多数の接続）</td><td><code>asyncio</code></td><td>待ち時間に別の処理を進められる</td></tr>
+<tr><td>通信待ちが多い（既存の同期コード）</td><td><code>ThreadPoolExecutor</code></td><td>コードをほとんど変えずに並行化できる</td></tr>
+<tr><td>計算が重い</td><td><code>ProcessPoolExecutor</code></td><td>複数の CPU コアを使える</td></tr>
+</tbody></table>
+<p>通常の Python には <strong>GIL（ギル：一度に1つのスレッドだけが Python コードを実行する制約）</strong> があり、スレッドを増やしても計算は速くなりません。GIL を外した <strong>free-threaded 版</strong> は 3.14 から正式サポートになりました（<code>py install 3.15t</code> で導入）。ただし標準版とは別物で、ライブラリの対応確認が必要です。</p>
+<pre><code>import asyncio
+
+
+async def fetch(name: str, seconds: float) -&gt; str:
+    await asyncio.sleep(seconds)          # 通信待ちの代わり
+    return f"{name} 完了"
+
+
+async def main() -&gt; None:
+    async with asyncio.TaskGroup() as tg:
+        a = tg.create_task(fetch("A", 1))
+        b = tg.create_task(fetch("B", 1))
+    print(a.result(), b.result())         # 合計は約1秒（2秒ではない）
+
+
+asyncio.run(main())</code></pre>
+<h3>8.5 3.14〜3.15 の主な新機能</h3>
+<table>
+<thead><tr><th>版</th><th>機能</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>3.15</td><td><code>lazy import</code></td><td>実際に使うまで読み込みを遅らせ、起動を速くする（PEP 810）</td></tr>
+<tr><td>3.15</td><td><code>frozendict</code></td><td>変更できない辞書（PEP 814）</td></tr>
+<tr><td>3.15</td><td><code>sentinel</code></td><td>「値が渡されなかった」ことを表す目印を作る（PEP 661）</td></tr>
+<tr><td>3.15</td><td>内包表記での展開</td><td><code>[*xs for xs in lists]</code> で入れ子を平らにできる（PEP 798）</td></tr>
+<tr><td>3.15</td><td>UTF-8 が既定</td><td>ファイルを開くときの文字コードの既定値（PEP 686）</td></tr>
+<tr><td>3.15</td><td>Tachyon</td><td>動作中のプログラムの遅い場所を調べるプロファイラー（PEP 799）</td></tr>
+<tr><td>3.14</td><td>t文字列</td><td>埋め込む値を加工してから組み立てられる文字列（PEP 750）</td></tr>
+<tr><td>3.14</td><td>型ヒントの遅延評価</td><td>後で定義するクラス名も、引用符なしで書ける（PEP 649）</td></tr>
+</tbody></table>
+<pre><code># Python 3.15 以降だけで動く
+lazy import json
+
+groups = [[1, 2], [3]]
+print([*g for g in groups])                  # [1, 2, 3]
+
+settings = frozendict(theme="dark", size=12)
+print(settings["theme"])                     # dark</code></pre>
+<div class="note">注：PEP（ペップ）は Python の改善提案書で、番号で内容を調べられます。</div>
+<h2 id="s9">9. プロジェクト管理：仮想環境と uv<span class="lv lv2">基礎</span></h2>
+<h3>9.1 なぜ仮想環境が必要か</h3>
+<p>プロジェクトごとに必要なライブラリの版は違います。全部を1か所に入れると、片方の更新でもう片方が壊れます。<strong>仮想環境</strong>は、プロジェクト専用のライブラリ置き場（<code>.venv</code> フォルダ）を作って、この衝突を防ぎます。</p>
+<h3>9.2 標準機能だけで作る（venv と pip）</h3>
+<pre><code>py -V:3.15 -m venv .venv               # 仮想環境を作る
+.venv\Scripts\Activate.ps1             # 有効にする（先頭に (.venv) と出る）
+python -m pip install requests         # ライブラリを入れる
+python -m pip freeze &gt; requirements.txt   # 入れた版を記録する
+deactivate                             # 抜ける</code></pre>
+<div class="note">注：<code>Activate.ps1</code> が「スクリプトの実行が無効」と拒否されたら、<code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code> を実行します。自分のユーザーだけに効く設定ですが、会社の PC では管理者の方針を確認してください。</div>
+<h3>9.3 uv を使う（おすすめ）</h3>
+<p><strong>uv</strong> は、仮想環境、ライブラリ、Python 本体の管理を1つでこなす高速なツールです。仮想環境を自分で有効にする必要がなく、<code>uv run</code> を付けるだけで済みます。</p>
+<pre><code>winget install --id=astral-sh.uv -e    # 導入後に PowerShell を開き直す
+
+uv init hello-app --python 3.15        # プロジェクトを作る
+cd hello-app
+uv add requests                        # 実行に必要なライブラリ
+uv add --dev pytest ruff mypy          # 開発のときだけ使うツール
+uv run hello-app                       # 実行する</code></pre>
+<table>
+<thead><tr><th>できるもの</th><th>役割</th><th>Git に入れるか</th></tr></thead>
+<tbody>
+<tr><td><code>pyproject.toml</code></td><td>プロジェクトの設定と、必要なライブラリの一覧</td><td>入れる</td></tr>
+<tr><td><code>uv.lock</code></td><td>実際に入れた版の正確な記録</td><td>入れる</td></tr>
+<tr><td><code>.python-version</code></td><td>使う Python の版</td><td>入れる</td></tr>
+<tr><td><code>src/hello_app/</code></td><td>自分のコード</td><td>入れる</td></tr>
+<tr><td><code>.venv/</code></td><td>ライブラリの実体。<code>uv sync</code> で作り直せる</td><td><strong>入れない</strong></td></tr>
+</tbody></table>
+<div class="note">注：以前の uv は <code>uv init</code> で <code>main.py</code> を作っていました。現在の公式ガイドでは <code>src/hello_app/__init__.py</code> が作られます。古い記事と構成が違っても問題ありません。</div>
+<h3>9.4 pyproject.toml の読み方</h3>
+<pre><code>[project]
+name = "hello-app"
+version = "0.1.0"
+requires-python = "&gt;=3.15"
+dependencies = ["requests&gt;=2.32"]
+
+[project.scripts]
+hello-app = "hello_app:main"           # コマンド名 = "モジュール:関数"
+
+[dependency-groups]
+dev = ["pytest&gt;=9", "ruff", "mypy"]    # 開発用。利用者には入らない</code></pre>
+<h2 id="s10">10. コンパイルと実行ファイル化<span class="lv lv3">実務</span></h2>
+<h3>10.1 Python は「コンパイル不要」の本当の意味</h3>
+<div class="fig"><svg viewBox="0 0 900 190" role="img" aria-label="Pythonコードが実行されるまでの流れ">
+<rect x="20" y="50" width="170" height="70" rx="8" fill="#dbeafe" stroke="#59636e"/><text x="105" y="82" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2328">ソースコード</text><text x="105" y="104" font-size="13" text-anchor="middle" fill="#59636e">app.py</text>
+<rect x="260" y="50" width="170" height="70" rx="8" fill="#fef3c7" stroke="#59636e"/><text x="345" y="82" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2328">バイトコード</text><text x="345" y="104" font-size="13" text-anchor="middle" fill="#59636e">中間的な命令</text>
+<rect x="500" y="50" width="170" height="70" rx="8" fill="#dcfce7" stroke="#59636e"/><text x="585" y="82" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2328">仮想マシン</text><text x="585" y="104" font-size="13" text-anchor="middle" fill="#59636e">1命令ずつ実行</text>
+<rect x="740" y="50" width="140" height="70" rx="8" fill="#f3f6fa" stroke="#59636e"/><text x="810" y="91" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2328">実行結果</text>
+<g stroke="#0b5cad" stroke-width="2.5" fill="#0b5cad"><path d="M192 85H248"/><path d="M258 85l-12-6v12z" stroke="none"/><path d="M432 85H488"/><path d="M498 85l-12-6v12z" stroke="none"/><path d="M672 85H728"/><path d="M738 85l-12-6v12z" stroke="none"/></g>
+<text x="225" y="36" font-size="13" text-anchor="middle" fill="#0b5cad">自動でコンパイル</text>
+<text x="345" y="150" font-size="13" text-anchor="middle" fill="#59636e">import したモジュールは</text><text x="345" y="169" font-size="13" text-anchor="middle" fill="#59636e">__pycache__ に .pyc で保存</text>
+<text x="585" y="150" font-size="13" text-anchor="middle" fill="#59636e">JIT を有効にすると、よく使う</text><text x="585" y="169" font-size="13" text-anchor="middle" fill="#59636e">部分を機械語に変換（実験的）</text>
+</svg>
+</div>
+<p><strong>コンパイル</strong>は、書いたコードを機械が扱いやすい形に変換することです。Python もコンパイルをしていますが、<strong>実行時に自動で行う</strong>ので、意識しなくて済みます。</p>
+<ol>
+<li><code>.py</code> を読み、<strong>バイトコード</strong>（Python 内部の中間的な命令）に変換します。</li>
+<li><code>import</code> されたモジュールのバイトコードは、<code>__pycache__</code> フォルダに <code>.pyc</code> として保存し、次回の起動を速くします。</li>
+<li><strong>仮想マシン</strong>（バイトコードを1つずつ実行する部分）が実行します。</li>
+</ol>
+<p>文法エラーは、この変換の時点で見つかります。実行せずに確かめることもできます。</p>
+<pre><code>python -m py_compile app.py      # 1ファイルの文法チェックと変換
+python -m compileall src         # フォルダ全体
+python -m dis app.py             # バイトコードを表示（仕組みの学習用）</code></pre>
+<p><code>__pycache__</code> は自動で作り直されるため、Git には入れません。また、<code>.pyc</code> は元のコードをかなり復元できるので、<strong>ソースを隠す手段にはなりません</strong>。</p>
+<h3>10.2 JIT：実行中の高速化</h3>
+<p><strong>JIT（ジット：よく使う部分を、実行中に機械語へ変換する仕組み）</strong> が 3.13 から試験的に入っています。3.15 では、x86-64 の Linux で標準より平均7〜8%、Arm の macOS で11〜12%速くなったと報告されています。ただし、内容によっては遅くなることもあり、<strong>まだ実験的な機能で既定では無効</strong>です。</p>
+<pre><code># 公式の Windows 版で試す場合
+$env:PYTHON_JIT = "1"
+python app.py
+Remove-Item Env:PYTHON_JIT       # 設定を戻す</code></pre>
+<h3>10.3 目的別：どの「コンパイル」を使うか</h3>
+<div class="fig"><svg viewBox="0 0 900 250" role="img" aria-label="目的別の道具の選び方">
+<rect x="320" y="15" width="260" height="46" rx="8" fill="#0b5cad"/><text x="450" y="44" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">何のために変換する？</text>
+<g stroke="#59636e" stroke-width="1.8" fill="none"><path d="M450 61V85"/><path d="M150 85H750"/><path d="M150 85V105"/><path d="M450 85V105"/><path d="M750 85V105"/></g>
+<rect x="20" y="105" width="260" height="46" rx="8" fill="#dbeafe" stroke="#59636e"/><text x="150" y="134" font-size="14" text-anchor="middle" fill="#1f2328">Python がない PC に配る</text>
+<rect x="320" y="105" width="260" height="46" rx="8" fill="#fef3c7" stroke="#59636e"/><text x="450" y="134" font-size="14" text-anchor="middle" fill="#1f2328">遅い計算を速くする</text>
+<rect x="620" y="105" width="260" height="46" rx="8" fill="#dcfce7" stroke="#59636e"/><text x="750" y="134" font-size="14" text-anchor="middle" fill="#1f2328">ほかの開発者に配る</text>
+<g font-size="15" font-weight="700" text-anchor="middle" fill="#0b5cad"><text x="150" y="187">PyInstaller / Nuitka</text><text x="450" y="187">測定 → NumPy など → Numba / Cython</text><text x="750" y="187">wheel（uv build）</text></g>
+<g font-size="13" text-anchor="middle" fill="#59636e"><text x="150" y="212">迷ったら PyInstaller から</text><text x="450" y="212">まず測り、書き方の見直しが先</text><text x="750" y="212">変換は不要で、標準の形式</text></g>
+</svg>
+</div>
+<table>
+<thead><tr><th>目的</th><th>道具</th><th>仕組み</th><th>難しさ</th></tr></thead>
+<tbody>
+<tr><td>Python がない PC に配る</td><td><strong>PyInstaller</strong></td><td>Python 本体と部品を1つにまとめる（機械語への変換ではない）</td><td>低</td></tr>
+<tr><td>配りつつ、少し速くしたい</td><td><strong>Nuitka</strong></td><td>C 言語に変換してから機械語にする</td><td>中</td></tr>
+<tr><td>遅い計算部分だけを速くする</td><td><strong>Cython</strong></td><td>型を付けた Python 風コードを C に変換する</td><td>高</td></tr>
+<tr><td>数値計算の関数を速くする</td><td><strong>Numba</strong></td><td>実行中に関数を機械語に変換する</td><td>低〜中</td></tr>
+<tr><td>ほかの開発者に配る</td><td><strong>wheel</strong></td><td><code>uv build</code> で標準の配布形式を作る</td><td>低</td></tr>
+</tbody></table>
+<p><strong>迷ったら PyInstaller</strong> から始めてください。速さが目的なら、まず12章の方法で遅い場所を測り、NumPy などのライブラリやアルゴリズムの見直しを先に検討します。</p>
+<h3>10.4 PyInstaller で exe を作る</h3>
+<pre><code>uv run --with pyinstaller pyinstaller --onefile --name mytool app.py
+.\dist\mytool.exe</code></pre>
+<table>
+<thead><tr><th>オプション</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td><code>--onefile</code></td><td>1つの exe にまとめる。起動時に展開するため、少し遅くなる</td></tr>
+<tr><td><code>--windowed</code></td><td>黒い画面を出さない（GUI アプリ向け）</td></tr>
+<tr><td><code>--name</code></td><td>出力するファイル名</td></tr>
+<tr><td><code>--add-data "data;data"</code></td><td>画像や設定ファイルを同梱する</td></tr>
+</tbody></table>
+<ul>
+<li><strong>Windows 用の exe は Windows で作ります。</strong> ほかの OS 向けには作れません。</li>
+<li>署名のない exe は、ウイルス対策ソフトに誤検知されることがあります。業務で配るなら、コード署名（作成者を証明する電子署名）を検討してください。</li>
+<li>exe の中身は取り出せます。<strong>パスワードや API キーを入れないでください。</strong></li>
+</ul>
+<h3>10.5 Nuitka と Cython</h3>
+<p><strong>Nuitka</strong> は 3.15 に対応しています。Windows では C コンパイラーとして Visual Studio 2022 以降が必要です。</p>
+<pre><code>uv run --with nuitka python -m nuitka --mode=onefile app.py</code></pre>
+<p><strong>Cython</strong> は、遅い関数だけを <code>.pyx</code> ファイルに分けて使います。こちらも C コンパイラーが必要です。</p>
+<pre><code># fastcalc.pyx
+def sum_squares(int n):
+    cdef long long total = 0
+    cdef long long i
+    for i in range(n):
+        total += i * i
+    return total</code></pre>
+<pre><code>uv run --with cython --with setuptools cythonize -i fastcalc.pyx
+uv run python -c "import fastcalc; print(fastcalc.sum_squares(1000))"</code></pre>
+<div class="note">注：C の整数には上限があります。Python の整数と違い、大きすぎる値では結果が壊れるので、扱う範囲を確認してください。</div>
+<h2 id="s11">11. テスト：pytest<span class="lv lv3">実務</span></h2>
+<h3>11.1 なぜテストを書くか</h3>
+<p>手で確認していると、直すたびに全部を確認し直すことになります。テストをコードで書けば、<strong>何度でも数秒で確認でき、安心して変更できます</strong>。</p>
+<div class="fig"><svg viewBox="0 0 900 250" role="img" aria-label="テストピラミッド">
+<polygon points="300,15 350,85 250,85" fill="#fecaca" stroke="#59636e"/><polygon points="246,91 354,91 407,161 193,161" fill="#fef3c7" stroke="#59636e"/><polygon points="189,167 411,167 464,237 136,237" fill="#dcfce7" stroke="#59636e"/>
+<g font-size="15" font-weight="700" text-anchor="middle" fill="#1f2328"><text x="300" y="72">E2E</text><text x="300" y="132">結合テスト</text><text x="300" y="208">単体テスト</text></g>
+<g font-size="14" fill="#1f2328"><text x="510" y="56">少なく：利用者の操作全体。遅いが本番に近い</text><text x="510" y="132">ほどほど：ファイルや DB との組み合わせ</text><text x="510" y="208">多く：関数ひとつ。速くて原因が分かりやすい</text></g>
+<g stroke="#d0d7de" stroke-width="1.5"><path d="M345 51H500"/><path d="M400 127H500"/><path d="M455 203H500"/></g>
+</svg>
+</div>
+<table>
+<thead><tr><th>種類</th><th>対象</th><th>数の目安</th></tr></thead>
+<tbody>
+<tr><td>単体テスト</td><td>関数やクラス1つ</td><td>多く</td></tr>
+<tr><td>結合テスト</td><td>ファイルや DB を含む組み合わせ</td><td>ほどほど</td></tr>
+<tr><td>E2E テスト（端から端まで）</td><td>利用者の操作全体</td><td>少なく</td></tr>
+</tbody></table>
+<h3>11.2 最初のテスト</h3>
+<pre><code># src/hello_app/price.py
+def with_tax(price: int, rate_percent: int = 10) -&gt; int:
+    if price &lt; 0:
+        raise ValueError("価格は0以上にしてください")
+    return price * (100 + rate_percent) // 100</code></pre>
+<pre><code># tests/test_price.py
+import pytest
+
+from hello_app.price import with_tax
+
+
+def test_標準税率で計算する() -&gt; None:
+    assert with_tax(1000) == 1100
+
+
+@pytest.mark.parametrize(
+    ("price", "rate", "expected"),
+    [
+        (0, 10, 0),          # 境界値
+        (1, 10, 1),          # 切り捨て
+        (1000, 8, 1080),     # 軽減税率
+    ],
+)
+def test_いろいろな値(price: int, rate: int, expected: int) -&gt; None:
+    assert with_tax(price, rate) == expected
+
+
+def test_負の価格はエラー() -&gt; None:
+    with pytest.raises(ValueError, match="0以上"):
+        with_tax(-1)</code></pre>
+<pre><code>uv run pytest               # 全部
+uv run pytest -v -k 税率     # 名前に「税率」を含むものだけ
+uv run pytest -x --lf       # 前回失敗した分だけ。失敗したら止まる</code></pre>
+<p>ファイル名は <code>test_*.py</code>、関数名は <code>test_</code> で始めると自動で見つかります。</p>
+<h3>11.3 フィクスチャ：準備を共通化する</h3>
+<p><strong>フィクスチャ</strong>は、テストの前準備と後片付けをまとめる仕組みです。引数に名前を書くだけで渡されます。</p>
+<pre><code>from pathlib import Path
+
+import pytest
+
+
+@pytest.fixture
+def sample_csv(tmp_path: Path) -&gt; Path:     # tmp_path は標準の一時フォルダ
+    path = tmp_path / "sample.csv"
+    path.write_text("name,price\nりんご,150\n", encoding="utf-8")
+    return path
+
+
+def test_csvを読める(sample_csv: Path) -&gt; None:
+    assert "りんご" in sample_csv.read_text(encoding="utf-8")</code></pre>
+<h3>11.4 モック：外部とのやり取りを置き換える</h3>
+<p><strong>モック</strong>はテスト用の代役です。通信や現在時刻など、毎回結果が変わるものを固定します。</p>
+<pre><code># src/hello_app/github.py
+import requests
+
+
+def fetch_stars(repo: str) -&gt; int:
+    res = requests.get(f"https://api.github.com/repos/{repo}", timeout=10)
+    res.raise_for_status()
+    return int(res.json()["stargazers_count"])</code></pre>
+<pre><code># tests/test_github.py
+import pytest
+
+from hello_app.github import fetch_stars
+
+
+class FakeResponse:
+    def raise_for_status(self) -&gt; None:
+        pass
+
+    def json(self) -&gt; dict[str, int]:
+        return {"stargazers_count": 123}
+
+
+def test_スター数を返す(monkeypatch: pytest.MonkeyPatch) -&gt; None:
+    monkeypatch.setattr("requests.get", lambda *args, **kwargs: FakeResponse())
+    assert fetch_stars("python/cpython") == 123</code></pre>
+<p>置き換えすぎると、本物が壊れてもテストが通ってしまいます。モックは<strong>外部との境目だけ</strong>に使ってください。</p>
+<h3>11.5 カバレッジ：テストが通った範囲を見る</h3>
+<pre><code>uv add --dev pytest-cov
+uv run pytest --cov=hello_app --cov-report=term-missing</code></pre>
+<p><strong>カバレッジ</strong>は、テストで実行された行の割合です。実行されていない行を見つけるのに役立ちます。100%でも正しさの証明にはならないので、数字だけを目標にせず、<strong>境界値と失敗する場合</strong>を優先してください。</p>
+<h3>11.6 良いテストの条件</h3>
+<ul>
+<li>1つのテストで確かめることは1つにする</li>
+<li>「準備 → 実行 → 確認」の順に書く</li>
+<li>実行する順番やほかのテストに依存しない</li>
+<li>バグを直すときは、<strong>先にそのバグを再現するテストを書く</strong></li>
+</ul>
+<h2 id="s12">12. デバッグと品質管理：ログ・Ruff・mypy<span class="lv lv3">実務</span></h2>
+<h3>12.1 エラーの読み方</h3>
+<p>エラーが出ると、<strong>トレースバック</strong>（エラーまでの呼び出しの道筋）が表示されます。<strong>いちばん下の行から読む</strong>のがコツです。</p>
+<pre><code>Traceback (most recent call last):
+  File "app.py", line 5, in &lt;module&gt;
+    print(total(["100", 200]))
+  File "app.py", line 2, in total
+    return sum(items)
+TypeError: unsupported operand type(s) for +: 'int' and 'str'</code></pre>
+<ol>
+<li>最後の行：何が起きたか（整数と文字列を足そうとした）</li>
+<li>その上：どこで起きたか（<code>app.py</code> の2行目）</li>
+<li>さらに上：どこから呼ばれたか（5行目。原因は <code>"100"</code> が文字列であること）</li>
+</ol>
+<h3>12.2 デバッガー</h3>
+<table>
+<thead><tr><th>方法</th><th>使い方</th></tr></thead>
+<tbody>
+<tr><td>VS Code</td><td>行番号の左をクリックして赤丸を付け、<code>F5</code> で実行。変数の中身を見ながら <code>F10</code> で1行ずつ進む</td></tr>
+<tr><td><code>breakpoint()</code></td><td>コードに書いた場所で止まる。<code>p 変数名</code> で表示、<code>n</code> で次の行、<code>c</code> で再開、<code>q</code> で終了</td></tr>
+<tr><td><code>print(f"{x=}")</code></td><td><code>x=10</code> のように、名前と値を一緒に表示する</td></tr>
+<tr><td><code>uv run pytest --pdb</code></td><td>テストが失敗した場所で止まる</td></tr>
+</tbody></table>
+<h3>12.3 ログ</h3>
+<p>運用するプログラムでは、<code>print</code> の代わりに <code>logging</code> を使います。重要度で絞り込め、時刻も残せます。</p>
+<pre><code>import logging
+
+logger = logging.getLogger(__name__)
+
+
+def divide(a: float, b: float) -&gt; float | None:
+    try:
+        return a / b
+    except ZeroDivisionError:
+        logger.exception("割り算に失敗: a=%s b=%s", a, b)   # 詳細も記録される
+        return None
+
+
+if __name__ == "__main__":
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
+    logger.info("開始")
+    divide(1, 0)</code></pre>
+<p>パスワードや個人情報はログに出さないでください。</p>
+<h3>12.4 自動整形と点検</h3>
+<table>
+<thead><tr><th>ツール</th><th>役割</th><th>コマンド</th></tr></thead>
+<tbody>
+<tr><td>Ruff（整形）</td><td>見た目をそろえる</td><td><code>uv run ruff format .</code></td></tr>
+<tr><td>Ruff（点検）</td><td>未使用の変数や、危ない書き方を見つける</td><td><code>uv run ruff check --fix .</code></td></tr>
+<tr><td>mypy</td><td>型の食い違いを見つける</td><td><code>uv run mypy src</code></td></tr>
+</tbody></table>
+<p><code>pyproject.toml</code> に次を足します。</p>
+<pre><code>[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+# E,F=基本 I=importの並び UP=新しい書き方 B=バグになりやすい書き方
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+strict = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]</code></pre>
+<p><code>strict = true</code> は最も厳しい設定です。既存のコードに後から入れる場合は、<code>strict</code> なしで始めて少しずつ厳しくします。また、requests のように型情報が別配布のライブラリでは、<code>uv add --dev types-requests</code> のように型情報も入れます。</p>
+<h3>12.5 遅いときは、まず測る</h3>
+<pre><code>python -m timeit "sum(range(1000))"            # 短いコードの時間を測る
+python -m cProfile -s cumulative app.py        # 関数ごとの時間を測る
+python -m profiling.sampling run app.py        # 3.15 以降。負荷の小さい測定</code></pre>
+<p>推測で直すと、効果のない場所に時間を使いがちです。測る → いちばん遅い場所を直す → また測る、の順で進めます。よくある改善は、リストの検索を集合に変える（<code>x in list</code> → <code>x in set</code>）、ループの中の通信や DB アクセスをまとめる、の2つです。</p>
+<h2 id="s13">13. 実践：家計簿ツールを設計からexe化まで作る<span class="lv lv3">実務</span></h2>
+<h3>13.1 作るもの</h3>
+<p>支出を CSV に記録し、カテゴリ別に集計するコマンドラインツールです。</p>
+<pre><code>&gt; kakeibo add 食費 1200 --memo 昼食
+記録しました: 食費 1,200円
+&gt; kakeibo report --month 2026-12
+食費	1,200円
+合計	1,200円</code></pre>
+<p>役割ごとにファイルを分けます。<strong>計算と、ファイルや画面の処理を分ける</strong>と、テストが簡単になります。</p>
+<table>
+<thead><tr><th>ファイル</th><th>役割</th></tr></thead>
+<tbody>
+<tr><td><code>models.py</code></td><td>支出1件のデータと入力チェック</td></tr>
+<tr><td><code>storage.py</code></td><td>CSV の読み書き</td></tr>
+<tr><td><code>summary.py</code></td><td>集計（計算だけ）</td></tr>
+<tr><td><code>cli.py</code></td><td>コマンドの受け付けと表示</td></tr>
+</tbody></table>
+<h3>13.2 準備</h3>
+<pre><code>uv init kakeibo --python 3.15
+cd kakeibo
+uv add --dev pytest pytest-cov ruff mypy</code></pre>
+<p><code>pyproject.toml</code> の <code>[project.scripts]</code> を次のように変え、12.4 の設定も足します。</p>
+<pre><code>[project.scripts]
+kakeibo = "kakeibo.cli:main"</code></pre>
+<p><code>src/kakeibo/__init__.py</code> の中身は、空にしておきます。</p>
+<h3>13.3 コード</h3>
+<pre><code># src/kakeibo/models.py
+from dataclasses import dataclass
+from datetime import date
+
+
+@dataclass(frozen=True, slots=True)
+class Entry:
+    day: date
+    category: str
+    amount: int
+    memo: str = ""
+
+    def __post_init__(self) -&gt; None:
+        if self.amount &lt;= 0:
+            raise ValueError(f"金額は1円以上で指定してください: {self.amount}")
+        if not self.category.strip():
+            raise ValueError("カテゴリが空です")</code></pre>
+<pre><code># src/kakeibo/storage.py
+import csv
+from datetime import date
+from pathlib import Path
+
+from kakeibo.models import Entry
+
+FIELDS = ["day", "category", "amount", "memo"]
+
+
+def append_entry(path: Path, entry: Entry) -&gt; None:
+    is_new = not path.exists()
+    with path.open("a", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f)
+        if is_new:
+            writer.writerow(FIELDS)
+        writer.writerow([entry.day.isoformat(), entry.category, entry.amount, entry.memo])
+
+
+def load_entries(path: Path) -&gt; list[Entry]:
+    if not path.exists():
+        return []
+    with path.open(encoding="utf-8", newline="") as f:
+        return [
+            Entry(
+                day=date.fromisoformat(row["day"]),
+                category=row["category"],
+                amount=int(row["amount"]),
+                memo=row["memo"],
+            )
+            for row in csv.DictReader(f)
+        ]</code></pre>
+<pre><code># src/kakeibo/summary.py
+from collections import defaultdict
+from collections.abc import Iterable
+
+from kakeibo.models import Entry
+
+
+def filter_by_month(entries: Iterable[Entry], month: str) -&gt; list[Entry]:
+    """month は "2026-12" の形式。"""
+    return [e for e in entries if e.day.strftime("%Y-%m") == month]
+
+
+def total_by_category(entries: Iterable[Entry]) -&gt; dict[str, int]:
+    """カテゴリ別の合計を、金額の大きい順に返す。"""
+    totals: defaultdict[str, int] = defaultdict(int)
+    for e in entries:
+        totals[e.category] += e.amount
+    return dict(sorted(totals.items(), key=lambda item: item[1], reverse=True))</code></pre>
+<pre><code># src/kakeibo/cli.py
+import argparse
+import sys
+from datetime import date
+from pathlib import Path
+
+from kakeibo.models import Entry
+from kakeibo.storage import append_entry, load_entries
+from kakeibo.summary import filter_by_month, total_by_category
+
+
+def build_parser() -&gt; argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="kakeibo", description="家計簿ツール")
+    parser.add_argument("--file", type=Path, default=Path("kakeibo.csv"), help="保存先")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    add = sub.add_parser("add", help="支出を記録する")
+    add.add_argument("category", help="カテゴリ（例: 食費）")
+    add.add_argument("amount", type=int, help="金額（円）")
+    add.add_argument("--memo", default="", help="メモ")
+    add.add_argument("--date", type=date.fromisoformat, help="日付（例: 2026-12-12）")
+
+    report = sub.add_parser("report", help="カテゴリ別に集計する")
+    report.add_argument("--month", help="対象の月（例: 2026-12）")
+    return parser
+
+
+def run_add(args: argparse.Namespace) -&gt; None:
+    entry = Entry(args.date or date.today(), args.category, args.amount, args.memo)
+    append_entry(args.file, entry)
+    print(f"記録しました: {entry.category} {entry.amount:,}円")
+
+
+def run_report(args: argparse.Namespace) -&gt; None:
+    entries = load_entries(args.file)
+    if args.month:
+        entries = filter_by_month(entries, args.month)
+    if not entries:
+        print("記録がありません")
+        return
+    totals = total_by_category(entries)
+    for category, total in totals.items():
+        print(f"{category}\t{total:,}円")
+    print(f"合計\t{sum(totals.values()):,}円")
+
+
+def main(argv: list[str] | None = None) -&gt; int:
+    args = build_parser().parse_args(argv)
+    try:
+        if args.command == "add":
+            run_add(args)
+        else:
+            run_report(args)
+    except (ValueError, OSError) as e:
+        print(f"エラー: {e}", file=sys.stderr)
+        return 1
+    return 0</code></pre>
+<p><code>main</code> は終了コードを返します。<strong>0 は成功、0 以外は失敗</strong>という決まりで、ほかのプログラムから成否を判定できます。</p>
+<h3>13.4 テスト</h3>
+<pre><code># tests/test_kakeibo.py
+from datetime import date
+from pathlib import Path
+
+import pytest
+
+from kakeibo.cli import main
+from kakeibo.models import Entry
+from kakeibo.storage import append_entry, load_entries
+from kakeibo.summary import filter_by_month, total_by_category
+
+
+@pytest.fixture
+def entries() -&gt; list[Entry]:
+    return [
+        Entry(date(2026, 11, 30), "食費", 500),
+        Entry(date(2026, 12, 1), "食費", 800),
+        Entry(date(2026, 12, 2), "交通費", 2000),
+    ]
+
+
+def test_月で絞り込む(entries: list[Entry]) -&gt; None:
+    assert len(filter_by_month(entries, "2026-12")) == 2
+
+
+def test_金額の大きい順に集計する(entries: list[Entry]) -&gt; None:
+    assert list(total_by_category(entries).items()) == [("交通費", 2000), ("食費", 1300)]
+
+
+@pytest.mark.parametrize("amount", [0, -100])
+def test_1円未満はエラー(amount: int) -&gt; None:
+    with pytest.raises(ValueError, match="1円以上"):
+        Entry(date(2026, 12, 1), "食費", amount)
+
+
+def test_保存して読み直すと同じになる(tmp_path: Path) -&gt; None:
+    path = tmp_path / "data.csv"
+    entry = Entry(date(2026, 12, 1), "食費", 800, "昼食, 飲み物")
+    append_entry(path, entry)
+    assert load_entries(path) == [entry]
+
+
+def test_コマンド全体(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -&gt; None:
+    file = str(tmp_path / "data.csv")
+    assert main(["--file", file, "add", "食費", "1200", "--date", "2026-12-12"]) == 0
+    assert main(["--file", file, "report", "--month", "2026-12"]) == 0
+    assert "食費\t1,200円" in capsys.readouterr().out
+
+
+def test_不正な金額なら終了コード1(tmp_path: Path) -&gt; None:
+    assert main(["--file", str(tmp_path / "data.csv"), "add", "食費", "0"]) == 1</code></pre>
+<h3>13.5 動かして点検する</h3>
+<pre><code>uv run kakeibo add 食費 1200 --memo 昼食
+uv run kakeibo report
+
+uv run ruff format .
+uv run ruff check .
+uv run mypy src
+uv run pytest --cov=kakeibo --cov-report=term-missing</code></pre>
+<h3>13.6 exe にして配る</h3>
+<p>PyInstaller には入り口になるファイルが必要なので、プロジェクトの直下に <code>run_kakeibo.py</code> を作ります。</p>
+<pre><code># run_kakeibo.py
+import sys
+
+from kakeibo.cli import main
+
+if __name__ == "__main__":
+    sys.exit(main())</code></pre>
+<pre><code>uv run --with pyinstaller pyinstaller --onefile --name kakeibo --paths src run_kakeibo.py
+.\dist\kakeibo.exe report</code></pre>
+<p><code>build/</code>、<code>dist/</code>、<code>kakeibo.csv</code> は <code>.gitignore</code> に入れます。できた exe は、Python が入っていない別の PC でも試してから配ってください。</p>
+<h3>13.7 発展課題</h3>
+<ol>
+<li><code>list</code> コマンドを足して、記録の一覧を表示する</li>
+<li><code>--month</code> に <code>2026/12</code> のような誤った形式が来たら、エラーにする（先にテストを書く）</li>
+<li>保存先を SQLite に変える（<code>storage.py</code> だけを直せば済むことを確かめる）</li>
+<li>カテゴリ別の予算を TOML ファイルから読み、超えたら警告する</li>
+</ol>
+<h2 id="s14">14. 用途別の入り口：Web API・データ分析・自動化<span class="lv lv3">実務</span></h2>
+<h3>14.1 Web API（FastAPI）</h3>
+<p><strong>Web API</strong> は、ほかのプログラムから HTTP で呼び出せる窓口です。FastAPI は、型ヒントから入力チェックと説明書を自動で作ります。</p>
+<pre><code># main.py
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
+
+app = FastAPI()
+items: dict[int, "Item"] = {}        # 学習用。再起動すると消える
+
+
+class Item(BaseModel):
+    name: str
+    price: int = Field(ge=0)         # 0以上でなければ自動でエラーを返す
+
+
+@app.post("/items/{item_id}", status_code=201)
+def create_item(item_id: int, item: Item) -&gt; Item:
+    items[item_id] = item
+    return item
+
+
+@app.get("/items/{item_id}")
+def read_item(item_id: int) -&gt; Item:
+    if item_id not in items:
+        raise HTTPException(status_code=404, detail="見つかりません")
+    return items[item_id]</code></pre>
+<pre><code>uv add "fastapi[standard]"
+uv run fastapi dev main.py</code></pre>
+<p>ブラウザで <code>http://127.0.0.1:8000/docs</code> を開くと、画面から API を試せます。コンテナにして動かす方法は <a href="docker.html">Docker学習ガイド</a> の10章を見てください。</p>
+<h3>14.2 データ分析（pandas）</h3>
+<p>13章で作った CSV を、月×カテゴリの表とグラフにします。</p>
+<pre><code># uv add pandas matplotlib
+import matplotlib.pyplot as plt
+import pandas as pd
+
+df = pd.read_csv("kakeibo.csv", parse_dates=["day"])
+df["month"] = df["day"].dt.strftime("%Y-%m")
+
+table = df.groupby(["month", "category"])["amount"].sum().unstack(fill_value=0)
+print(table)
+
+plt.rcParams["font.family"] = "Yu Gothic"      # 日本語の文字化け対策（Windows）
+table.plot(kind="bar", stacked=True, ylabel="円")
+plt.tight_layout()
+plt.savefig("report.png")</code></pre>
+<p>試行錯誤しながら分析するときは、<strong>Jupyter Notebook</strong>（コードと結果を並べて残せる画面）が便利です。VS Code に「Jupyter」拡張機能を入れ、<code>.ipynb</code> ファイルを作れば使えます。</p>
+<h3>14.3 自動化（ファイル整理）</h3>
+<p>拡張子ごとのフォルダに分けます。最初は<strong>予定を表示するだけ</strong>にし、<code>--run</code> を付けたときだけ実際に動かす作りにすると安全です。</p>
+<pre><code>import argparse
+import shutil
+from pathlib import Path
+
+
+def organize(folder: Path, run: bool) -&gt; None:
+    for file in sorted(folder.iterdir()):
+        if not file.is_file():
+            continue
+        target = folder / (file.suffix.lstrip(".").lower() or "other") / file.name
+        if target.exists():
+            print(f"スキップ（同名あり）: {file.name}")
+            continue
+        print(f"{file.name} -&gt; {target.parent.name}")
+        if run:
+            target.parent.mkdir(exist_ok=True)
+            shutil.move(file, target)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("--run", action="store_true", help="実際に移動する")
+    args = parser.parse_args()
+    organize(args.folder, args.run)</code></pre>
+<p>定期的に動かしたいときは、Windows の「タスク スケジューラ」に登録します。</p>
+<h3>14.4 データベース（SQLite）</h3>
+<pre><code>import sqlite3
+from contextlib import closing
+
+with closing(sqlite3.connect("app.db")) as conn:
+    with conn:                                  # 成功なら確定、失敗なら取り消し
+        conn.execute("CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT)")
+        conn.execute("INSERT INTO users (name) VALUES (?)", ("太郎",))
+    for row in conn.execute("SELECT id, name FROM users"):
+        print(row)</code></pre>
+<p>値は必ず <code>?</code> で渡します。f文字列で SQL を組み立てると、<strong>SQL インジェクション</strong>（入力欄から不正な命令を実行される攻撃）の原因になります。</p>
+<h2 id="s15">15. 公開と運用：CI・パッケージ公開・セキュリティ<span class="lv lv3">実務</span></h2>
+<h3>15.1 GitHub Actions で自動テスト</h3>
+<p><strong>CI（継続的インテグレーション）</strong> は、コードを変えるたびに自動で点検とテストをする仕組みです。<code>.github/workflows/ci.yml</code> を作ります。</p>
+<pre><code>name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy src
+      - run: uv run pytest</code></pre>
+<p><code>@</code> の後の長い文字列は、使う版を固定するためのコミット番号です。タグは後から別の中身に付け替えられるため、番号で固定するほうが安全です（uv の公式ガイドもこの形です）。</p>
+<h3>15.2 パッケージとして配る</h3>
+<pre><code>uv version --bump minor     # 0.1.0 -&gt; 0.2.0
+uv build                    # dist/ に .whl と .tar.gz ができる
+uv publish                  # PyPI に公開する</code></pre>
+<ul>
+<li>社内や身近な人に配るだけなら、<code>.whl</code> ファイルを渡して <code>uv tool install ファイル名.whl</code> で済みます。</li>
+<li><strong>PyPI への公開は、世界中の誰でも見られる状態にすることです。</strong> 同じ版番号での上げ直しもできません。先に練習用の TestPyPI で試してください。</li>
+<li>GitHub Actions から公開するときは <strong>Trusted Publishing</strong>（長期間有効なパスワードを保存せず、短時間だけ有効な認証を使う仕組み）を使います。</li>
+</ul>
+<h3>15.3 セキュリティの要点</h3>
+<table>
+<thead><tr><th>やってはいけないこと</th><th>代わりにすること</th></tr></thead>
+<tbody>
+<tr><td>API キーをコードに書く</td><td>環境変数から <code>os.environ["API_KEY"]</code> で読む。<code>.env</code> は Git に入れない</td></tr>
+<tr><td>外から来た文字列を <code>eval()</code> / <code>exec()</code> に渡す</td><td><code>json.loads()</code> や <code>int()</code> で、決まった形だけを読む</td></tr>
+<tr><td>信頼できない <code>pickle</code> ファイルを読む</td><td>JSON など、読み込んでもコードが実行されない形式を使う</td></tr>
+<tr><td><code>subprocess.run(文字列, shell=True)</code></td><td><code>subprocess.run(["git", "status"], check=True)</code> とリストで渡す</td></tr>
+<tr><td>乱数のパスワードを <code>random</code> で作る</td><td><code>secrets.token_urlsafe()</code> を使う</td></tr>
+<tr><td>名前だけ見てライブラリを入れる</td><td>PyPI のページで綴り、公開元、更新状況を確かめる（似た名前の偽物がある）</td></tr>
+</tbody></table>
+<p>使っているライブラリに、既知の脆弱性（セキュリティ上の弱点）がないかも定期的に調べます。</p>
+<pre><code>uv export --no-emit-project -o requirements.txt
+uvx pip-audit -r requirements.txt</code></pre>
+<h3>15.4 公開・配布前のチェックリスト</h3>
+<ul>
+<li>テスト、Ruff、mypy がすべて通っている</li>
+<li>README に、目的、導入方法、使用例がある</li>
+<li><code>uv.lock</code> を Git に入れている</li>
+<li>秘密情報が、コードにも Git の履歴にも入っていない</li>
+<li>失敗したときに、利用者が次に何をすればよいか分かるメッセージが出る</li>
+</ul>
+<h2 id="s16">16. 学習ロードマップ</h2>
+<p>1日1時間を目安にした、8週間の計画例です。</p>
+<table>
+<thead><tr><th>週</th><th>やること</th><th>到達の目安</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>3〜4章：環境づくりと基本文法</td><td>数当てゲームを自分で書ける</td></tr>
+<tr><td>2</td><td>5章：データ構造と関数</td><td>点数の一覧から平均と最高点を出せる</td></tr>
+<tr><td>3</td><td>6章：ファイルと例外処理</td><td>CSV を読んで集計し、ファイルがなくても落ちない</td></tr>
+<tr><td>4</td><td>7章：クラスと型ヒント</td><td>dataclass でデータを表せる</td></tr>
+<tr><td>5</td><td>9章、11章：uv と pytest</td><td>自分の関数にテストを書ける</td></tr>
+<tr><td>6</td><td>12〜13章：家計簿ツール</td><td>説明を見ずに、機能を1つ足せる</td></tr>
+<tr><td>7</td><td>10章、15章：exe 化と CI</td><td>作ったツールを別の PC で動かせる</td></tr>
+<tr><td>8</td><td>14章から1つ選ぶ</td><td>自分の困りごとを1つ自動化する</td></tr>
+</tbody></table>
+<p><strong>上達のコツ</strong></p>
+<ul>
+<li>読むだけで終わらせず、コードを打って、値を変えて、わざと壊してみる。</li>
+<li>エラー文は、まず自分で最後の行を読んでから調べる。</li>
+<li>AI に書いてもらったコードは、1行ずつ説明できるようにし、テストを付けてから使う。</li>
+<li>8章は最初に全部覚えなくてよい。必要になったときに戻れば十分です。</li>
+</ul>
+<h2 id="s17">付録A コマンド早見表</h2>
+<table>
+<thead><tr><th>やりたいこと</th><th>コマンド</th></tr></thead>
+<tbody>
+<tr><td>Python を入れる</td><td><code>py install 3.15</code></td></tr>
+<tr><td>入っている版を見る</td><td><code>py list</code></td></tr>
+<tr><td>版を指定して実行</td><td><code>py -V:3.14 app.py</code></td></tr>
+<tr><td>プロジェクトを作る</td><td><code>uv init 名前</code></td></tr>
+<tr><td>ライブラリを足す / 外す</td><td><code>uv add 名前</code> / <code>uv remove 名前</code></td></tr>
+<tr><td>環境を再現する</td><td><code>uv sync</code></td></tr>
+<tr><td>実行する</td><td><code>uv run app.py</code></td></tr>
+<tr><td>ライブラリを更新する</td><td><code>uv lock --upgrade</code> の後に <code>uv sync</code></td></tr>
+<tr><td>ツールを一時的に使う</td><td><code>uvx 名前</code></td></tr>
+<tr><td>テスト</td><td><code>uv run pytest</code></td></tr>
+<tr><td>整形 / 点検</td><td><code>uv run ruff format .</code> / <code>uv run ruff check .</code></td></tr>
+<tr><td>型の点検</td><td><code>uv run mypy src</code></td></tr>
+<tr><td>文法チェックだけ</td><td><code>python -m py_compile app.py</code></td></tr>
+<tr><td>exe を作る</td><td><code>uv run --with pyinstaller pyinstaller --onefile app.py</code></td></tr>
+<tr><td>配布用パッケージを作る</td><td><code>uv build</code></td></tr>
+</tbody></table>
+<h2 id="s18">付録B よくあるエラーと対処</h2>
+<table>
+<thead><tr><th>エラー</th><th>主な原因</th><th>対処</th></tr></thead>
+<tbody>
+<tr><td><code>SyntaxError</code></td><td>かっこや引用符の閉じ忘れ、<code>:</code> の抜け、全角の記号やスペース</td><td>表示された行と、その1つ前の行を見る</td></tr>
+<tr><td><code>IndentationError</code></td><td>字下げがそろっていない、タブとスペースの混在</td><td>半角スペース4つにそろえる</td></tr>
+<tr><td><code>NameError</code></td><td>変数名の打ち間違い、定義する前に使った</td><td>綴りと順番を確かめる</td></tr>
+<tr><td><code>TypeError</code></td><td>文字列と数値を足したなど、型が合わない</td><td><code>int()</code> や <code>str()</code> で変換する</td></tr>
+<tr><td><code>ValueError</code></td><td><code>int("abc")</code> など、型は合うが値が不正</td><td>入力をチェックする</td></tr>
+<tr><td><code>KeyError</code> / <code>IndexError</code></td><td>辞書にないキー、リストの範囲外</td><td><code>.get()</code> を使う、<code>len()</code> を確かめる</td></tr>
+<tr><td><code>AttributeError: 'NoneType'…</code></td><td>関数が <code>None</code> を返していた</td><td>戻り値を確かめる。<code>return</code> の書き忘れが多い</td></tr>
+<tr><td><code>ModuleNotFoundError</code></td><td>未導入、別の Python で実行している</td><td><code>uv add</code> で入れ、<code>uv run</code> で実行する。VS Code の Python 選択も見る</td></tr>
+<tr><td><code>UnicodeDecodeError</code></td><td>文字コードが違う</td><td><code>encoding="utf-8"</code>、だめなら <code>encoding="cp932"</code></td></tr>
+<tr><td><code>FileNotFoundError</code></td><td>実行したフォルダが想定と違う</td><td><code>Path.cwd()</code> で今の場所を確かめる</td></tr>
+<tr><td><code>PermissionError</code></td><td>Excel などでファイルを開いたまま</td><td>ファイルを閉じてから実行する</td></tr>
+<tr><td><code>error: Microsoft Visual C++ … required</code></td><td>その Python の版向けの完成品がなく、自分の PC で作ろうとした</td><td>1つ前の Python（3.14）を使う</td></tr>
+</tbody></table>
+<h2 id="s19">付録C 用語集</h2>
+<table>
+<thead><tr><th>用語</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td>インタープリター</td><td>コードを読み取りながら実行するプログラム。<code>python.exe</code> のこと</td></tr>
+<tr><td>CPython</td><td>公式の Python 本体。C 言語で書かれている</td></tr>
+<tr><td>バイトコード</td><td>Python が内部で使う中間的な命令。<code>.pyc</code> に保存される</td></tr>
+<tr><td>JIT</td><td>よく使う部分を、実行中に機械語へ変換して速くする仕組み</td></tr>
+<tr><td>GIL</td><td>一度に1つのスレッドだけが Python コードを実行する制約</td></tr>
+<tr><td>REPL</td><td>1行ずつ入力して結果を見る対話画面</td></tr>
+<tr><td>PyPI</td><td>Python のライブラリが集まる公式の置き場</td></tr>
+<tr><td>pip</td><td>ライブラリを入れる標準のツール</td></tr>
+<tr><td>uv</td><td>Python 本体、仮想環境、ライブラリをまとめて管理するツール</td></tr>
+<tr><td>仮想環境</td><td>プロジェクト専用のライブラリ置き場</td></tr>
+<tr><td>ロックファイル</td><td>入れたライブラリの正確な版を記録したファイル（<code>uv.lock</code>）</td></tr>
+<tr><td>wheel</td><td>Python の標準的な配布形式（<code>.whl</code>）</td></tr>
+<tr><td>型ヒント</td><td>変数や引数の型を書き添える記法</td></tr>
+<tr><td>リンター</td><td>問題のある書き方を見つけるツール（Ruff など）</td></tr>
+<tr><td>フォーマッター</td><td>コードの見た目を自動でそろえるツール</td></tr>
+<tr><td>フィクスチャ</td><td>テストの準備と後片付けをまとめる仕組み</td></tr>
+<tr><td>モック</td><td>テストのときに本物の代わりをする部品</td></tr>
+<tr><td>カバレッジ</td><td>テストで実行されたコードの割合</td></tr>
+<tr><td>CI</td><td>変更のたびに自動で点検とテストをする仕組み</td></tr>
+<tr><td>PEP</td><td>Python の改善提案書。PEP 8 はコードの書き方の指針</td></tr>
+</tbody></table>
+<h2 id="s20">付録D 出典</h2>
+<ul class="sources">
+<li>Python.org「Downloads」<a href="https://www.python.org/downloads/">https://www.python.org/downloads/</a></li>
+<li>Python Developer's Guide「Status of Python versions」<a href="https://devguide.python.org/versions/">https://devguide.python.org/versions/</a></li>
+<li>Python Docs「What's New In Python 3.15」<a href="https://docs.python.org/3/whatsnew/3.15.html">https://docs.python.org/3/whatsnew/3.15.html</a></li>
+<li>Python Docs「What's new in Python 3.14」<a href="https://docs.python.org/3/whatsnew/3.14.html">https://docs.python.org/3/whatsnew/3.14.html</a></li>
+<li>Python Docs「Using Python on Windows」<a href="https://docs.python.org/3/using/windows.html">https://docs.python.org/3/using/windows.html</a></li>
+<li>Python Docs「Configure Python」（JIT と free-threaded 版のビルド設定）<a href="https://docs.python.org/3/using/configure.html">https://docs.python.org/3/using/configure.html</a></li>
+<li>Python Docs「Python チュートリアル」（日本語）<a href="https://docs.python.org/ja/3/tutorial/">https://docs.python.org/ja/3/tutorial/</a></li>
+<li>uv Docs「Installing uv」<a href="https://docs.astral.sh/uv/getting-started/installation/">https://docs.astral.sh/uv/getting-started/installation/</a></li>
+<li>uv Docs「Working on projects」<a href="https://docs.astral.sh/uv/guides/projects/">https://docs.astral.sh/uv/guides/projects/</a></li>
+<li>uv Docs「Using uv in GitHub Actions」<a href="https://docs.astral.sh/uv/guides/integration/github/">https://docs.astral.sh/uv/guides/integration/github/</a></li>
+<li>Ruff Docs「Configuring Ruff」<a href="https://docs.astral.sh/ruff/configuration/">https://docs.astral.sh/ruff/configuration/</a></li>
+<li>mypy Docs「The mypy configuration file」<a href="https://mypy.readthedocs.io/en/stable/config_file.html">https://mypy.readthedocs.io/en/stable/config_file.html</a></li>
+<li>pytest Docs <a href="https://docs.pytest.org/en/stable/">https://docs.pytest.org/en/stable/</a></li>
+<li>PyInstaller Docs「Using PyInstaller」<a href="https://pyinstaller.org/en/stable/usage.html">https://pyinstaller.org/en/stable/usage.html</a></li>
+<li>Nuitka「User Manual」<a href="https://nuitka.net/user-documentation/user-manual.html">https://nuitka.net/user-documentation/user-manual.html</a></li>
+<li>Cython Docs <a href="https://cython.readthedocs.io/en/latest/">https://cython.readthedocs.io/en/latest/</a></li>
+<li>Python Packaging User Guide「Writing your pyproject.toml」<a href="https://packaging.python.org/en/latest/guides/writing-pyproject-toml/">https://packaging.python.org/en/latest/guides/writing-pyproject-toml/</a></li>
+<li>PyPI Docs「Trusted Publishers」<a href="https://docs.pypi.org/trusted-publishers/">https://docs.pypi.org/trusted-publishers/</a></li>
+<li>FastAPI（日本語）<a href="https://fastapi.tiangolo.com/ja/">https://fastapi.tiangolo.com/ja/</a></li>
+<li>pandas Docs <a href="https://pandas.pydata.org/docs/">https://pandas.pydata.org/docs/</a></li>
+</ul>
+<div class="note">注：ツールの版は更新が速いため、使う前に公式サイトで最新の情報を確認してください。2026-12-12 に PyPI で確認した版は、uv 0.13.14、pytest 9.2.0、Ruff 0.17.7、mypy 2.4.1、PyInstaller 6.22.3、Cython 3.3.2、FastAPI 0.168.0、pandas 3.1.2 です。</div>
+</main>
+</body>
+</html>

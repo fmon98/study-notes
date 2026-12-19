@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学習ノート集</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2328;--muted:#5b6470;--line:#d9d5cc;--acc:#1f5fa8;--box:#f1eee7}
+@media (prefers-color-scheme:dark){:root{--bg:#17191c;--fg:#e6e6e3;--muted:#a3a9b1;--line:#3a3d42;--acc:#79aef0;--box:#212328}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.8 "Yu Gothic UI","Meiryo",sans-serif}
+.wrap{max-width:920px;margin:0 auto;padding:32px 16px 80px}
+h1{font-size:1.9em;margin:.2em 0 .1em}
+h2{font-size:1.35em;margin:36px 0 12px}
+.lead{color:var(--muted);margin:0 0 20px}
+.flow{display:grid;gap:14px}
+.card{background:var(--box);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:14px 20px}
+.card h3{font-size:1.1em;margin:0 0 .2em}
+.card p{margin:0;color:var(--muted)}
+a{color:var(--acc)}
+footer{margin-top:40px;font-size:.85em;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>学習ノート集</h1>
+<p class="lead">Claude、IT、Microsoft 製品、MathWorks 製品、マーケティングの学習ガイドです。自動車の学習ノートは <a href="https://fmon98.github.io/car-study/">CarStudy</a> にあります。</p>
+<h2>Claude</h2>
+<div class="flow">
+  <section class="card"><h3><a href="claude/basics.html">Claude の使い方（入門）</a></h3><p>Claude Code の始め方、頼み方のコツ、コマンド、CLAUDE.md、Markdown、Skill の書き方</p></section>
+  <section class="card"><h3><a href="claude/claude-code-intermediate.html">Claude Code 中級ガイド</a></h3><p>CLAUDE.md の設計、権限設定、コンテキスト管理、Skills、Hooks、MCP、Git 連携、定期実行</p></section>
+  <section class="card"><h3><a href="claude/claude-code-agents.html">Claude Code エージェントガイド</a></h3><p>エージェントの使いどころ、自作の手順、指示の書き方、実践パターン、コストと安全</p></section>
+  <section class="card"><h3><a href="claude/mobile.html">PC とスマホの連携</a></h3><p>会話の同期、Remote Control、クラウド実行、デスクトップアプリとの連携、安全対策</p></section>
+  <section class="card"><h3><a href="claude/local-llm.html">Claude Code をローカル LLM で動かす</a></h3><p>仕組み、Ollama での手順、そのほかのローカルサーバー、注意点、元に戻す方法</p></section>
+</div>
+<h2>IT 学習</h2>
+<div class="flow">
+  <section class="card"><h3><a href="it/python.html">Python</a></h3><p>開発環境、基本文法、データ構造、クラスと型ヒント、仮想環境と uv</p></section>
+  <section class="card"><h3><a href="it/docker.html">Docker</a></h3><p>仮想マシンとの違い、基本コマンド、Dockerfile、ボリューム、ネットワーク、Compose</p></section>
+  <section class="card"><h3><a href="it/aws.html">AWS</a></h3><p>アカウントの安全設定、IAM、主要サービス、ネットワーク、CLI と boto3 での操作</p></section>
+  <section class="card"><h3><a href="it/amazon-bedrock.html">Amazon Bedrock</a></h3><p>モデルの選び方、Converse API、プロンプト設計、ツール呼び出し、RAG、エージェント</p></section>
+  <section class="card"><h3><a href="it/ollama.html">Ollama</a></h3><p>ローカル LLM の仕組み、モデルの選び方、Modelfile、API、Python、RAG</p></section>
+  <section class="card"><h3><a href="it/gemini-notebook.html">Gemini Notebook</a></h3><p>ソースの追加と管理、出典の確認、Studio、共有、GitHub のファイルの活用、API</p></section>
+  <section class="card"><h3><a href="it/alm.html">ALM（アプリケーションライフサイクル管理）</a></h3><p>要件管理とトレーサビリティ、構成管理、テスト管理、ツールの比較、GitHub での実践</p></section>
+  <section class="card"><h3><a href="it/ros2.html">ROS 2</a></h3><p>環境構築、turtlesim、通信の仕組み、Python・C++ でのノード作成、QoS、座標変換</p></section>
+  <section class="card"><h3><a href="it/physical-ai.html">フィジカル AI</a></h3><p>知覚・判断・行動、学習の手法、主要モデル、ROS 2 と LeRobot、シミュレーション</p></section>
+</div>
+<h2>Microsoft Power Platform・プロジェクト管理</h2>
+<div class="flow">
+  <section class="card"><h3><a href="microsoft/power-apps.html">Power Apps</a></h3><p>アプリの種類、ライセンス、備品貸出アプリのハンズオン、Power Fx、Dataverse</p></section>
+  <section class="card"><h3><a href="microsoft/power-automate.html">Power Automate</a></h3><p>フローの種類、トリガーとアクション、式、承認フロー、エラー処理、RPA の基本</p></section>
+  <section class="card"><h3><a href="microsoft/power-bi.html">Power BI</a></h3><p>最初のレポート、Power Query、データモデル、DAX、共有、データの更新</p></section>
+  <section class="card"><h3><a href="microsoft/power-pages.html">Power Pages</a></h3><p>デザインスタジオ、問い合わせサイトのハンズオン、権限、サインイン、拡張</p></section>
+  <section class="card"><h3><a href="microsoft/copilot-studio.html">Copilot Studio</a></h3><p>似た製品との違い、FAQ エージェントのハンズオン、ナレッジ、トピック、ツール</p></section>
+  <section class="card"><h3><a href="microsoft/planner.html">Planner</a></h3><p>プラン・バケット・タスク、ビュー、個人のタスク管理、Teams 連携、プランの違い</p></section>
+  <section class="card"><h3><a href="microsoft/project-plan.html">Project Plan</a></h3><p>Project 製品の今、ライセンスの選び方、計画の作成、要員と進捗の管理</p></section>
+</div>
+<h2>MathWorks</h2>
+<div class="flow">
+  <section class="card"><h3><a href="mathworks/products.html">MathWorks 製品概要</a></h3><p>リリースの仕組み、中核製品、分野別の主要アドオン、選定の目安</p></section>
+  <section class="card"><h3><a href="mathworks/matlab-versions.html">MATLAB / Simulink のバージョン別変更点と互換性</a></h3><p>影響の大きい変更、時代別の流れ、バージョン移行の手順</p></section>
+  <section class="card"><h3><a href="mathworks/matlab-ai.html">MATLAB と AI の連携</a></h3><p>AI エージェントからの操作、Copilot、LLM の呼び出し、MATLAB 関数の公開</p></section>
+  <section class="card"><h3><a href="mathworks/simulink-ai.html">Simulink モデルと AI の連携</a></h3><p>AI エージェントでのモデル操作、Simulink Copilot、MBSE への応用、AI モデルの組み込み</p></section>
+  <section class="card"><h3><a href="mathworks/simulink-traceability.html">Simulink 開発のトレーサビリティ</a></h3><p>要求・設計・モデル・テストをつなぐ 5 つの方法の比較と導入ステップ</p></section>
+  <section class="card"><h3><a href="mathworks/simulink-test.html">Simulink Test による要求ベーステスト</a></h3><p>必要な製品、各ステップの手順、CI での自動実行、よくある失敗</p></section>
+</div>
+<h2>マーケティング</h2>
+<div class="flow">
+  <section class="card"><h3><a href="marketing/strategy.html">マーケティング戦略</a></h3><p>環境分析、STP、4P／4C、ブランド戦略、デジタルマーケティング、KPI 設計</p></section>
+</div>
+<footer>個人の学習用にまとめた資料です。内容は各ページに記載した作成時点の情報です。</footer>
+</div>
+</body>
+</html>

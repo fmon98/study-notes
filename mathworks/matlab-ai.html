@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MATLAB と AI の連携ガイド（つなぎ方とできること）</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  .rec td { background:#eaf4ff !important; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>MATLAB と AI の連携ガイド（つなぎ方とできること）</h1>
+<p class="date">作成日：2026-12-08（最新リリース：R2026b 時点）</p>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">結論（3行まとめ）</a></li>
+<li><a href="#s2">連携方法の全体像（4種類）</a></li>
+<li><a href="#s3">方式A：AIエージェントから MATLAB を操作</a></li>
+<li><a href="#s4">方式B：MATLAB 内蔵の AI アシスタント</a></li>
+<li><a href="#s5">方式C：MATLAB から LLM を呼ぶ</a></li>
+<li><a href="#s6">方式D：MATLAB 関数を AI の道具として公開</a></li>
+<li><a href="#s7">目的別の選び方</a></li>
+<li><a href="#s8">注意事項</a></li>
+<li><a href="#s9">出典</a></li>
+</ol>
+</nav>
+
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary"><ul>
+<li><strong>2026年の主流は「AIエージェント（自分で考えて道具を使い、作業を進めるAI）から MATLAB を動かす」方式</strong>です。MathWorks 公式の <strong>MATLAB MCP Server</strong> と、それを簡単に導入できる無料の <strong>MATLAB Agentic Toolkit / Simulink Agentic Toolkit</strong>（2026年4月公開）を使います。</li>
+<li>MCP（Model Context Protocol：AI に外部ツールを使わせるための共通規格）に対応しているため、<strong>Claude Code・OpenAI Codex・GitHub Copilot・Gemini CLI・Cursor など特定のAIに縛られず</strong>使えます。AI が MATLAB のコードを書き、実行し、テストし、Simulink モデルを作ったり直したりできます。</li>
+<li>このほかに、①MATLAB の中で使う AI アシスタント（<strong>MATLAB / Simulink Copilot</strong>）、②MATLAB のコードから LLM（大規模言語モデル：ChatGPT や Claude などの文章を生成するAI）を呼び出す方式（<strong>LLMs with MATLAB、MATLAB AI Agent SDK</strong>）、③自作の MATLAB 関数を AI の道具として公開する方式（<strong>MCP Framework for MATLAB Production Server</strong>）があります。</li>
+</ul></div>
+
+<h2 id="s2">2. 連携方法の全体像（4種類）</h2>
+<table><thead><tr><th>#</th><th>方式</th><th>AI と MATLAB の関係</th><th>主な製品・ツール</th><th>費用</th><th>向いている人</th></tr></thead><tbody>
+<tr class="rec"><td>A</td><td><strong>AIエージェントから MATLAB を操作</strong>（おすすめ）</td><td>AI が主役。MATLAB は AI が使う「道具」</td><td>MATLAB MCP Server、MATLAB Agentic Toolkit、Simulink Agentic Toolkit、Polyspace Agentic Toolkit</td><td>ツール自体は無料（MATLAB・各製品のライセンスと AI サービスの契約が別に必要）</td><td>Claude Code などで開発作業をまとめて任せたい人</td></tr>
+<tr><td>B</td><td><strong>MATLAB 内蔵の AI アシスタント</strong></td><td>MATLAB が主役。AI は画面の中の相談役</td><td>MATLAB Copilot、Simulink Copilot</td><td>有料アドオン</td><td>MATLAB の画面から離れずに質問・コード生成したい人</td></tr>
+<tr><td>C</td><td><strong>MATLAB のプログラムから LLM を呼ぶ</strong></td><td>MATLAB が主役。LLM は関数の1つ</td><td>LLMs with MATLAB、MATLAB AI Agent SDK、MATLAB MCP Client、REST API の直接呼び出し</td><td>無料（LLM の利用料は別）</td><td>文章の要約・分類などを解析処理に組み込みたい人、MATLAB で AI エージェントを作りたい人</td></tr>
+<tr><td>D</td><td><strong>MATLAB 関数を AI の道具として公開</strong></td><td>MATLAB がサーバー。社内の AI から呼ばれる</td><td>MCP Framework for MATLAB Production Server</td><td>MATLAB Production Server のライセンスが必要</td><td>自社の計算ロジックを、MATLAB を持たない人の AI からも使わせたい人</td></tr>
+</tbody></table>
+<p><strong>関係図</strong></p>
+<pre><code>[A] Claude Code / Codex / Copilot ──MCP──▶ MATLAB MCP Server ──▶ ローカルの MATLAB / Simulink
+[B] MATLAB の画面 ──▶ MATLAB Copilot（MathWorks のクラウドAI）
+[C] MATLAB のプログラム ──API──▶ OpenAI / Azure OpenAI / Ollama / Claude など
+[D] 社内の AI クライアント ──MCP(HTTP)──▶ MATLAB Production Server 上の MATLAB 関数</code></pre>
+
+<h2 id="s3">3. 方式A：AIエージェントから MATLAB を操作する（おすすめ）</h2>
+<h3>3.1 構成部品</h3>
+<table><thead><tr><th>部品</th><th>役割</th><th>公開時期</th><th>必要な MATLAB</th></tr></thead><tbody>
+<tr><td><strong>MATLAB MCP Server</strong>（GitHub: <code>matlab/matlab-mcp-server</code>。旧名 MATLAB MCP Core Server）</td><td>土台。AI が MATLAB を起動・終了し、コードを実行・チェックできるようにする</td><td>2025年。約2週間ごとに更新</td><td>R2021a 以降（既存の MATLAB につなぐ機能は R2023a 以降）</td></tr>
+<tr><td><strong>MATLAB Agentic Toolkit</strong>（<code>matlab/matlab-agentic-toolkit</code>）</td><td>MCP Server の自動設定＋「スキル」（MATLAB の上手な書き方を AI に教える手順書）のセット</td><td>2026年4月13日</td><td>R2021a 以降（ブログでは R2020b 以降と記載）</td></tr>
+<tr><td><strong>Simulink Agentic Toolkit</strong>（<code>matlab/simulink-agentic-toolkit</code>）</td><td>Simulink 専用の道具9つとスキルを追加</td><td>2026年4月17日</td><td>R2023a 以降＋Simulink</td></tr>
+<tr><td><strong>Polyspace Agentic Toolkit</strong>（<code>mathworks/polyspace-agentic-toolkit</code>）</td><td>AI から Polyspace（C/C++ コードの静的解析：プログラムを動かさずに不具合を見つける検査）を実行</td><td>2026年</td><td>Polyspace as You Code / Polyspace Test</td></tr>
+<tr><td><strong>Agentic Toolkit Installer</strong>（<code>matlab/agentic-toolkit-installer</code>）</td><td>上記をまとめて導入し、Claude Code などの設定まで行うインストーラー</td><td>2026年</td><td>―</td></tr>
+</tbody></table>
+
+<h3>3.2 MATLAB MCP Server が AI に提供する道具（5つ）</h3>
+<table><thead><tr><th>道具（ツール名）</th><th>できること</th></tr></thead><tbody>
+<tr><td><code>detect_matlab_toolboxes</code></td><td>インストール済みの MATLAB のバージョンと Toolbox の一覧を調べる</td></tr>
+<tr><td><code>check_matlab_code</code></td><td><code>.m</code> ファイルを実行せずに検査する（コードアナライザーによる静的解析）</td></tr>
+<tr><td><code>evaluate_matlab_code</code></td><td>MATLAB のコード（文字列）をその場で実行し、結果を受け取る</td></tr>
+<tr><td><code>run_matlab_file</code></td><td><code>.m</code> / <code>.p</code> のスクリプトを実行する</td></tr>
+<tr><td><code>run_matlab_test_file</code></td><td>単体テスト（<code>matlab.unittest</code>）を実行し、合否を整理して返す</td></tr>
+</tbody></table>
+<p>このほか、AI が参照する資料として「MATLAB のコーディング規約」と「プレーンテキスト形式のライブスクリプトの書き方」の2つを提供します。</p>
+
+<h3>3.3 Simulink Agentic Toolkit が追加する道具（9つ。公開時は7つ）</h3>
+<table><thead><tr><th>道具</th><th>できること</th></tr></thead><tbody>
+<tr><td><code>model_overview</code></td><td>モデル全体の構成（サブシステムの階層など）を把握</td></tr>
+<tr><td><code>model_read</code></td><td>ブロック・信号線・設定値を読み取る</td></tr>
+<tr><td><code>model_edit</code></td><td>ブロックの追加・接続・パラメーターの変更</td></tr>
+<tr><td><code>model_check</code></td><td>モデルのチェック（エラーや規約違反の確認）</td></tr>
+<tr><td><code>model_query_params</code> / <code>model_resolve_params</code></td><td>パラメーターの検索と、変数が最終的にどの値になるかの確認</td></tr>
+<tr><td><code>model_read_diagnostics</code></td><td>コンパイル・シミュレーション・コード生成後のエラーや警告を読み取る</td></tr>
+<tr><td><code>model_test</code></td><td>テストハーネスを作ってテストを実行（Simulink Test が必要）</td></tr>
+<tr><td><code>model_scan</code></td><td>保存済みの <code>.slx</code> ファイルの中を検索する</td></tr>
+</tbody></table>
+<p>詳しくは <a href="simulink-ai.html">Simulink_AI連携ガイド</a> を参照してください。</p>
+
+<h3>3.4 スキル（AI 向けの作業手順書）</h3>
+<table><thead><tr><th>ツールキット</th><th>主なスキル</th><th>内容</th></tr></thead><tbody>
+<tr><td>MATLAB</td><td><code>matlab-testing</code></td><td><code>matlab.unittest</code> でテストを書いて実行</td></tr>
+<tr><td></td><td><code>matlab-creating-live-scripts</code></td><td>ライブスクリプト（コード・結果・説明文をまとめたノート）を作成（R2025a 以降）</td></tr>
+<tr><td></td><td><code>matlab-building-apps</code></td><td><code>uifigure</code> などで GUI アプリを作成</td></tr>
+<tr><td></td><td><code>matlab-reviewing-code</code> / <code>matlab-debugging</code></td><td>コードレビュー、不具合の調査</td></tr>
+<tr><td></td><td><code>matlab-modernizing-code</code></td><td>古い書き方を新しい関数・書き方に置き換え</td></tr>
+<tr><td>Simulink</td><td><code>building-simulink-models</code></td><td>仕様からモデルを組み立てる</td></tr>
+<tr><td></td><td><code>specifying-mbd-algorithms</code> / <code>specifying-plant-models</code></td><td>制御アルゴリズムやプラント（制御対象）モデルの仕様書を作る</td></tr>
+<tr><td></td><td><code>testing-simulink-models</code></td><td>テストの作成・実行（MATLAB のテストクラスや Simulink Test Manager）</td></tr>
+<tr><td></td><td><code>generate-requirement-drafts</code></td><td>要件の下書きを作る</td></tr>
+</tbody></table>
+<p>スキルは追加が続いているため、最新の一覧は各 GitHub リポジトリで確認してください（MathWorks の紹介ページでは「100以上の分野別スキル」に言及）。</p>
+
+<h3>3.5 対応している AI</h3>
+<p>Claude Code、Claude Desktop、OpenAI Codex、GitHub Copilot（VS Code / Copilot CLI）、Gemini CLI、Cursor、Sourcegraph Amp など。MCP に対応したものであれば基本的に使えます。</p>
+
+<h3>3.6 導入手順（Claude Code の場合）</h3>
+<p><strong>方法1：インストーラーを使う（いちばん簡単）</strong></p>
+<ol>
+<li><code>https://github.com/matlab/agentic-toolkit-installer</code> からインストーラーをダウンロード</li>
+<li>実行すると、MATLAB / Simulink Agentic Toolkit の導入と Claude Code の設定が自動で行われる</li>
+<li>Claude Code を起動し、「MATLAB でこのデータを解析して」のように頼む</li>
+</ol>
+<p><strong>方法2：Agentic Toolkit を Claude に設定させる</strong></p>
+<pre><code>git clone https://github.com/matlab/matlab-agentic-toolkit.git
+cd matlab-agentic-toolkit
+claude
+# 起動したら「set up the toolkit」と頼む → MATLAB を探して MCP Server を入れ、プラグインを登録してくれる</code></pre>
+<p><strong>方法3：MCP Server だけを手動で登録する</strong></p>
+<pre><code># GitHub の Releases からバイナリ（実行ファイル）をダウンロードしてから
+claude mcp add --transport stdio matlab -- C:/tools/matlab-mcp-server.exe --matlab-root="C:/Program Files/MATLAB/R2026b" --initial-working-folder=C:/Work/myproject
+# 登録の解除
+claude mcp remove matlab</code></pre>
+<p><strong>主な起動オプション</strong></p>
+<table><thead><tr><th>オプション</th><th>意味</th></tr></thead><tbody>
+<tr><td><code>--matlab-root</code></td><td>使う MATLAB のフォルダ（<code>bin</code> の1つ上）。「MATLAB が見つからない」エラーのときに指定</td></tr>
+<tr><td><code>--initial-working-folder</code></td><td>MATLAB 起動時の作業フォルダ</td></tr>
+<tr><td><code>--matlab-session-mode</code></td><td><code>new</code>（新しく起動）／<code>existing</code>（開いている MATLAB につなぐ）／<code>auto</code>（既定）</td></tr>
+<tr><td><code>--matlab-display-mode</code></td><td><code>desktop</code>（画面あり、既定）／<code>nodesktop</code>（画面なし）</td></tr>
+<tr><td><code>--disable-telemetry=true</code></td><td>利用データの MathWorks への送信を止める（既定では送信あり）</td></tr>
+</tbody></table>
+<p><strong>開いている MATLAB に AI をつなぐ場合</strong>（R2023a 以降）：<code>matlab-mcp-server --setup-matlab</code> で「MATLAB MCP Server Toolbox」アドオンを入れ、MATLAB で <code>shareMATLABSession()</code> を実行します（<code>startup.m</code> に書けば毎回自動）。Simulink Agentic Toolkit も同じく <code>shareMATLABSession</code> を使います（以前の <code>satk_initialize</code> は不要になり、<code>startup.m</code> から削除するよう案内されています）。</p>
+<p><strong>他の AI の場合</strong></p>
+<table><thead><tr><th>AI</th><th>設定方法</th></tr></thead><tbody>
+<tr><td>Claude Desktop</td><td>設定 &gt; 拡張機能から、Releases にある <code>matlab-mcp-server.mcpb</code> をインストール（先に Anthropic の Filesystem 拡張機能を入れる）</td></tr>
+<tr><td>GitHub Copilot（VS Code）</td><td><code>.vscode/mcp.json</code> の <code>servers</code> に <code>matlab</code> を登録（Windows はパスの <code>\</code> を <code>\\</code> にする）</td></tr>
+<tr><td>OpenAI Codex</td><td><code>codex mcp add matlab -- &lt;実行ファイルのフルパス&gt;</code>（Windows は <code>config.toml</code> に <code>env_vars = ["WINDIR"]</code> を追加）</td></tr>
+<tr><td>MATLAB の中から使う</td><td>File Exchange の「Terminal in MATLAB」で、MATLAB の画面の中で Claude Code などを動かせる</td></tr>
+</tbody></table>
+
+<h3>3.7 できること・使用例</h3>
+<table><thead><tr><th>やりたいこと</th><th>AI への頼み方の例</th><th>AI が行うこと</th></tr></thead><tbody>
+<tr><td>データ解析</td><td>「data フォルダの CSV を読んで、温度と圧力の相関をグラフにして」</td><td><code>readtable</code> で読み込むコードを書いて実行し、図を作成。結果を見て直す</td></tr>
+<tr><td>古いコードの更新</td><td>「このフォルダの MATLAB コードを今の書き方に直して」</td><td><code>check_matlab_code</code> で警告を確認 → 修正 → 実行して結果が変わらないか確認</td></tr>
+<tr><td>テストの自動作成</td><td>「calcTorque.m の単体テストを書いて全部通るまで直して」</td><td>テストクラスを作り、<code>run_matlab_test_file</code> で合否を確認しながら修正</td></tr>
+<tr><td>ライブスクリプト作成</td><td><code>/creating-live-scripts training.m</code></td><td>説明文と図を含むライブスクリプトを生成</td></tr>
+<tr><td>GUI アプリ作成</td><td>「パラメーターを入力してグラフを表示するアプリを作って」</td><td><code>uifigure</code> を使ったアプリのコードを作成</td></tr>
+<tr><td>Simulink モデル作成</td><td>「ディスクブレーキの温度モデルを作って」（MathWorks の紹介例）</td><td>仕様書（Markdown）→ サブシステム付きモデル → パラメーター設定スクリプト → テストまで作成</td></tr>
+<tr><td>他人のモデルの把握</td><td>「このモデルの構造と信号の流れを説明して」</td><td><code>model_overview</code> / <code>model_read</code> で読み取り、要約</td></tr>
+<tr><td>制御設計</td><td>「このプラントに PID 制御を設計して、応答を確認して」</td><td>設計・チューニング・シミュレーションを繰り返す（MathWorks の動画で紹介されている流れ）</td></tr>
+<tr><td>要件とのつながり</td><td>「要件の下書きを作って、モデルと対応づけて」</td><td>要件の文案を作り、トレーサビリティ（要件と設計の対応関係）を整理</td></tr>
+<tr><td>C/C++ コードの検査</td><td>（Polyspace Agentic Toolkit）「このファイルを Polyspace で検査して直して」</td><td>静的解析を実行し、見つかった不具合を修正</td></tr>
+</tbody></table>
+
+<h2 id="s4">4. 方式B：MATLAB 内蔵の AI アシスタント（Copilot）</h2>
+<table><thead><tr><th>製品</th><th>登場</th><th>できること</th></tr></thead><tbody>
+<tr><td><strong>MATLAB Copilot</strong></td><td>R2025b（R2026b から別インストールのアドオン）</td><td>日本語・英語の指示からコード生成、コードの説明・コメント追加、エラーの原因と直し方の解説、MATLAB Test 用テストの生成</td></tr>
+<tr><td><strong>Simulink Copilot</strong></td><td>R2026a</td><td>開いているモデルについてチャットで質問、ブロックやサブシステムの検索、Simulink Profiler の結果（処理が遅い箇所）の解説</td></tr>
+</tbody></table>
+<ul>
+<li><strong>方式Aとの違い</strong>：Copilot は「相談役」で、作業の主導権は人にあります。方式A は AI が自分でコードを実行し、結果を見て直すところまで進めます。</li>
+<li>無料で試すなら、MATLAB Online や MATLAB のヘルプにある AI チャット（MATLAB AI Chat Playground）も使えます。</li>
+</ul>
+
+<h2 id="s5">5. 方式C：MATLAB のプログラムから LLM を呼ぶ</h2>
+<table><thead><tr><th>ツール</th><th>内容</th><th>状態</th></tr></thead><tbody>
+<tr><td><strong>LLMs with MATLAB</strong>（アドオン）</td><td><code>openAIChat</code>（OpenAI）、<code>azureChat</code>（Azure OpenAI）、<code>ollamaChat</code>（Ollama：パソコン上で LLM を動かすソフト）の各関数で LLM と対話。<code>generate</code> で応答を作り、会話履歴、JSON 形式の出力、ツール呼び出し（関数呼び出し）、画像生成に対応。R2024a 以降</td><td>今後は新機能の追加なし（保守のみ）。新しく作るなら下の AI Agent SDK を推奨</td></tr>
+<tr><td><strong>MATLAB AI Agent SDK</strong></td><td>MATLAB で AI エージェントを作るための開発キット。クラウドやローカルの LLM につなぎ、MATLAB の関数をエージェントの道具として使わせる（GitHub: <code>matlab/matlab-ai-agent-sdk</code>）</td><td>試作公開版（リサーチプレビュー）</td></tr>
+<tr><td><strong>MATLAB MCP Client</strong></td><td>MATLAB から HTTP 型の MCP サーバーにつなぎ、外部の道具を探して呼び出す（File Exchange 182699）</td><td>公開中</td></tr>
+<tr><td><strong>REST API を直接呼ぶ</strong></td><td><code>webwrite</code> で Claude API や OpenAI API に HTTP リクエストを送る。専用アドオンがない AI（Claude など）を使うときの方法</td><td>MATLAB 標準機能で可能</td></tr>
+</tbody></table>
+<p><strong>例1：LLMs with MATLAB で手元の Ollama を使う</strong></p>
+<pre><code>chat = ollamaChat("llama3.2");          % パソコン上のモデルを指定
+txt  = generate(chat, "次の不具合報告を『電気』『機械』『ソフト』に分類して：" + report);</code></pre>
+<p><strong>例2：<code>webwrite</code> で Claude API を直接呼ぶ</strong></p>
+<pre><code>opts = weboptions("HeaderFields", ["x-api-key", getenv("ANTHROPIC_API_KEY"); ...
+                                  "anthropic-version", "2023-06-01"], ...
+                  "MediaType", "application/json", "Timeout", 60);
+body = struct("model", "claude-sonnet-5-5", "max_tokens", 1024, ...
+              "messages", {{struct("role", "user", "content", "この計測ログの異常点を要約して：" + logText)}});
+res  = webwrite("https://api.anthropic.com/v1/messages", body, opts);
+disp(res.content(1).text)</code></pre>
+<p><strong>使用例</strong>：大量の不具合報告や試験レポートの要約・分類、RAG（検索拡張生成：社内資料を検索して、その内容をもとに AI に答えさせる仕組み）による資料検索、自然言語の指示から最適化やフィッティングを行うエージェントなど。</p>
+
+<h2 id="s6">6. 方式D：MATLAB 関数を AI の道具として公開する</h2>
+<ul>
+<li><strong>MCP Framework for MATLAB Production Server</strong>（GitHub: <code>matlab/mcp-framework-matlab-production-server</code>）を使うと、MATLAB Production Server（MATLAB の計算をサーバーで動かし、他のシステムから呼び出せるようにする製品）上の関数を MCP の道具として公開できます。</li>
+<li><strong>利点</strong>：使う側に MATLAB のライセンスがいりません。関数は暗号化（AES）されるため、計算ロジック（社内のノウハウ）を見せずに使わせられます。</li>
+<li><strong>使用例</strong>：社内の燃費計算や強度計算のロジックを、営業や企画の担当者が使っている AI チャットから呼び出せるようにする。</li>
+</ul>
+
+<h2 id="s7">7. 目的別の選び方</h2>
+<table><thead><tr><th>やりたいこと</th><th>おすすめ</th></tr></thead><tbody>
+<tr><td>Claude Code などに MATLAB の開発作業をまとめて任せたい</td><td>方式A：Agentic Toolkit Installer で導入</td></tr>
+<tr><td>Simulink モデルの作成・理解・テストを AI に手伝わせたい</td><td>方式A：Simulink Agentic Toolkit（R2023a 以降）</td></tr>
+<tr><td>MATLAB の画面で気軽に質問・コード生成したい</td><td>方式B：MATLAB Copilot</td></tr>
+<tr><td>解析処理の中で文章の要約・分類をしたい</td><td>方式C：LLMs with MATLAB（Ollama ならデータを外部に出さない）</td></tr>
+<tr><td>MATLAB で独自の AI エージェントを作りたい</td><td>方式C：MATLAB AI Agent SDK</td></tr>
+<tr><td>社内の計算ロジックを多くの人の AI から使わせたい</td><td>方式D：MCP Framework for MATLAB Production Server</td></tr>
+<tr><td>Claude を MATLAB のコードから呼びたい</td><td>方式C：<code>webwrite</code> で Claude API を直接呼ぶ</td></tr>
+</tbody></table>
+
+<h2 id="s8">8. 注意事項</h2>
+<div class="note"><ul>
+<li><strong>AI がコードを実行することの危険</strong>：方式A では AI が MATLAB のコードを実際に実行します。ファイルの削除や上書きもできてしまうため、<strong>AI の操作（ツールの呼び出し）は人が確認・承認する</strong>設定で使うことを MathWorks も勧めています。</li>
+<li><strong>ライセンス</strong>：MCP Server は MathWorks のソフトウェア使用許諾契約の範囲で使います。<strong>1つの MCP Server を複数人で共有することは不可</strong>です。共有や集中管理をしたい場合は MathWorks に相談します。AI ができることは、持っているライセンス（Toolbox）の範囲に限られます。</li>
+<li><strong>テレメトリ（利用データの自動送信）</strong>：MCP Server は既定で利用データを MathWorks に送ります。止めるには <code>--disable-telemetry=true</code> を付けます。</li>
+<li><strong>データの送信先</strong>：方式A・B・C（クラウドの LLM を使う場合）では、コードやデータの一部が AI サービスに送られます。機密データを扱うときは社内ルールを確認し、必要なら Ollama などのローカル LLM を使います。</li>
+<li><strong>長い作業での注意</strong>：作業が長くなると、AI が Simulink 専用の道具を使わずに汎用の <code>evaluate_matlab_code</code> で済ませようとすることがあります。その場合は「Simulink Agentic Toolkit の道具を使って」と指示します。</li>
+<li><strong>情報の更新が速い</strong>：MCP Server は約2週間ごと、スキルも頻繁に更新されます。必要な MATLAB のバージョンも資料によって R2020b と R2021a の記載が混在しています。導入前に各 GitHub リポジトリの README で最新情報を確認してください。</li>
+<li><strong>似た名前の別物</strong>：GitHub には、MathWorks 公式以外の「matlab-mcp-server」（個人・コミュニティが作ったもの）もあります。公式は <code>github.com/matlab/</code> の下にあるものです。</li>
+</ul></div>
+
+<h2 id="s9">9. 出典</h2>
+<ul class="sources">
+<li>MATLAB MCP Server（GitHub）：<a href="https://github.com/matlab/matlab-mcp-server">https://github.com/matlab/matlab-mcp-server</a></li>
+<li>Introducing the MATLAB Agentic Toolkit（MathWorks Blog, 2026-04-13）：<a href="https://blogs.mathworks.com/matlab/2026/04/13/introducing-the-matlab-agentic-toolkit/">https://blogs.mathworks.com/matlab/2026/04/13/introducing-the-matlab-agentic-toolkit/</a></li>
+<li>Simulink Agentic Toolkit（MathWorks Blog, 2026-04-17）：<a href="https://blogs.mathworks.com/simulink/2026/04/17/simulink-agentic-toolkit/">https://blogs.mathworks.com/simulink/2026/04/17/simulink-agentic-toolkit/</a></li>
+<li>Model-Based Systems Engineering and Agentic AI（MathWorks Blog, 2026-04-26）：<a href="https://blogs.mathworks.com/simulink/2026/04/26/model-based-systems-engineering-and-agentic-ai/">https://blogs.mathworks.com/simulink/2026/04/26/model-based-systems-engineering-and-agentic-ai/</a></li>
+<li>Agentic AI - MATLAB &amp; Simulink（製品ページ）：<a href="https://www.mathworks.com/products/matlab/agentic-ai.html">https://www.mathworks.com/products/matlab/agentic-ai.html</a></li>
+<li>MATLAB and Claude：<a href="https://www.mathworks.com/discovery/matlab-and-claude.html">https://www.mathworks.com/discovery/matlab-and-claude.html</a></li>
+<li>Simulink Agentic Toolkit（製品ページ）：<a href="https://www.mathworks.com/products/simulink-agentic-toolkit.html">https://www.mathworks.com/products/simulink-agentic-toolkit.html</a></li>
+<li>Large Language Models (LLMs) with MATLAB（GitHub）：<a href="https://github.com/matlab-deep-learning/llms-with-matlab">https://github.com/matlab-deep-learning/llms-with-matlab</a></li>
+<li>Giving LLMs new capabilities: Ollama tool calling in MATLAB（MathWorks Blog, 2025-10-06）：<a href="https://blogs.mathworks.com/matlab/2025/10/06/giving-llms-new-capabilities-ollama-tool-calling-in-matlab/">https://blogs.mathworks.com/matlab/2025/10/06/giving-llms-new-capabilities-ollama-tool-calling-in-matlab/</a></li>
+<li>Run MATLAB with AI Agentic and AI Assistant Applications（MathWorks Cloud Center ドキュメント）：<a href="https://www.mathworks.com/help/cloudcenter/ug/run-matlab-with-ai-agentic-and-ai-assistant-applications.html">https://www.mathworks.com/help/cloudcenter/ug/run-matlab-with-ai-agentic-and-ai-assistant-applications.html</a></li>
+<li>Experiments with Claude Code and MATLAB MCP Core Server（MATLAB Central）：<a href="https://www.mathworks.com/matlabcentral/discussions/ai/885947">https://www.mathworks.com/matlabcentral/discussions/ai/885947</a></li>
+<li>本フォルダの「MathWorks製品概要」（MATLAB Copilot / Simulink Copilot の記載）</li>
+</ul>
+</main>
+</body>
+</html>

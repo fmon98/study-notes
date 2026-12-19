@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>マーケティング戦略学習ガイド：初歩から実践まで</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; font-family:Consolas,"MS Gothic",monospace; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; font-family:inherit; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; list-style:none; padding-left:6px; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  .lv { display:inline-block; font-size:0.62em; font-weight:700; padding:1px 9px; border-radius:10px; margin-left:8px; vertical-align:middle; color:#fff; }
+  .lv1 { background:#1a7f37; } .lv2 { background:#c77700; } .lv3 { background:#0b5cad; }
+  .legend { color:var(--muted); font-size:0.93em; }
+  .fig { margin:14px 0 20px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .fig svg { width:100%; height:auto; display:block; font-family:"Yu Gothic UI","Meiryo",sans-serif; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre, .fig { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+  .cap { text-align:center; color:var(--muted); font-size:0.88em; margin:6px 0 0; }
+  h2 .lv, h3 .lv { font-size:0.55em; }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>マーケティング戦略学習ガイド：初歩から実践まで</h1>
+<p class="date">作成日：2026-12-09（2026年12月時点の情報）　対象：入門〜実務（自分で学ぶための資料）</p>
+<p class="legend">各章のタイトルにレベルを付けています。<strong><span class="lv lv1">入門</span></strong> 全体像をつかむ／<strong><span class="lv lv2">基礎</span></strong> 考え方と道具を身につける／<strong><span class="lv lv3">実務</span></strong> 仕事で使う。入門だけ読む場合は1〜3章と13章で全体像がつかめます。</p>
+<nav><strong>目次</strong><ol><li><a href="#s1">1. 結論（3行まとめ）</a></li><li><a href="#s2">2. マーケティングとは<span class="lv lv1">入門</span></a></li><li><a href="#s3">3. 環境分析：3C・PEST・SWOT・5フォース<span class="lv lv1">入門</span></a></li><li><a href="#s4">4. STP：誰に、どんな価値を届けるか<span class="lv lv2">基礎</span></a></li><li><a href="#s5">5. 4P／4C：価値を形にして届ける<span class="lv lv2">基礎</span></a></li><li><a href="#s6">6. 顧客理解とブランド戦略<span class="lv lv2">基礎</span></a></li><li><a href="#s7">7. デジタルマーケティング<span class="lv lv3">実務</span></a></li><li><a href="#s8">8. KPI設計と効果測定<span class="lv lv3">実務</span></a></li><li><a href="#s9">9. AI・データ活用と最新動向（2026年12月時点）<span class="lv lv3">実務</span></a></li><li><a href="#s10">10. 戦略の考え方と進め方<span class="lv lv3">実務</span></a></li><li><a href="#s11">11. 戦略立案の実践：ケース演習とテンプレート<span class="lv lv3">実務</span></a></li><li><a href="#s12">12. 学習に必要な教材・環境のそろえ方<span class="lv lv3">実務</span></a></li><li><a href="#s13">13. 学習ロードマップ（初心者 → 実務レベル）</a></li><li><a href="#s14">付録A 用語集</a></li><li><a href="#s15">付録B 出典</a></li></ol></nav>
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary">
+<ul><li>マーケティング戦略とは、<strong>「誰に（ターゲット）」「どんな価値を（ポジショニング）」「どうやって届けるか（4P）」を決め、売れる仕組みを作ること</strong>です。広告や宣伝はその一部にすぎません。</li><li>学ぶ順番は <strong>環境分析（3C・SWOT）→ STP → 4P → KPIと効果測定</strong> が基本です。この流れはどの業界でも共通で、フレームワーク（考えを整理するための型）として覚えると使いやすくなります。</li><li>実務レベルに達するには、本で知識を得るだけでは足りません。<strong>架空・実在の商品で戦略を1枚にまとめる演習</strong>と、<strong>ブログやSNS、Google アナリティクスなどを使った小さな実践</strong>を繰り返すことが近道です。進め方は <strong>目的 → 課題 → 仮説 → 検証</strong> の繰り返しで、「誰に・何を（WHO・WHAT）」を決めてから「どうやって（HOW）」を考えるのが鉄則です（10章）。2026年は、AI検索（GEO）とAIエージェントへの対応が新しい論点です。</li></ul>
+</div>
+<h2 id="s2">2. マーケティングとは<span class="lv lv1">入門</span></h2>
+<h3>2.1 定義</h3>
+<table><thead><tr><th>出典</th><th>定義（要約）</th></tr></thead><tbody><tr><td>米国マーケティング協会（AMA、2017年）</td><td>顧客・取引先・社会にとって価値のある提供物を、<strong>創り、伝え、届け、交換する</strong>ための活動・制度・プロセス</td></tr><tr><td>日本マーケティング協会（JMA、2024年改定）</td><td>顧客や社会と共に価値を創造し、その価値を広く浸透させることで、ステークホルダー（利害関係者）との関係を育て、より豊かで持続可能な社会を実現するための構想でありプロセス</td></tr><tr><td>P.F.ドラッカー</td><td>マーケティングの目的は<strong>販売を不要にする</strong>こと（顧客をよく理解し、商品が自然に売れる状態を作る）</td></tr></tbody></table>
+<p>ひとことで言うと、<strong>「顧客が欲しいと思う価値を見つけ、それが自然に選ばれる仕組みを作ること」</strong> です。</p>
+<h3>2.2 販売・広告との違い</h3>
+<table><thead><tr><th>観点</th><th>販売（セールス）</th><th>広告・宣伝</th><th>マーケティング</th></tr></thead><tbody><tr><td>起点</td><td>今ある商品</td><td>今ある商品</td><td><strong>顧客のニーズ（必要・欲求）</strong></td></tr><tr><td>問い</td><td>どう売り込むか</td><td>どう知らせるか</td><td>何を、誰に、いくらで、どこで、どう伝えるか</td></tr><tr><td>範囲</td><td>個別の商談</td><td>認知を広げる活動</td><td>商品企画から価格・流通・宣伝・アフターサービスまで全体</td></tr></tbody></table>
+<h3>2.3 戦略と戦術</h3>
+<ul><li><strong>戦略</strong>：どの市場で、誰に、どんな強みで勝つかという「方向」を決めること（例：「30代の共働き世帯に、時短できる調理家電で選ばれる」）。</li><li><strong>戦術</strong>：戦略を実行する具体策（例：「Instagram で15秒のレシピ動画を週3本出す」）。</li></ul>
+<p>戦略が間違っていると、戦術をいくら工夫しても成果は出ません。本書の3〜6章が戦略、7〜8章が戦術と測定にあたります。</p>
+<h3>2.4 マーケティング戦略の全体の流れ</h3>
+<div class="fig"><svg viewBox="0 0 960 150"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#59636e"/></marker></defs><rect x="10" y="20" width="160" height="70" rx="8" fill="#1a7f37"/><text x="90" y="51" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">① 環境分析</text><text x="90" y="71" text-anchor="middle" font-size="11.5" fill="#fff">3C・PEST・SWOT</text><line x1="172" y1="55" x2="198" y2="55" stroke="#59636e" stroke-width="2" marker-end="url(#ah)"/><rect x="200" y="20" width="160" height="70" rx="8" fill="#0b5cad"/><text x="280" y="51" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">② STP</text><text x="280" y="71" text-anchor="middle" font-size="11.5" fill="#fff">誰に・何で勝つか</text><line x1="362" y1="55" x2="388" y2="55" stroke="#59636e" stroke-width="2" marker-end="url(#ah)"/><rect x="390" y="20" width="160" height="70" rx="8" fill="#7c3aed"/><text x="470" y="51" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">③ 4P／4C</text><text x="470" y="71" text-anchor="middle" font-size="11.5" fill="#fff">価値を形にする</text><line x1="552" y1="55" x2="578" y2="55" stroke="#59636e" stroke-width="2" marker-end="url(#ah)"/><rect x="580" y="20" width="160" height="70" rx="8" fill="#c77700"/><text x="660" y="51" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">④ 実行</text><text x="660" y="71" text-anchor="middle" font-size="11.5" fill="#fff">広告・SNS・営業</text><line x1="742" y1="55" x2="768" y2="55" stroke="#59636e" stroke-width="2" marker-end="url(#ah)"/><rect x="770" y="20" width="160" height="70" rx="8" fill="#b42318"/><text x="850" y="51" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">⑤ 測定・改善</text><text x="850" y="71" text-anchor="middle" font-size="11.5" fill="#fff">KPI・PDCA</text><path d="M890,92 C890,135 90,135 90,95" fill="none" stroke="#59636e" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah)"/><text x="490" y="140" text-anchor="middle" font-size="12" fill="#59636e">結果をもとに分析からやり直す（繰り返し）</text></svg><p class="cap">図1 マーケティング戦略の全体の流れ</p></div>
+<h3>2.5 考え方の変遷（コトラーのマーケティング1.0〜6.0）</h3>
+<p>マーケティング研究の第一人者フィリップ・コトラーは、考え方の中心が次のように移ってきたと説明しています。</p>
+<table><thead><tr><th>段階</th><th>中心</th><th>一言で</th></tr></thead><tbody><tr><td>1.0</td><td>製品</td><td>良い製品を大量に作って売る</td></tr><tr><td>2.0</td><td>消費者</td><td>顧客の満足を重視する</td></tr><tr><td>3.0</td><td>価値・社会</td><td>社会をより良くする価値に共感してもらう</td></tr><tr><td>4.0</td><td>デジタル</td><td>オンラインとオフラインをつないで顧客を推奨者にする</td></tr><tr><td>5.0</td><td>テクノロジー</td><td>AIやデータで人間らしい体験を支える</td></tr><tr><td>6.0（2024年）</td><td>没入体験</td><td>現実とデジタルを融合した体験（メタバース、AR など）</td></tr></tbody></table>
+<h2 id="s3">3. 環境分析：3C・PEST・SWOT・5フォース<span class="lv lv1">入門</span></h2>
+<p>戦略づくりの第一歩は、市場と自社の「今」を正しく知ることです。フレームワークは <strong>外側（マクロ）→ 業界 → 自社</strong> の順に使うと整理しやすくなります。</p>
+<table><thead><tr><th>フレームワーク</th><th>見る範囲</th><th>何がわかるか</th></tr></thead><tbody><tr><td>PEST</td><td>社会全体（マクロ環境）</td><td>世の中の大きな変化</td></tr><tr><td>5フォース</td><td>業界</td><td>業界の儲かりやすさ、競争の厳しさ</td></tr><tr><td>3C</td><td>市場・競合・自社</td><td>自社が勝てる場所</td></tr><tr><td>SWOT／クロスSWOT</td><td>自社の内外</td><td>取るべき戦略の方向</td></tr></tbody></table>
+<h3>3.1 PEST分析</h3>
+<p>自社では変えられない、世の中の大きな変化を4つの観点で洗い出します。</p>
+<table><thead><tr><th>観点</th><th>例</th></tr></thead><tbody><tr><td>Politics（政治・法律）</td><td>法改正、規制（例：2023年10月のステルスマーケティング規制）</td></tr><tr><td>Economy（経済）</td><td>景気、物価、為替、賃金</td></tr><tr><td>Society（社会）</td><td>人口構成、ライフスタイル、価値観（例：共働き世帯の増加）</td></tr><tr><td>Technology（技術）</td><td>生成AI、スマートフォン、決済手段</td></tr></tbody></table>
+<h3>3.2 5フォース分析（ファイブフォース）</h3>
+<p>経営学者マイケル・ポーターが提唱した、業界の競争の厳しさを5つの力で見る方法です。力が強いほど利益が出にくい業界です。</p>
+<ol><li><strong>既存企業どうしの競争</strong>：競合の数、価格競争の激しさ</li><li><strong>新規参入の脅威</strong>：新しい会社が入りやすいか</li><li><strong>代替品の脅威</strong>：別の方法で同じ欲求を満たせるか（例：映画館に対する動画配信）</li><li><strong>買い手の交渉力</strong>：顧客が値下げを要求できるか</li><li><strong>売り手の交渉力</strong>：仕入れ先が値上げを要求できるか</li></ol>
+<h3>3.3 3C分析</h3>
+<table><thead><tr><th>C</th><th>問い</th></tr></thead><tbody><tr><td>Customer（市場・顧客）</td><td>市場の規模と成長性は？ 顧客は何に困り、何を求めている？</td></tr><tr><td>Competitor（競合）</td><td>誰が競合か？ 競合の強み・弱み、シェア、戦略は？</td></tr><tr><td>Company（自社）</td><td>自社の強み・弱みは？ 使える資源（人・物・金・技術・ブランド）は？</td></tr></tbody></table>
+<p>ポイントは、<strong>「顧客が求めていて、競合ができておらず、自社ならできること」</strong> を探すことです。ここが勝ち筋（KSF：成功のカギ）になります。</p>
+<h3>3.4 SWOT分析とクロスSWOT</h3>
+<table><thead><tr><th></th><th>プラス要因</th><th>マイナス要因</th></tr></thead><tbody><tr><td><strong>内部（自社）</strong></td><td>S：Strength（強み）</td><td>W：Weakness（弱み）</td></tr><tr><td><strong>外部（環境）</strong></td><td>O：Opportunity（機会）</td><td>T：Threat（脅威）</td></tr></tbody></table>
+<p>SWOTは書き出すだけでは戦略になりません。4つを掛け合わせる <strong>クロスSWOT</strong> で打ち手を考えます。</p>
+<table><thead><tr><th></th><th>機会（O）</th><th>脅威（T）</th></tr></thead><tbody><tr><td><strong>強み（S）</strong></td><td><strong>SO：積極攻勢</strong>（強みで機会をつかむ）</td><td><strong>ST：差別化</strong>（強みで脅威をかわす）</td></tr><tr><td><strong>弱み（W）</strong></td><td><strong>WO：改善</strong>（弱みを補って機会を逃さない）</td><td><strong>WT：防衛・撤退</strong>（最悪の事態を避ける）</td></tr></tbody></table>
+<h3>3.5 そのほかによく使う分析</h3>
+<table><thead><tr><th>名称</th><th>内容</th></tr></thead><tbody><tr><td>VRIO分析</td><td>自社の資源が「価値・希少性・模倣の難しさ・組織の活用度」を満たすかで、強みが長続きするかを判断する</td></tr><tr><td>アンゾフの成長マトリクス</td><td>「既存／新規の製品」×「既存／新規の市場」で、市場浸透・新製品開発・新市場開拓・多角化の4つの成長方向を考える</td></tr><tr><td>PPM（プロダクト・ポートフォリオ・マネジメント）</td><td>市場成長率×シェアで事業を「花形・金のなる木・問題児・負け犬」に分け、資金の配分を考える</td></tr><tr><td>バリューチェーン分析</td><td>調達から製造・販売・サービスまでの各活動のどこで価値やコストが生まれているかを見る</td></tr></tbody></table>
+<div class="note"><strong>よくある失敗</strong>：フレームワークを埋めることが目的になる。分析は「だから何をするか（So What?）」を1行で書けて初めて意味を持ちます。</div>
+<h2 id="s4">4. STP：誰に、どんな価値を届けるか<span class="lv lv2">基礎</span></h2>
+<p>STPはコトラーが体系化した、マーケティング戦略の中心となる考え方です。</p>
+<div class="fig"><svg viewBox="0 0 960 110"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#59636e"/></marker></defs><rect x="20" y="20" width="270" height="70" rx="8" fill="#1a7f37"/><text x="155" y="51" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">S：セグメンテーション</text><text x="155" y="71" text-anchor="middle" font-size="11.5" fill="#fff">市場をニーズで分ける</text><line x1="292" y1="55" x2="333" y2="55" stroke="#59636e" stroke-width="2" marker-end="url(#ah)"/><rect x="335" y="20" width="270" height="70" rx="8" fill="#c77700"/><text x="470" y="51" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">T：ターゲティング</text><text x="470" y="71" text-anchor="middle" font-size="11.5" fill="#fff">狙う相手を選ぶ</text><line x1="607" y1="55" x2="648" y2="55" stroke="#59636e" stroke-width="2" marker-end="url(#ah)"/><rect x="650" y="20" width="270" height="70" rx="8" fill="#0b5cad"/><text x="785" y="51" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">P：ポジショニング</text><text x="785" y="71" text-anchor="middle" font-size="11.5" fill="#fff">選ばれる理由を決める</text></svg><p class="cap">図2 STPの3ステップ</p></div>
+<h3>4.1 S：セグメンテーション（市場を分ける）</h3>
+<p>市場全体を、ニーズが似た顧客のまとまり（セグメント）に分けます。</p>
+<table><thead><tr><th>切り口</th><th>変数の例</th></tr></thead><tbody><tr><td>地理的変数</td><td>地域、都市規模、気候</td></tr><tr><td>人口動態変数（デモグラフィック）</td><td>年齢、性別、家族構成、年収、職業</td></tr><tr><td>心理的変数（サイコグラフィック）</td><td>価値観、ライフスタイル、趣味、性格</td></tr><tr><td>行動変数</td><td>購入頻度、利用シーン、求める便益、ロイヤルティ（愛着度）</td></tr></tbody></table>
+<div class="note"><strong>ポイント</strong>：年齢・性別だけで分けると、同じ30代女性でもニーズがまったく違うことが多いです。<strong>「求める便益」や「利用シーン」などの行動変数</strong>で分けると、施策につながりやすくなります。</div>
+<h3>4.2 T：ターゲティング（狙う市場を選ぶ）</h3>
+<p>分けたセグメントを、次の観点（6R）で評価して狙う相手を選びます。</p>
+<table><thead><tr><th>観点</th><th>問い</th></tr></thead><tbody><tr><td>Realistic Scale（規模）</td><td>十分な売上が見込める大きさか</td></tr><tr><td>Rate of Growth（成長性）</td><td>今後伸びるか</td></tr><tr><td>Rival（競合）</td><td>強い競合がいないか</td></tr><tr><td>Rank／Ripple Effect（優先度・波及効果）</td><td>他のセグメントに口コミなどで広がるか</td></tr><tr><td>Reach（到達可能性）</td><td>その人たちに情報や商品を届けられるか</td></tr><tr><td>Response（反応の測定）</td><td>施策の効果を測れるか</td></tr></tbody></table>
+<p>ターゲティングの型は3つあります。</p>
+<ul><li><strong>集中型</strong>：1つのセグメントに絞る（中小企業・新規事業向き）</li><li><strong>差別型</strong>：複数のセグメントに、それぞれ別の商品や訴求を用意する</li><li><strong>無差別型</strong>：市場全体に同じ商品を売る（大企業の日用品など）</li></ul>
+<h3>4.3 P：ポジショニング（顧客の頭の中での立ち位置を決める）</h3>
+<p>ターゲット顧客から見て、<strong>競合ではなく自社を選ぶ理由</strong>をはっきりさせます。よく使うのが <strong>ポジショニングマップ</strong>（顧客が重視する2つの軸で、自社と競合の位置を図にしたもの）です。</p>
+<div class="fig"><svg viewBox="0 0 960 360"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#59636e"/></marker></defs><rect x="180" y="30" width="300" height="150" fill="#f3f6fa"/><rect x="480" y="30" width="300" height="150" fill="#eef3fb"/><rect x="180" y="180" width="300" height="150" fill="#f7f9fb"/><rect x="480" y="180" width="300" height="150" fill="#fff4f2"/><line x1="180" y1="180" x2="780" y2="180" stroke="#59636e" stroke-width="2"/><line x1="480" y1="30" x2="480" y2="330" stroke="#59636e" stroke-width="2"/><text x="480" y="22" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">高価格</text><text x="480" y="350" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">低価格</text><text x="170" y="185" text-anchor="end" font-size="14" font-weight="700" fill="#1f2328">手軽さ重視</text><text x="790" y="185" font-size="14" font-weight="700" fill="#1f2328">こだわり重視</text><circle cx="330" cy="105" r="7" fill="#59636e"/><text x="330" y="125" text-anchor="middle" font-size="12.5" fill="#1f2328">駅ナカのベーカリー</text><circle cx="600" cy="75" r="7" fill="#59636e"/><text x="600" y="95" text-anchor="middle" font-size="12.5" fill="#1f2328">老舗ホテルのパン</text><circle cx="690" cy="130" r="7" fill="#59636e"/><text x="690" y="150" text-anchor="middle" font-size="12.5" fill="#1f2328">高級専門店</text><circle cx="300" cy="255" r="7" fill="#59636e"/><text x="300" y="275" text-anchor="middle" font-size="12.5" fill="#1f2328">コンビニのパン</text><text x="640" y="262" text-anchor="middle" font-size="26" fill="#b42318">★</text><text x="640" y="284" text-anchor="middle" font-size="13" font-weight="700" fill="#b42318">自社（新店）</text><text x="640" y="302" text-anchor="middle" font-size="12" fill="#b42318">手ごろな価格で本格派</text></svg><p class="cap">図3 ポジショニングマップの例（パン店）</p></div>
+<p>軸の選び方のコツ：</p>
+<ul><li><strong>顧客が購入時に実際に重視する軸</strong>を選ぶ（社内の思い込みで選ばない）</li><li>2つの軸は互いに関係が薄いものにする（「価格」と「高級感」のように連動するものは避ける）</li><li>空いている場所が「需要がない場所」ではないか確認する</li></ul>
+<p>ポジショニングを一文にまとめる型（ポジショニング・ステートメント）：</p>
+<div class="note"><strong>［ターゲット］</strong> にとって、<strong>［自社ブランド］</strong> は <strong>［カテゴリー］</strong> の中で、<strong>［独自の便益］</strong> を提供する。なぜなら <strong>［根拠］</strong> があるからだ。</div>
+<h2 id="s5">5. 4P／4C：価値を形にして届ける<span class="lv lv2">基礎</span></h2>
+<p>STPで決めた方針を、具体的な施策に落とし込みます。4つの要素の組み合わせを <strong>マーケティング・ミックス</strong> と呼びます。</p>
+<h3>5.1 4P（企業から見た視点）と4C（顧客から見た視点）</h3>
+<table><thead><tr><th>4P（売り手視点）</th><th>4C（買い手視点）</th><th>決めること</th></tr></thead><tbody><tr><td>Product（製品）</td><td>Customer Value（顧客にとっての価値）</td><td>機能、品質、デザイン、ブランド名、パッケージ、保証</td></tr><tr><td>Price（価格）</td><td>Cost（顧客の負担）</td><td>価格、割引、支払い方法、サブスクリプション（定額制）</td></tr><tr><td>Place（流通）</td><td>Convenience（入手の利便性）</td><td>販売チャネル（店舗・EC・代理店）、在庫、配送</td></tr><tr><td>Promotion（販促）</td><td>Communication（対話）</td><td>広告、SNS、PR（広報）、営業、キャンペーン</td></tr></tbody></table>
+<div class="note"><strong>大事なルール</strong>：4つの要素は<strong>一貫性</strong>が必要です。高級ブランドなのに安売り店で値引き販売すると、ブランドの価値が下がります。</div>
+<h3>5.2 Product：製品戦略</h3>
+<ul><li><strong>製品の3層構造</strong>：①中核（顧客が本当に欲しい便益。例：ドリルではなく「穴」）、②実体（機能・デザイン・品質）、③付随機能（保証・配送・サポート）</li><li><strong>製品ライフサイクル</strong>：導入期 → 成長期 → 成熟期 → 衰退期。段階ごとに打ち手が変わる</li></ul>
+<table><thead><tr><th>段階</th><th>売上</th><th>主な打ち手</th></tr></thead><tbody><tr><td>導入期</td><td>少ない</td><td>認知の獲得、試してもらう</td></tr><tr><td>成長期</td><td>急増</td><td>シェア拡大、販路の拡大</td></tr><tr><td>成熟期</td><td>横ばい</td><td>差別化、既存顧客の維持、コスト削減</td></tr><tr><td>衰退期</td><td>減少</td><td>撤退するか、ニッチ（すき間市場）に絞るか</td></tr></tbody></table>
+<h3>5.3 Price：価格戦略</h3>
+<table><thead><tr><th>方法</th><th>考え方</th></tr></thead><tbody><tr><td>コスト基準</td><td>原価＋利益で決める（わかりやすいが、顧客の感じる価値を無視しがち）</td></tr><tr><td>競合基準</td><td>競合の価格を参考に決める</td></tr><tr><td>価値基準</td><td>顧客が感じる価値から決める（最も利益を出しやすい）</td></tr><tr><td>上澄み吸収価格（スキミング）</td><td>最初は高く売り、徐々に下げる（新技術の製品など）</td></tr><tr><td>市場浸透価格（ペネトレーション）</td><td>最初から安くしてシェアを一気に取る</td></tr><tr><td>ダイナミックプライシング</td><td>需要に応じて価格を変える（航空券、ホテルなど）</td></tr></tbody></table>
+<h3>5.4 Place：流通戦略</h3>
+<ul><li><strong>直販</strong>（自社EC・直営店）か、<strong>間接販売</strong>（小売店・代理店・Amazon などのモール）か</li><li>近年は、メーカーが自社ECで直接消費者に売る <strong>D2C（Direct to Consumer）</strong> や、店舗とオンラインを組み合わせる <strong>OMO（Online Merges with Offline）</strong> が広がっています</li></ul>
+<h3>5.5 Promotion：販促戦略</h3>
+<table><thead><tr><th>手段</th><th>特徴</th></tr></thead><tbody><tr><td>広告（マス・デジタル）</td><td>広く知らせる。費用がかかる</td></tr><tr><td>PR（広報）</td><td>メディアに取り上げてもらう。信頼性が高い</td></tr><tr><td>販売促進（セールスプロモーション）</td><td>クーポン、サンプル、キャンペーン。短期で効く</td></tr><tr><td>人的販売</td><td>営業担当者が説明する。BtoB（企業向け）で重要</td></tr><tr><td>SNS・コンテンツ</td><td>顧客と継続的に対話する。口コミが広がる</td></tr></tbody></table>
+<p>広告などの媒体は、<strong>トリプルメディア</strong>で整理できます。</p>
+<table><thead><tr><th>種類</th><th>意味</th><th>例</th></tr></thead><tbody><tr><td>ペイドメディア（Paid）</td><td>お金を払って使う媒体</td><td>テレビCM、Web広告</td></tr><tr><td>オウンドメディア（Owned）</td><td>自社で持つ媒体</td><td>公式サイト、ブログ、メルマガ、アプリ</td></tr><tr><td>アーンドメディア（Earned）</td><td>評判・信頼を得る媒体</td><td>口コミ、SNSでの拡散、報道</td></tr></tbody></table>
+<h2 id="s6">6. 顧客理解とブランド戦略<span class="lv lv2">基礎</span></h2>
+<h3>6.1 購買行動モデル</h3>
+<p>顧客が商品を知ってから買うまでの心の動きをモデル化したものです。</p>
+<table><thead><tr><th>モデル</th><th>流れ</th><th>時代</th></tr></thead><tbody><tr><td>AIDMA</td><td>注意 → 関心 → 欲求 → 記憶 → 行動</td><td>マス広告の時代</td></tr><tr><td>AISAS</td><td>注意 → 関心 → <strong>検索</strong> → 行動 → <strong>共有</strong></td><td>インターネットの時代</td></tr><tr><td>ULSSAS</td><td>UGC（利用者の投稿）→ いいね → SNS検索 → 検索エンジン検索 → 行動 → 拡散</td><td>SNSの時代</td></tr></tbody></table>
+<p>2025年以降は、検索の代わりに <strong>生成AIに質問して比較・決定する</strong> 行動が加わっています（9章）。</p>
+<h3>6.2 ペルソナとカスタマージャーニー</h3>
+<ul><li><strong>ペルソナ</strong>：ターゲットを代表する、具体的な1人の架空の顧客像。年齢・職業・1日の過ごし方・悩み・情報の集め方まで書く。チーム内で「誰のための施策か」をそろえるのに使う。</li><li><strong>カスタマージャーニーマップ</strong>：ペルソナが「知る → 興味を持つ → 比較する → 買う → 使う → 勧める」までに、どこで（接点）、何を考え・感じ、どんな行動をするかを時系列で表にしたもの。</li></ul>
+<table><thead><tr><th>段階</th><th>認知</th><th>興味・比較</th><th>購入</th><th>利用</th><th>推奨</th></tr></thead><tbody><tr><td>行動</td><td>SNSで見かける</td><td>口コミ・AIで比較</td><td>ECで注文</td><td>毎朝使う</td><td>SNSに投稿</td></tr><tr><td>接点</td><td>Instagram</td><td>レビューサイト、ChatGPT</td><td>自社EC</td><td>商品・同梱物</td><td>Instagram</td></tr><tr><td>気持ち</td><td>おしゃれそう</td><td>本当においしい？</td><td>送料が気になる</td><td>想像以上</td><td>人に勧めたい</td></tr><tr><td>課題</td><td>認知が少ない</td><td>比較情報が少ない</td><td>送料無料ラインが高い</td><td>使い方が伝わらない</td><td>投稿のきっかけがない</td></tr><tr><td>施策</td><td>縦型動画広告</td><td>比較記事・FAQ</td><td>初回送料無料</td><td>使い方カード</td><td>投稿キャンペーン</td></tr></tbody></table>
+<h3>6.3 顧客インサイトの見つけ方</h3>
+<p><strong>インサイト</strong>とは、顧客本人も言葉にしていない本音や動機のことです。</p>
+<ul><li><strong>定量調査</strong>（アンケートなど数で測る）：どれくらいの人がそう思っているかを確かめる</li><li><strong>定性調査</strong>（インタビュー・行動観察）：なぜそう思うのか、本音を掘り下げる</li><li><strong>ジョブ理論</strong>（クリステンセン）：顧客は商品を買うのではなく、片付けたい用事（ジョブ）のために商品を「雇う」と考える。例：朝のミルクシェイクは「退屈な通勤時間を満たす」ために雇われていた</li></ul>
+<h3>6.4 ブランド戦略</h3>
+<p>ブランドとは、<strong>顧客の頭の中にある、その商品や会社についてのイメージや期待の集まり</strong>です。</p>
+<ul><li><strong>ブランド・エクイティ</strong>（アーカー）：ブランドの資産価値。①認知、②知覚品質、③連想（イメージ）、④ロイヤルティで構成される</li><li><strong>ブランド・アイデンティティ</strong>：企業が「こう思われたい」と決める姿。ロゴ・色・言葉づかい・体験をすべてそろえる</li><li><strong>2つの考え方</strong>：<ul><li>差別化を重視する考え方（従来型）：他社と違う点を強く訴求する</li><li><strong>想起と入手しやすさ</strong>を重視する考え方（バイロン・シャープ『ブランディングの科学』）：多くの人に「買う場面で思い出してもらう（メンタル・アベイラビリティ）」ことと、「どこでも買える（フィジカル・アベイラビリティ）」ことが成長のカギだとする</li></ul></li></ul>
+<h3>6.5 顧客維持とLTV</h3>
+<p>新規顧客の獲得には、既存顧客の維持より大きなコストがかかると言われます。そのため、<strong>1人の顧客が取引期間全体でもたらす利益（LTV：顧客生涯価値）</strong> を高めることが重要です。</p>
+<ul><li><strong>ロイヤルティプログラム</strong>：ポイント、会員ランクなど</li><li><strong>CRM（顧客関係管理）</strong>：顧客情報を管理し、一人ひとりに合った連絡をする</li><li><strong>NPS（ネット・プロモーター・スコア）</strong>：「友人に勧めたいか」を0〜10点で聞き、推奨者（9〜10点）の割合から批判者（0〜6点）の割合を引いた値。顧客の愛着度の指標</li></ul>
+<h2 id="s7">7. デジタルマーケティング<span class="lv lv3">実務</span></h2>
+<h3>7.1 日本の広告市場の現状</h3>
+<p>電通「2025年 日本の広告費」（2026年3月発表）によると：</p>
+<table><thead><tr><th>項目</th><th>金額</th><th>ポイント</th></tr></thead><tbody><tr><td>総広告費</td><td>8兆623億円（前年比105.1%）</td><td>4年連続で過去最高</td></tr><tr><td>インターネット広告費</td><td>4兆459億円（前年比110.8%）</td><td>初の4兆円超え、<strong>構成比50.2%で初めて過半数</strong></td></tr><tr><td>マスコミ4媒体（テレビ・新聞・ラジオ・雑誌）</td><td>2兆2980億円（前年比98.4%）</td><td>横ばい</td></tr></tbody></table>
+<p>成長をけん引しているのは、SNSの<strong>縦型動画広告</strong>と、インターネットにつながったテレビで見る<strong>コネクテッドTV</strong>の広告です。</p>
+<h3>7.2 主な手法と特徴</h3>
+<table><thead><tr><th>手法</th><th>内容</th><th>向いている目的</th><th>主な指標</th></tr></thead><tbody><tr><td>SEO（検索エンジン最適化）</td><td>検索結果の上位に表示されるようサイトを改善する</td><td>中長期の集客</td><td>検索順位、自然検索の流入数</td></tr><tr><td>リスティング広告（検索連動型広告）</td><td>検索キーワードに連動して表示される広告</td><td>今すぐ買いたい人の獲得</td><td>CPC、CVR、CPA</td></tr><tr><td>ディスプレイ広告</td><td>Webサイトやアプリの広告枠に表示する画像・動画広告</td><td>認知の拡大、再訪問の促進（リターゲティング）</td><td>表示回数、CTR</td></tr><tr><td>SNSマーケティング</td><td>公式アカウントの運用、SNS広告</td><td>認知・ファンづくり</td><td>フォロワー数、エンゲージメント率</td></tr><tr><td>インフルエンサーマーケティング</td><td>影響力のある人に紹介してもらう</td><td>認知・信頼の獲得</td><td>リーチ、売上への貢献</td></tr><tr><td>コンテンツマーケティング</td><td>役立つ記事・動画・資料で見込み客を集める</td><td>信頼の獲得、見込み客の育成</td><td>流入数、資料請求数</td></tr><tr><td>メール・LINEマーケティング</td><td>登録者に定期的に情報を送る</td><td>リピート促進</td><td>開封率、クリック率</td></tr><tr><td>MA（マーケティングオートメーション）</td><td>見込み客の行動に応じて自動でメールなどを送るツール</td><td>BtoBの見込み客育成</td><td>商談化率</td></tr></tbody></table>
+<h3>7.3 BtoCとBtoBの違い</h3>
+<table><thead><tr><th>観点</th><th>BtoC（消費者向け）</th><th>BtoB（企業向け）</th></tr></thead><tbody><tr><td>意思決定者</td><td>個人</td><td>複数人（担当者・上司・決裁者）</td></tr><tr><td>検討期間</td><td>短い（数秒〜数週間）</td><td>長い（数か月〜1年以上）</td></tr><tr><td>判断基準</td><td>感情・好み・価格</td><td>費用対効果・信頼性・導入実績</td></tr><tr><td>重要な施策</td><td>広告、SNS、店頭</td><td>展示会、ホワイトペーパー（資料）、ウェビナー、営業との連携</td></tr><tr><td>流れ</td><td>認知 → 購入</td><td>リード獲得 → 育成（ナーチャリング）→ 商談 → 受注</td></tr></tbody></table>
+<h3>7.4 必ず押さえる法律・ルール（日本）</h3>
+<table><thead><tr><th>法律・ルール</th><th>要点</th></tr></thead><tbody><tr><td>景品表示法</td><td>実際より良く見せる表示（優良誤認）、お得に見せる表示（有利誤認）を禁止。景品の上限額も定める</td></tr><tr><td>ステルスマーケティング規制（景品表示法の告示、2023年10月施行）</td><td>広告であることを隠した投稿は違法。インフルエンサーに依頼した投稿には「広告」「PR」の表示が必要</td></tr><tr><td>個人情報保護法</td><td>個人情報の利用目的の明示、第三者提供の同意など</td></tr><tr><td>特定電子メール法</td><td>広告メールは、事前に同意を得た相手にだけ送れる（オプトイン）</td></tr><tr><td>薬機法</td><td>化粧品・健康食品などで、効果効能の表現が厳しく制限される</td></tr></tbody></table>
+<h2 id="s8">8. KPI設計と効果測定<span class="lv lv3">実務</span></h2>
+<h3>8.1 KGI・KPI・KPIツリー</h3>
+<ul><li><strong>KGI（重要目標達成指標）</strong>：最終的なゴール。例：年間売上1億円</li><li><strong>KPI（重要業績評価指標）</strong>：ゴールに向かう途中の、測れる中間目標。例：月間サイト訪問者数、購入率</li><li><strong>KPIツリー</strong>：KGIを掛け算で分解し、どこを改善すれば目標に届くかを見える化したもの</li></ul>
+<pre><code>売上（KGI）
+ ├─ 新規顧客の売上 ＝ 訪問者数 × 購入率（CVR）× 客単価
+ │      └─ 訪問者数 ＝ 広告の表示回数 × クリック率（CTR）＋ 自然検索 ＋ SNS
+ └─ 既存顧客の売上 ＝ 既存顧客数 × リピート率 × 客単価</code></pre>
+<p>KPIは <strong>SMART</strong>（具体的・測定できる・達成できる・ゴールに関連する・期限がある）を満たすように設定します。</p>
+<h3>8.2 マーケティングファネル</h3>
+<div class="fig"><svg viewBox="0 0 960 275"><polygon points="40,10 560,10 520,56 80,56" fill="#0b5cad"/><text x="300" y="39" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">認知</text><text x="600" y="30" font-size="13" fill="#1f2328">広告・SNS・AI検索で知る</text><text x="600" y="48" font-size="12" fill="#59636e">主な指標：CTR・表示回数</text><polygon points="80,62 520,62 480,108 120,108" fill="#2f74c0"/><text x="300" y="91" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">興味・比較</text><text x="600" y="82" font-size="13" fill="#1f2328">サイト訪問・口コミ確認</text><text x="600" y="100" font-size="12" fill="#59636e">主な指標：訪問者数・滞在時間</text><polygon points="120,114 480,114 440,160 160,160" fill="#5a8fd0"/><text x="300" y="143" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">購入</text><text x="600" y="134" font-size="13" fill="#1f2328">申込・購入</text><text x="600" y="152" font-size="12" fill="#59636e">主な指標：CVR・CPA</text><polygon points="160,166 440,166 400,212 200,212" fill="#86abdf"/><text x="300" y="195" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2328">継続</text><text x="600" y="186" font-size="13" fill="#1f2328">リピート・定期購入</text><text x="600" y="204" font-size="12" fill="#59636e">主な指標：継続率・LTV</text><polygon points="200,218 400,218 360,264 240,264" fill="#b3c9ec"/><text x="300" y="247" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2328">推奨</text><text x="600" y="238" font-size="13" fill="#1f2328">口コミ・紹介</text><text x="600" y="256" font-size="12" fill="#59636e">主な指標：NPS・UGC数</text></svg><p class="cap">図4 マーケティングファネルと段階ごとの指標</p></div>
+<p>顧客が「認知 → 興味 → 比較検討 → 購入 → 継続 → 推奨」と段階を進むにつれ人数が減っていく様子を、漏斗（ファネル）に例えたものです。<strong>どの段階で一番人が減っているか（ボトルネック）</strong> を探し、そこを優先して改善します。</p>
+<h3>8.3 必ず覚える指標と計算式</h3>
+<table><thead><tr><th>指標</th><th>意味</th><th>計算式</th></tr></thead><tbody><tr><td>CTR（クリック率）</td><td>広告が見られた回数のうちクリックされた割合</td><td>クリック数 ÷ 表示回数</td></tr><tr><td>CVR（コンバージョン率）</td><td>訪問者のうち購入・申込に至った割合</td><td>コンバージョン数 ÷ 訪問者数</td></tr><tr><td>CPC（クリック単価）</td><td>1クリックにかかった費用</td><td>広告費 ÷ クリック数</td></tr><tr><td>CPA（顧客獲得単価）</td><td>1件の購入・申込にかかった費用</td><td>広告費 ÷ コンバージョン数</td></tr><tr><td>ROAS（広告費用対効果）</td><td>広告費1円あたりの売上</td><td>広告経由の売上 ÷ 広告費</td></tr><tr><td>ROI（投資対効果）</td><td>投資に対する利益の割合</td><td>（利益 − 投資額）÷ 投資額</td></tr><tr><td>LTV（顧客生涯価値）</td><td>1人の顧客が取引期間全体にもたらす利益</td><td>平均購入単価 × 粗利率 × 年間購入回数 × 継続年数（簡易式）</td></tr><tr><td>CAC（顧客獲得コスト）</td><td>新規顧客1人を獲得する総コスト</td><td>マーケティング・営業費 ÷ 新規顧客数</td></tr><tr><td>解約率（チャーンレート）</td><td>一定期間に離れた顧客の割合</td><td>期間中の解約数 ÷ 期首の顧客数</td></tr></tbody></table>
+<p><strong>計算例</strong>：広告費30万円で、表示10万回・クリック2,000回・購入60件・売上120万円の場合</p>
+<ul><li>CTR ＝ 2,000 ÷ 100,000 ＝ <strong>2%</strong></li><li>CVR ＝ 60 ÷ 2,000 ＝ <strong>3%</strong></li><li>CPA ＝ 300,000 ÷ 60 ＝ <strong>5,000円</strong></li><li>ROAS ＝ 1,200,000 ÷ 300,000 ＝ <strong>400%</strong></li></ul>
+<div class="note"><strong>判断の目安</strong>：<strong>LTV が CAC の3倍以上</strong>あると、健全に成長できると言われます（主にサブスクリプション事業で使われる目安）。CPA の上限は「1件あたりの粗利」や「LTV」から逆算して決めます。</div>
+<h3>8.4 効果を正しく測る方法</h3>
+<table><thead><tr><th>方法</th><th>内容</th><th>使う場面</th></tr></thead><tbody><tr><td>A/Bテスト</td><td>2つの案を同時に出し分けて、どちらが良いか比べる</td><td>広告文、LP（着地ページ）、メール件名</td></tr><tr><td>アトリビューション分析</td><td>購入までに接した複数の広告・接点に、貢献度を割り振る</td><td>複数のチャネルを使っているとき</td></tr><tr><td>MMM（マーケティング・ミックス・モデリング）</td><td>過去の売上と各媒体の費用の関係を統計で分析し、予算配分を最適化する</td><td>テレビCMなどクリックが測れない媒体を含むとき</td></tr><tr><td>リフト調査</td><td>広告を見た人と見ていない人を比べて、効果の差を測る</td><td>ブランド認知の効果測定</td></tr><tr><td>コホート分析</td><td>同じ時期に獲得した顧客グループの継続率を時系列で追う</td><td>リピート・解約の分析</td></tr><tr><td>RFM分析</td><td>最終購入日（Recency）、購入頻度（Frequency）、購入金額（Monetary）で顧客を分類する</td><td>優良顧客の特定、休眠顧客の掘り起こし</td></tr></tbody></table>
+<div class="note"><strong>注意</strong>：A/Bテストは、差が偶然でないか（統計的に有意か）を確かめる必要があります。サンプル数が少ないうちに結論を出さないことが大切です。</div>
+<h3>8.5 PDCAとOODA</h3>
+<ul><li><strong>PDCA</strong>：計画（Plan）→ 実行（Do）→ 評価（Check）→ 改善（Act）。月次・四半期で回す</li><li><strong>OODA</strong>：観察（Observe）→ 状況判断（Orient）→ 意思決定（Decide）→ 行動（Act）。SNSのように変化が速い場面で、素早く判断するのに向く</li></ul>
+<h2 id="s9">9. AI・データ活用と最新動向（2026年12月時点）<span class="lv lv3">実務</span></h2>
+<h3>9.1 AI検索とGEO（生成エンジン最適化）</h3>
+<p>ChatGPT、Gemini、Perplexity、Google の AI モード／AI による概要など、<strong>AIが検索結果を要約して答える</strong>サービスが広がり、「検索して複数のサイトを見比べる」行動の一部が「AIに聞いて答えをもらう」行動に置き換わりつつあります。</p>
+<ul><li><strong>GEO（Generative Engine Optimization）</strong>：AIの回答の中で、自社やブランドが引用・推薦されるようにする取り組み。AIO、LLMO とも呼ばれる</li><li>主な対策：<ul><li>質問に直接答える構成（結論→根拠→FAQ）で、正確な一次情報を発信する</li><li>業界メディア・レビュー・SNSなど、<strong>サイトの外でブランドが言及される機会</strong>を増やす</li><li>構造化データ（ページの内容を機械に伝える記述）を整える</li><li>指標として、検索順位に加えて <strong>AIの回答での言及・引用の数</strong> を追う</li></ul></li></ul>
+<h3>9.2 AIエージェントとマーケティング</h3>
+<ul><li><strong>社内での活用</strong>：広告文・画像の生成、顧客の声の分析、レポート作成、広告運用の自動化を、AIエージェント（目的を与えると自分で手順を考えて作業を進めるAI）に任せる動きが進んでいる。Gartner は、マーケティング技術の責任者の半数以上がAIエージェントを試験導入していると報告している</li><li><strong>顧客側の変化</strong>：消費者が「AIに商品を比較・購入させる」場面が出てきた。人だけでなく、<strong>AIに正しく理解・推薦されるための情報整備</strong>が新しい課題になっている</li><li><strong>人間の役割</strong>：戦略の方向づけ、ブランドらしさの判断、倫理・法令の確認は引き続き人間が担う</li></ul>
+<h3>9.3 データ活用とプライバシー</h3>
+<table><thead><tr><th>論点</th><th>2026年12月時点の状況</th></tr></thead><tbody><tr><td>サードパーティCookie（他社サイトをまたいで利用者を追跡する仕組み）</td><td>Google は Chrome での廃止計画を2025年4月に撤回し、代替技術「プライバシーサンドボックス」も2025年10月に終了した。一方、Safari・Firefox は以前から標準でブロックしている</td></tr><tr><td>ファーストパーティデータ</td><td>自社で直接集めた顧客データ（会員情報・購買履歴）の重要性が高まっている。CDP（顧客データ基盤）で一元管理する企業が増加</td></tr><tr><td>同意管理</td><td>個人データの利用には、目的の明示と同意の取得が前提</td></tr></tbody></table>
+<h3>9.4 AI時代の信頼の確保</h3>
+<ul><li>AIが作った広告や記事が増えた反動で、<strong>人間らしさ・本物らしさ</strong>（作り手の顔が見える発信、実体験に基づくレビュー）の価値が上がっている</li><li>生成AIを使う場合は、事実確認、著作権・肖像権の確認、景品表示法などの法令チェックを必ず人間が行う</li></ul>
+<h2 id="s10">10. 戦略の考え方と進め方<span class="lv lv3">実務</span></h2>
+<p>3〜9章のフレームワークは「道具」です。この章では、道具を<strong>どんな考え方で、どんな順番で使えば戦略になるのか</strong>をまとめます。前半（10.1〜10.8）が考え方、後半（10.9〜10.13）が実務での進め方です。</p>
+<div class="note"><strong>全体の原則</strong>：戦略づくりは「分析を全部終えてから考える」のではなく、<strong>目的を決め → 課題を絞り → 仮の答え（仮説）を置き → 確かめて直す</strong> を繰り返す作業です。</div>
+<h3>10.1 考え方① 目的から考える</h3>
+<p>最初に「この戦略で何を達成したいのか」を決めます。目的があいまいなまま分析を始めると、調べること・考えることが無限に広がります。</p>
+<table><thead><tr><th>確認すること</th><th>例</th></tr></thead><tbody><tr><td>最終目標（KGI）</td><td>2年後にEC売上を年1,500万円にする</td></tr><tr><td>期限</td><td>2年後の3月末まで</td></tr><tr><td>制約条件</td><td>予算は年300万円まで、担当者は1人、既存の店舗の売上は落とさない</td></tr><tr><td>成功の判断基準</td><td>売上に加えて、粗利率30%以上を保つ</td></tr></tbody></table>
+<div class="note"><strong>ポイント</strong>：「売上を増やしたい」は目的としてあいまいです。<strong>何を・いつまでに・どれだけ</strong> を数字で書けるまで具体化します。</div>
+<h3>10.2 考え方② 課題（イシュー）を特定する</h3>
+<p>目的と現状の差（ギャップ）が「問題」です。その問題を生んでいる原因のうち、<strong>解くべき最も重要なもの</strong>を「課題（イシュー）」と呼びます。課題を間違えると、どれだけ頑張っても成果が出ません。</p>
+<p>課題を見つけるには、目標の数字を掛け算・足し算に分解する <strong>イシューツリー</strong>（課題を木の形に分けた図）を使います。</p>
+<pre><code>売上が目標に届かない
+ ├─ 新規顧客が少ない
+ │   ├─ そもそも知られていない（認知が少ない）
+ │   ├─ 知られているが、サイトに来ない（興味を持たれない）
+ │   └─ サイトに来るが、買わない（購入率が低い）
+ └─ 既存顧客の売上が少ない
+     ├─ 2回目を買わない（リピート率が低い）
+     └─ 1回あたりの購入額が小さい（客単価が低い）</code></pre>
+<p>分けるときは <strong>MECE（ミーシー）</strong>、つまり「漏れなく、重複なく」を意識します。分解したら、データを見て<strong>一番差が大きい枝</strong>を課題として選びます（例：サイト訪問は多いのに購入率が業界平均の半分 → 「購入率の低さ」が課題）。</p>
+<h3>10.3 考え方③ 仮説思考：先に仮の答えを置く</h3>
+<p>すべてを調べてから結論を出そうとすると、時間がいくらあっても足りません。<strong>今ある情報で「たぶんこうだ」という仮の答え（仮説）を先に置き、それが正しいかを確かめる</strong>ために調べます。</p>
+<table><thead><tr><th>段階</th><th>例</th></tr></thead><tbody><tr><td>① 仮説を立てる</td><td>「購入率が低いのは、送料が高くて最後にやめる人が多いからではないか」</td></tr><tr><td>② 検証方法を決める</td><td>カート画面での離脱率を GA4 で見る。購入をやめた人に簡単なアンケートをとる</td></tr><tr><td>③ 確かめる</td><td>カート画面の離脱率が70%で、アンケートでも「送料」が最多だった</td></tr><tr><td>④ 結論を出すか、仮説を直す</td><td>仮説は正しい → 送料の見直しを施策にする（違えば別の仮説を立てる）</td></tr></tbody></table>
+<div class="note"><strong>ポイント</strong>：仮説は「外れてもよい」ものです。大事なのは、<strong>早く確かめて、早く直す</strong>ことです。</div>
+<h3>10.4 考え方④ WHO・WHAT → HOW の順に考える</h3>
+<p>マーケティングの議論は、つい「Instagram をやろう」「動画広告を出そう」といった <strong>HOW（どうやって）</strong> から始まりがちです。しかし、HOW は <strong>WHO（誰に）</strong> と <strong>WHAT（何を：どんな価値を）</strong> が決まって初めて正しく選べます。</p>
+<table><thead><tr><th>順番</th><th>問い</th><th>対応する章</th></tr></thead><tbody><tr><td>1. WHO</td><td>誰の、どんな困りごとを解決するのか</td><td>4章（STP）、6章（顧客理解）</td></tr><tr><td>2. WHAT</td><td>その人にとって、競合ではなく自社を選ぶ理由は何か</td><td>4.3（ポジショニング）、5章（Product・Price）</td></tr><tr><td>3. HOW</td><td>その価値を、どの手段で知らせ、届けるか</td><td>5章（Place・Promotion）、7章（デジタル）</td></tr></tbody></table>
+<div class="note"><strong>よくある失敗</strong>：「競合が TikTok を始めたから自社も」と HOW から決めると、ターゲットがそこにいない、伝える価値がない、という状態になりやすくなります。</div>
+<h3>10.5 考え方⑤ 顧客起点：1人の顧客から考える</h3>
+<p>市場全体の平均データだけを見ていると、「平均的な誰か」に向けた、誰にも刺さらない戦略になりがちです。<strong>実在する顧客1人</strong>（例：一番よく買ってくれる常連客、最近やめてしまった客）に話を聞き、</p>
+<ul><li>なぜ買ったのか（なぜやめたのか）</li><li>買う前に何と比べたか</li><li>買ったあと、生活がどう変わったか</li></ul>
+<p>を深く理解すると、データでは見えない「選ばれる理由（インサイト）」が見つかります。見つけた仮説は、アンケートなどの数字で「同じように感じる人がどれだけいるか」を確かめます（<strong>定性で仮説を作り、定量で確かめる</strong>）。</p>
+<h3>10.6 考え方⑥ 選択と集中：やらないことを決める</h3>
+<p>経営学者マイケル・ポーターは、「戦略の本質は、何をやらないかを選ぶことだ」と述べています。予算・人・時間は限られているため、</p>
+<ul><li>狙わない顧客を決める（例：価格だけで選ぶ人は追わない）</li><li>やらない施策を決める（例：今年はテレビCMはやらない）</li><li>優先順位をつける（効果の大きさ × 実行のしやすさで並べる）</li></ul>
+<p>ことが必要です。「全部やる」は戦略がないのと同じです。</p>
+<h3>10.7 考え方⑦ 数字で考える</h3>
+<p>戦略は、最後は数字で説明できなければ実行されません。よく使う考え方は2つです。</p>
+<p><strong>① 市場規模の見積もり（フェルミ推定：手元の数字から概算する方法）</strong></p>
+<div class="note">例：自宅で豆からコーヒーを淹れる人の市場<br>日本の世帯数 約5,600万 × 豆から淹れる世帯の割合（仮に10%）× 1世帯の年間購入額（仮に1.5万円）＝ 約840億円</div>
+<p>前提の数字は仮で構いません。<strong>どの数字が結果を大きく左右するか</strong>がわかれば、そこを優先して調べます。</p>
+<p><strong>② 目標からの逆算</strong></p>
+<div class="note">例：EC売上 年1,500万円 ÷ 年間購入額 3.6万円 ＝ 必要な会員数 約420人 → 必要なお試し購入数 → 必要な訪問者数 → 必要な広告費（11.2 の演習で計算）</div>
+<p>逆算した結果、必要な広告費が予算を大きく超えるなら、<strong>目標・ターゲット・施策のどれかを見直す</strong>サインです。</p>
+<h3>10.8 考え方⑧ So What? と Why So? で分析と結論をつなぐ</h3>
+<table><thead><tr><th>問い</th><th>意味</th><th>使い方</th></tr></thead><tbody><tr><td>So What?（だから何？）</td><td>事実から、何が言えるのか</td><td>分析結果ごとに「だから○○すべき」と1行で書く</td></tr><tr><td>Why So?（なぜそう言える？）</td><td>その結論の根拠は何か</td><td>結論ごとに、裏付けとなるデータや事実を示す</td></tr></tbody></table>
+<div class="note">例：「30代の購入率が他の年代の2倍」→ So What? →「30代に広告費を集中すべき」→ Why So? →「30代は購入率が高く、CPA が他の年代の半分だから」</div>
+<p>この2つの問いを往復すると、<strong>分析が結論につながり、結論に根拠がある</strong>状態になります。</p>
+<h3>10.9 進め方① 計画づくりの標準モデル：SOSTAC</h3>
+<p>イギリスのマーケティング専門家 P.R.スミスが考えた <strong>SOSTAC（ソスタック）</strong> は、マーケティング計画を立てる手順として世界で広く使われています。</p>
+<table><thead><tr><th>段階</th><th>問い</th><th>本書の対応</th></tr></thead><tbody><tr><td>Situation（現状分析）</td><td>今どこにいるのか</td><td>3章（環境分析）、6章（顧客理解）</td></tr><tr><td>Objectives（目標）</td><td>どこへ行きたいのか</td><td>8章（KGI・KPI）</td></tr><tr><td>Strategy（戦略）</td><td>どうやってそこへ行くのか</td><td>4章（STP）、5章（4P）</td></tr><tr><td>Tactics（戦術）</td><td>具体的に何を使うのか</td><td>5章、7章（デジタル施策）</td></tr><tr><td>Action（実行）</td><td>誰が、いつ、何をするのか</td><td>担当・スケジュール・予算</td></tr><tr><td>Control（管理）</td><td>うまくいっているか、どう測るか</td><td>8章（効果測定・PDCA）</td></tr></tbody></table>
+<h3>10.10 進め方② 実務の8ステップ</h3>
+<p>SOSTAC と 10.1〜10.8 の考え方を合わせて、実務で使える8つのステップにまとめます。</p>
+<div class="fig"><svg viewBox="0 0 960 265"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#59636e"/></marker></defs><rect x="35" y="20" width="200" height="64" rx="8" fill="#1a7f37"/><text x="135" y="48" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">1 目的・制約</text><text x="135" y="68" text-anchor="middle" font-size="11.5" fill="#fff">何を達成するか</text><line x1="237" y1="52" x2="263" y2="52" stroke="#59636e" stroke-width="2" marker-end="url(#ah)"/><rect x="265" y="20" width="200" height="64" rx="8" fill="#1a7f37"/><text x="365" y="48" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">2 現状把握</text><text x="365" y="68" text-anchor="middle" font-size="11.5" fill="#fff">事実を集める</text><line x1="467" y1="52" x2="493" y2="52" stroke="#59636e" stroke-width="2" marker-end="url(#ah)"/><rect x="495" y="20" width="200" height="64" rx="8" fill="#1a7f37"/><text x="595" y="48" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">3 課題の特定</text><text x="595" y="68" text-anchor="middle" font-size="11.5" fill="#fff">一番の原因は？</text><line x1="697" y1="52" x2="723" y2="52" stroke="#59636e" stroke-width="2" marker-end="url(#ah)"/><rect x="725" y="20" width="200" height="64" rx="8" fill="#c77700"/><text x="825" y="48" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">4 WHO・WHAT</text><text x="825" y="68" text-anchor="middle" font-size="11.5" fill="#fff">誰に・何を</text><rect x="35" y="130" width="200" height="64" rx="8" fill="#c77700"/><text x="135" y="158" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">5 HOW</text><text x="135" y="178" text-anchor="middle" font-size="11.5" fill="#fff">どうやって</text><line x1="237" y1="162" x2="263" y2="162" stroke="#59636e" stroke-width="2" marker-end="url(#ah)"/><rect x="265" y="130" width="200" height="64" rx="8" fill="#c77700"/><text x="365" y="158" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">6 KPI・計画</text><text x="365" y="178" text-anchor="middle" font-size="11.5" fill="#fff">数字と段取り</text><line x1="467" y1="162" x2="493" y2="162" stroke="#59636e" stroke-width="2" marker-end="url(#ah)"/><rect x="495" y="130" width="200" height="64" rx="8" fill="#0b5cad"/><text x="595" y="158" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">7 小さく試す</text><text x="595" y="178" text-anchor="middle" font-size="11.5" fill="#fff">仮説を検証</text><line x1="697" y1="162" x2="723" y2="162" stroke="#59636e" stroke-width="2" marker-end="url(#ah)"/><rect x="725" y="130" width="200" height="64" rx="8" fill="#0b5cad"/><text x="825" y="158" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">8 実行・振り返り</text><text x="825" y="178" text-anchor="middle" font-size="11.5" fill="#fff">広げて改善</text><path d="M825,86 C825,110 135,100 135,128" fill="none" stroke="#59636e" stroke-width="2" marker-end="url(#ah)"/><path d="M880,196 C940,235 40,250 14,200 L14,52 L31,52" fill="none" stroke="#59636e" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah)"/><text x="480" y="252" text-anchor="middle" font-size="12" fill="#59636e">わかったことに応じて前のステップに戻る（繰り返し）</text></svg><p class="cap">図5 戦略づくりの8ステップ（緑＝調べる、橙＝決める、青＝試して直す）</p></div>
+<table><thead><tr><th>ステップ</th><th>やること</th><th>主な成果物</th><th>確認する質問</th></tr></thead><tbody><tr><td>1. 目的・制約の確認</td><td>依頼者・上司と、目標・期限・予算・制約をすり合わせる</td><td>目的シート（1枚）</td><td>何が達成できれば成功か、数字で言えるか</td></tr><tr><td>2. 現状把握</td><td>売上・顧客データ、顧客の声、競合、市場を調べる（3章のフレームワーク）</td><td>環境分析のまとめ</td><td>事実と意見を分けているか</td></tr><tr><td>3. 課題の特定</td><td>目標を分解し、一番の課題を選ぶ（10.2）</td><td>イシューツリー、課題の一文</td><td>その課題を解けば目標に近づくか</td></tr><tr><td>4. WHO・WHAT を決める</td><td>ターゲットと提供価値の仮説を作り、顧客に聞いて確かめる（4章・10.5）</td><td>ターゲット像、ポジショニング・ステートメント</td><td>その人は本当に困っているか、自社を選ぶ理由はあるか</td></tr><tr><td>5. HOW を決める</td><td>4P と具体的な施策を考え、優先順位をつける（5・7章・10.6）</td><td>施策一覧、やらないことリスト</td><td>WHO・WHAT と一貫しているか</td></tr><tr><td>6. KPI と計画</td><td>KPIツリー、目標値、予算、スケジュール、担当を決める（8章・10.7）</td><td>計画書（戦略シート）</td><td>目標から逆算して数字が合っているか</td></tr><tr><td>7. 小さく試す</td><td>少ない予算・短い期間でテストし、仮説を確かめる</td><td>テスト結果のレポート</td><td>何がわかったか、次に何を変えるか</td></tr><tr><td>8. 本実行と振り返り</td><td>効果があった施策を広げ、定期的に数字を見て改善する</td><td>月次レポート、振り返り記録</td><td>計画とのずれは何か、その原因は何か</td></tr></tbody></table>
+<p><strong>期間の目安</strong>（中規模の施策の場合）：ステップ1〜6で2〜6週間、ステップ7で1〜3か月。ステップ8は継続して回します。</p>
+<div class="note"><strong>ポイント</strong>：ステップは一方通行ではありません。ステップ4で顧客に話を聞いたら、課題（ステップ3）が違っていたとわかることもあります。その場合は<strong>迷わず前のステップに戻ります</strong>。</div>
+<h3>10.11 進め方③ 社内で説明し、合意を取る</h3>
+<p>どれだけ良い戦略でも、関係者（上司・営業・開発・経理など）に納得してもらえなければ実行されません。説明は次の順番で組み立てます。</p>
+<ol><li><strong>結論</strong>：何をするのか（1〜2文）</li><li><strong>現状</strong>：今どうなっているか（数字で）</li><li><strong>課題</strong>：なぜ目標に届かないのか</li><li><strong>方針</strong>：誰に、どんな価値で勝つのか（WHO・WHAT）</li><li><strong>施策</strong>：具体的に何をするか、何をやらないか（HOW）</li><li><strong>数字</strong>：必要な予算、期待する効果、KPI</li><li><strong>リスクと対策</strong>：うまくいかなかったらどうするか、いつ判断するか</li></ol>
+<div class="note"><strong>ポイント</strong>：反対されやすい点（予算、他部署の負担）は先に自分から説明します。「小さく試して、結果を見て判断する」と提案すると、合意を得やすくなります。</div>
+<h3>10.12 進め方④ 各ステップでの生成AIの使い方</h3>
+<table><thead><tr><th>ステップ</th><th>生成AIの使い方</th><th>注意点</th></tr></thead><tbody><tr><td>1. 目的・制約の確認</td><td>目標の書き方が具体的か、抜けがないかを点検してもらう</td><td>目標そのものは自分と関係者で決める</td></tr><tr><td>2. 現状把握</td><td>業界の概要、競合の情報、口コミの要約・分類</td><td>数字や事実は必ず元の情報源で確認する</td></tr><tr><td>3. 課題の特定</td><td>イシューツリーの分け方の案を出してもらう</td><td>一番の課題は、自社のデータで判断する</td></tr><tr><td>4. WHO・WHAT</td><td>ペルソナの案、インタビューの質問案</td><td>AIのペルソナは想像。実在の顧客の声で確かめる</td></tr><tr><td>5. HOW</td><td>施策のアイデア出し、広告文・画像の案</td><td>景品表示法・ステマ規制などの法令を人間が確認する</td></tr><tr><td>6. KPI と計画</td><td>KPIツリーの作成、計算の確認</td><td>前提の数字（購入率など）は自社の実績を使う</td></tr><tr><td>7・8. 試す・振り返り</td><td>データの集計、レポートの下書き、改善案の壁打ち（相談相手）</td><td>結論の判断と責任は人間が持つ</td></tr></tbody></table>
+<h3>10.13 よくある失敗とチェックリスト</h3>
+<table><thead><tr><th>よくある失敗</th><th>対策</th></tr></thead><tbody><tr><td>フレームワークを埋めること自体が目的になる</td><td>各分析の最後に「So What?」を1行書く</td></tr><tr><td>HOW（施策）から考え始める</td><td>WHO・WHAT を1文で書けるまで施策の議論をしない</td></tr><tr><td>ターゲットが広すぎる（「20〜60代の男女」）</td><td>実在の顧客1人を思い浮かべられるまで絞る</td></tr><tr><td>調べすぎて動けない</td><td>仮説を置き、検証に必要なことだけ調べる</td></tr><tr><td>施策を全部やろうとする</td><td>「やらないことリスト」を作る</td></tr><tr><td>数字の裏付けがない</td><td>目標から逆算し、予算・KPIと整合させる</td></tr><tr><td>実行して終わり、振り返らない</td><td>最初に測定方法と振り返りの日を決めておく</td></tr></tbody></table>
+<p><strong>戦略を出す前の最終チェック</strong>（すべて「はい」になれば合格）：</p>
+<ul><li>目的が数字と期限で書けている</li><li>解くべき課題が1文で言える</li><li>ターゲット（WHO）と、選ばれる理由（WHAT）が1文で言える</li><li>施策（HOW）が WHO・WHAT と一貫している</li><li>やらないことが決まっている</li><li>目標から逆算した数字（予算・KPI）が合っている</li><li>小さく試す計画と、判断する時期が決まっている</li></ul>
+<h2 id="s11">11. 戦略立案の実践：ケース演習とテンプレート<span class="lv lv3">実務</span></h2>
+<h3>11.1 マーケティング戦略を1枚にまとめるテンプレート</h3>
+<p>学んだフレームワークを、次の順で1枚にまとめる練習をします。</p>
+<table><thead><tr><th>項目</th><th>書くこと</th></tr></thead><tbody><tr><td>① 目的（KGI）</td><td>何を、いつまでに、どれだけ達成するか</td></tr><tr><td>② 環境分析</td><td>PEST・3C・SWOTの要点（各3行以内）と、そこからの示唆</td></tr><tr><td>③ ターゲット</td><td>セグメント、ペルソナ</td></tr><tr><td>④ ポジショニング</td><td>ポジショニング・ステートメント、ポジショニングマップ</td></tr><tr><td>⑤ 4P</td><td>製品・価格・流通・販促の方針</td></tr><tr><td>⑥ 施策と予算</td><td>具体的な施策、スケジュール、予算配分</td></tr><tr><td>⑦ KPIと測定方法</td><td>KPIツリー、目標値、測定ツール</td></tr><tr><td>⑧ リスクと対策</td><td>うまくいかなかった場合の代替案</td></tr></tbody></table>
+<h3>11.2 ケース演習（例題）：地方の焙煎コーヒー豆店のネット販売</h3>
+<p><strong>状況</strong>：地方都市で15年続く焙煎（ばいせん）コーヒー豆の専門店。店舗の売上は年3,000万円で横ばい。来店客は50〜60代が中心。新たに自社ECサイトで全国に販売し、2年後にEC売上を年1,500万円にしたい。</p>
+<p>以下の①〜④は、10.10 の8ステップのうち「2. 現状把握」「4. WHO・WHAT」「5. HOW」「6. KPI と計画」にあたります。</p>
+<p><strong>① 環境分析の例</strong></p>
+<table><thead><tr><th>分析</th><th>主な内容</th><th>示唆（So What?）</th></tr></thead><tbody><tr><td>PEST</td><td>在宅勤務の定着で家庭のコーヒー消費が増加。コーヒー豆の国際価格の上昇</td><td>「自宅で本格的に楽しむ」需要を狙える。値上げの理由を丁寧に伝える必要がある</td></tr><tr><td>3C：市場</td><td>自宅で豆を挽く30〜40代が増えている。SNSで情報を集める</td><td>30〜40代にSNSで届ける</td></tr><tr><td>3C：競合</td><td>大手チェーンは安いが画一的。他のネット専門店は都市部のおしゃれ系が多い</td><td>「職人の顔が見える地方の老舗」は空いている</td></tr><tr><td>3C：自社</td><td>焙煎の腕と15年の常連客の評判。ネット集客の経験がない</td><td>強みはあるが伝え方を学ぶ必要がある</td></tr></tbody></table>
+<p><strong>② STPの例</strong></p>
+<ul><li><strong>ターゲット</strong>：在宅勤務が多い30〜40代で、朝のコーヒーを「自分を整える時間」と考える人</li><li><strong>ポジショニング</strong>：「在宅で働く人にとって、〇〇珈琲は、焙煎職人が好みに合わせて選んでくれる、地方の老舗の定期便だ。なぜなら、15年で1万人以上の好みを聞いてきた焙煎士がいるからだ」</li></ul>
+<p><strong>③ 4Pの例</strong></p>
+<table><thead><tr><th>P</th><th>方針</th></tr></thead><tbody><tr><td>Product</td><td>好み診断で選ぶ月替わりの定期便、焙煎士の手書きメモを同封</td></tr><tr><td>Price</td><td>定期便は月2,980円（送料込み）。単品より割安にして継続を促す</td></tr><tr><td>Place</td><td>自社EC＋ふるさと納税の返礼品（認知の入口として）</td></tr><tr><td>Promotion</td><td>Instagram・YouTube の縦型動画で焙煎の様子を発信。初回お試しセット。購入者の投稿キャンペーン</td></tr></tbody></table>
+<p><strong>④ KPIの例</strong></p>
+<ul><li>KGI：2年後のEC売上 年1,500万円 ≒ 定期便の会員 約420人（2,980円 × 12か月 ≒ 3.6万円／人・年）</li><li>KPI：月間サイト訪問者数、お試しセットの購入率、お試しから定期便への移行率、定期便の継続月数（解約率）</li></ul>
+<p><strong>演習課題</strong>：</p>
+<ol><li>このケースで、クロスSWOTを作ってください。</li><li>定期便の会員420人を獲得するために、ファネルの各段階で何人が必要か逆算してください（お試し購入率2%、定期便移行率30%と仮定）。</li><li>お試しセット1件のCPA上限を、LTVから考えて設定してください。</li></ol>
+<p><strong>課題2の解答例</strong>：定期便420人 ÷ 30% ＝ お試し購入1,400人。1,400人 ÷ 2% ＝ サイト訪問者 7万人（2年間の累計）。</p>
+<h3>11.3 実在の企業で練習する方法</h3>
+<ol><li>身近な商品（よく買う飲料、使っているアプリなど）を1つ選ぶ</li><li>公式サイト・決算資料・ニュース・SNS から情報を集める</li><li>11.1 のテンプレートで「その企業の戦略」を推測して書く</li><li>「自分がマーケティング担当者ならどうするか」の改善案を3つ書く</li><li>月に1社ペースで続け、ノートに貯める</li></ol>
+<h2 id="s12">12. 学習に必要な教材・環境のそろえ方<span class="lv lv3">実務</span></h2>
+<p>自分でマーケティング戦略を学ぶために、次の6種類の教材・環境をそろえると、知識と実践のバランスが取れます。</p>
+<table><thead><tr><th>種類</th><th>目的</th><th>具体例</th></tr></thead><tbody><tr><td>① 体系書（教科書）</td><td>全体像と用語を正しく学ぶ</td><td>下の書籍リスト</td></tr><tr><td>② 実務書・事例</td><td>現場での使われ方を知る</td><td>実務家の書籍、企業の事例記事</td></tr><tr><td>③ オンライン講座</td><td>手を動かしながら学ぶ</td><td>Google スキルショップ、HubSpot Academy など</td></tr><tr><td>④ 資格試験</td><td>理解度を確かめ、学習のペースを作る</td><td>下の資格リスト</td></tr><tr><td>⑤ 演習用テンプレート</td><td>考えを型に沿って整理する</td><td>本書11章のテンプレート</td></tr><tr><td>⑥ 実践の場とツール</td><td>実際に試して数字を見る</td><td>ブログ・SNS運用、GA4、Search Console</td></tr></tbody></table>
+<h3>12.1 おすすめの書籍（レベル別）</h3>
+<table><thead><tr><th>レベル</th><th>書籍</th><th>特徴</th></tr></thead><tbody><tr><td>入門</td><td>佐藤義典『ドリルを売るには穴を売れ』</td><td>物語形式で、ベネフィット・STP・4Pの基本がわかる</td></tr><tr><td>入門</td><td>フィリップ・コトラーほか『コトラーのマーケティング入門』</td><td>世界標準の教科書の入門版</td></tr><tr><td>基礎</td><td>グロービス経営大学院『グロービスMBAマーケティング』</td><td>フレームワークを体系的に学べる</td></tr><tr><td>基礎</td><td>西口一希『たった一人の分析から事業は成長する 実践 顧客起点マーケティング』</td><td>1人の顧客を深く理解して戦略を作る方法</td></tr><tr><td>基礎</td><td>クレイトン・クリステンセンほか『ジョブ理論』</td><td>顧客が商品を選ぶ本当の理由を考える</td></tr><tr><td>実務</td><td>森岡毅・今西聖貴『確率思考の戦略論』</td><td>数字と確率で戦略を考える（USJの事例）</td></tr><tr><td>実務</td><td>バイロン・シャープ『ブランディングの科学』</td><td>データに基づくブランド成長の法則</td></tr><tr><td>実務</td><td>フィリップ・コトラーほか『コトラー&amp;ケラーのマーケティング・マネジメント』</td><td>世界標準の本格的な教科書（辞書的に使う）</td></tr></tbody></table>
+<h3>12.2 無料で学べるオンライン講座</h3>
+<table><thead><tr><th>講座</th><th>内容</th></tr></thead><tbody><tr><td>Google スキルショップ</td><td>Google 広告、Google アナリティクス（GA4）の公式講座と認定資格（無料）</td></tr><tr><td>HubSpot Academy</td><td>インバウンドマーケティング、コンテンツ、メール、SNS（英語中心、一部日本語）</td></tr><tr><td>Meta Blueprint</td><td>Facebook・Instagram 広告の公式講座</td></tr><tr><td>gacco・JMOOC</td><td>大学のマーケティング講座（日本語、無料）</td></tr></tbody></table>
+<h3>12.3 資格（学習の目標として）</h3>
+<table><thead><tr><th>資格</th><th>内容</th><th>目安のレベル</th></tr></thead><tbody><tr><td>マーケティング・ビジネス実務検定（国際実務マーケティング協会）</td><td>マーケティングの知識と事例問題。C級→B級→A級</td><td>入門〜実務</td></tr><tr><td>ウェブ解析士</td><td>Webのデータ分析と改善提案</td><td>基礎〜実務</td></tr><tr><td>Google 広告認定資格、GA4 認定資格</td><td>Google の広告・分析ツールの知識（無料）</td><td>実務</td></tr><tr><td>統計検定（3級・2級）</td><td>データ分析の基礎となる統計の知識</td><td>基礎〜実務</td></tr></tbody></table>
+<div class="note"><strong>注意</strong>：試験日程や受験料は年度で変わります。受験前に各公式サイトで確認してください。</div>
+<h3>12.4 実践の場とツール</h3>
+<table><thead><tr><th>ツール</th><th>用途</th><th>費用</th></tr></thead><tbody><tr><td>Google アナリティクス 4（GA4）</td><td>サイトの訪問者数や行動の分析</td><td>無料</td></tr><tr><td>Google Search Console</td><td>検索での表示回数・順位の確認</td><td>無料</td></tr><tr><td>Google トレンド</td><td>キーワードの人気の推移</td><td>無料</td></tr><tr><td>生成AI（ChatGPT、Claude、Gemini など）</td><td>アイデア出し、ペルソナ作成、分析の壁打ち（相談相手）</td><td>無料〜有料</td></tr><tr><td>Canva</td><td>広告画像・資料の作成</td><td>無料〜有料</td></tr><tr><td>スプレッドシート（Excel、Google スプレッドシート）</td><td>KPIの計算、データの集計</td><td>無料〜有料</td></tr></tbody></table>
+<p><strong>おすすめの実践</strong>：</p>
+<ol><li><strong>ブログかSNSアカウントを1つ運用する</strong>：テーマとターゲットを決め、3か月間発信し、GA4 やSNSの分析画面で数字を見て改善する</li><li><strong>少額の広告を試す</strong>：数千円の予算で SNS 広告を出し、CTR・CPA を自分で計算する</li><li><strong>職場で小さく試す</strong>：社内の商品・サービスで1枚の戦略シートを作り、上司や同僚に意見をもらう</li></ol>
+<h3>12.5 学習ノートの作り方</h3>
+<ul><li><strong>用語ノート</strong>：新しく覚えた用語を1行で説明できるように書く</li><li><strong>事例ノート</strong>：1社1ページで、11.1 のテンプレートに沿ってまとめる</li><li><strong>振り返り（KPT）</strong>：週に1回、良かったこと（Keep）、課題（Problem）、次に試すこと（Try）を書く</li></ul>
+<h2 id="s13">13. 学習ロードマップ（初心者 → 実務レベル）</h2>
+<div class="fig"><svg viewBox="0 0 960 200"><rect x="10" y="110" width="175" height="60" rx="8" fill="#1a7f37"/><text x="97.5" y="136" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">1 全体像</text><text x="97.5" y="156" text-anchor="middle" font-size="11.5" fill="#fff">1か月</text><rect x="198" y="88" width="175" height="60" rx="8" fill="#1a7f37"/><text x="285.5" y="114" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">2 フレームワーク</text><text x="285.5" y="134" text-anchor="middle" font-size="11.5" fill="#fff">2か月</text><rect x="386" y="66" width="175" height="60" rx="8" fill="#c77700"/><text x="473.5" y="92" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">3 デジタルと数字</text><text x="473.5" y="112" text-anchor="middle" font-size="11.5" fill="#fff">2か月</text><rect x="574" y="44" width="175" height="60" rx="8" fill="#0b5cad"/><text x="661.5" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">4 実践</text><text x="661.5" y="90" text-anchor="middle" font-size="11.5" fill="#fff">3か月</text><rect x="762" y="22" width="175" height="60" rx="8" fill="#0b5cad"/><text x="849.5" y="48" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">5 応用</text><text x="849.5" y="68" text-anchor="middle" font-size="11.5" fill="#fff">継続</text><text x="10" y="190" font-size="12" fill="#59636e">緑＝入門　橙＝基礎　青＝実務（約8か月で実務の入口に立つ目安）</text></svg><p class="cap">図6 学習ロードマップ</p></div>
+<table><thead><tr><th>段階</th><th>期間の目安</th><th>目標</th><th>やること</th><th>到達の目安</th></tr></thead><tbody><tr><td>ステップ1：全体像</td><td>1か月</td><td>用語と流れを理解する</td><td>本書1〜5章、入門書1冊</td><td>3C・SWOT・STP・4Pを人に説明できる</td></tr><tr><td>ステップ2：フレームワーク</td><td>2か月</td><td>型を使って分析できる</td><td>本書3〜6章・10章、基礎の書籍、身近な商品で事例分析を月2社</td><td>1社の戦略を1枚にまとめられる</td></tr><tr><td>ステップ3：デジタルと数字</td><td>2か月</td><td>指標を計算・解釈できる</td><td>本書7〜8章、Google スキルショップ、GA4 の認定資格</td><td>CPA・ROAS・LTV を計算し、改善点を言える</td></tr><tr><td>ステップ4：実践</td><td>3か月</td><td>小さく試して改善できる</td><td>ブログ・SNS運用、少額広告、本書11章の演習（10.10 の8ステップに沿って進める）</td><td>自分の施策のKPIを設定し、PDCAを1周以上回せる</td></tr><tr><td>ステップ5：応用</td><td>継続</td><td>戦略を提案できる</td><td>実務書、資格（マーケティング・ビジネス実務検定 B級など）、AI・GEO の最新動向を追う</td><td>社内で戦略を提案し、数字で説明できる</td></tr></tbody></table>
+<p><strong>続けるためのコツ</strong>：</p>
+<ul><li>毎日15分でよいので、広告やSNSを見たら「誰に、何を、なぜこの方法で？」と考える習慣をつける</li><li>インプット（読む）とアウトプット（書く・試す）の比率を <strong>3：7</strong> にする</li><li>新しい手法（AI検索など）は変化が速いので、月に1回は業界ニュース（MarkeZine、Web担当者Forum など）を確認する</li></ul>
+<h2 id="s14">付録A 用語集</h2>
+<table><thead><tr><th>用語</th><th>意味</th></tr></thead><tbody><tr><td>3C</td><td>市場・顧客（Customer）、競合（Competitor）、自社（Company）の3つの視点で行う分析</td></tr><tr><td>4P／4C</td><td>製品・価格・流通・販促（売り手視点）／価値・負担・利便性・対話（買い手視点）</td></tr><tr><td>A/Bテスト</td><td>2つの案を出し分けて効果を比べる方法</td></tr><tr><td>BtoB／BtoC</td><td>企業向けの取引／消費者向けの取引</td></tr><tr><td>CAC</td><td>顧客獲得コスト。新規顧客1人の獲得にかかる総費用</td></tr><tr><td>CDP</td><td>顧客データ基盤。顧客データを一元管理するシステム</td></tr><tr><td>CPA</td><td>顧客獲得単価。1件の購入・申込にかかった広告費</td></tr><tr><td>CRM</td><td>顧客関係管理。顧客との関係を管理・強化する仕組み</td></tr><tr><td>CTR</td><td>クリック率。表示回数のうちクリックされた割合</td></tr><tr><td>CVR</td><td>コンバージョン率。訪問者のうち購入・申込に至った割合</td></tr><tr><td>D2C</td><td>メーカーが自社ECなどで消費者に直接販売するモデル</td></tr><tr><td>GA4</td><td>Google アナリティクス 4。Google の無料アクセス解析ツール</td></tr><tr><td>GEO</td><td>生成エンジン最適化。AIの回答で自社が引用・推薦されるようにする取り組み</td></tr><tr><td>KGI／KPI</td><td>最終目標の指標／中間目標の指標</td></tr><tr><td>KSF</td><td>成功のカギ（Key Success Factor）</td></tr><tr><td>LP</td><td>ランディングページ。広告などから最初に訪れるページ</td></tr><tr><td>LTV</td><td>顧客生涯価値。1人の顧客が取引期間全体でもたらす利益</td></tr><tr><td>MA</td><td>マーケティングオートメーション。見込み客への対応を自動化するツール</td></tr><tr><td>MECE（ミーシー）</td><td>漏れなく、重複なく分けること。課題を分解するときの原則</td></tr><tr><td>MMM</td><td>マーケティング・ミックス・モデリング。統計で媒体ごとの効果を推定し予算配分を最適化する手法</td></tr><tr><td>NPS</td><td>ネット・プロモーター・スコア。顧客の推奨意向を測る指標</td></tr><tr><td>OMO</td><td>オンラインとオフラインを融合させた顧客体験</td></tr><tr><td>PEST</td><td>政治・経済・社会・技術の4つの観点で行うマクロ環境分析</td></tr><tr><td>ROAS</td><td>広告費用対効果。広告経由の売上 ÷ 広告費</td></tr><tr><td>SEO</td><td>検索エンジン最適化</td></tr><tr><td>SOSTAC</td><td>現状分析・目標・戦略・戦術・実行・管理の6段階で計画を立てる手順（P.R.スミス）</td></tr><tr><td>STP</td><td>セグメンテーション・ターゲティング・ポジショニング</td></tr><tr><td>SWOT</td><td>強み・弱み・機会・脅威の4つで行う分析</td></tr><tr><td>UGC</td><td>利用者が作ったコンテンツ（口コミ、SNS投稿など）</td></tr><tr><td>インサイト</td><td>顧客本人も言葉にしていない本音や動機</td></tr><tr><td>イシューツリー</td><td>課題を木の形に分解し、原因を探す図</td></tr><tr><td>カスタマージャーニー</td><td>顧客が商品を知ってから購入・推奨するまでの道のり</td></tr><tr><td>仮説思考</td><td>先に仮の答えを置き、それを確かめながら結論に近づく考え方</td></tr><tr><td>サードパーティCookie</td><td>閲覧中のサイト以外の事業者が発行し、サイトをまたいだ追跡に使われるCookie</td></tr><tr><td>ステマ規制</td><td>広告であることを隠した宣伝を禁止する規制（2023年10月施行）</td></tr><tr><td>セグメント</td><td>ニーズや特徴が似た顧客のまとまり</td></tr><tr><td>ファネル</td><td>認知から購入までの段階で人数が減っていく様子を漏斗に例えたもの</td></tr><tr><td>フェルミ推定</td><td>手元の数字を掛け合わせて、市場規模などを概算する方法</td></tr><tr><td>ペルソナ</td><td>ターゲットを代表する具体的な架空の顧客像</td></tr><tr><td>ポジショニング</td><td>顧客の頭の中で、競合と比べた自社の立ち位置を決めること</td></tr><tr><td>ブランド・エクイティ</td><td>ブランドが持つ資産価値</td></tr></tbody></table>
+<h2 id="s15">付録B 出典</h2>
+<ul class="sources"><li>公益社団法人 日本マーケティング協会「マーケティングの定義」（2024年改定）：<a href="https://www.jma2-jp.org/jma/aboutjma/jmaorganization">https://www.jma2-jp.org/jma/aboutjma/jmaorganization</a></li><li>American Marketing Association, "Definitions of Marketing"：<a href="https://www.ama.org/the-definition-of-marketing-what-is-marketing/">https://www.ama.org/the-definition-of-marketing-what-is-marketing/</a></li><li>電通「2025年 日本の広告費」（2026年3月発表）の報道：<a href="https://webtan.impress.co.jp/n/2026/03/06/52272">https://webtan.impress.co.jp/n/2026/03/06/52272</a> 、<a href="https://netshop.impress.co.jp/n/2026/03/12/15728">https://netshop.impress.co.jp/n/2026/03/12/15728</a></li><li>総務省「令和8年版 情報通信白書」：<a href="https://www.soumu.go.jp/johotsusintokei/whitepaper/ja/r08/html/nd213220.html">https://www.soumu.go.jp/johotsusintokei/whitepaper/ja/r08/html/nd213220.html</a></li><li>Google Privacy Sandbox, "Update on Plans for Privacy Sandbox Technologies"：<a href="https://privacysandbox.google.com/blog/update-on-plans-for-privacy-sandbox-technologies">https://privacysandbox.google.com/blog/update-on-plans-for-privacy-sandbox-technologies</a></li><li>eMarketer, "Google's Privacy Sandbox elimination ends the quest for a cookieless Chrome"：<a href="https://www.emarketer.com/content/google-s-privacy-sandbox-elimination-ends-quest-cookieless-chrome">https://www.emarketer.com/content/google-s-privacy-sandbox-elimination-ends-quest-cookieless-chrome</a></li><li>Gartner, "Marketing Predictions for 2026"：<a href="https://www.gartner.com/en/marketing/research/marketing-predictions/unlocked">https://www.gartner.com/en/marketing/research/marketing-predictions/unlocked</a></li><li>Ahrefs, "8 AI Marketing Trends I've Seen Firsthand in 2026"：<a href="https://ahrefs.com/blog/ai-marketing-trends/">https://ahrefs.com/blog/ai-marketing-trends/</a></li><li>Adweek, "10 AI Marketing Trends for 2026: Agentic AI and Search Shifts"：<a href="https://www.adweek.com/brand-marketing/10-ai-marketing-trends-for-2026-agentic-ai-and-search-shifts/">https://www.adweek.com/brand-marketing/10-ai-marketing-trends-for-2026-agentic-ai-and-search-shifts/</a></li><li>eMarketer, "How experts say GEO, AI will change discovery in 2026"：<a href="https://www.emarketer.com/content/how-experts-say-geo--ai-will-change-discovery-2026">https://www.emarketer.com/content/how-experts-say-geo--ai-will-change-discovery-2026</a></li><li>消費者庁「令和5年10月1日からステルスマーケティングは景品表示法違反となります」：<a href="https://www.caa.go.jp/policies/policy/representation/fair_labeling/stealth_marketing/">https://www.caa.go.jp/policies/policy/representation/fair_labeling/stealth_marketing/</a></li><li>国際実務マーケティング協会「マーケティング・ビジネス実務検定」：<a href="https://www.marke.jp/">https://www.marke.jp/</a></li><li>SOSTAC（Wikipedia）：<a href="https://en.wikipedia.org/wiki/SOSTAC">https://en.wikipedia.org/wiki/SOSTAC</a></li><li>Smart Insights, "How to use the SOSTAC planning model"：<a href="https://www.smartinsights.com/digital-marketing-strategy/sostac-model/">https://www.smartinsights.com/digital-marketing-strategy/sostac-model/</a></li><li>MarkeZine「WHO/WHATを定義してマーケティング戦略を立案する」連載：<a href="https://markezine.jp/article/detail/43203">https://markezine.jp/article/detail/43203</a></li><li>issoh「マーケティング戦略とは？戦術・施策との違いと立案手順・形骸化を防ぐ判断基準」：<a href="https://www.issoh.co.jp/column/details/16552/">https://www.issoh.co.jp/column/details/16552/</a></li><li>Umbrex, "How Strategy Teams Solve Problems"（イシューツリーと仮説思考）：<a href="https://umbrex.com/resources/internal-strategy-team-playbook/how-strategy-teams-solve-problems/">https://umbrex.com/resources/internal-strategy-team-playbook/how-strategy-teams-solve-problems/</a></li><li>フィリップ・コトラーほか『コトラーのマーケティング5.0』『Marketing 6.0』、マイケル・ポーター『競争の戦略』、デービッド・アーカー『ブランド・エクイティ戦略』（各フレームワークの原典）</li></ul>
+</main>
+</body>
+</html>
