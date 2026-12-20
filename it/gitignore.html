@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>.gitignore入門ガイド：記録しないファイルを正しく決める</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; font-family:Consolas,"MS Gothic",monospace; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; font-family:inherit; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; list-style:none; padding-left:6px; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  .lv { display:inline-block; font-size:0.62em; font-weight:700; padding:1px 9px; border-radius:10px; margin-left:8px; vertical-align:middle; color:#fff; }
+  .lv1 { background:#1a7f37; } .lv2 { background:#c77700; } .lv3 { background:#0b5cad; }
+  .legend { color:var(--muted); font-size:0.93em; }
+  .fig { margin:14px 0 20px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .fig svg { width:100%; height:auto; display:block; font-family:"Yu Gothic UI","Meiryo",sans-serif; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre, .fig { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>.gitignore入門ガイド：記録しないファイルを正しく決める</h1>
+<p class="date">作成日：2026-12-20（2026年12月時点の情報。Git 2.56.1 for Windows で動作を確認）　対象：入門〜基礎</p>
+<p class="legend">各章のタイトルにレベルを付けています。<strong><span class="lv lv1">入門</span></strong> 全体像をつかむ／<strong><span class="lv lv2">基礎</span></strong> 仕組みを理解する。急ぐ場合は、1章を読み、4章の見本をコピーするだけで使い始められます。</p>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">1. 結論（3行まとめ）</a></li>
+<li><a href="#s2">2. .gitignoreとは：役割と置き場所<span class="lv lv1">入門</span></a></li>
+<li><a href="#s3">3. 書き方の基本<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s4">4. コピーして使える見本<span class="lv lv1">入門</span></a></li>
+<li><a href="#s5">5. よくある失敗と直し方<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s6">6. 確認方法・チェックリスト・出典<span class="lv lv1">入門</span></a></li>
+</ol>
+</nav>
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary">
+<ul>
+<li><code>.gitignore</code> は、<strong>Git（ファイルの変更履歴を記録する道具）に「これは記録しない」と伝えるファイル</strong>です。リポジトリ（Git で管理するフォルダ）の一番上に置きます。</li>
+<li>最初に除外するのは <strong>3種類</strong> です。<strong>秘密情報</strong>（パスワードや API キー）、<strong>自動で作られるファイル</strong>（ライブラリや出力結果）、<strong>個人や PC に固有のファイル</strong>（一時ファイルなど）。</li>
+<li><strong>最初のコミット（記録）の前に作る</strong>のが一番大切です。一度記録したファイルは、あとから <code>.gitignore</code> に書いても除外されません。</li>
+</ul>
+</div>
+<h2 id="s2">2. .gitignoreとは：役割と置き場所<span class="lv lv1">入門</span></h2>
+<h3>2.1 何を解決するのか</h3>
+<p><code>git add .</code>（変更をまとめて記録の対象にするコマンド）は便利ですが、そのままでは不要なファイルまで入ります。</p>
+<table><thead><tr><th>除外するもの</th><th>例</th><th>記録すると困ること</th></tr></thead><tbody>
+<tr><td>秘密情報</td><td><code>.env</code>、<code>*.pem</code>、<code>*.key</code></td><td>公開やコピーで外に漏れる</td></tr>
+<tr><td>自動で作られるもの</td><td><code>node_modules/</code>、<code>__pycache__/</code>、<code>dist/</code></td><td>容量が増え、差分が見づらくなる</td></tr>
+<tr><td>個人や PC に固有のもの</td><td><code>Thumbs.db</code>、<code>*.log</code>、<code>~$*</code></td><td>ほかの人に不要で、競合の原因になる</td></tr>
+</tbody></table>
+<p>反対に、<code>.gitignore</code> 自身、<code>README.md</code>、<code>package.json</code>、設定の見本（<code>.env.example</code>）は <strong>記録します</strong>。ほかの人が同じ環境を作るのに必要だからです。</p>
+<h3>2.2 置き場所は3つ</h3>
+<table><thead><tr><th>置き場所</th><th>効く範囲</th><th>共有</th><th>向いているもの</th></tr></thead><tbody>
+<tr><td>リポジトリの <code>.gitignore</code></td><td>そのフォルダと下の階層</td><td>される</td><td>全員に共通の除外。<strong>基本はこれ</strong></td></tr>
+<tr><td><code>.git/info/exclude</code></td><td>そのリポジトリの自分だけ</td><td>されない</td><td>自分だけのメモや作業ファイル</td></tr>
+<tr><td><code>~/.config/git/ignore</code></td><td>自分の PC の全リポジトリ</td><td>されない</td><td>OS やエディターが作るファイル</td></tr>
+</tbody></table>
+<p><code>~</code> はホームフォルダです（Windows では <code>C:\Users\ユーザー名</code>）。</p>
+<h2 id="s3">3. 書き方の基本<span class="lv lv2">基礎</span></h2>
+<h3>3.1 記号の意味</h3>
+<p>1行に1つのルール（パターン）を書きます。<code>.gitignore</code> を置いた場所が基準です。</p>
+<table><thead><tr><th>書き方</th><th>意味</th><th>除外される例</th><th>除外されない例</th></tr></thead><tbody>
+<tr><td><code>*.log</code></td><td><code>*</code> は <code>/</code> 以外の何文字でも。どの階層にも効く</td><td><code>a.log</code>、<code>logs/x.log</code></td><td><code>a.txt</code></td></tr>
+<tr><td><code>build/</code></td><td>最後の <code>/</code> はフォルダだけの意味。どの階層にも効く</td><td><code>build/a</code>、<code>src/build/b</code></td><td><code>build</code> という名前のファイル</td></tr>
+<tr><td><code>/build/</code></td><td>最初の <code>/</code> は、<code>.gitignore</code> と同じ階層だけの意味</td><td><code>build/a</code></td><td><code>src/build/b</code></td></tr>
+<tr><td><code>docs/*.txt</code></td><td>途中に <code>/</code> があると、場所が固定される</td><td><code>docs/a.txt</code></td><td><code>docs/sub/a.txt</code></td></tr>
+<tr><td><code>logs/**/*.log</code></td><td><code>/**/</code> は、0個以上のフォルダ</td><td><code>logs/x.log</code>、<code>logs/sub/y.log</code></td><td><code>a.log</code></td></tr>
+<tr><td><code>!x.log</code></td><td><code>!</code> は、前の行で除外したものを戻す</td><td>（除外を取り消す）</td><td><code>x.log</code></td></tr>
+<tr><td><code># メモ</code></td><td>行の先頭の <code>#</code> はコメント</td><td>（何も除外しない）</td><td>（何も除外しない）</td></tr>
+</tbody></table>
+<h3>3.2 覚えておく2つの決まり</h3>
+<ol>
+<li><strong>あとに書いた行が優先される</strong>：<code>*.log</code> の次に <code>!x.log</code> と書くと、<code>x.log</code> だけ記録できます。順番を逆にすると戻せません。</li>
+<li><strong>フォルダごと除外すると、中のファイルは戻せない</strong>：中の1つだけ残したいときは、フォルダの「中身」を除外します。</li>
+</ol>
+<pre><code># 失敗する書き方：keep.txt も除外されたまま
+logs/
+!logs/keep.txt
+
+# 正しい書き方：keep.txt だけ記録できる
+logs/*
+!logs/keep.txt</code></pre>
+<h2 id="s4">4. コピーして使える見本<span class="lv lv1">入門</span></h2>
+<h3>4.1 Windows・Python・Node.js 共通</h3>
+<p>リポジトリの一番上に <code>.gitignore</code> という名前で保存します。使わない言語の部分は消してかまいません。</p>
+<pre><code># 秘密情報
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Windows が作るファイル
+Thumbs.db
+[Dd]esktop.ini
+*.lnk
+
+# Office の一時ファイル
+~$*
+
+# ログと一時ファイル
+*.log
+*.tmp
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Node.js
+node_modules/
+coverage/
+dist/</code></pre>
+<div class="note">注：<code>dist/</code> は、出力フォルダの名前として使っている場合だけ入れます。公開用のファイルをあえて記録しているなら外してください。</div>
+<h3>4.2 公式の見本集を使う</h3>
+<p>GitHub が、言語やツール別の見本を <a href="https://github.com/github/gitignore">https://github.com/github/gitignore</a> で公開しています。自分が使うものを選び、必要な行だけ写すのがおすすめです。</p>
+<h2 id="s5">5. よくある失敗と直し方<span class="lv lv2">基礎</span></h2>
+<h3>5.1 失敗の早見表</h3>
+<table><thead><tr><th>症状</th><th>原因</th><th>直し方</th></tr></thead><tbody>
+<tr><td>書いたのに変更が表示され続ける</td><td>すでに記録されている</td><td>5.2 の手順で記録の対象から外す</td></tr>
+<tr><td>何も除外されない</td><td>ファイル名が <code>.gitignore.txt</code> になっている</td><td>拡張子を表示して、名前を直す</td></tr>
+<tr><td>何も除外されない</td><td>文字コードが UTF-16 になっている</td><td>UTF-8 で保存し直す</td></tr>
+<tr><td>その行だけ効かない</td><td><code>*.log # メモ</code> のように、同じ行にコメントを書いている</td><td>コメントは別の行に書く</td></tr>
+<tr><td><code>!</code> で戻せない</td><td>親フォルダごと除外している</td><td>3.2 の <code>logs/*</code> の形にする</td></tr>
+</tbody></table>
+<div class="note">注：Windows PowerShell 5.1 の <code>&gt;</code> は、標準では UTF-16 でファイルを作ります。<code>.gitignore</code> は、VS Code などのエディターで作る方が安全です。</div>
+<h3>5.2 すでに記録したファイルを外す</h3>
+<p><code>--cached</code> を付けると、<strong>自分の PC のファイルは残したまま</strong>、記録の対象からだけ外せます。<code>.env</code> の例です。</p>
+<pre><code>git rm --cached .env
+git add .gitignore
+git commit -m "Stop tracking .env"</code></pre>
+<p>フォルダなら <code>git rm -r --cached フォルダ名</code> とします。</p>
+<div class="note">注：この変更をほかの人が <code>git pull</code> で取り込むと、<strong>その人の手元からは <code>.env</code> が消えます</strong>。共同作業では、先に控えを取ってもらってください。</div>
+<h3>5.3 秘密情報を記録してしまったとき</h3>
+<p>5.2 の操作をしても、<strong>過去の記録には中身が残ります</strong>。次の順に対応します。</p>
+<ol>
+<li><strong>キーやパスワードをすぐに無効にして、作り直す</strong>。これが最優先です。</li>
+<li><code>.gitignore</code> に追加し、5.2 の手順で記録の対象から外す。</li>
+<li>履歴から消す必要があるかを考える。</li>
+</ol>
+<p>GitHub の公式文書は、無効にした秘密情報なら履歴の書き換えは通常必要ないとしています。書き換えをすすめているのは、個人情報など <strong>無効にできないデータ</strong> の場合です。書き換えは共同作業に大きく影響し、ほかの人のコピーからは消せません。</p>
+<h2 id="s6">6. 確認方法・チェックリスト・出典<span class="lv lv1">入門</span></h2>
+<h3>6.1 確認に使うコマンド</h3>
+<table><thead><tr><th>知りたいこと</th><th>コマンド</th></tr></thead><tbody>
+<tr><td>これから記録されるファイル</td><td><code>git status</code></td></tr>
+<tr><td>除外されているファイル（<code>!!</code> の行）</td><td><code>git status --short --ignored</code></td></tr>
+<tr><td>どの行のルールで除外されたか</td><td><code>git check-ignore -v ファイル名</code></td></tr>
+<tr><td>すでに記録されているファイル</td><td><code>git ls-files</code></td></tr>
+</tbody></table>
+<p><code>git check-ignore -v</code> は、次のように「ファイル:行番号:ルール」を表示します。何も出なければ、除外されていないか、すでに記録されています。</p>
+<pre><code>&gt; git check-ignore -v .env.local
+.gitignore:3:.env.*     .env.local</code></pre>
+<h3>6.2 チェックリスト</h3>
+<table><thead><tr><th>確認すること</th><th>完了</th></tr></thead><tbody>
+<tr><td>最初のコミットの前に <code>.gitignore</code> を作った</td><td>□</td></tr>
+<tr><td>ファイル名が <code>.gitignore</code> で、<code>.txt</code> が付いていない</td><td>□</td></tr>
+<tr><td><code>.env</code> や鍵のファイルが <code>git status</code> に出ない</td><td>□</td></tr>
+<tr><td><code>git ls-files</code> に、秘密情報や <code>node_modules/</code> がない</td><td>□</td></tr>
+<tr><td><code>.env.example</code> には、本物の値を書いていない</td><td>□</td></tr>
+<tr><td><code>.gitignore</code> 自身をコミットした</td><td>□</td></tr>
+</tbody></table>
+<h3>6.3 出典</h3>
+<p>2026-12-20 に確認しました。</p>
+<ul class="sources">
+<li>Git 公式「gitignore」<a href="https://git-scm.com/docs/gitignore">https://git-scm.com/docs/gitignore</a></li>
+<li>Git 公式「git-check-ignore」<a href="https://git-scm.com/docs/git-check-ignore">https://git-scm.com/docs/git-check-ignore</a></li>
+<li>Git 公式「git-rm」<a href="https://git-scm.com/docs/git-rm">https://git-scm.com/docs/git-rm</a></li>
+<li>GitHub Docs「Ignoring files」<a href="https://docs.github.com/en/get-started/git-basics/ignoring-files">https://docs.github.com/en/get-started/git-basics/ignoring-files</a></li>
+<li>GitHub Docs「Removing sensitive data from a repository」<a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository">https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository</a></li>
+<li>GitHub「github/gitignore」（見本集）<a href="https://github.com/github/gitignore">https://github.com/github/gitignore</a></li>
+<li>Microsoft Learn「about_Character_Encoding」<a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_character_encoding">https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_character_encoding</a></li>
+</ul>
+<div class="note">注：3章の書き方の例、4.1 の見本、5章の <code>git rm --cached</code> と <code>git pull</code> の結果は、一時フォルダのリポジトリで実際に動かして確かめました。履歴の書き換えは試していません。</div>
+
+</main>
+</body>
+</html>
