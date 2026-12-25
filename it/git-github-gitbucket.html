@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Git・GitHub・GitBucket入門〜実践ガイド：1人での記録からチーム開発まで</title>
+<title>Git・GitHub・GitBucket入門〜実践ガイド：1人での記録からチーム開発まで（GitLab・Bitbucket との比較つき）</title>
 <style>
   :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
   * { box-sizing:border-box; }
@@ -41,7 +41,7 @@
 <body>
 <main>
 <div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
-<h1>Git・GitHub・GitBucket入門〜実践ガイド：1人での記録からチーム開発まで</h1>
+<h1>Git・GitHub・GitBucket入門〜実践ガイド：1人での記録からチーム開発まで（GitLab・Bitbucket との比較つき）</h1>
 <p class="date">作成日：2026-12-25（2026年12月時点の情報。Git 2.56.1 for Windows でコマンドの動作を確認）　対象：入門〜実践</p>
 <p class="legend">各章のタイトルにレベルを付けています。<strong><span class="lv lv1">入門</span></strong> 全体像をつかむ／<strong><span class="lv lv2">基礎</span></strong> 毎日の操作を覚える／<strong><span class="lv lv3">実践</span></strong> チームや仕事で使いこなす。急ぐ場合は、1章・2章を読み、4章の初期設定をしてから、5章の「基本の流れ」を手元で試してください。記録しないファイルの決め方は、同じサイトの <a href="gitignore.html">.gitignore入門ガイド</a> で詳しく説明しています。</p>
 <nav>
@@ -57,25 +57,27 @@
 <li><a href="#s8">8. チーム開発の進め方：プルリクエスト<span class="lv lv3">実践</span></a></li>
 <li><a href="#s9">9. GitHubの便利な機能<span class="lv lv3">実践</span></a></li>
 <li><a href="#s10">10. GitBucket：自分のサーバーで動かすGit置き場<span class="lv lv3">実践</span></a></li>
-<li><a href="#s11">11. GitHub・GitBucket・Bitbucketの比較<span class="lv lv3">実践</span></a></li>
-<li><a href="#s12">12. 取り消し・やり直しの方法<span class="lv lv3">実践</span></a></li>
-<li><a href="#s13">13. よくある失敗と直し方<span class="lv lv3">実践</span></a></li>
-<li><a href="#s14">14. チェックリスト・出典<span class="lv lv1">入門</span></a></li>
+<li><a href="#s11">11. GitLab：CI/CDまで1つにまとめたGit置き場<span class="lv lv3">実践</span></a></li>
+<li><a href="#s12">12. GitHub・GitBucket・GitLab・Bitbucketの比較<span class="lv lv3">実践</span></a></li>
+<li><a href="#s13">13. 取り消し・やり直しの方法<span class="lv lv3">実践</span></a></li>
+<li><a href="#s14">14. よくある失敗と直し方<span class="lv lv3">実践</span></a></li>
+<li><a href="#s15">15. チェックリスト・出典<span class="lv lv1">入門</span></a></li>
 </ol>
 </nav>
 <h2 id="s1">1. 結論（3行まとめ）</h2>
 <div class="summary">
-<ul><li><strong>Git</strong> はファイルの変更履歴を自分の PC に記録する道具、<strong>GitHub</strong> はその履歴をインターネット上に置いて共有するサービス、<strong>GitBucket</strong> は GitHub とよく似た仕組みを自分のサーバーで動かすソフトです。</li><li>毎日の操作は <strong>「変更する → <code>git add</code> → <code>git commit</code> → <code>git push</code>」</strong> の4つが基本です。新しい作業はブランチ（作業用の枝分かれ）で行い、プルリクエストで確認してから本流に取り込みます。</li><li>置き場所の選び方は、<strong>迷ったら GitHub</strong>、<strong>データを社外に出せないなら GitBucket</strong>（大人数なら有料の GitHub Enterprise Server）、<strong>Jira（課題管理ツール）を使っているチームなら Bitbucket</strong> です。</li></ul>
+<ul><li><strong>Git</strong> はファイルの変更履歴を自分の PC に記録する道具、<strong>GitHub</strong> はその履歴をインターネット上に置いて共有するサービス、<strong>GitBucket</strong> は GitHub とよく似た仕組みを自分のサーバーで動かすソフトです。<strong>GitLab</strong> は GitHub と同じ種類のサービスで、CI/CD（自動テストと自動公開）を内蔵し、クラウドでも自社サーバーでも使えます。</li><li>毎日の操作は <strong>「変更する → <code>git add</code> → <code>git commit</code> → <code>git push</code>」</strong> の4つが基本です。新しい作業はブランチ（作業用の枝分かれ）で行い、プルリクエストで確認してから本流に取り込みます。</li><li>置き場所の選び方は、<strong>迷ったら GitHub</strong>、<strong>データを社外に出せないなら、少人数は GitBucket、CI/CD まで社内で完結させたいなら GitLab</strong>、<strong>Jira（課題管理ツール）を使っているチームなら Bitbucket</strong> です。</li></ul>
 </div>
 <h2 id="s2">2. 全体像：Git・GitHub・GitBucketの関係<span class="lv lv1">入門</span></h2>
-<h3>2.1 3つの違い（Bitbucket は比較のために併記）</h3>
+<h3>2.1 それぞれの違い</h3>
 <table><thead><tr><th>名前</th><th>種類</th><th>動く場所</th><th>ひとことで</th></tr></thead><tbody>
 <tr><td>Git</td><td>道具（ソフト）</td><td>自分の PC</td><td>変更履歴を記録する。ネットがなくても使える</td></tr>
 <tr><td>GitHub</td><td>クラウドサービス</td><td>GitHub 社のサーバー</td><td>履歴を置いて共有する場所。世界で最も使われている</td></tr>
 <tr><td>GitBucket</td><td>自分で動かすソフト</td><td>自分や会社のサーバー</td><td>GitHub に似た画面と機能を、手元のサーバーで使える</td></tr>
+<tr><td>GitLab</td><td>クラウドサービス／自分で動かすソフト</td><td>GitLab 社のサーバー、または自分や会社のサーバー</td><td>GitHub と同じ種類。CI/CD を内蔵している</td></tr>
 <tr><td>Bitbucket</td><td>クラウドサービス（自社サーバー版もあり）</td><td>Atlassian 社のサーバー</td><td>Jira（課題管理ツール）や Confluence（社内 Wiki）と連携しやすい</td></tr>
 </tbody></table>
-<p>Git が「記録の仕組み」で、GitHub・GitBucket・Bitbucket は「記録を置いて共有する場所」です。どの置き場所を選んでも、PC 側で使う Git のコマンドは同じです。</p>
+<p>Git が「記録の仕組み」で、GitHub・GitBucket・GitLab・Bitbucket は「記録を置いて共有する場所」です。どの置き場所を選んでも、PC 側で使う Git のコマンドは同じです。</p>
 <h3>2.2 PC とリモートの関係</h3>
 <div class="fig"><svg viewBox="0 0 900 250" role="img" aria-label="PCとリモートの関係">
 <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b5cad"/></marker></defs>
@@ -86,7 +88,7 @@
 <rect x="400" y="80" width="150" height="80" rx="8" fill="#fff" stroke="#0b5cad" stroke-width="2"/><text x="475" y="110" text-anchor="middle" font-size="15" font-weight="700">ローカル</text><text x="475" y="130" text-anchor="middle" font-size="15" font-weight="700">リポジトリ</text><text x="475" y="150" text-anchor="middle" font-size="12" fill="#59636e">PC の中の履歴</text>
 <line x1="170" y1="120" x2="212" y2="120" stroke="#0b5cad" stroke-width="2" marker-end="url(#ar)"/><text x="191" y="185" text-anchor="middle" font-size="13" fill="#0b5cad">git add</text>
 <line x1="355" y1="120" x2="397" y2="120" stroke="#0b5cad" stroke-width="2" marker-end="url(#ar)"/><text x="377" y="185" text-anchor="middle" font-size="13" fill="#0b5cad">git commit</text>
-<rect x="680" y="60" width="200" height="120" rx="12" fill="#fff8e6" stroke="#d4a017" stroke-width="2"/><text x="780" y="95" text-anchor="middle" font-size="15" font-weight="700">リモート</text><text x="780" y="120" text-anchor="middle" font-size="13">GitHub / GitBucket</text><text x="780" y="140" text-anchor="middle" font-size="13">/ Bitbucket</text><text x="780" y="165" text-anchor="middle" font-size="12" fill="#59636e">同僚も push / pull</text>
+<rect x="680" y="60" width="200" height="120" rx="12" fill="#fff8e6" stroke="#d4a017" stroke-width="2"/><text x="780" y="95" text-anchor="middle" font-size="15" font-weight="700">リモート</text><text x="780" y="120" text-anchor="middle" font-size="13">GitHub / GitLab</text><text x="780" y="140" text-anchor="middle" font-size="13">GitBucket / Bitbucket</text><text x="780" y="165" text-anchor="middle" font-size="12" fill="#59636e">同僚も push / pull</text>
 <line x1="552" y1="105" x2="676" y2="105" stroke="#0b5cad" stroke-width="2" marker-end="url(#ar)"/><text x="615" y="96" text-anchor="middle" font-size="13" fill="#0b5cad">git push</text>
 <line x1="676" y1="140" x2="554" y2="140" stroke="#b42318" stroke-width="2" marker-end="url(#ar)"/><text x="615" y="162" text-anchor="middle" font-size="13" fill="#b42318">git pull</text>
 </svg></div>
@@ -105,6 +107,7 @@
 <tr><td>クローン</td><td>リモートを PC にまるごとコピーすること</td><td>書類棚の複製</td></tr>
 <tr><td>プッシュ／プル</td><td>リモートへ送る／リモートから受け取って取り込む</td><td>提出／回収</td></tr>
 <tr><td>プルリクエスト（PR）</td><td>「このブランチを取り込んでください」という依頼。確認とコメントができる</td><td>回覧と承認</td></tr>
+<tr><td>マージリクエスト（MR）</td><td>GitLab でのプルリクエストの呼び名</td><td>回覧と承認</td></tr>
 <tr><td>コンフリクト</td><td>同じ箇所を別々に変更して、自動で合わせられない状態</td><td>赤ペンの衝突</td></tr>
 <tr><td>フォーク</td><td>他人のリポジトリを自分のアカウントにコピーすること</td><td>自分用の写し</td></tr>
 <tr><td>Issue</td><td>やること・不具合・要望を書き込むチケット</td><td>課題メモ</td></tr>
@@ -285,7 +288,7 @@ jobs:
           python-version: "3.13"
       - run: pip install -r requirements.txt
       - run: pytest               # テストを実行</code></pre>
-<ul><li>結果は PR の画面に ✓ か ✗ で表示されます。</li><li>パスワードなどは YAML に直接書かず、Settings → Secrets and variables → Actions に登録して <code>${{ secrets.名前 }}</code> で使います。</li><li>公開リポジトリでは、GitHub が用意する標準の実行環境を無料で使えます。非公開リポジトリでは、無料プランに月ごとの無料枠があります（11章の比較表を参照）。</li></ul>
+<ul><li>結果は PR の画面に ✓ か ✗ で表示されます。</li><li>パスワードなどは YAML に直接書かず、Settings → Secrets and variables → Actions に登録して <code>${{ secrets.名前 }}</code> で使います。</li><li>公開リポジトリでは、GitHub が用意する標準の実行環境を無料で使えます。非公開リポジトリでは、無料プランに月ごとの無料枠があります（12章の比較表を参照）。</li></ul>
 <h3>9.3 GitHub Pages で HTML を公開する</h3>
 <ol><li>リポジトリに <code>index.html</code> を置いて push します。</li><li>Settings → Pages で「Deploy from a branch」を選び、<code>main</code> と <code>/ (root)</code> を指定して保存します。</li><li>数分後、<code>https://ユーザー名.github.io/リポジトリ名/</code> で見られます。</li></ol>
 <p>無料プランで Pages を使えるのは<strong>公開リポジトリだけ</strong>です。公開した内容は誰でも見られるので、個人情報や社内の情報を含めないよう、公開前に必ず中身を確認します。</p>
@@ -330,29 +333,95 @@ java -Dgitbucket.db.url=jdbc:postgresql://localhost/gitbucket -Dgitbucket.db.use
 <p>管理画面の <strong>Administration → System Settings → SSH access</strong> で SSH を有効にし、待ち受けるポート（Docker の例では 29418）とサーバーの URL を設定します。各ユーザーは、自分のアカウント設定に公開鍵（7.3 で作った <code>.pub</code>）を登録します。</p>
 <h3>10.6 運用で気をつけること</h3>
 <ul><li><strong>バックアップ</strong>：内蔵の H2 を使う場合、データの置き場所（<code>.gitbucket</code> フォルダ）に、リポジトリ・データベース・設定・プラグインがすべて入っています。<strong>GitBucket を止めてから</strong>このフォルダをコピーします（動かしたままだとデータベースが壊れた状態で保存されることがあります）。PostgreSQL などを使う場合は、フォルダに加えてデータベースも別に保存します（<code>pg_dump</code> などのコマンド）。戻すときに備え、使っていた版の <code>gitbucket.war</code> も残しておきます。</li><li><strong>更新の前に必ずバックアップ</strong>：4.47.0 と 4.48.0 はデータベースの大きな作り替えを含みます。一部のプラグインが動かなくなる場合もあるので、更新前にバックアップを取り、更新内容（Releases の説明）を読みます。</li><li><strong>外に公開しない</strong>：社内だけで使う場合も、初期パスワードの変更と HTTPS 化（通信の暗号化）を行います。インターネットに直接公開するのは避け、社内ネットワークや VPN（社外から安全に社内へつなぐ仕組み）の中で使います。</li><li><strong>自動起動</strong>：常に使うなら、Windows のサービスや Linux の systemd（サービスを自動で起動・管理する仕組み）に登録して、サーバー起動時に自動で立ち上がるようにします。</li><li><strong>保守は自分たちの責任</strong>：クラウドサービスと違い、障害対応・更新・容量の管理は自分たちで行います。</li></ul>
-<h2 id="s11">11. GitHub・GitBucket・Bitbucketの比較<span class="lv lv3">実践</span></h2>
-<h3>11.1 比較表</h3>
-<table><thead><tr><th>項目</th><th>GitHub</th><th>GitBucket</th><th>Bitbucket</th></tr></thead><tbody>
-<tr><td>提供元</td><td>GitHub（Microsoft 傘下）</td><td>オープンソース（有志）</td><td>Atlassian</td></tr>
-<tr><td>形態</td><td>クラウド（自社サーバー版は GitHub Enterprise Server）</td><td>自分のサーバーに入れて使う</td><td>クラウド（自社サーバー版は Bitbucket Data Center。新規契約の可否は要確認）</td></tr>
-<tr><td>費用</td><td>無料プランあり。Team は1人あたり月 $4</td><td>無料（サーバー代と管理の手間はかかる）</td><td>5人まで無料。Standard は1人あたり月 $3.65</td></tr>
-<tr><td>無料プランの人数</td><td>制限なし</td><td>制限なし</td><td>5人まで</td></tr>
-<tr><td>非公開リポジトリ</td><td>無料で無制限</td><td>無制限</td><td>無料で無制限</td></tr>
-<tr><td>自動実行（CI/CD）</td><td>Actions。非公開では無料枠が月 $12 分（標準の Linux 環境で約2,000分）。公開は無料</td><td>内蔵なし（Jenkins などと連携）</td><td>Pipelines。無料プランは月50分</td></tr>
-<tr><td>プルリクエスト・レビュー</td><td>あり（機能が最も豊富）</td><td>あり（基本的な機能）</td><td>あり</td></tr>
-<tr><td>Issue 管理・Wiki</td><td>Issues・Projects・Wiki</td><td>Issues・Wiki</td><td>内蔵の Issues と Wiki は2026年8月に廃止。Jira・Confluence と連携して使う</td></tr>
-<tr><td>Web サイト公開</td><td>Pages（無料は公開リポジトリのみ）</td><td>Pages プラグイン</td><td>なし</td></tr>
-<tr><td>AI 支援</td><td>Copilot</td><td>なし</td><td>Atlassian の AI 機能（有料プラン中心）</td></tr>
-<tr><td>データの置き場所</td><td>GitHub 社のサーバー（Enterprise Server なら自社）</td><td>完全に自社</td><td>Atlassian 社のサーバー（Data Center なら自社）</td></tr>
-<tr><td>利用者の多さ・情報量</td><td>最も多い。解説や連携ツールが豊富</td><td>少なめ。日本語の情報は比較的ある</td><td>中程度。Jira 利用企業に多い</td></tr>
-<tr><td>向いている人</td><td>個人、オープンソース、多くのチーム</td><td>社外にデータを出せない少人数のチーム、練習用</td><td>Jira・Confluence を使っている会社</td></tr>
+<h2 id="s11">11. GitLab：CI/CDまで1つにまとめたGit置き場<span class="lv lv3">実践</span></h2>
+<h3>11.1 GitLab とは</h3>
+<p>GitLab（ギットラボ）は、GitHub と同じように Git のリポジトリを置いて共有できるサービスです。リポジトリ、Issue、レビューに加えて、<strong>CI/CD（自動テストと自動公開）を最初から内蔵</strong>しているのが大きな特徴です。開発から公開、セキュリティの確認までを1つの道具で行う「DevSecOps（開発・セキュリティ・運用を一体で進める考え方）プラットフォーム」を名乗っています。2026年12月時点の最新版は <strong>19.6</strong>（2026-12-09 に修正版 19.6.3 を公開）で、毎月新しい版が出ます。</p>
+<p>使い方は2つあります。</p>
+<table><thead><tr><th>使い方</th><th>内容</th><th>向いている場面</th></tr></thead><tbody>
+<tr><td>GitLab.com</td><td>GitLab 社のクラウドサービス。登録するだけで使える</td><td>個人の学習、サーバーを持ちたくないチーム</td></tr>
+<tr><td>Self-Managed（自己管理）</td><td>GitLab を自分や会社のサーバーに入れて動かす</td><td>社外にデータを出せない会社、CI/CD も社内で完結させたい場合</td></tr>
 </tbody></table>
-<p>料金と無料枠は 2026年12月時点の各社の公式ページによります。Atlassian は2026年3月30日に Data Center 製品の新規顧客への販売を終え、多くの製品を2029年3月に終了します。Bitbucket Data Center はこの終了の対象外とされていますが、新しく導入する場合は契約できるかを Atlassian に確認してください。変わることがあるので、契約前に公式ページで確認してください。GitHub の Actions は「分」ではなく「金額分の利用」で数える方式になっており、Windows や Mac の環境は Linux より早く無料枠を使います。</p>
-<h3>11.2 選び方の目安</h3>
+<p>Self-Managed には <strong>Community Edition（CE：無料のオープンソース版）</strong> と <strong>Enterprise Edition（EE：有料機能を含む版）</strong> があります。EE も契約しなければ無料の機能だけで動くため、公式は「新しく入れるなら、無料で使う予定でも EE を選ぶ」ことをすすめています（あとから有料プランに切り替えやすいためです）。</p>
+<h3>11.2 GitHub との用語の違い</h3>
+<p>GitLab は GitHub とほぼ同じことができますが、呼び名が少し違います。</p>
+<table><thead><tr><th>GitHub</th><th>GitLab</th><th>意味</th></tr></thead><tbody>
+<tr><td>プルリクエスト（PR）</td><td><strong>マージリクエスト（MR）</strong></td><td>ブランチの取り込みを依頼し、レビューする</td></tr>
+<tr><td>リポジトリ</td><td>プロジェクト</td><td>コードと Issue などをまとめた単位</td></tr>
+<tr><td>Organization</td><td>グループ（中にサブグループも作れる）</td><td>チームや会社の単位</td></tr>
+<tr><td>Actions</td><td>GitLab CI/CD</td><td>自動テスト・自動公開</td></tr>
+<tr><td><code>.github/workflows/*.yml</code></td><td><code>.gitlab-ci.yml</code></td><td>自動実行の設定ファイル</td></tr>
+<tr><td><code>gh</code> コマンド</td><td><code>glab</code> コマンド</td><td>コマンドで操作する公式ツール</td></tr>
+<tr><td>Pages</td><td>GitLab Pages</td><td>HTML を Web サイトとして公開する</td></tr>
+</tbody></table>
+<h3>11.3 GitLab.com で使い始める</h3>
+<ol><li><a href="https://gitlab.com/">gitlab.com</a> でアカウントを作り、2要素認証を設定します。</li><li>「New project」→「Create blank project」でプロジェクトを作ります。公開範囲は Private（非公開）か Public（公開）から選びます（Internal は Self-Managed 向けで、GitLab.com の新しいプロジェクトでは選べません）。手元にファイルがある場合は、<strong>「Initialize repository with a README」のチェックを外して空で作ります</strong>。付けたままだと、次の push が rejected（拒否）になります。</li><li>7章と同じ手順で、手元のリポジトリを送ります。URL の形だけが違います。</li></ol>
+<pre><code>git remote add origin https://gitlab.com/ユーザー名/プロジェクト名.git
+git push -u origin main
+
+# SSH を使う場合は、公開鍵を 右上のアイコン → Edit profile → SSH Keys に登録してから確認
+ssh -T git@gitlab.com          # "Welcome to GitLab, @ユーザー名!" と出れば成功</code></pre>
+<p>HTTPS で送るときは、Git Credential Manager がブラウザでのログインを案内します。使えない環境では、右上のアイコン → Edit profile → Access tokens（Personal access tokens）で作る個人アクセストークンをパスワードの代わりに入力します。権限（スコープ）は push に必要な <code>write_repository</code> を選びます。</p>
+<p><strong>マージリクエストの作り方</strong>：ブランチを push すると、画面に「Create merge request」のボタンが出ます。コマンドで作ることもできます。</p>
+<pre><code>git switch -c fix/typo
+git commit -am "誤字を修正"
+git push -o merge_request.create -u origin fix/typo   # push と同時にマージリクエストを作る</code></pre>
+<h3>11.4 GitLab CI/CD の例</h3>
+<p>リポジトリの一番上に <code>.gitlab-ci.yml</code> を置くと、push のたびに自動で動きます。9.2 の GitHub Actions の例と同じ内容を GitLab で書くと、次のようになります。</p>
+<pre><code>stages: [test]          # 実行する段階の順番
+
+test:                   # ジョブ（作業）の名前
+  stage: test
+  image: python:3.13    # この Docker イメージ（ソフトと実行環境をまとめたひな形）の中で動かす
+  script:
+    - pip install -r requirements.txt
+    - pytest</code></pre>
+<ul><li>結果はマージリクエストの画面と、プロジェクトの Build → Pipelines で見られます。</li><li>実際に動かすのは <strong>Runner</strong>（ジョブを実行するプログラム）です。GitLab.com では共有の Runner を使えますが、無料プランは<strong>月400分まで</strong>（グループ単位）です。初めて使うときに、本人確認（クレジットカードの登録など）を求められる場合があります。自分の PC やサーバーに Runner を入れれば、その分は数えられません。</li><li>パスワードなどは Settings → CI/CD → Variables に登録し、<code>$名前</code> で使います。マスク（ログに出さない設定）を付けておきます。</li></ul>
+<h3>11.5 自社サーバーに入れる（Self-Managed）</h3>
+<p>GitLab は多くの部品を含むため、GitBucket よりずっと重いソフトです。公式の目安は、1台で動かす場合 <strong>8 vCPU（仮想 CPU のコア数）・メモリ 16 GB</strong>（少なくとも 8 GB）・ディスク 40 GB 以上です。おすすめの入れ方は、Linux のサーバーに公式パッケージ（Linux package）を入れる方法です。Docker でも動かせますが、<strong>Docker for Windows は公式にはサポートされていません</strong>。</p>
+<p>Docker で動かす例（Linux のサーバーで実行）です。11.1 のとおり公式のすすめに合わせて EE を使います（契約しなければ無料の機能だけで動きます）。サーバー自身の SSH が 22 番を使っているため、GitLab の SSH は 2222 番で受けます。</p>
+<pre><code>export GITLAB_HOME=/srv/gitlab        # データの置き場所
+sudo docker run --detach \
+  --hostname gitlab.example.com \
+  --env GITLAB_OMNIBUS_CONFIG="external_url 'http://gitlab.example.com'; gitlab_rails['gitlab_shell_ssh_port'] = 2222" \
+  --publish 443:443 --publish 80:80 --publish 2222:22 \
+  --name gitlab --restart always \
+  --volume $GITLAB_HOME/config:/etc/gitlab \
+  --volume $GITLAB_HOME/logs:/var/log/gitlab \
+  --volume $GITLAB_HOME/data:/var/opt/gitlab \
+  --shm-size 256m \
+  gitlab/gitlab-ee:&lt;版&gt;-ee.0           # &lt;版&gt; は Docker Hub（Docker イメージの公開場所）で確認した版番号
+
+sudo docker logs -f gitlab            # 起動の様子を見る（数分かかる）。確認したら Ctrl + C で抜けて次へ
+sudo docker exec -it gitlab grep 'Password:' /etc/gitlab/initial_root_password   # root の初期パスワード</code></pre>
+<ol><li>ブラウザで <code>http://gitlab.example.com</code> を開き、ユーザー名 <code>root</code> と上で表示されたパスワードでログインします。</li><li><strong>すぐに root のパスワードを変更</strong>します。初期パスワードのファイルは、24時間たってから最初に再起動したときに自動で消えます。</li><li>自分用の一般ユーザーを作り、ふだんはそちらを使います。</li></ol>
+<div class="note"><strong>注意</strong>：この例は社内で試すためのものです。<code>http://</code> のままではパスワードが暗号化されずに流れます。本番では <code>external_url</code> を <code>https://</code> にして証明書を設定し、インターネットに直接公開しないでください。また、管理画面（Admin → Settings → General → Sign-up restrictions）で、誰でも自由にアカウントを作れる設定を無効にします。</div>
+<h3>11.6 使うときに気をつけること</h3>
+<ul><li><strong>GitLab.com の無料プランの5人制限</strong>：非公開のトップレベルグループ（一番上のグループ）では、使える人が5人までです。公開のグループと Self-Managed にはこの制限はありません。</li><li><strong>容量</strong>：GitLab.com の無料プランは、プロジェクトごとに 10 GiB（GiB は約1.07 GB を1とする容量の単位）までです（リポジトリと LFS の合計）。</li><li><strong>Self-Managed の更新</strong>：毎月の新しい版と、ほぼ毎月のセキュリティ修正があります。修正版はなるべく早く当てます。大きく離れた版へは、公式の「アップグレードの道順」に沿って段階的に上げる必要があります。</li><li><strong>Self-Managed のバックアップ</strong>：<code>sudo gitlab-backup create</code>（Docker なら <code>docker exec -t gitlab gitlab-backup create</code>）でリポジトリとデータベースを保存します。設定ファイル <code>/etc/gitlab/gitlab.rb</code> と、暗号化の鍵が入った <code>/etc/gitlab/gitlab-secrets.json</code> はこのバックアップに含まれないので、別に保存します。バックアップの既定の保存先は同じサーバーの <code>/var/opt/gitlab/backups</code>（Docker の例では <code>$GITLAB_HOME/data/backups</code>）なので、別のマシンにもコピーします。<strong>復元できるのは同じ版・同じ種類（CE か EE）の GitLab だけ</strong>なので、版番号も控えておきます。</li><li><strong>GitBucket との使い分け</strong>：少人数で軽く使うなら GitBucket、CI/CD まで社内で完結させたい・人数が多いなら GitLab が向いています。GitLab のほうがサーバーの性能と管理の手間を多く必要とします。</li></ul>
+<h2 id="s12">12. GitHub・GitBucket・GitLab・Bitbucketの比較<span class="lv lv3">実践</span></h2>
+<h3>12.1 比較表</h3>
+<table><thead><tr><th>項目</th><th>GitHub</th><th>GitBucket</th><th>GitLab</th><th>Bitbucket</th></tr></thead><tbody>
+<tr><td>提供元</td><td>GitHub（Microsoft 傘下）</td><td>オープンソース（有志）</td><td>GitLab</td><td>Atlassian</td></tr>
+<tr><td>形態</td><td>クラウド（自社サーバー版は GitHub Enterprise Server）</td><td>自分のサーバーに入れて使う</td><td>クラウド（GitLab.com）と自社サーバー（Self-Managed）の両方</td><td>クラウド（自社サーバー版は Bitbucket Data Center。新規契約の可否は要確認）</td></tr>
+<tr><td>費用</td><td>無料プランあり。Team は1人あたり月 $4</td><td>無料（サーバー代と管理の手間はかかる）</td><td>無料プランあり。Premium は1人あたり月 $29（年払い）</td><td>5人まで無料。Standard は1人あたり月 $3.65</td></tr>
+<tr><td>無料プランの人数</td><td>制限なし</td><td>制限なし</td><td>GitLab.com の非公開グループは5人まで（Self-Managed は制限なし）</td><td>5人まで</td></tr>
+<tr><td>非公開リポジトリ</td><td>無料で無制限</td><td>無制限</td><td>無料で作れる（容量はプロジェクトごとに 10 GiB）</td><td>無料で無制限</td></tr>
+<tr><td>自動実行（CI/CD）</td><td>Actions。非公開では無料枠が月 $12 分（標準の Linux 環境で約2,000分）。公開は無料</td><td>内蔵なし（Jenkins などと連携）</td><td>GitLab CI/CD を内蔵。GitLab.com の無料プランは月400分（自分の Runner なら数えない）</td><td>Pipelines。無料プランは月50分</td></tr>
+<tr><td>プルリクエスト・レビュー</td><td>あり（機能が最も豊富）</td><td>あり（基本的な機能）</td><td>マージリクエスト（機能が豊富）</td><td>あり</td></tr>
+<tr><td>Issue 管理・Wiki</td><td>Issues・Projects・Wiki</td><td>Issues・Wiki</td><td>Issues・ボード・Wiki</td><td>内蔵の Issues と Wiki は2026年8月に廃止。Jira・Confluence と連携して使う</td></tr>
+<tr><td>Web サイト公開</td><td>Pages（無料は公開リポジトリのみ）</td><td>Pages プラグイン</td><td>GitLab Pages</td><td>なし</td></tr>
+<tr><td>AI 支援</td><td>Copilot</td><td>なし</td><td>GitLab Duo（主に有料）</td><td>Atlassian の AI 機能（有料プラン中心）</td></tr>
+<tr><td>データの置き場所</td><td>GitHub 社のサーバー（Enterprise Server なら自社）</td><td>完全に自社</td><td>GitLab 社のサーバー（Self-Managed なら自社）</td><td>Atlassian 社のサーバー（Data Center なら自社）</td></tr>
+<tr><td>利用者の多さ・情報量</td><td>最も多い。解説や連携ツールが豊富</td><td>少なめ。日本語の情報は比較的ある</td><td>多い。GitHub に次ぐ</td><td>中程度。Jira 利用企業に多い</td></tr>
+<tr><td>向いている人</td><td>個人、オープンソース、多くのチーム</td><td>社外にデータを出せない少人数のチーム、練習用</td><td>CI/CD まで1つで済ませたいチーム、自社サーバーで本格的に運用したい会社</td><td>Jira・Confluence を使っている会社</td></tr>
+</tbody></table>
+<p>料金と無料枠は 2026年12月時点の各社の公式ページによります。Atlassian は2026年3月30日に Data Center 製品の新規顧客への販売を終え、多くの製品を2029年3月に終了します。Bitbucket Data Center はこの終了の対象外とされていますが、新しく導入する場合は契約できるかを Atlassian に確認してください。変わることがあるので、契約前に公式ページで確認してください。GitHub の Actions は「分」ではなく「金額分の利用」で数える方式になっており、Windows や Mac の環境は Linux より早く無料枠を使います。GitLab.com の無料枠（5人・400分）はトップレベルグループごとに数えます。</p>
+<h3>12.2 選び方の目安</h3>
 <table><thead><tr><th>こんなとき</th><th>おすすめ</th></tr></thead><tbody>
 <tr><td>初めて Git を使う、個人の学習や作品の公開</td><td><strong>GitHub</strong></td></tr>
-<tr><td>会社の規則でコードを社外に置けない、費用をかけたくない</td><td><strong>GitBucket</strong></td></tr>
-<tr><td>社外に置けないが、大人数で手厚いサポートもほしい</td><td>GitHub Enterprise Server（有料）</td></tr>
+<tr><td>会社の規則でコードを社外に置けない、少人数で費用をかけたくない</td><td><strong>GitBucket</strong></td></tr>
+<tr><td>社外に置けない、CI/CD も社内で完結させたい</td><td><strong>GitLab</strong>（Self-Managed）</td></tr>
+<tr><td>社外に置けないが、大人数で手厚いサポートもほしい</td><td>GitLab の有料プラン（Self-Managed）、GitHub Enterprise Server（有料）</td></tr>
+<tr><td>自動テストや公開の仕組みを1つのサービスで済ませたい</td><td><strong>GitLab</strong>、または GitHub（Actions）</td></tr>
 <tr><td>課題管理に Jira を使っている</td><td><strong>Bitbucket</strong></td></tr>
 <tr><td>公開の HTML 資料をかんたんに Web で見せたい</td><td>GitHub（Pages）</td></tr>
 </tbody></table>
@@ -360,9 +429,9 @@ java -Dgitbucket.db.url=jdbc:postgresql://localhost/gitbucket -Dgitbucket.db.use
 <pre><code>git clone --mirror https://古い置き場所/リポジトリ名.git
 cd リポジトリ名.git
 git push --mirror https://新しい置き場所/リポジトリ名.git</code></pre>
-<div class="note"><strong>注意</strong>：<code>git push --mirror</code> は、送り先のブランチやタグを上書き・削除します。送り先は<strong>必ず空のリポジトリ</strong>にしてください。Git LFS の大きなファイル、Issue、PR は別の移行作業が必要です。</div>
-<h2 id="s12">12. 取り消し・やり直しの方法<span class="lv lv3">実践</span></h2>
-<h3>12.1 状況別の早見表</h3>
+<div class="note"><strong>注意</strong>：<code>git push --mirror</code> は、送り先のブランチやタグを上書き・削除します。送り先は<strong>必ず空のリポジトリ</strong>にしてください。Git LFS の大きなファイル、Issue、PR は別の移行作業が必要です（GitLab には、GitHub や Bitbucket から Issue や PR ごと取り込む機能があります）。</div>
+<h2 id="s13">13. 取り消し・やり直しの方法<span class="lv lv3">実践</span></h2>
+<h3>13.1 状況別の早見表</h3>
 <table><thead><tr><th>やりたいこと</th><th>コマンド</th><th>安全さ</th></tr></thead><tbody>
 <tr><td>編集をやめて、<code>add</code> した時点（<code>add</code> していなければ最後のコミット）に戻す</td><td><code>git restore ファイル名</code></td><td>編集内容は消える</td></tr>
 <tr><td><code>add</code> を取り消す（編集内容は残す）</td><td><code>git restore --staged ファイル名</code></td><td>安全</td></tr>
@@ -372,10 +441,10 @@ git push --mirror https://新しい置き場所/リポジトリ名.git</code></p
 <tr><td>作業を一時的にしまう（新しく作ったファイルも含める）</td><td><code>git stash -u</code> → 戻すときは <code>git stash pop</code></td><td>安全</td></tr>
 <tr><td>消したと思ったコミットを探す</td><td><code>git reflog</code></td><td>安全（見るだけ）</td></tr>
 </tbody></table>
-<h3>12.2 reset と revert の違い</h3>
+<h3>13.2 reset と revert の違い</h3>
 <ul><li><strong><code>git reset</code></strong>：履歴そのものを巻き戻します。push 済みの履歴に使うと、他の人の手元と食い違います。</li><li><strong><code>git revert</code></strong>：「打ち消すコミット」を新しく追加します。履歴は消えないので、共有しているブランチでも安全です。</li></ul>
 <div class="note"><strong>注意</strong>：<code>git reset --hard</code> と <code>git push --force</code> は、変更や他の人のコミットを消してしまうことがあります。特に <code>git reset --hard</code> で消えたコミット前の変更は <code>git reflog</code> でも戻せないので、迷ったら先に <code>git stash -u</code> でしまっておきます。使う前に <code>git status</code> と <code>git log</code> で状態を確認し、共有ブランチでは使わないでください。どうしても強制的に送る必要があるときは、他人の変更を上書きしないか確認してくれる <code>git push --force-with-lease</code> を使います。</div>
-<h2 id="s13">13. よくある失敗と直し方<span class="lv lv3">実践</span></h2>
+<h2 id="s14">14. よくある失敗と直し方<span class="lv lv3">実践</span></h2>
 <table><thead><tr><th>症状</th><th>原因</th><th>直し方</th></tr></thead><tbody>
 <tr><td><code>fatal: not a git repository</code></td><td>Git で管理していないフォルダにいる</td><td><code>cd</code> で正しいフォルダに移るか、<code>git init</code> する</td></tr>
 <tr><td>push が <code>rejected</code> になる</td><td>リモートに自分の持っていないコミットがある</td><td><code>git pull</code> で取り込んでから <code>git push</code></td></tr>
@@ -388,17 +457,19 @@ git push --mirror https://新しい置き場所/リポジトリ名.git</code></p
 <tr><td>GitBucket の画面が開かない</td><td>起動していない、ポートが違う、ファイアウォール</td><td>起動した画面のログを確認し、<code>http://localhost:8080/</code> で試す。他の PC からならファイアウォールでポートを開ける</td></tr>
 <tr><td>GitBucket を更新したら動かない</td><td>データベースの作り替えやプラグインの非対応</td><td>バックアップから戻し、Releases の説明とプラグインの対応版を確認してからやり直す</td></tr>
 </tbody></table>
-<h2 id="s14">14. チェックリスト・出典<span class="lv lv1">入門</span></h2>
-<h3>14.1 始める前のチェックリスト</h3>
+<h2 id="s15">15. チェックリスト・出典<span class="lv lv1">入門</span></h2>
+<h3>15.1 始める前のチェックリスト</h3>
 <ul class="check"><li><code>git --version</code> で Git が入っていることを確認した</li><li><code>user.name</code>・<code>user.email</code>・<code>init.defaultBranch</code> を設定した</li><li>公開してよいメールアドレスか確認した（不安なら noreply アドレス）</li><li>最初のコミットの前に <code>.gitignore</code> を作った</li><li>GitHub アカウントに2要素認証を設定した</li><li>認証の方法（Git Credential Manager または SSH 鍵）を決めた</li></ul>
-<h3>14.2 チームで使うときのチェックリスト</h3>
+<h3>15.2 チームで使うときのチェックリスト</h3>
 <ul class="check"><li><code>main</code> にブランチ保護を設定した（PR 必須、承認1人以上）</li><li>ブランチの名前の付け方を決めた（例：<code>feature/〇〇</code>、<code>fix/〇〇</code>）</li><li>PR の説明に「何を・なぜ・どう確認したか」を書く決まりにした</li><li>マージの方法（Squash など）をそろえた</li><li>秘密情報は Secrets に登録し、リポジトリに書かない</li></ul>
-<h3>14.3 GitBucket を運用するときのチェックリスト</h3>
+<h3>15.3 GitBucket を運用するときのチェックリスト</h3>
 <ul class="check"><li>Java 17 以上を入れた</li><li>root の初期パスワードを変更した</li><li>データの置き場所を決め、定期バックアップを設定した</li><li>社内ネットワークの中だけで使えるようにした（HTTPS 化も検討）</li><li>更新前にバックアップを取り、更新内容を読む手順を決めた</li></ul>
-<h3>14.4 動作確認の範囲</h3>
-<ul><li><strong>確認したもの</strong>（Git 2.56.1 for Windows）：<code>init</code>・<code>add</code>・<code>commit</code>・<code>switch -c</code>・<code>merge</code>（コンフリクトと <code>merge --abort</code> を含む）・<code>branch -d</code>・<code>restore</code>・<code>restore --staged</code>・<code>reset --soft</code>・<code>revert</code>・<code>stash</code>・<code>reflog</code>・<code>log --graph</code></li><li><strong>確認していないもの</strong>：GitHub・GitBucket・Bitbucket との通信（push・pull・SSH）、<code>gh</code> コマンド、GitHub Actions、GitBucket の起動と Docker。これらは各公式ドキュメントの記載にもとづいています。</li></ul>
-<h3>14.5 出典（2026-12-25 確認）</h3>
-<ul class="sources"><li>Git 公式ドキュメント：<a href="https://git-scm.com/doc">https://git-scm.com/doc</a></li><li>Pro Git（日本語版の無料の解説書）：<a href="https://git-scm.com/book/ja/v2">https://git-scm.com/book/ja/v2</a></li><li>GitHub Docs「GitHub のプラン」：<a href="https://docs.github.com/ja/get-started/learning-about-github/githubs-plans">https://docs.github.com/ja/get-started/learning-about-github/githubs-plans</a></li><li>GitHub 料金ページ：<a href="https://github.com/pricing">https://github.com/pricing</a></li><li>GitHub Actions の課金：<a href="https://docs.github.com/en/billing/concepts/product-billing/github-actions">https://docs.github.com/en/billing/concepts/product-billing/github-actions</a></li><li>GitHub CLI：<a href="https://cli.github.com/">https://cli.github.com/</a></li><li>GitBucket（README・Releases）：<a href="https://github.com/gitbucket/gitbucket">https://github.com/gitbucket/gitbucket</a></li><li>GitBucket Wiki（起動の設定、Docker、SSH）：<a href="https://github.com/gitbucket/gitbucket/wiki">https://github.com/gitbucket/gitbucket/wiki</a></li><li>Bitbucket 料金ページ：<a href="https://www.atlassian.com/software/bitbucket/pricing">https://www.atlassian.com/software/bitbucket/pricing</a></li><li>Bitbucket Cloud のプラン：<a href="https://support.atlassian.com/bitbucket-cloud/docs/manage-your-plan-and-billing/">https://support.atlassian.com/bitbucket-cloud/docs/manage-your-plan-and-billing/</a></li><li>Bitbucket の Issues と Wiki の廃止：<a href="https://community.atlassian.com/forums/Bitbucket-articles/Announcing-sunset-of-Bitbucket-Issues-and-Wikis/ba-p/3193882">https://community.atlassian.com/forums/Bitbucket-articles/Announcing-sunset-of-Bitbucket-Issues-and-Wikis/ba-p/3193882</a></li><li>Atlassian Data Center の提供終了：<a href="https://www.atlassian.com/licensing/data-center-end-of-life">https://www.atlassian.com/licensing/data-center-end-of-life</a></li></ul>
+<h3>15.4 GitLab を使うときのチェックリスト</h3>
+<ul class="check"><li>GitLab.com か Self-Managed かを決めた（無料プランの5人・400分で足りるか確認した）</li><li>2要素認証を設定した</li><li>Self-Managed なら、8 vCPU・16 GB 程度のサーバーを用意した</li><li>root の初期パスワードを変更した</li><li><code>gitlab-backup create</code> に加え、<code>gitlab.rb</code> と <code>gitlab-secrets.json</code> も別のマシンに保存し、版番号を控えるようにした</li><li>本番では HTTPS にし、自由な新規登録を無効にした</li><li>CI/CD の秘密情報は Variables に登録し、マスクを付けた</li></ul>
+<h3>15.5 動作確認の範囲</h3>
+<ul><li><strong>確認したもの</strong>（Git 2.56.1 for Windows）：<code>init</code>・<code>add</code>・<code>commit</code>・<code>switch -c</code>・<code>merge</code>（コンフリクトと <code>merge --abort</code> を含む）・<code>branch -d</code>・<code>restore</code>・<code>restore --staged</code>・<code>reset --soft</code>・<code>revert</code>・<code>stash</code>・<code>reflog</code>・<code>log --graph</code></li><li><strong>確認していないもの</strong>：GitHub・GitBucket・Bitbucket との通信（push・pull・SSH）、<code>gh</code> コマンド、GitHub Actions、GitBucket の起動と Docker、GitLab（GitLab.com、CI/CD、Self-Managed、<code>glab</code>）。これらは各公式ドキュメントの記載にもとづいています。</li></ul>
+<h3>15.6 出典（2026-12-25 確認）</h3>
+<ul class="sources"><li>Git 公式ドキュメント：<a href="https://git-scm.com/doc">https://git-scm.com/doc</a></li><li>Pro Git（日本語版の無料の解説書）：<a href="https://git-scm.com/book/ja/v2">https://git-scm.com/book/ja/v2</a></li><li>GitHub Docs「GitHub のプラン」：<a href="https://docs.github.com/ja/get-started/learning-about-github/githubs-plans">https://docs.github.com/ja/get-started/learning-about-github/githubs-plans</a></li><li>GitHub 料金ページ：<a href="https://github.com/pricing">https://github.com/pricing</a></li><li>GitHub Actions の課金：<a href="https://docs.github.com/en/billing/concepts/product-billing/github-actions">https://docs.github.com/en/billing/concepts/product-billing/github-actions</a></li><li>GitHub CLI：<a href="https://cli.github.com/">https://cli.github.com/</a></li><li>GitBucket（README・Releases）：<a href="https://github.com/gitbucket/gitbucket">https://github.com/gitbucket/gitbucket</a></li><li>GitBucket Wiki（起動の設定、Docker、SSH）：<a href="https://github.com/gitbucket/gitbucket/wiki">https://github.com/gitbucket/gitbucket/wiki</a></li><li>GitLab 料金ページ：<a href="https://about.gitlab.com/pricing/">https://about.gitlab.com/pricing/</a></li><li>GitLab の動作に必要な環境：<a href="https://docs.gitlab.com/install/requirements/">https://docs.gitlab.com/install/requirements/</a></li><li>GitLab の Docker でのインストール：<a href="https://docs.gitlab.com/install/docker/installation/">https://docs.gitlab.com/install/docker/installation/</a></li><li>GitLab Community Edition：<a href="https://about.gitlab.com/gitlab-community-edition/">https://about.gitlab.com/gitlab-community-edition/</a></li><li>GitLab CI/CD の設定（.gitlab-ci.yml）：<a href="https://docs.gitlab.com/ci/yaml/">https://docs.gitlab.com/ci/yaml/</a></li><li>GitLab のバックアップと復元：<a href="https://docs.gitlab.com/administration/backup_restore/">https://docs.gitlab.com/administration/backup_restore/</a></li><li>GitLab.com 無料プランの人数制限：<a href="https://docs.gitlab.com/user/free_user_limit/">https://docs.gitlab.com/user/free_user_limit/</a></li><li>GitLab のリリース（19.6.3）：<a href="https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-6-3-released/">https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-6-3-released/</a></li><li>Bitbucket 料金ページ：<a href="https://www.atlassian.com/software/bitbucket/pricing">https://www.atlassian.com/software/bitbucket/pricing</a></li><li>Bitbucket Cloud のプラン：<a href="https://support.atlassian.com/bitbucket-cloud/docs/manage-your-plan-and-billing/">https://support.atlassian.com/bitbucket-cloud/docs/manage-your-plan-and-billing/</a></li><li>Bitbucket の Issues と Wiki の廃止：<a href="https://community.atlassian.com/forums/Bitbucket-articles/Announcing-sunset-of-Bitbucket-Issues-and-Wikis/ba-p/3193882">https://community.atlassian.com/forums/Bitbucket-articles/Announcing-sunset-of-Bitbucket-Issues-and-Wikis/ba-p/3193882</a></li><li>Atlassian Data Center の提供終了：<a href="https://www.atlassian.com/licensing/data-center-end-of-life">https://www.atlassian.com/licensing/data-center-end-of-life</a></li></ul>
 </main>
 </body>
 </html>
