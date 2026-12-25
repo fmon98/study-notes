@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UnrealEngine入門〜実践ガイド：インストールから小さなゲーム作り・配布・チーム開発まで</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; font-family:Consolas,"MS Gothic",monospace; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; font-family:inherit; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; list-style:none; padding-left:6px; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  .lv { display:inline-block; font-size:0.62em; font-weight:700; padding:1px 9px; border-radius:10px; margin-left:8px; vertical-align:middle; color:#fff; }
+  .lv1 { background:#1a7f37; } .lv2 { background:#c77700; } .lv3 { background:#0b5cad; }
+  .legend { color:var(--muted); font-size:0.93em; }
+  .fig { margin:14px 0 20px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .fig svg { width:100%; height:auto; display:block; font-family:"Yu Gothic UI","Meiryo",sans-serif; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre, .fig { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+  .check { list-style:none; padding-left:6px; }
+  .check li::before { content:'☐ '; color:var(--accent); }
+  @media print { pre.long { break-inside:auto; } }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>UnrealEngine入門〜実践ガイド：インストールから小さなゲーム作り・配布・チーム開発まで</h1>
+<p class="date">作成日：2026-12-25（2026年12月時点の情報。対象は Unreal Engine 5.9）　対象：入門〜実践</p>
+<p class="legend">各章のタイトルにレベルを付けています。<strong><span class="lv lv1">入門</span></strong> 全体像をつかむ／<strong><span class="lv lv2">基礎</span></strong> よく使う機能を覚える／<strong><span class="lv lv3">実践</span></strong> 作品作りや仕事で使いこなす。急ぐ場合は、1章・2章を読み、4章でインストールしてから、12章のチュートリアルを手元で試してください。プロジェクトを Git で管理する方法は、同じサイトの <a href="git-github-gitbucket.html">Git・GitHub・GitBucket入門〜実践ガイド</a> で詳しく説明しています。</p>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">1. 結論（3行まとめ）</a></li>
+<li><a href="#s2">2. Unreal Engineとは：できることと他のエンジンとの違い<span class="lv lv1">入門</span></a></li>
+<li><a href="#s3">3. ライセンスと料金<span class="lv lv1">入門</span></a></li>
+<li><a href="#s4">4. 準備：PCの要件とインストール<span class="lv lv1">入門</span></a></li>
+<li><a href="#s5">5. まず覚える用語<span class="lv lv1">入門</span></a></li>
+<li><a href="#s6">6. エディタの画面と基本操作<span class="lv lv1">入門</span></a></li>
+<li><a href="#s7">7. ブループリント入門：コードを書かずに動きを作る<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s8">8. ゲームの基本構造：Gameplay Framework<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s9">9. C++で作る<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s10">10. グラフィックス：マテリアル・ライティング・Lumen・Nanite<span class="lv lv3">実践</span></a></li>
+<li><a href="#s11">11. 入力・UI・アニメーション・サウンド<span class="lv lv3">実践</span></a></li>
+<li><a href="#s12">12. 実践チュートリアル：コイン集めゲームを作る<span class="lv lv3">実践</span></a></li>
+<li><a href="#s13">13. デバッグと性能改善<span class="lv lv3">実践</span></a></li>
+<li><a href="#s14">14. パッケージ化と配布<span class="lv lv3">実践</span></a></li>
+<li><a href="#s15">15. チーム開発とバージョン管理<span class="lv lv3">実践</span></a></li>
+<li><a href="#s16">16. ゲーム以外での活用<span class="lv lv3">実践</span></a></li>
+<li><a href="#s17">17. よくある失敗と直し方<span class="lv lv3">実践</span></a></li>
+<li><a href="#s18">18. 学習ロードマップ・チェックリスト・出典<span class="lv lv1">入門</span></a></li>
+</ol>
+</nav>
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary">
+<ul><li><strong>Unreal Engine（UE）</strong> は Epic Games 社が作っている、ゲームや映像、シミュレーションを作るためのソフト（ゲームエンジン）です。無料で入手でき、<strong>写真のようにリアルな絵を、その場で計算して表示する</strong> のが得意です。2026年12月時点の最新版は <strong>5.9</strong>（2026-12-10 公開）です。</li><li>作り方は2通りあります。<strong>ブループリント</strong>（箱を線でつなぐ、コードを書かない方法）と <strong>C++</strong>（プログラミング言語）です。<strong>まずはブループリントで動きを作り、重い処理や大きな仕組みだけ C++ にする</strong> のが定番です。</li><li>料金は、ゲームなら <strong>製品ごとに売上が累計100万ドルを超えるまで無料</strong>、超えた分に5%の使用料がかかります。学ぶだけ・個人で作るだけならお金はかかりません。</li></ul>
+</div>
+<h2 id="s2">2. Unreal Engineとは：できることと他のエンジンとの違い<span class="lv lv1">入門</span></h2>
+<h3>2.1 何ができるか</h3>
+<table><thead><tr><th>分野</th><th>使われ方の例</th></tr></thead><tbody>
+<tr><td>ゲーム</td><td>PC・家庭用ゲーム機・スマホ向けの 3D ゲーム。Fortnite も UE で作られている</td></tr>
+<tr><td>映像制作</td><td>映画やドラマの背景を LED の壁に映して撮影する「バーチャルプロダクション」、CG アニメ</td></tr>
+<tr><td>建築・製品の見せ方</td><td>建物の完成予想を歩き回れる 3D で見せる、車の色や部品を画面で切り替えて見せる</td></tr>
+<tr><td>シミュレーション</td><td>自動運転やロボットの試験を仮想空間で行う（16章）</td></tr>
+<tr><td>XR</td><td>VR（仮想現実）・AR（拡張現実）のアプリ</td></tr>
+</tbody></table>
+<p>ゲームエンジンとは、絵を描く・物を動かす・音を鳴らす・操作を受け取るといった、ゲームに共通する仕組みをまとめて用意してくれるソフトです。自分で一から作らずに、作品の中身に集中できます。</p>
+<h3>2.2 他のエンジンとの違い</h3>
+<table><thead><tr><th>項目</th><th>Unreal Engine</th><th>Unity</th><th>Godot</th></tr></thead><tbody>
+<tr><td>得意なこと</td><td>リアルな 3D、大きな世界、映像制作</td><td>スマホゲーム、2D・3D の幅広い用途</td><td>軽い 2D・3D、小さなゲーム</td></tr>
+<tr><td>主な言語</td><td>ブループリント、C++</td><td>C#</td><td>GDScript（Python に似た独自言語）、C#</td></tr>
+<tr><td>料金の考え方</td><td>ゲームは製品ごとに売上100万ドル超で5%の使用料</td><td>年間の売上と資金調達の合計が20万ドルまでは無料の Personal。超えたら有料の Pro などを年額で契約</td><td>完全無料（MIT ライセンス：誰でも自由に使える条件）</td></tr>
+<tr><td>ソースコード</td><td>Epic のアカウントを GitHub とつなげば読める・改造できる</td><td>C# の部分は読むだけなら公開。エンジン全体は上位の契約で見られる</td><td>すべて公開</td></tr>
+<tr><td>PC への負荷</td><td>重い。高性能な PC が必要</td><td>中くらい</td><td>軽い</td></tr>
+<tr><td>学びやすさ</td><td>機能が多く、最初は迷いやすい</td><td>資料が多い</td><td>画面がシンプル</td></tr>
+</tbody></table>
+<div class="note"><strong>ポイント</strong>：リアルな 3D や映像を作りたいなら UE、スマホ向けや手軽な作品なら Unity や Godot が向いています。どれも基本の考え方（シーンに物を置き、動きを付ける）は共通なので、1つ覚えれば他にも移りやすいです。</div>
+<h3>2.3 最近の動き（2026年12月時点）</h3>
+<ul><li><strong>UE 5.9（2026-12-10 公開）</strong>：AI との連携が大きく強化されました。<strong>Unreal Assistant</strong>（旧 Epic Developer Assistant）で Claude Code・Codex・Cursor などの AI エージェントをエディタにつなげます。<strong>Unreal MCP</strong>（AI がエディタを操作するための共通の窓口）や、<strong>Python でエディタを操作できる範囲</strong> も広がりました。どれも Experimental（試験的な機能）です。</li><li><strong>Web への書き出し</strong>（Experimental）：WebAssembly と WebGPU（ブラウザでプログラムや 3D 描画を速く動かす技術）を使い、ブラウザで動かせるようになりました。ただし、ソースコードから自分でビルド（実行できる形に変換すること）した UE と C++ プロジェクトが必要です。Nanite（細かいモデルを軽く描く仕組み、10章）・仮想シャドウマップ・ハードウェアレイトレーシング（光の進み方を正確に計算する方法）は Web では使えません。</li><li><strong>Unreal Engine 6</strong>：2026年6月の Unreal Fest で発表されました。UE5 と UEFN（Fortnite の中でゲームを作るツール）を1つにまとめ、ゲームの処理は <strong>Verse</strong>（Epic の独自言語）と <strong>Scene Graph</strong>（新しい部品の仕組み）が中心になります。報道では、早期アクセス版は2027年末が目標です。ブループリントの扱いは、発表後に報道で食い違いがあります。最新の情報は公式ニュースで確認してください。</li></ul>
+<div class="note"><strong>ポイント</strong>：UE6 では、アクターとブループリントを中心にした作り方は変わる可能性があります。一方、マテリアル、ライティング、レベル作り、素材の扱いといった基礎は引き続き役立つと考えられます。Epic は UE5 のプロジェクトを移すための道具も用意するとしているので、今から始めるなら UE 5.9 で問題ありません。</div>
+<h2 id="s3">3. ライセンスと料金<span class="lv lv1">入門</span></h2>
+<h3>3.1 誰がいくら払うか</h3>
+<table><thead><tr><th>使い方</th><th>料金</th></tr></thead><tbody>
+<tr><td>学習・趣味・学校での利用</td><td>無料</td></tr>
+<tr><td>ゲームなどを売る（Royalty Product：使用料がかかる製品）</td><td>製品ごとの累計の総売上が100万ドルまでは無料。超えた分の5%を使用料（ロイヤリティ）として払う</td></tr>
+<tr><td>Epic Games Store で売った分</td><td>Epic が決済した売上は使用料の計算から除かれる</td></tr>
+<tr><td>Launch Everywhere with Epic を使う</td><td>Epic Games Store で他のストアより先か同時に発売するなどの条件を満たせば、使用料が3.5%に下がる（2025-01-01 以降に発売した作品が対象）</td></tr>
+<tr><td>ゲーム以外の仕事（建築の見せ方、車のデザイン、社内ツールなど）</td><td>会社の年間の総売上が一定額を超えると、席ごと（使う人ごと）の年額ライセンス（1席 1,850ドル／年）が必要</td></tr>
+</tbody></table>
+<div class="note"><strong>注意</strong>：UE 5.9 と同時に、2026-12-10 から新しい利用規約（EULA：使用許諾契約）が始まりました。報道では、席ごとのライセンスが必要になる会社の売上の基準が、100万ドルから1,000万ドルに上がり、作った映像や画像を渡すだけの仕事には席のライセンスが要らなくなりました。エンジンのソースコードを誰にでも配れるようにもなりました。この章の金額と条件は、公式のライセンスページを直接読めず、検索結果と報道で確認したものです。仕事で使う前に、必ず公式の EULA を読んでください。</div>
+<h3>3.2 使用料の考え方の例</h3>
+<ul><li>1本のゲームが累計で300万ドル売れた場合：100万ドルを超えた200万ドルの5%で、<strong>10万ドル</strong> を払います。</li><li>基準は「製品ごと」です。会社全体の売上ではありません。</li><li>売上の報告の方法と時期は、EULA で決まっています。売り出す前に確認します。</li></ul>
+<h3>3.3 素材（アセット）の入手：Fab</h3>
+<p><strong>Fab</strong> は Epic が運営する素材のお店です。以前の Unreal Engine Marketplace、Sketchfab Store、Quixel Megascans（実物をスキャンして作った高品質な素材集）を1つにまとめたものです。Megascans は2026年11月から再び無料になりました。素材ごとにライセンスが違うので、使う前に条件を確認します。</p>
+<h2 id="s4">4. 準備：PCの要件とインストール<span class="lv lv1">入門</span></h2>
+<h3>4.1 PC の要件（Windows・公式の推奨）</h3>
+<table><thead><tr><th>項目</th><th>推奨</th></tr></thead><tbody>
+<tr><td>OS</td><td>Windows 11（最低でも Windows 10 22H2 の 64ビット版）</td></tr>
+<tr><td>CPU</td><td>クアッドコア（4コア）の Intel か AMD、2.5 GHz 以上</td></tr>
+<tr><td>メモリ</td><td>32 GB</td></tr>
+<tr><td>グラフィックボード</td><td>DirectX 12（Windows の描画の仕組み）に対応したもの、ビデオメモリ（グラフィックボード専用のメモリ）8 GB 以上、最新のドライバー</td></tr>
+<tr><td>ストレージ</td><td>SSD がおすすめ（目安：エンジン本体だけで数十 GB、プロジェクトごとにさらに必要）</td></tr>
+</tbody></table>
+<div class="note"><strong>注意</strong>：Lumen（10章）と MegaLights（たくさんの光源を軽く扱う機能）を使うには、DirectX 12 と、NVIDIA RTX 2000 番台以降・AMD RX 6000 番台以降・Intel Arc A シリーズ以降のグラフィックボードが必要です。古い PC やノート PC では、設定を下げると動くことがあります。</div>
+<h3>4.2 インストールの手順</h3>
+<ol><li><a href="https://store.epicgames.com/">Epic Games Launcher</a> をダウンロードしてインストールし、Epic Games アカウントでサインインします。</li><li>左のメニューの <strong>Unreal Engine</strong> → 上の <strong>ライブラリ</strong> を開き、<strong>エンジンバージョン</strong> の <strong>＋</strong> を押して <strong>5.9</strong> を選び、<strong>インストール</strong> を押します。</li><li>インストールの <strong>オプション</strong> で、使わない機能（他の機種向けの部品など）を外すと、容量を減らせます。</li><li>終わったら <strong>起動</strong> を押すと、プロジェクトブラウザ（プロジェクトを選ぶ画面）が開きます。</li></ol>
+<p>Linux 版は公式サイトの Linux 用ページから入手でき、ソースコードは GitHub（Epic のアカウントとつなぐと見られる）から入手できます。</p>
+<h3>4.3 C++ を使う場合：Visual Studio の準備</h3>
+<p>C++ を使うには、Microsoft の開発ソフト <strong>Visual Studio</strong> が必要です。UE 5.9 では <strong>Visual Studio 2026</strong> が推奨です。</p>
+<ol><li>Visual Studio 2026（無料の Community 版で可）のインストーラーを起動します。</li><li><strong>ワークロード</strong>（目的ごとの機能のまとまり）で <strong>「C++ によるゲーム開発」</strong> を選び、右側の詳細で <strong>Unreal Engine インストーラー</strong> と <strong>Unreal Engine 用の IDE サポート</strong> にチェックを入れます（IDE は開発ソフトのこと）。</li><li><strong>「C++ によるデスクトップ開発」</strong> も選び、Windows SDK（Windows 向けの開発に必要な部品）が入るようにします。</li></ol>
+<div class="note"><strong>ポイント</strong>：Visual Studio の代わりに、JetBrains Rider（UE 向けの機能が多い有料の開発ソフト。個人の非商用は無料）や VS Code も使えます。</div>
+<h3>4.4 最初のプロジェクトを作る</h3>
+<ol><li>プロジェクトブラウザで <strong>ゲーム</strong> → <strong>Third Person</strong>（三人称視点のひな形）を選びます。</li><li><strong>ブループリント</strong> か <strong>C++</strong> を選びます。迷ったらブループリントで始めます（後から C++ を追加できます）。</li><li><strong>スターターコンテンツ</strong>（練習用の素材）にチェックを入れ、保存場所とプロジェクト名（英数字のみ、例：<code>MyFirstGame</code>）を決めて <strong>作成</strong> を押します。</li><li>エディタが開いたら、上の <strong>▶（再生）</strong> を押すとキャラクターを動かせます。<code>Esc</code> で止まります。</li></ol>
+<div class="note"><strong>注意</strong>：プロジェクトの保存場所とフォルダ名には、日本語や空白を使わないでください。ビルドやパッケージ化で失敗することがあります。例：<code>C:\UEProjects\MyFirstGame</code></div>
+<h2 id="s5">5. まず覚える用語<span class="lv lv1">入門</span></h2>
+<table><thead><tr><th>用語</th><th>意味</th><th>たとえ</th></tr></thead><tbody>
+<tr><td>プロジェクト</td><td>1つの作品のファイル一式。<code>.uproject</code> ファイルが目印</td><td>作品のフォルダ</td></tr>
+<tr><td>レベル（マップ）</td><td>1つの場面やステージ。<code>.umap</code> ファイル</td><td>舞台</td></tr>
+<tr><td>アクター</td><td>レベルに置けるものすべて。キャラクター、照明、カメラ、箱など</td><td>舞台上の役者や大道具</td></tr>
+<tr><td>コンポーネント</td><td>アクターに付ける部品。見た目、当たり判定、音、動きなど</td><td>役者の衣装や小道具</td></tr>
+<tr><td>アセット</td><td>素材のファイル。モデル、画像、音、マテリアル、ブループリントなど。<code>.uasset</code> ファイル</td><td>倉庫の部品</td></tr>
+<tr><td>スタティックメッシュ</td><td>動かない 3D モデル（形が変わらないもの）</td><td>置物</td></tr>
+<tr><td>スケルタルメッシュ</td><td>骨（スケルトン）が入っていて、曲げて動かせる 3D モデル</td><td>操り人形</td></tr>
+<tr><td>マテリアル</td><td>表面の色・つや・凹凸などの見た目を決めるもの</td><td>塗料</td></tr>
+<tr><td>ブループリント</td><td>箱を線でつないで動きを作る仕組み。また、そうして作ったアセット</td><td>動きの設計図</td></tr>
+<tr><td>ポーン／キャラクター</td><td>プレイヤーや AI が操作できるアクター。キャラクターは歩く機能付きのポーン</td><td>操り手が動かす人形</td></tr>
+<tr><td>コントローラー</td><td>ポーンを操作する役。プレイヤーが操作する PlayerController と AI が操作する AIController がある</td><td>人形の操り手</td></tr>
+<tr><td>ゲームモード</td><td>ゲームのルールを決めるもの。どのキャラクターで始めるかなど</td><td>審判</td></tr>
+<tr><td>PIE（Play In Editor）</td><td>エディタの中でゲームを試しに動かすこと</td><td>リハーサル</td></tr>
+<tr><td>パッケージ化</td><td>完成品として配れる形（<code>.exe</code> など）に書き出すこと</td><td>製品の箱詰め</td></tr>
+</tbody></table>
+<h2 id="s6">6. エディタの画面と基本操作<span class="lv lv1">入門</span></h2>
+<h3>6.1 画面の構成</h3>
+<table><thead><tr><th>場所</th><th>名前</th><th>役割</th></tr></thead><tbody>
+<tr><td>中央</td><td>ビューポート</td><td>レベルを 3D で見て、アクターを置いたり動かしたりする</td></tr>
+<tr><td>右上</td><td>アウトライナー</td><td>レベルに置いたアクターの一覧</td></tr>
+<tr><td>右下</td><td>詳細パネル</td><td>選んだアクターの位置・大きさ・設定を変える</td></tr>
+<tr><td>下</td><td>コンテンツドロワー（コンテンツブラウザ）</td><td>アセットの一覧。<code>Ctrl + Space</code> で開く</td></tr>
+<tr><td>上</td><td>ツールバー</td><td>保存、再生（PIE）、アクターの追加、プラットフォーム（書き出し）など</td></tr>
+<tr><td>左上</td><td>モード</td><td>選択、地形（ランドスケープ）、草木の配置（フォリッジ）などを切り替える</td></tr>
+</tbody></table>
+<h3>6.2 ビューポートの操作</h3>
+<table><thead><tr><th>操作</th><th>内容</th></tr></thead><tbody>
+<tr><td>右クリックを押したまま <code>W</code>・<code>A</code>・<code>S</code>・<code>D</code></td><td>前後左右に移動（一人称視点の射撃ゲームと同じ操作）。<code>Q</code>・<code>E</code> で下・上</td></tr>
+<tr><td>右クリックを押したままマウスを動かす</td><td>見回す</td></tr>
+<tr><td><code>F</code></td><td>選んだアクターに視点を合わせる</td></tr>
+<tr><td><code>W</code>・<code>E</code>・<code>R</code></td><td>選んだアクターを 移動・回転・拡大縮小 するモードに切り替え</td></tr>
+<tr><td><code>Alt</code> を押しながら移動</td><td>アクターを複製する</td></tr>
+<tr><td><code>End</code></td><td>アクターを真下の床に落とす</td></tr>
+<tr><td><code>Ctrl + S</code></td><td>今のレベルを保存。<code>Ctrl + Shift + S</code> ですべて保存</td></tr>
+<tr><td><code>G</code></td><td>ゲームと同じ見え方にする（目印やアイコンを隠す）</td></tr>
+</tbody></table>
+<div class="note"><strong>ポイント</strong>：UE は自動保存もしますが、こまめに <code>Ctrl + Shift + S</code> で保存する習慣を付けます。保存していないアセットには、コンテンツドロワーで <code>*</code> が付きます。</div>
+<h2 id="s7">7. ブループリント入門：コードを書かずに動きを作る<span class="lv lv2">基礎</span></h2>
+<h3>7.1 仕組み</h3>
+<p>ブループリントは、<strong>ノード</strong>（処理の箱）を <strong>ピン</strong> と <strong>線</strong> でつないで動きを作ります。</p>
+<ul><li><strong>白い線（実行ピン）</strong>：処理の順番。左から右へ流れます。</li><li><strong>色の付いた線（データピン）</strong>：値の受け渡し。赤＝真偽（Boolean）、緑＝小数（Float）、水色＝整数（Integer）、ピンク＝文字列（String）、黄＝位置や向き（Vector）、青＝アクターなどの参照です。</li><li><strong>イベント</strong>：処理の始まり。<code>BeginPlay</code>（ゲーム開始時に1回）、<code>Tick</code>（毎フレーム）、<code>OnComponentBeginOverlap</code>（何かが重なったとき）など。</li></ul>
+<h3>7.2 ブループリントの種類</h3>
+<table><thead><tr><th>種類</th><th>用途</th></tr></thead><tbody>
+<tr><td>ブループリントクラス</td><td>アクターなどの「型」を作る。いちばんよく使う。例：コイン、扉、敵</td></tr>
+<tr><td>レベルブループリント</td><td>そのレベルだけの処理。例：このステージに入ったら BGM を流す</td></tr>
+<tr><td>ウィジェットブループリント</td><td>画面の UI（スコア表示、メニュー）を作る（11章）</td></tr>
+<tr><td>アニメーションブループリント</td><td>キャラクターの動きの切り替えを作る（11章）</td></tr>
+</tbody></table>
+<h3>7.3 最初の例：回転し続ける箱</h3>
+<ol><li>コンテンツドロワーで右クリック → <strong>ブループリントクラス</strong> → <strong>Actor</strong> を選び、名前を <code>BP_Spinner</code> にします。</li><li>開いたら左上の <strong>コンポーネント</strong> の <strong>＋追加</strong> で <strong>Static Mesh</strong> を追加し、詳細パネルの <strong>Static Mesh</strong> で <code>Cube</code> などの形を選びます。</li><li>上の <strong>イベントグラフ</strong> タブを開き、<code>Event Tick</code> から線を引いて <strong>AddActorLocalRotation</strong> をつなぎます。</li><li><code>Delta Rotation</code> の <strong>Z（Yaw：水平方向の回転）</strong> に <code>1</code> を入れ、<strong>コンパイル</strong>（作った内容を UE が実行できる形にする）と <strong>保存</strong> を押します。</li><li><code>BP_Spinner</code> をレベルにドラッグして置き、▶ で再生すると回り続けます。</li></ol>
+<div class="note"><strong>注意</strong>：この例は、PC の速さでフレーム数が変わると回る速さも変わります。正しくは <code>Event Tick</code> の <strong>Delta Seconds</strong>（前のフレームからの経過秒数）に「1秒あたりの角度（例：90）」を掛けた値を使います。<code>Tick</code> は毎フレーム動くので、重い処理は入れないようにします。</div>
+<h3>7.4 よく使う考え方</h3>
+<table><thead><tr><th>考え方</th><th>内容</th></tr></thead><tbody>
+<tr><td>変数</td><td>値を入れておく箱。左の <strong>マイブループリント</strong> の <strong>変数</strong> で追加する。目のマークを開けると、置いたアクターごとに詳細パネルで値を変えられる</td></tr>
+<tr><td>関数</td><td>処理をひとまとめにして名前を付けたもの。何度も使う処理に使う</td></tr>
+<tr><td>キャスト（Cast To）</td><td>「この相手は〇〇か」を確かめ、〇〇として扱えるようにする</td></tr>
+<tr><td>ブループリントインターフェース</td><td>相手の種類を気にせず「この命令に応える？」と呼びかける仕組み。キャストを減らせる</td></tr>
+<tr><td>イベントディスパッチャー</td><td>「起きたこと」を知らせる仕組み。複数の相手に一度に知らせられる</td></tr>
+<tr><td>タイムライン</td><td>時間に沿って値を変える。扉をなめらかに開ける、などに使う</td></tr>
+</tbody></table>
+<div class="note"><strong>ポイント</strong>：処理が増えてきたら、ノードを選んで右クリック → <strong>関数に折りたたむ</strong> で整理します。コメント（<code>C</code> キー）で囲んで説明を書くと、後で読みやすくなります。</div>
+<h2 id="s8">8. ゲームの基本構造：Gameplay Framework<span class="lv lv2">基礎</span></h2>
+<p>UE には、ゲームを作るための決まった役割分担（<strong>Gameplay Framework</strong>）があります。この形に合わせると、マルチプレイ（複数人でのプレイ）にも対応しやすくなります。</p>
+<pre><code>ゲームモード（GameMode）……ルールを決める。サーバーにだけある
+ ├─ ゲームステート（GameState）……全員で共有するゲームの状態（残り時間など）
+ ├─ プレイヤーコントローラー（PlayerController）……プレイヤーの操作を受け取る
+ │    ├─ ポーン／キャラクター（Pawn / Character）……操作される体
+ │    ├─ プレイヤーステート（PlayerState）……そのプレイヤーの状態（スコアなど）
+ │    └─ HUD・ウィジェット……画面に重ねて出す表示
+ └─ AIコントローラー（AIController）……AI の操作役。敵などのポーンを動かす
+ゲームインスタンス（GameInstance）……ゲームを起動してから終了するまで残る。レベルを移っても消えない</code></pre>
+<table><thead><tr><th>クラス</th><th>役割</th><th>置くとよい情報の例</th></tr></thead><tbody>
+<tr><td>GameMode</td><td>ルール。最初に出すキャラクターや勝ち負けの判定</td><td>クリア条件</td></tr>
+<tr><td>GameState</td><td>全員が見るゲームの状態</td><td>残り時間、チームの得点</td></tr>
+<tr><td>PlayerController</td><td>入力を受け取り、ポーンに伝える</td><td>ポーズメニューの開閉</td></tr>
+<tr><td>Pawn / Character</td><td>画面の中で動く体</td><td>体力、移動の速さ</td></tr>
+<tr><td>PlayerState</td><td>プレイヤーごとの状態。ポーンが倒されても残る</td><td>スコア、名前</td></tr>
+<tr><td>GameInstance</td><td>レベルをまたいで残すもの</td><td>設定、セーブデータの読み込み</td></tr>
+</tbody></table>
+<div class="note"><strong>注意</strong>：上の図の線は「関わりの深さ」を表すもので、持ち主と持ち物の関係ではありません。複数人でのプレイでは、GameMode はサーバーにだけあり、GameState・PlayerState・ポーンは全員の PC に写しがあり、PlayerController は自分の分だけが自分の PC にあります。1人用のゲームでは、すべて同じ PC で動きます。</div>
+<p>使うクラスは <strong>プロジェクト設定</strong>（編集 → プロジェクト設定）の <strong>マップ＆モード</strong> と、レベルごとの <strong>ワールドセッティング</strong> で選びます。</p>
+<div class="note"><strong>ポイント</strong>：「スコアをどこに置くか」で迷ったら、1人用なら GameMode か PlayerState、複数人なら PlayerState が基本です。キャラクターに置くと、倒されて作り直されたときに消えてしまいます。</div>
+<h2 id="s9">9. C++で作る<span class="lv lv2">基礎</span></h2>
+<h3>9.1 ブループリントとの使い分け</h3>
+<table><thead><tr><th>向いていること</th><th>ブループリント</th><th>C++</th></tr></thead><tbody>
+<tr><td>試しにすぐ作る、見た目の調整</td><td>◎</td><td>△（ビルドが必要）</td></tr>
+<tr><td>重い計算、たくさんのループ</td><td>△（遅くなる）</td><td>◎</td></tr>
+<tr><td>大きな仕組みの土台（基本クラス）</td><td>△</td><td>◎</td></tr>
+<tr><td>エンジンの機能を細かく使う</td><td>△（公開された機能だけ）</td><td>◎</td></tr>
+<tr><td>チームでの差分の確認</td><td>△（バイナリファイル）</td><td>◎（テキストで差分が見える）</td></tr>
+</tbody></table>
+<p>定番の進め方は、<strong>C++ で土台のクラスと重い処理を作り、それを親にしたブループリントで値の調整や見た目を作る</strong> ことです。</p>
+<h3>9.2 クラスを作る</h3>
+<p>エディタの <strong>ツール</strong> → <strong>新規 C++ クラス</strong> を選び、親クラス（例：<code>Actor</code>）と名前（例：<code>Coin</code>）を決めると、<code>Coin.h</code>（宣言）と <code>Coin.cpp</code>（中身）ができます。</p>
+<pre class="long"><code>// Coin.h
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "Coin.generated.h"   // 必ず最後の #include にする
+
+class USphereComponent;
+class UStaticMeshComponent;
+
+UCLASS()
+class MYFIRSTGAME_API ACoin : public AActor
+{
+    GENERATED_BODY()
+
+public:
+    ACoin();
+
+protected:
+    // エディタの詳細パネルで値を変えられ、ブループリントからも読める
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Coin")
+    int32 ScoreValue = 1;
+
+    UPROPERTY(VisibleAnywhere)
+    TObjectPtr&lt;USphereComponent&gt; Collision;
+
+    UPROPERTY(VisibleAnywhere)
+    TObjectPtr&lt;UStaticMeshComponent&gt; Mesh;
+
+    UFUNCTION()
+    void OnOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+                   UPrimitiveComponent* OtherComp, int32 OtherBodyIndex,
+                   bool bFromSweep, const FHitResult&amp; SweepResult);
+
+    virtual void BeginPlay() override;
+};</code></pre>
+<pre class="long"><code>// Coin.cpp
+#include "Coin.h"
+#include "Components/SphereComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "GameFramework/Character.h"
+
+ACoin::ACoin()
+{
+    PrimaryActorTick.bCanEverTick = false;   // 毎フレームの処理は使わない
+
+    Collision = CreateDefaultSubobject&lt;USphereComponent&gt;(TEXT("Collision"));
+    Collision-&gt;InitSphereRadius(50.f);
+    Collision-&gt;SetCollisionProfileName(TEXT("OverlapAllDynamic"));
+    RootComponent = Collision;
+
+    Mesh = CreateDefaultSubobject&lt;UStaticMeshComponent&gt;(TEXT("Mesh"));
+    Mesh-&gt;SetupAttachment(Collision);
+    Mesh-&gt;SetCollisionEnabled(ECollisionEnabled::NoCollision);
+}
+
+void ACoin::BeginPlay()
+{
+    Super::BeginPlay();
+    Collision-&gt;OnComponentBeginOverlap.AddDynamic(this, &amp;ACoin::OnOverlap);
+}
+
+void ACoin::OnOverlap(UPrimitiveComponent*, AActor* OtherActor,
+                      UPrimitiveComponent*, int32, bool, const FHitResult&amp;)
+{
+    if (Cast&lt;ACharacter&gt;(OtherActor))   // 触れたのがキャラクターなら
+    {
+        UE_LOG(LogTemp, Log, TEXT("Coin collected: +%d"), ScoreValue);
+        Destroy();
+    }
+}</code></pre>
+<p><code>MYFIRSTGAME_API</code> の部分は、プロジェクト名（大文字）に合わせて自動で作られます。</p>
+<p>ビルドしたら、コンテンツドロワーの <strong>C++ クラス</strong> フォルダで <code>Coin</code> を右クリックし、<code>Coin</code> を親にしたブループリントクラスを作ります。そのブループリントで Mesh に形とマテリアルを指定してから、レベルに置きます（C++ では形を決めていないので、そのまま置いても見えません）。この例は、取ったことを出力ログに出して消えるだけです。得点を足す処理は、12章と同じ考え方で GameMode に作ります。</p>
+<h3>9.3 UE の C++ の決まりごと</h3>
+<table><thead><tr><th>書き方</th><th>意味</th></tr></thead><tbody>
+<tr><td><code>UCLASS()</code> / <code>GENERATED_BODY()</code></td><td>UE にクラスを登録する印。エディタやブループリントから見えるようになる</td></tr>
+<tr><td><code>UPROPERTY(...)</code></td><td>変数を UE に登録する。<code>EditAnywhere</code>（詳細パネルで編集可）、<code>BlueprintReadWrite</code>（ブループリントで読み書き可）など</td></tr>
+<tr><td><code>UFUNCTION(...)</code></td><td>関数を UE に登録する。<code>BlueprintCallable</code> でブループリントから呼べる</td></tr>
+<tr><td>頭文字 <code>A</code> / <code>U</code> / <code>F</code> / <code>E</code></td><td><code>A</code>＝アクター、<code>U</code>＝アクター以外の UE のオブジェクト、<code>F</code>＝普通の構造体、<code>E</code>＝列挙型（選択肢の一覧）</td></tr>
+<tr><td><code>TObjectPtr&lt;&gt;</code></td><td>UE のオブジェクトを指す変数の書き方（UE5 から推奨）</td></tr>
+<tr><td><code>TArray</code> / <code>TMap</code> / <code>FString</code></td><td>UE 版の配列・辞書・文字列。標準の <code>std::vector</code> などより、こちらを使う</td></tr>
+<tr><td><code>UE_LOG</code></td><td>出力ログに文字を出す。動作確認に使う</td></tr>
+</tbody></table>
+<div class="note"><strong>注意</strong>：UE のオブジェクトを指す変数に <code>UPROPERTY()</code> を付け忘れると、ガベージコレクション（使わなくなったものを自動で片づける仕組み）に勝手に消され、落ちる原因になります。</div>
+<h3>9.4 ビルドと Live Coding</h3>
+<ul><li>エディタを開いたまま C++ を変えたら、エディタ右下の <strong>Live Coding</strong>（<code>Ctrl + Alt + F11</code>）で、再起動せずに反映できます。</li><li>ヘッダー（<code>.h</code>）で <code>UPROPERTY</code> を増やした、クラスを追加した、などの大きな変更は、エディタを閉じて Visual Studio からビルドし直すほうが確実です。</li><li>ファイルを追加したのに Visual Studio に出てこないときは、<code>.uproject</code> を右クリック → <strong>Generate Visual Studio project files</strong> を選びます。</li></ul>
+<h2 id="s10">10. グラフィックス：マテリアル・ライティング・Lumen・Nanite<span class="lv lv3">実践</span></h2>
+<h3>10.1 マテリアル</h3>
+<p>マテリアルは、<strong>ノードをつないで表面の見た目を決める</strong> アセットです。主な入力は次のとおりです。</p>
+<table><thead><tr><th>入力</th><th>意味</th><th>値の目安</th></tr></thead><tbody>
+<tr><td>Base Color</td><td>色</td><td>画像（テクスチャ）か色</td></tr>
+<tr><td>Metallic</td><td>金属かどうか</td><td>0（金属でない）か 1（金属）。中間はあまり使わない</td></tr>
+<tr><td>Roughness</td><td>ざらつき</td><td>0＝鏡のようにつるつる、1＝つやがない</td></tr>
+<tr><td>Normal</td><td>細かい凹凸の向き</td><td>ノーマルマップという専用の画像</td></tr>
+<tr><td>Emissive Color</td><td>自分で光る色</td><td>1より大きい値で強く光る</td></tr>
+</tbody></table>
+<div class="note"><strong>ポイント</strong>：同じ見た目で色だけ違うものは、元のマテリアルで値を <strong>パラメータ</strong>（右クリック → パラメータに変換）にしておき、<strong>マテリアルインスタンス</strong> を作って値だけ変えます。作り直しが要らず、読み込みも軽くなります。</div>
+<h3>10.2 ライティング（光の当て方）</h3>
+<table><thead><tr><th>光源</th><th>用途</th></tr></thead><tbody>
+<tr><td>Directional Light</td><td>太陽。無限に遠くから同じ向きで当たる</td></tr>
+<tr><td>Sky Light</td><td>空からの周りの光。影の中が真っ暗にならないようにする</td></tr>
+<tr><td>Sky Atmosphere</td><td>空の色や夕焼けを計算で作る</td></tr>
+<tr><td>Point Light / Spot Light / Rect Light</td><td>電球、スポットライト、四角い照明</td></tr>
+<tr><td>Exponential Height Fog</td><td>霧。遠くをかすませて奥行きを出す</td></tr>
+</tbody></table>
+<p>新しいレベルでは、<strong>ウィンドウ</strong> → <strong>環境ライトミキサー</strong> から、太陽・空・霧をまとめて追加できます。</p>
+<h3>10.3 UE5 の代表的な技術</h3>
+<table><thead><tr><th>技術</th><th>何をするか</th><th>気をつけること</th></tr></thead><tbody>
+<tr><td>Lumen</td><td>光の跳ね返り（間接光）と反射を、その場で計算する。光を動かしてもすぐ反映される</td><td>重い。対応したグラフィックボードが必要（4.1）</td></tr>
+<tr><td>Nanite</td><td>とても細かい 3D モデルでも、画面に必要な分だけ自動で描く。ポリゴン（面）の数をあまり気にしなくてよい</td><td>半透明のものや、骨で曲げるモデルには使えない場合がある</td></tr>
+<tr><td>仮想シャドウマップ</td><td>細かくてくっきりした影を作る</td><td>Nanite と組み合わせると効率がよい</td></tr>
+<tr><td>MegaLights</td><td>たくさんの光源を、影付きで軽く扱う</td><td>対応したグラフィックボードが必要（4.1）</td></tr>
+<tr><td>World Partition</td><td>広い世界を区画に分け、近くだけを読み込む</td><td>大きなオープンワールド向け</td></tr>
+<tr><td>PCG（手続き型コンテンツ生成）</td><td>決めたルールで、木や岩などを自動で並べる</td><td>ルールを作る手間がかかる</td></tr>
+</tbody></table>
+<div class="note"><strong>注意</strong>：Lumen や Nanite は、スマホ向けや古い PC 向けには重すぎることがあります。作りたい作品の機種に合わせて、<strong>プロジェクト設定</strong> → <strong>レンダリング</strong> で切り替えます。</div>
+<h2 id="s11">11. 入力・UI・アニメーション・サウンド<span class="lv lv3">実践</span></h2>
+<h3>11.1 入力：Enhanced Input</h3>
+<p>UE5 の標準の入力の仕組みです。「どのキー」と「何をするか」を分けて管理します。</p>
+<table><thead><tr><th>アセット</th><th>役割</th><th>例</th></tr></thead><tbody>
+<tr><td>Input Action（IA）</td><td>「何をするか」</td><td><code>IA_Jump</code>（ジャンプ）、<code>IA_Move</code>（移動。2つの値を持つ）</td></tr>
+<tr><td>Input Mapping Context（IMC）</td><td>「どのキーで、どの Action を起こすか」の対応表</td><td><code>Space</code> → <code>IA_Jump</code>、<code>W/A/S/D</code> やスティック → <code>IA_Move</code></td></tr>
+</tbody></table>
+<p>ゲームの開始時に、PlayerController などで IMC を登録すると使えるようになります（Third Person のひな形には最初から入っています）。乗り物に乗ったときだけ別の IMC に切り替える、といった使い方ができます。</p>
+<h3>11.2 UI：UMG</h3>
+<p>UMG（Unreal Motion Graphics）は、画面のボタンや文字を作る仕組みです。</p>
+<ol><li>コンテンツドロワーで右クリック → <strong>ユーザーインターフェース</strong> → <strong>ウィジェットブループリント</strong> を作ります。</li><li><strong>デザイナー</strong> タブで、<strong>Canvas Panel</strong>（自由に置ける台紙）に <strong>Text</strong> や <strong>Button</strong> を置きます。</li><li><strong>グラフ</strong> タブで、ボタンを押したときの処理などを作ります。</li><li>表示するには、どこかのブループリントで <strong>Create Widget</strong> → <strong>Add to Viewport</strong> をつなぎます（12章で使います）。</li></ol>
+<div class="note"><strong>ポイント</strong>：文字の内容を「バインド」（毎フレーム値を読み直す設定）でつなぐと、手軽ですが重くなります。数が多いときは、値が変わったときだけ表示を書き換える作りにします。</div>
+<h3>11.3 アニメーション</h3>
+<table><thead><tr><th>仕組み</th><th>役割</th></tr></thead><tbody>
+<tr><td>アニメーションシーケンス</td><td>1つの動き（歩く、走る、ジャンプ）のデータ</td></tr>
+<tr><td>ブレンドスペース</td><td>速さなどに合わせて、複数の動きをなめらかに混ぜる（止まる→歩く→走る）</td></tr>
+<tr><td>アニメーションブループリント</td><td>ステートマシン（「立つ」「ジャンプ中」などの状態と切り替え条件）で、どの動きを流すか決める</td></tr>
+<tr><td>モンタージュ</td><td>攻撃など、一時的に差し込む動き</td></tr>
+<tr><td>Control Rig</td><td>エディタの中でキャラクターに動きを付けたり、足を地面に合わせたりする</td></tr>
+<tr><td>MetaHuman</td><td>とてもリアルな人間のキャラクターを作るツール。顔の表情の取り込みもできる</td></tr>
+<tr><td>シーケンサー</td><td>映像の編集画面。カメラワークやイベントシーンを作る</td></tr>
+</tbody></table>
+<h3>11.4 サウンド</h3>
+<ul><li>音のファイル（<code>.wav</code> など）をドラッグすると <strong>Sound Wave</strong> になります。<strong>Play Sound 2D</strong>（どこでも同じ大きさ）や <strong>Play Sound at Location</strong>（その場所から聞こえる）で鳴らします。</li><li><strong>MetaSounds</strong> は、ノードをつないで音を作ったり変化させたりする仕組みです。エンジン音の高さを速さに合わせて変える、などができます。</li><li>音が遠くで小さくなる設定は <strong>Sound Attenuation</strong>（減衰）アセットで決めます。</li></ul>
+<h2 id="s12">12. 実践チュートリアル：コイン集めゲームを作る<span class="lv lv3">実践</span></h2>
+<p>Third Person のひな形を使い、<strong>「レベルにあるコインを全部集めたらクリア」</strong> のゲームを作ります。すべてブループリントで作ります（C++ で作る場合は、9.2のクラスを親にしたブループリントで同じことができます）。</p>
+<h3>12.1 完成の形</h3>
+<table><thead><tr><th>部品</th><th>名前</th><th>役割</th></tr></thead><tbody>
+<tr><td>コイン</td><td><code>BP_Coin</code></td><td>回り続け、キャラクターが触れたら得点を足して消える</td></tr>
+<tr><td>ゲームモード</td><td><code>BP_CoinGameMode</code></td><td>得点と、コインの総数を数える。全部取ったらクリア</td></tr>
+<tr><td>画面の表示</td><td><code>WBP_HUD</code></td><td>「コイン 3 / 10」のように表示する</td></tr>
+</tbody></table>
+<h3>12.2 手順1：コインを作る</h3>
+<ol><li>4.4 の手順で Third Person のプロジェクトを作ります（ブループリント、スターターコンテンツあり）。</li><li>コンテンツドロワーで <code>Content/Coin</code> フォルダを作り、その中で右クリック → <strong>ブループリントクラス</strong> → <strong>Actor</strong> → 名前を <code>BP_Coin</code> にします。</li><li><strong>＋追加</strong> で <strong>Sphere Collision</strong>（当たり判定、Sphere Radius を 50）を追加し、コンポーネントの一覧で <code>DefaultSceneRoot</code> の上にドラッグして、ルート（いちばん上の親）にします。</li><li>続けて <strong>Static Mesh</strong> を追加して Sphere の下に置き、形に <code>Shape_Cylinder</code>（スターターコンテンツの円柱）を選びます。<strong>スケール</strong> を <code>0.5, 0.5, 0.1</code> にして平たくし、<strong>回転</strong> の X を <code>90</code> にしてコインを立てます（寝かせたままだと、回っても見た目が変わりません）。</li><li>黄色いマテリアルを作ります。右クリック → <strong>マテリアル</strong> → <code>M_Coin</code> を作って開き、<strong>Base Color</strong> に黄色の定数（<code>3</code> キーを押しながらクリック）、<strong>Metallic</strong> に <code>1</code> をつなぎ、Static Mesh の <strong>マテリアル</strong> に指定します。</li><li><strong>Rotating Movement</strong>（自動で回し続ける部品）を追加します。初期設定で、上下の軸のまわりに回ります。</li><li>Static Mesh の <strong>Collision Presets</strong> を <code>NoCollision</code> にします（当たり判定は Sphere に任せる）。</li></ol>
+<h3>12.3 手順2：ゲームモードを作る</h3>
+<ol><li>コンテンツドロワーでひな形の <code>BP_ThirdPersonGameMode</code> を探し、右クリック → <strong>子ブループリントクラスを作成</strong> で <code>BP_CoinGameMode</code> を作ります。親の設定（使うキャラクターや、移動の入力を登録する PlayerController）をそのまま引き継げるので、キャラクターを動かせなくなる失敗を防げます。</li><li>詳細パネルの <strong>Default Pawn Class</strong> が <code>BP_ThirdPersonCharacter</code> になっていることを確かめます。</li><li>変数を2つ追加します。<code>Score</code>（Integer）と <code>TotalCoins</code>（Integer）です。</li><li><strong>Event BeginPlay</strong> → <strong>Get All Actors Of Class</strong>（Actor Class に <code>BP_Coin</code>）→ 出てきた配列の <strong>Length</strong> を <code>TotalCoins</code> にセットします。</li><li>カスタムイベント <code>AddScore</code> を作ります。中身は「<code>Score</code> に 1 を足してセット」→ <strong>Branch</strong>（条件で分かれる箱）で <code>Score &gt;= TotalCoins</code> なら <strong>Print String</strong>（画面に文字を出す）で「クリア！」と表示します。</li><li><strong>編集</strong> → <strong>プロジェクト設定</strong> → <strong>マップ＆モード</strong> の <strong>Default GameMode</strong> を <code>BP_CoinGameMode</code> にします。さらに、<strong>ウィンドウ</strong> → <strong>ワールドセッティング</strong> の <strong>GameMode Override</strong> が別のゲームモードになっていたら、<code>BP_CoinGameMode</code> に変えます（レベルごとの設定が優先されるため）。</li></ol>
+<h3>12.4 手順3：コインが取られたときの処理</h3>
+<p><code>BP_Coin</code> のイベントグラフに次の処理を作ります。</p>
+<pre><code>On Component Begin Overlap (Sphere)
+  → Other Actor を Cast To BP_ThirdPersonCharacter
+      成功したら
+        → Get Game Mode → Cast To BP_CoinGameMode → AddScore を呼ぶ
+        → Play Sound 2D（スターターコンテンツの音など）
+        → Destroy Actor（自分を消す）</code></pre>
+<h3>12.5 手順4：画面に表示する</h3>
+<ol><li>ウィジェットブループリント <code>WBP_HUD</code> を作り、画面の左上に <strong>Text</strong> を置きます。Text を選び、詳細パネルの上の <strong>変数である（Is Variable）</strong> にチェックを入れて、名前を <code>ScoreText</code> にします（チェックしないとグラフから使えません）。</li><li><strong>グラフ</strong> で関数 <code>UpdateText</code> を作ります。<strong>Get Game Mode</strong> → <strong>Cast To BP_CoinGameMode</strong> から <code>Score</code> と <code>TotalCoins</code> を取り、<strong>Format Text</strong> に <code>コイン {Score} / {Total}</code> と入れて、<code>ScoreText</code> の <strong>SetText</strong> につなぎます。</li><li><code>BP_CoinGameMode</code> の <strong>BeginPlay</strong> の最後で <strong>Create Widget</strong>（Class に <code>WBP_HUD</code>）を置き、戻り値を右クリック → <strong>変数に昇格</strong> で変数 <code>HUD</code> に入れます。続けて <strong>Add to Viewport</strong> と、<code>HUD</code> からの <code>UpdateText</code> 呼び出しをつなぎます。<code>AddScore</code> の中でも、<code>HUD</code> から <code>UpdateText</code> を呼びます。</li></ol>
+<h3>12.6 手順5：コインを並べて遊ぶ</h3>
+<ol><li><code>BP_Coin</code> をレベルに10個ほどドラッグして置きます（1つ置いたら <code>Alt</code> を押しながら動かすと複製できます）。</li><li>▶ で再生し、コインを取ると数が増えること、全部取ると「クリア！」と出ることを確かめます。</li></ol>
+<h3>12.7 発展させるアイデア</h3>
+<table><thead><tr><th>アイデア</th><th>使う機能</th></tr></thead><tbody>
+<tr><td>制限時間を付ける</td><td><strong>Set Timer by Event</strong>（決まった時間ごとに処理を呼ぶ）、GameState</td></tr>
+<tr><td>クリア画面とリトライボタン</td><td>ウィジェット、<strong>Open Level</strong>（レベルを読み直す）</td></tr>
+<tr><td>敵を出す</td><td>AIController、Behavior Tree（AI の行動を木の形で決める）、ナビメッシュ（AI が歩ける範囲）</td></tr>
+<tr><td>最高記録を残す</td><td><strong>Save Game</strong> オブジェクト（セーブデータ）</td></tr>
+<tr><td>取ったときの演出</td><td>Niagara（パーティクル＝火花や煙などの効果を作る仕組み）</td></tr>
+</tbody></table>
+<h2 id="s13">13. デバッグと性能改善<span class="lv lv3">実践</span></h2>
+<h3>13.1 ブループリントのデバッグ</h3>
+<table><thead><tr><th>方法</th><th>使い方</th></tr></thead><tbody>
+<tr><td>Print String</td><td>画面の左上と出力ログに文字を出す。いちばん手軽</td></tr>
+<tr><td>ブレークポイント</td><td>ノードを選んで <code>F9</code>。そこに来たら止まり、変数の値を確かめられる</td></tr>
+<tr><td>実行の流れを見る</td><td>再生中にブループリントの画面上部で <strong>デバッグ対象</strong> を選ぶと、処理が流れた線が光る</td></tr>
+<tr><td>出力ログ</td><td><strong>ウィンドウ</strong> → <strong>出力ログ</strong>。エラーや警告もここに出る</td></tr>
+</tbody></table>
+<h3>13.2 重さを調べるコマンド</h3>
+<p>コマンドは、エディタ下の <strong>Cmd</strong> 欄に打つか、再生中に <code>~</code> キー（英語キーボードの場合）で開くコンソール（コマンドを打つ欄）に打ちます。日本語キーボードで開かないときは、<strong>プロジェクト設定</strong> → <strong>入力</strong> の <strong>Console Keys</strong> に別のキーを足します。</p>
+<table><thead><tr><th>コマンド</th><th>分かること</th></tr></thead><tbody>
+<tr><td><code>stat fps</code></td><td>1秒あたりのフレーム数（FPS）</td></tr>
+<tr><td><code>stat unit</code></td><td>1フレームにかかる時間を、Game（処理）・Draw（描画の準備）・GPU（描画）に分けて表示する。いちばん大きいものが原因</td></tr>
+<tr><td><code>stat gpu</code></td><td>GPU の中で何に時間がかかっているか</td></tr>
+<tr><td><code>stat scenerendering</code></td><td>描画の命令の数など</td></tr>
+<tr><td><code>r.ScreenPercentage 50</code></td><td>描画の解像度を50%にする。速くなるなら GPU が原因</td></tr>
+<tr><td><code>t.MaxFPS 60</code></td><td>FPS の上限を決める</td></tr>
+</tbody></table>
+<p><strong>Unreal Insights</strong> は、処理の時間を細かく記録して、後から画面で調べられるツールです。どの関数がどれだけ時間を使っているかまで分かります。UE 5.9 では、AI エージェントから Insights を使う <strong>Unreal Insights MCP</strong>（Experimental）も加わりました。</p>
+<h3>13.3 よくある重さの原因と対策</h3>
+<table><thead><tr><th>原因</th><th>対策</th></tr></thead><tbody>
+<tr><td><code>Tick</code> に重い処理が多い</td><td>タイマーやイベントで、必要なときだけ動かす</td></tr>
+<tr><td>光源と影が多い</td><td>影を落とす光源を減らし、光の届く範囲（Attenuation Radius）を小さくする。Lumen を使うときは、光源を Static（事前に焼いた光だけを使う設定）にすると光らなくなるので注意する</td></tr>
+<tr><td>半透明のものが重なっている</td><td>煙やガラスの重なりを減らす</td></tr>
+<tr><td>遠くの細かいものまで描いている</td><td>描画距離（Cull Distance）を決める。Nanite が使えないものは LOD（遠くでは粗いモデルにする仕組み）を設定する</td></tr>
+<tr><td>テクスチャが大きすぎる</td><td>必要な解像度に下げる。ビデオメモリの量に気をつける</td></tr>
+</tbody></table>
+<div class="note"><strong>ポイント</strong>：性能はエディタの中ではなく、パッケージ化した製品版に近い状態で測ります。エディタ自体が重いので、エディタでの数値は実際より悪く出ます。</div>
+<h2 id="s14">14. パッケージ化と配布<span class="lv lv3">実践</span></h2>
+<h3>14.1 Windows 向けに書き出す手順</h3>
+<ol><li><strong>編集</strong> → <strong>プロジェクト設定</strong> → <strong>マップ＆モード</strong> で <strong>Game Default Map</strong>（起動時に開くレベル）を決めます。</li><li><strong>プロジェクト設定</strong> → <strong>パッケージ化</strong> で <strong>ビルドの構成</strong> を選びます（下の表）。配布するなら <strong>Shipping</strong> です。</li><li>ツールバーの <strong>プラットフォーム</strong> → <strong>Windows</strong> → <strong>プロジェクトをパッケージ化</strong> を選び、出力先のフォルダを選びます。</li><li>終わると出力先に <code>Windows</code> フォルダができ、中の <code>.exe</code> で起動できます。フォルダごと渡せば、UE を入れていない PC でも動きます。</li></ol>
+<table><thead><tr><th>ビルドの構成</th><th>用途</th></tr></thead><tbody>
+<tr><td>DebugGame</td><td>自分のゲームのコードだけデバッグしやすくした版</td></tr>
+<tr><td>Development</td><td>開発中の確認用。コンソールやログが使える</td></tr>
+<tr><td>Shipping</td><td>配布用。コンソールやデバッグ機能が外れ、いちばん軽い</td></tr>
+</tbody></table>
+<div class="note"><strong>注意</strong>：初めてのパッケージ化は、シェーダー（描画用の小さなプログラム）の準備などで長い時間がかかります。失敗したら、出力ログの最初の <code>Error</code> の行を探します。C++ を使うプロジェクトでは Visual Studio の準備（4.3）が必要です。</div>
+<h3>14.2 配布先</h3>
+<table><thead><tr><th>配布先</th><th>内容</th></tr></thead><tbody>
+<tr><td>itch.io</td><td>個人のゲームを手軽に公開できるサイト。無料でも有料でも出せる</td></tr>
+<tr><td>Steam</td><td>PC ゲームの最大のストア。登録料がかかり、審査がある</td></tr>
+<tr><td>Epic Games Store</td><td>Epic のストア。Epic が決済した売上は UE の使用料の計算から除かれる（3.1）</td></tr>
+<tr><td>家庭用ゲーム機</td><td>各メーカーの開発者登録と専用の開発キットが必要</td></tr>
+</tbody></table>
+<h2 id="s15">15. チーム開発とバージョン管理<span class="lv lv3">実践</span></h2>
+<h3>15.1 UE のプロジェクトで気をつけること</h3>
+<ul><li><code>.uasset</code> と <code>.umap</code> は <strong>バイナリファイル</strong>（文字でなく機械向けのデータ）です。2人が同じファイルを同時に変えると、<strong>差分を合わせられません</strong>。そこで、作業する人がファイルを <strong>ロック</strong>（他の人が変えられないように予約）するのが基本です。</li><li>自動で作られるフォルダ（<code>Binaries</code>、<code>Intermediate</code>、<code>Saved</code>、<code>DerivedDataCache</code>）は、記録しません。消しても UE が作り直します。</li></ul>
+<h3>15.2 主な選択肢</h3>
+<table><thead><tr><th>方法</th><th>特徴</th><th>向いているチーム</th></tr></thead><tbody>
+<tr><td>Git ＋ Git LFS</td><td>Git LFS（大きなファイルを Git の外に置く仕組み）で素材を扱う。ロック機能もある。GitHub などで使える</td><td>小さなチーム、個人、プログラマーが多い</td></tr>
+<tr><td>Perforce（P4、旧 Helix Core）</td><td>大きなファイルとロックに強い。ゲーム会社で広く使われている。UE のエディタに連携機能がある</td><td>中規模以上、アーティストが多い</td></tr>
+<tr><td>Lore</td><td>Epic が公開したバージョン管理の仕組み。UE 5.9 で Experimental のプラグイン（後から足せる追加機能）として使えるようになった</td><td>試してみたいチーム（本番での利用は様子を見る）</td></tr>
+</tbody></table>
+<h3>15.3 Git で管理するときの設定例</h3>
+<p>Git の基本（コミット＝変更の記録、プッシュ＝共有先へ送る、など）は、同じサイトの <a href="git-github-gitbucket.html">Git・GitHub・GitBucket入門〜実践ガイド</a> を参照してください。<code>.gitignore</code>（記録しないファイルの一覧）の例です。</p>
+<pre><code># UE が自動で作るフォルダ
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+# 独自のアイコンなどを Build/ に置く場合は、この行を外す
+Build/
+# プラグインの中の自動生成フォルダ
+Plugins/**/Binaries/
+Plugins/**/Intermediate/
+# Visual Studio・Rider などの設定
+.vs/
+.idea/
+*.sln
+*.VC.db</code></pre>
+<p><code>.gitattributes</code>（ファイルの扱い方の設定）で、UE の素材を Git LFS に入れ、ロックできるようにします。</p>
+<pre><code>*.uasset filter=lfs diff=lfs merge=lfs -text lockable
+*.umap   filter=lfs diff=lfs merge=lfs -text lockable
+*.fbx    filter=lfs diff=lfs merge=lfs -text
+*.png    filter=lfs diff=lfs merge=lfs -text
+*.wav    filter=lfs diff=lfs merge=lfs -text</code></pre>
+<pre><code>git lfs install                     # PC ごとに最初に1回
+git lfs lock Content/Maps/Main.umap # 作業前にロック
+git lfs locks                       # 誰が何をロックしているか見る
+git lfs unlock Content/Maps/Main.umap</code></pre>
+<div class="note"><strong>注意</strong>：<code>lockable</code> を付けたファイルは、ロックするまで読み取り専用になります。UE で「保存できない」と出たら、先に <code>git lfs lock</code> でロックします。push したら <code>git lfs unlock</code> でロックを外し、他の人が使えるようにします。</div>
+<div class="note"><strong>ポイント</strong>：エディタの <strong>リビジョンコントロール</strong>（右下のボタン）で Perforce を選ぶと、コンテンツドロワーでファイルの状態（ロック中、変更あり）が見え、エディタからロックもできます。Git の連携は機能が限られ、LFS のロックは上のコマンドで行うのが確実です（エディタで扱うには追加のプラグインが必要な場合があります）。1つのレベルを大勢で触るなら、World Partition の <strong>One File Per Actor</strong>（アクターごとに別ファイルにする機能）を使うと、ぶつかりにくくなります。</div>
+<h3>15.4 チームの決まりの例</h3>
+<ul><li>アセットの名前の頭に種類を付ける（<code>BP_</code>＝ブループリント、<code>M_</code>＝マテリアル、<code>MI_</code>＝マテリアルインスタンス、<code>T_</code>＝テクスチャ、<code>SM_</code>＝スタティックメッシュ、<code>SK_</code>＝スケルタルメッシュ、<code>WBP_</code>＝ウィジェット）</li><li>フォルダの分け方を最初に決める（例：機能ごと <code>Content/Coin</code>、<code>Content/Enemy</code>）</li><li>アセットの移動や名前の変更は、エクスプローラーではなく <strong>必ずエディタの中</strong> で行う。その後、フォルダを右クリック → <strong>リダイレクタを修正</strong> で古い参照を片づける（リダイレクタは、移動前の場所に残る「移動先はこちら」という目印）</li><li>エンジンのバージョンをチームでそろえる</li></ul>
+<h2 id="s16">16. ゲーム以外での活用<span class="lv lv3">実践</span></h2>
+<table><thead><tr><th>分野</th><th>使われ方</th><th>関係する機能</th></tr></thead><tbody>
+<tr><td>映像制作（バーチャルプロダクション）</td><td>LED の壁に UE の背景を映し、その前で俳優を撮影する。カメラの動きに合わせて背景も動く</td><td>nDisplay（複数の画面に1つの映像を分けて映す）、シーケンサー、Movie Render Queue（高品質な映像の書き出し）</td></tr>
+<tr><td>建築・都市</td><td>設計データから、歩き回れる完成予想を作る</td><td>Datasmith（CAD などのデータを取り込む）、Twinmotion（UE をもとにした建築向けのソフト）</td></tr>
+<tr><td>自動車</td><td>車のデザインの確認、カタログの 3D 化、運転席の画面（HMI）の試作</td><td>Variant Manager（色や部品の切り替え）、ピクセルストリーミング（サーバーで描いた映像をブラウザに送る）</td></tr>
+<tr><td>自動運転・ロボット</td><td>仮想の街で、カメラや LiDAR（レーザーで距離を測るセンサー）のデータを作り、試験する</td><td>CARLA（UE で作られた、自動運転の研究用の無料シミュレーター）、ROS 2 との連携</td></tr>
+<tr><td>デジタルツイン</td><td>工場や街を仮想空間に再現し、実際のデータと結びつける</td><td>Cesium for Unreal（地球全体の地形を読み込むプラグイン）、Python・MCP による自動化</td></tr>
+</tbody></table>
+<div class="note"><strong>ポイント</strong>：CARLA は、0.10.0（2024-12）で UE 4.26 から UE 5.5 に移り、その後の 1.0 は UE 5.8 で動きます。ROS 2（ロボット用のソフトをつなぐ仕組み）とつなぐ方法もあります。同じサイトの <a href="ros2.html">ROS 2</a> と <a href="physical-ai.html">フィジカル AI</a> の資料と合わせて読むと、つながりが分かります。</div>
+<h2 id="s17">17. よくある失敗と直し方<span class="lv lv3">実践</span></h2>
+<table><thead><tr><th>症状</th><th>原因</th><th>直し方</th></tr></thead><tbody>
+<tr><td>エディタがとても重い、落ちる</td><td>PC の性能不足、ビデオメモリ不足</td><td>ツールバーの <strong>設定</strong> → <strong>エンジンのスケーラビリティ設定</strong>（版によって場所が違う）で品質を「中」や「低」に下げる。グラフィックボードのドライバーを最新にする</td></tr>
+<tr><td>ブループリントが動かない</td><td>コンパイルしていない、イベントにつないでいない</td><td><strong>コンパイル</strong> を押してエラーを見る。白い実行の線がつながっているか確かめる</td></tr>
+<tr><td>触れても Overlap が起きない</td><td>当たり判定の設定が「重なりを知らせる」になっていない</td><td>両方の <strong>Generate Overlap Events</strong> をオンにし、<strong>Collision Presets</strong> を <code>OverlapAllDynamic</code> などにする</td></tr>
+<tr><td>キャラクターが床を落ちていく</td><td>床に当たり判定がない</td><td>床のメッシュの <strong>Collision</strong> を確かめる。取り込んだモデルは当たり判定を作り直す</td></tr>
+<tr><td>C++ を変えたのにエディタに反映されない</td><td>Live Coding で反映できない変更をした</td><td>エディタを閉じて Visual Studio でビルドし、もう一度開く</td></tr>
+<tr><td>起動時に「モジュールが見つからない」「再ビルドしますか」と出る</td><td>C++ のビルド結果がない、または古い</td><td><strong>はい</strong> で再ビルドする。失敗したら、エディタを閉じて <code>Binaries</code> と <code>Intermediate</code> を消し、<code>.uproject</code> から Visual Studio のファイルを作り直してビルドする（消す前にバックアップを取る）</td></tr>
+<tr><td>アセットが「見つからない」「参照が壊れた」</td><td>エクスプローラーでファイルを動かした</td><td>エディタの中で元に戻し、エディタで動かし直す。リダイレクタを修正する</td></tr>
+<tr><td>パッケージ化が失敗する</td><td>保存場所に日本語や空白がある、エラーのあるブループリントがある</td><td>英数字だけの場所に移す。出力ログの最初の <code>Error</code> を直す</td></tr>
+<tr><td>照明が真っ暗、またはまだらになる</td><td>光源の種類が合っていない、Lumen が無効</td><td><strong>環境ライトミキサー</strong> で空と太陽を足す。プロジェクト設定の <strong>動的グローバルイルミネーション</strong> を Lumen にする</td></tr>
+<tr><td><code>.uasset</code> を保存できない（読み取り専用と出る）</td><td>Git LFS の <code>lockable</code> を付けたファイルを、ロックせずに編集した</td><td><code>git lfs lock ファイル名</code> でロックしてから保存する（15.3）</td></tr>
+<tr><td>Git の容量がすぐ一杯になる</td><td><code>.uasset</code> を LFS に入れていない、自動生成フォルダを記録している</td><td>15.3 の <code>.gitignore</code> と <code>.gitattributes</code> を最初のコミットの前に用意する</td></tr>
+</tbody></table>
+<h2 id="s18">18. 学習ロードマップ・チェックリスト・出典<span class="lv lv1">入門</span></h2>
+<h3>18.1 学習ロードマップ</h3>
+<table><thead><tr><th>段階</th><th>目安</th><th>やること</th></tr></thead><tbody>
+<tr><td>1. 触ってみる</td><td>1週間</td><td>インストール、ひな形を動かす、ビューポートの操作、アクターを置いて動かす（4〜6章）</td></tr>
+<tr><td>2. 動きを付ける</td><td>2〜3週間</td><td>ブループリントの基本、扉や回る床、Gameplay Framework（7〜8章）</td></tr>
+<tr><td>3. 1本作る</td><td>1か月</td><td>12章のコイン集めを作り、UI・音・クリア画面を足してパッケージ化する（11〜14章）</td></tr>
+<tr><td>4. 見た目を良くする</td><td>1か月</td><td>マテリアル、ライティング、Lumen・Nanite、Fab の素材（10章）</td></tr>
+<tr><td>5. 本格的に</td><td>継続</td><td>C++、AI（Behavior Tree）、マルチプレイ、性能改善、チーム開発（9・13・15章）</td></tr>
+</tbody></table>
+<p>公式の学習サイト <strong>Epic Developer Community</strong> には、無料の講座（日本語のものもあります）がたくさんあります。日本語の公式ドキュメントもあります。</p>
+<h3>18.2 始める前のチェックリスト</h3>
+<ul class="check"><li>PC が推奨の要件（メモリ 32 GB、DirectX 12 対応のグラフィックボード）に近いか確かめた</li><li>Epic Games アカウントを作り、Launcher から UE 5.9 を入れた</li><li>C++ を使うなら Visual Studio 2026 に「C++ によるゲーム開発」を入れた</li><li>プロジェクトの保存場所を、日本語と空白のない場所にした</li><li>ライセンスの条件（ゲームは製品ごとに売上100万ドルまで無料、ゲーム以外の仕事は席のライセンスの条件）を確かめた</li></ul>
+<h3>18.3 作品を作るときのチェックリスト</h3>
+<ul class="check"><li>アセットの名前の頭に種類を付け、フォルダの分け方を決めた</li><li>アセットの移動や名前の変更は、エディタの中で行っている</li><li><code>Tick</code> に重い処理を入れていない</li><li><code>stat unit</code> で、どこが重いか確かめた</li><li>最初のコミットの前に <code>.gitignore</code> と <code>.gitattributes</code>（LFS）を用意した</li><li>配布の前に Shipping でパッケージ化し、別の PC で動くか試した</li><li>Fab などの素材のライセンスを確かめた</li></ul>
+<h3>18.4 確認の範囲</h3>
+<ul><li><strong>確認したもの</strong>：最新版とその新機能（Unreal Assistant の旧名、Unreal Insights MCP を含む）、PC の要件、Visual Studio の推奨の版、使用料の割合と基準、UE6 の予定、CARLA の対応版、Megascans の無料化、Unity の料金の条件。いずれも下の出典で、2026-12-25 に確かめました。</li><li><strong>確認していないもの</strong>：この資料を作った PC には UE を入れていないため、エディタの操作手順、メニューの名前、ブループリントと C++ の例、コンソールコマンドは、実際には動かしていません。公式ドキュメントと UE 5 の一般的な使い方にもとづいています。メニューの日本語の名前は、版によって違うことがあります。</li><li><strong>公式ページを直接読めなかったもの</strong>：unrealengine.com のライセンスページ、EULA の変更のお知らせ、UE6 のお知らせ、Fab の開始のお知らせは、自動での読み取りが拒否されました（403）。検索結果に出た公式ページの内容と、報道記事で確かめています。</li></ul>
+<h3>18.5 出典（2026-12-25 確認）</h3>
+<ul class="sources"><li>Unreal Engine 5.9 リリースノート：<a href="https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes">https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes</a></li><li>Unreal Engine 5.9 公開のお知らせ（公式フォーラム、2026-12-10）：<a href="https://forums.unrealengine.com/t/unreal-engine-5-9-released/2880274">https://forums.unrealengine.com/t/unreal-engine-5-9-released/2880274</a></li><li>Unreal Engine のハードウェアとソフトウェアの要件：<a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/hardware-and-software-specifications-for-unreal-engine">https://dev.epicgames.com/documentation/en-us/unreal-engine/hardware-and-software-specifications-for-unreal-engine</a></li><li>Unreal Engine 公式ドキュメント（日本語）：<a href="https://dev.epicgames.com/documentation/ja-jp/unreal-engine">https://dev.epicgames.com/documentation/ja-jp/unreal-engine</a></li><li>Unreal Engine のライセンス：<a href="https://www.unrealengine.com/license">https://www.unrealengine.com/license</a></li><li>Unreal Engine の EULA：<a href="https://www.unrealengine.com/eula/unreal">https://www.unrealengine.com/eula/unreal</a></li><li>5.9 の EULA の変更（Epic 公式ニュース）：<a href="https://www.unrealengine.com/news/whats-changing-in-the-unreal-engine-eula-with-5-9">https://www.unrealengine.com/news/whats-changing-in-the-unreal-engine-eula-with-5-9</a></li><li>5.9 の EULA の変更（報道）：<a href="https://renderu.com/en/news/post/29079">https://renderu.com/en/news/post/29079</a></li><li>5.9 の EULA とソースコードの公開（報道）：<a href="https://indietooling.com/posts/unreal-5-9-eula-source">https://indietooling.com/posts/unreal-5-9-eula-source</a></li><li>UE6 の発表（AUTOMATON、2026-06-18）：<a href="https://automaton-media.com/articles/newsjp/20260618-450312/">https://automaton-media.com/articles/newsjp/20260618-450312/</a></li><li>Fab の開始（Epic 公式ブログ）：<a href="https://www.unrealengine.com/en-US/blog/fab-epics-new-unified-content-marketplace-launches-today">https://www.unrealengine.com/en-US/blog/fab-epics-new-unified-content-marketplace-launches-today</a></li><li>Megascans の無料化（CG Channel、2026-11）：<a href="https://cgchannel.com/2026/11/epic-has-made-megascans-free-again-for-good-this-time">https://cgchannel.com/2026/11/epic-has-made-megascans-free-again-for-good-this-time</a></li><li>Unity のプランと価格の変更：<a href="https://unity.com/ja/pricing-updates">https://unity.com/ja/pricing-updates</a></li><li>CARLA 0.10.0 のリリース（UE 5.5 への移行）：<a href="https://carla.org/2024/12/19/release-0.10.0">https://carla.org/2024/12/19/release-0.10.0</a></li><li>CARLA（UE5 版）のドキュメント：<a href="https://carla-ue5.readthedocs.io/">https://carla-ue5.readthedocs.io/</a></li><li>Godot Engine のライセンス：<a href="https://godotengine.org/license/">https://godotengine.org/license/</a></li></ul>
+</main>
+</body>
+</html>
