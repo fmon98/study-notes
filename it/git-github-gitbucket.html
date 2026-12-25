@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git・GitHub・GitBucket入門〜実践ガイド：1人での記録からチーム開発まで</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; font-family:Consolas,"MS Gothic",monospace; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; font-family:inherit; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; list-style:none; padding-left:6px; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  .lv { display:inline-block; font-size:0.62em; font-weight:700; padding:1px 9px; border-radius:10px; margin-left:8px; vertical-align:middle; color:#fff; }
+  .lv1 { background:#1a7f37; } .lv2 { background:#c77700; } .lv3 { background:#0b5cad; }
+  .legend { color:var(--muted); font-size:0.93em; }
+  .fig { margin:14px 0 20px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .fig svg { width:100%; height:auto; display:block; font-family:"Yu Gothic UI","Meiryo",sans-serif; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre, .fig { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+  .check { list-style:none; padding-left:6px; }
+  .check li::before { content:'☐ '; color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>Git・GitHub・GitBucket入門〜実践ガイド：1人での記録からチーム開発まで</h1>
+<p class="date">作成日：2026-12-25（2026年12月時点の情報。Git 2.56.1 for Windows でコマンドの動作を確認）　対象：入門〜実践</p>
+<p class="legend">各章のタイトルにレベルを付けています。<strong><span class="lv lv1">入門</span></strong> 全体像をつかむ／<strong><span class="lv lv2">基礎</span></strong> 毎日の操作を覚える／<strong><span class="lv lv3">実践</span></strong> チームや仕事で使いこなす。急ぐ場合は、1章・2章を読み、4章の初期設定をしてから、5章の「基本の流れ」を手元で試してください。記録しないファイルの決め方は、同じサイトの <a href="gitignore.html">.gitignore入門ガイド</a> で詳しく説明しています。</p>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">1. 結論（3行まとめ）</a></li>
+<li><a href="#s2">2. 全体像：Git・GitHub・GitBucketの関係<span class="lv lv1">入門</span></a></li>
+<li><a href="#s3">3. まず覚える用語<span class="lv lv1">入門</span></a></li>
+<li><a href="#s4">4. 準備：インストールと初期設定<span class="lv lv1">入門</span></a></li>
+<li><a href="#s5">5. 基本の流れ：1人で記録する<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s6">6. ブランチとマージ<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s7">7. GitHubを使う：リモートとの連携<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s8">8. チーム開発の進め方：プルリクエスト<span class="lv lv3">実践</span></a></li>
+<li><a href="#s9">9. GitHubの便利な機能<span class="lv lv3">実践</span></a></li>
+<li><a href="#s10">10. GitBucket：自分のサーバーで動かすGit置き場<span class="lv lv3">実践</span></a></li>
+<li><a href="#s11">11. GitHub・GitBucket・Bitbucketの比較<span class="lv lv3">実践</span></a></li>
+<li><a href="#s12">12. 取り消し・やり直しの方法<span class="lv lv3">実践</span></a></li>
+<li><a href="#s13">13. よくある失敗と直し方<span class="lv lv3">実践</span></a></li>
+<li><a href="#s14">14. チェックリスト・出典<span class="lv lv1">入門</span></a></li>
+</ol>
+</nav>
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary">
+<ul><li><strong>Git</strong> はファイルの変更履歴を自分の PC に記録する道具、<strong>GitHub</strong> はその履歴をインターネット上に置いて共有するサービス、<strong>GitBucket</strong> は GitHub とよく似た仕組みを自分のサーバーで動かすソフトです。</li><li>毎日の操作は <strong>「変更する → <code>git add</code> → <code>git commit</code> → <code>git push</code>」</strong> の4つが基本です。新しい作業はブランチ（作業用の枝分かれ）で行い、プルリクエストで確認してから本流に取り込みます。</li><li>置き場所の選び方は、<strong>迷ったら GitHub</strong>、<strong>データを社外に出せないなら GitBucket</strong>（大人数なら有料の GitHub Enterprise Server）、<strong>Jira（課題管理ツール）を使っているチームなら Bitbucket</strong> です。</li></ul>
+</div>
+<h2 id="s2">2. 全体像：Git・GitHub・GitBucketの関係<span class="lv lv1">入門</span></h2>
+<h3>2.1 3つの違い（Bitbucket は比較のために併記）</h3>
+<table><thead><tr><th>名前</th><th>種類</th><th>動く場所</th><th>ひとことで</th></tr></thead><tbody>
+<tr><td>Git</td><td>道具（ソフト）</td><td>自分の PC</td><td>変更履歴を記録する。ネットがなくても使える</td></tr>
+<tr><td>GitHub</td><td>クラウドサービス</td><td>GitHub 社のサーバー</td><td>履歴を置いて共有する場所。世界で最も使われている</td></tr>
+<tr><td>GitBucket</td><td>自分で動かすソフト</td><td>自分や会社のサーバー</td><td>GitHub に似た画面と機能を、手元のサーバーで使える</td></tr>
+<tr><td>Bitbucket</td><td>クラウドサービス（自社サーバー版もあり）</td><td>Atlassian 社のサーバー</td><td>Jira（課題管理ツール）や Confluence（社内 Wiki）と連携しやすい</td></tr>
+</tbody></table>
+<p>Git が「記録の仕組み」で、GitHub・GitBucket・Bitbucket は「記録を置いて共有する場所」です。どの置き場所を選んでも、PC 側で使う Git のコマンドは同じです。</p>
+<h3>2.2 PC とリモートの関係</h3>
+<div class="fig"><svg viewBox="0 0 900 250" role="img" aria-label="PCとリモートの関係">
+<defs><marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b5cad"/></marker></defs>
+<rect x="10" y="20" width="560" height="200" rx="12" fill="#f3f6fa" stroke="#d0d7de"/>
+<text x="24" y="46" font-size="16" font-weight="700" fill="#1f2328">自分の PC</text>
+<rect x="30" y="80" width="140" height="80" rx="8" fill="#fff" stroke="#1a7f37" stroke-width="2"/><text x="100" y="115" text-anchor="middle" font-size="15" font-weight="700">作業フォルダ</text><text x="100" y="140" text-anchor="middle" font-size="12" fill="#59636e">ふだん編集する</text>
+<rect x="215" y="80" width="140" height="80" rx="8" fill="#fff" stroke="#c77700" stroke-width="2"/><text x="285" y="115" text-anchor="middle" font-size="15" font-weight="700">ステージ</text><text x="285" y="140" text-anchor="middle" font-size="12" fill="#59636e">記録するものを選ぶ</text>
+<rect x="400" y="80" width="150" height="80" rx="8" fill="#fff" stroke="#0b5cad" stroke-width="2"/><text x="475" y="110" text-anchor="middle" font-size="15" font-weight="700">ローカル</text><text x="475" y="130" text-anchor="middle" font-size="15" font-weight="700">リポジトリ</text><text x="475" y="150" text-anchor="middle" font-size="12" fill="#59636e">PC の中の履歴</text>
+<line x1="170" y1="120" x2="212" y2="120" stroke="#0b5cad" stroke-width="2" marker-end="url(#ar)"/><text x="191" y="185" text-anchor="middle" font-size="13" fill="#0b5cad">git add</text>
+<line x1="355" y1="120" x2="397" y2="120" stroke="#0b5cad" stroke-width="2" marker-end="url(#ar)"/><text x="377" y="185" text-anchor="middle" font-size="13" fill="#0b5cad">git commit</text>
+<rect x="680" y="60" width="200" height="120" rx="12" fill="#fff8e6" stroke="#d4a017" stroke-width="2"/><text x="780" y="95" text-anchor="middle" font-size="15" font-weight="700">リモート</text><text x="780" y="120" text-anchor="middle" font-size="13">GitHub / GitBucket</text><text x="780" y="140" text-anchor="middle" font-size="13">/ Bitbucket</text><text x="780" y="165" text-anchor="middle" font-size="12" fill="#59636e">同僚も push / pull</text>
+<line x1="552" y1="105" x2="676" y2="105" stroke="#0b5cad" stroke-width="2" marker-end="url(#ar)"/><text x="615" y="96" text-anchor="middle" font-size="13" fill="#0b5cad">git push</text>
+<line x1="676" y1="140" x2="554" y2="140" stroke="#b42318" stroke-width="2" marker-end="url(#ar)"/><text x="615" y="162" text-anchor="middle" font-size="13" fill="#b42318">git pull</text>
+</svg></div>
+<ul><li><strong>作業フォルダ</strong>：ふだん編集しているファイル。</li><li><strong>ステージ</strong>：次の記録に入れるものを選んでおく場所。<code>git add</code> で入れます。</li><li><strong>ローカルリポジトリ</strong>：自分の PC にある履歴。<code>git commit</code> で記録します。</li><li><strong>リモートリポジトリ</strong>：GitHub などにある履歴。<code>git push</code> で送り、<code>git pull</code> で受け取ります。</li></ul>
+<h2 id="s3">3. まず覚える用語<span class="lv lv1">入門</span></h2>
+<table><thead><tr><th>用語</th><th>意味</th><th>たとえ</th></tr></thead><tbody>
+<tr><td>リポジトリ</td><td>Git で履歴を管理するフォルダ。中に <code>.git</code> フォルダがある</td><td>履歴つきの書類棚</td></tr>
+<tr><td>コミット</td><td>変更をひとまとまりで記録すること。また、その記録</td><td>セーブポイント</td></tr>
+<tr><td>ステージ（インデックス）</td><td>次のコミットに含めるものを置く場所</td><td>発送前の箱詰め</td></tr>
+<tr><td>ブランチ</td><td>履歴の枝分かれ。本流を壊さずに試せる</td><td>下書き用のコピー</td></tr>
+<tr><td>main</td><td>本流のブランチの名前。昔は <code>master</code> が多かった</td><td>清書</td></tr>
+<tr><td>HEAD</td><td>今いるブランチの最新のコミットを指す目印。<code>HEAD~1</code> はその1つ前</td><td>しおり</td></tr>
+<tr><td>タグ</td><td><code>v1.0</code> のように、特定のコミットに付ける名前</td><td>付せん</td></tr>
+<tr><td>マージ</td><td>別のブランチの変更を取り込むこと</td><td>下書きを清書に反映</td></tr>
+<tr><td>リモート</td><td>ネット上などにある、共有用のリポジトリ。既定の名前は <code>origin</code></td><td>共有の書類棚</td></tr>
+<tr><td>クローン</td><td>リモートを PC にまるごとコピーすること</td><td>書類棚の複製</td></tr>
+<tr><td>プッシュ／プル</td><td>リモートへ送る／リモートから受け取って取り込む</td><td>提出／回収</td></tr>
+<tr><td>プルリクエスト（PR）</td><td>「このブランチを取り込んでください」という依頼。確認とコメントができる</td><td>回覧と承認</td></tr>
+<tr><td>コンフリクト</td><td>同じ箇所を別々に変更して、自動で合わせられない状態</td><td>赤ペンの衝突</td></tr>
+<tr><td>フォーク</td><td>他人のリポジトリを自分のアカウントにコピーすること</td><td>自分用の写し</td></tr>
+<tr><td>Issue</td><td>やること・不具合・要望を書き込むチケット</td><td>課題メモ</td></tr>
+</tbody></table>
+<h2 id="s4">4. 準備：インストールと初期設定<span class="lv lv1">入門</span></h2>
+<h3>4.1 インストール</h3>
+<ul><li><strong>Windows</strong>：<a href="https://gitforwindows.org/">Git for Windows</a> からインストーラーを入手します。迷う選択肢は既定のままで構いません。Git Credential Manager（パスワードを安全に保存する部品）も一緒に入ります。</li><li><strong>Mac</strong>：ターミナルで <code>git --version</code> を実行すると、入っていない場合はインストールを案内されます。Homebrew（Mac 用のソフト管理ツール）があれば <code>brew install git</code> でも入ります。</li></ul>
+<p>入ったかどうかは、コマンドを打つ画面で確認します。Windows ではスタートメニューから <strong>Git Bash</strong>（Git に付いてくるコマンド画面）か <strong>PowerShell</strong> を開きます。このガイドのコマンドはどちらでも動きますが、<code>cat</code> など一部は Git Bash 向けです。</p>
+<pre><code>git --version
+# 例：git version 2.56.1.windows.1</code></pre>
+<h3>4.2 最初に1回だけする設定</h3>
+<pre><code>git config --global user.name "あなたの名前"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main
+git config --global core.autocrlf true     # Windows のみ。Mac/Linux は input
+git config --global pull.rebase false      # pull のときは merge で取り込む
+git config --global core.editor "code --wait"   # メッセージ入力に VS Code を使う
+git config --list --global                 # 設定の確認</code></pre>
+<table><thead><tr><th>設定</th><th>意味</th></tr></thead><tbody>
+<tr><td><code>user.name</code> / <code>user.email</code></td><td>コミットに残る名前とメール。GitHub に公開される</td></tr>
+<tr><td><code>init.defaultBranch main</code></td><td>新しいリポジトリの本流の名前を <code>main</code> にする</td></tr>
+<tr><td><code>core.autocrlf</code></td><td>改行コードの違い（Windows は CRLF、Mac/Linux は LF）を自動で調整する</td></tr>
+<tr><td><code>pull.rebase false</code></td><td><code>git pull</code> で履歴が分かれていたとき、merge で取り込む。未設定だと止まって選択を求められることがある</td></tr>
+<tr><td><code>core.editor</code></td><td>コミットメッセージなどを書く画面。未設定だと Vim（操作が独特なエディター）が開くことがある</td></tr>
+</tbody></table>
+<div class="note"><strong>注意</strong>：Vim が開いてしまったら、<code>Esc</code> を押してから <code>:wq</code> と入力して <code>Enter</code> で保存して閉じます。<code>git log</code> などで画面が止まったら <code>q</code> で抜けられます。</div>
+<div class="note"><strong>注意</strong>：<code>user.email</code> はコミットに残り、公開リポジトリでは誰でも見られます。メールアドレスを公開したくない場合は、GitHub の設定（Settings → Emails）にある <code>数字+ユーザー名@users.noreply.github.com</code> 形式のアドレスを使います。</div>
+<h2 id="s5">5. 基本の流れ：1人で記録する<span class="lv lv2">基礎</span></h2>
+<h3>5.1 リポジトリを始める2つの方法</h3>
+<pre><code># 方法A：今あるフォルダを Git で管理し始める
+cd "C:\Work\MyProject"
+git init
+
+# 方法B：リモートにあるリポジトリをコピーして始める
+git clone https://github.com/ユーザー名/リポジトリ名.git</code></pre>
+<h3>5.2 毎日の流れ（変更したあとの4ステップ）</h3>
+<p>ファイルを編集したら、次の順に進めます。</p>
+<pre><code>git status                  # ① 何が変わったか確認（迷ったらまずこれ）
+git add README.md           # ② 記録するファイルを選ぶ（全部なら git add .）
+git commit -m "READMEに使い方を追加"   # ③ 記録する
+git push                    # ④ リモートに送る（リモートがある場合）</code></pre>
+<h3>5.3 履歴と差分を見る</h3>
+<table><thead><tr><th>コマンド</th><th>わかること</th></tr></thead><tbody>
+<tr><td><code>git status</code></td><td>変更されたファイル、ステージ済みのファイル</td></tr>
+<tr><td><code>git diff</code></td><td>まだ <code>add</code> していない変更の中身</td></tr>
+<tr><td><code>git diff --staged</code></td><td><code>add</code> 済みで、まだコミットしていない変更の中身</td></tr>
+<tr><td><code>git log --oneline --graph</code></td><td>コミットの一覧を1行ずつ、枝分かれの図つきで</td></tr>
+<tr><td><code>git show コミットID</code></td><td>そのコミットで何を変えたか</td></tr>
+<tr><td><code>git blame ファイル名</code></td><td>各行を最後に変更したのは誰・いつか</td></tr>
+</tbody></table>
+<p>コミットID は <code>a1b2c3d</code> のような英数字です。<code>git log --oneline</code> の左端に出る7文字ほどを使えば指定できます。</p>
+<h3>5.4 良いコミットの作り方</h3>
+<ul><li><strong>1コミット1目的</strong>：「誤字の修正」と「新機能の追加」は分けます。あとで片方だけ取り消せます。</li><li><strong>メッセージは「何をしたか」を短く</strong>：「修正」だけでなく「ログイン画面の誤字を修正」のように書きます。</li><li><strong>こまめに記録</strong>：半日分をまとめるより、区切りごとに記録したほうが戻りやすくなります。</li><li><strong>秘密情報は記録しない</strong>：パスワードや API キーは <code>.gitignore</code> で除外します（<a href="gitignore.html">.gitignore入門ガイド</a> 参照）。</li></ul>
+<h2 id="s6">6. ブランチとマージ<span class="lv lv2">基礎</span></h2>
+<h3>6.1 なぜブランチを使うのか</h3>
+<p><code>main</code> は「いつでも動く完成品」に保ち、新しい作業は別のブランチで進めます。失敗してもブランチを捨てるだけで済み、複数の作業を並行して進められます。</p>
+<div class="fig"><svg viewBox="0 0 900 190" role="img" aria-label="ブランチとマージ">
+<line x1="60" y1="50" x2="820" y2="50" stroke="#0b5cad" stroke-width="4"/>
+<path d="M240,50 C290,50 290,140 340,140 L620,140 C670,140 670,50 720,50" fill="none" stroke="#1a7f37" stroke-width="4"/>
+<g fill="#0b5cad"><circle cx="100" cy="50" r="11"/><circle cx="240" cy="50" r="11"/><circle cx="720" cy="50" r="13"/></g>
+<g fill="#1a7f37"><circle cx="380" cy="140" r="11"/><circle cx="480" cy="140" r="11"/><circle cx="580" cy="140" r="11"/></g>
+<text x="20" y="56" font-size="15" font-weight="700" fill="#0b5cad">main</text>
+<text x="380" y="178" font-size="15" font-weight="700" fill="#1a7f37">feature/login（作業用ブランチ）</text>
+<text x="720" y="28" text-anchor="middle" font-size="14" fill="#1f2328">マージ（取り込み）</text>
+<text x="240" y="28" text-anchor="middle" font-size="14" fill="#1f2328">git switch -c</text>
+<text x="480" y="115" text-anchor="middle" font-size="13" fill="#59636e">add と commit を重ねる</text>
+</svg></div>
+<h3>6.2 ブランチの操作</h3>
+<pre><code>git branch                      # ブランチの一覧（* が今いるブランチ）
+git switch -c feature/login     # 新しいブランチを作って移動
+# ……編集して add と commit を繰り返す……
+git switch main                 # main に戻る
+git merge feature/login         # feature/login の変更を main に取り込む
+git branch -d feature/login     # 取り込み済みのブランチを消す</code></pre>
+<p><code>git switch</code> は Git 2.23 から使えるブランチ移動専用のコマンドです。古い解説の <code>git checkout ブランチ名</code> と同じ働きをします。</p>
+<h3>6.3 コンフリクト（変更の衝突）の直し方</h3>
+<p>同じファイルの同じ行を2つのブランチで変えると、マージ時に止まります。ファイルの中に次の印が入ります。</p>
+<pre><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+タイトル：Git入門
+=======
+タイトル：Git・GitHub入門
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/title</code></pre>
+<ol><li><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> から <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> までを見て、残したい内容に書き直します（印の行も消します）。</li><li><code>git add ファイル名</code> で「直した」と伝えます。</li><li><code>git commit</code> でマージを完了します。</li></ol>
+<p>わからなくなったら <code>git merge --abort</code> でマージ前に戻せます。VS Code（無料のエディター）では、衝突箇所に「現在の変更を採用」「入力側の変更を採用」などのボタンが出るので、慣れないうちは便利です。</p>
+<h3>6.4 merge と rebase の違い</h3>
+<table><thead><tr><th>方法</th><th>動き</th><th>向いている場面</th></tr></thead><tbody>
+<tr><td><code>git merge</code></td><td>2本の履歴をつなぐ「合流の記録」を作る</td><td>共有しているブランチ。<strong>基本はこれ</strong></td></tr>
+<tr><td><code>git rebase</code></td><td>自分のコミットを相手の先端に付け替え、一直線にする</td><td>まだ push していない自分だけのブランチ</td></tr>
+</tbody></table>
+<div class="note"><strong>注意</strong>：push 済みで他の人も使っているブランチを <code>rebase</code> すると、相手の履歴と食い違います。共有ブランチでは使わないのが原則です。</div>
+<h2 id="s7">7. GitHubを使う：リモートとの連携<span class="lv lv2">基礎</span></h2>
+<h3>7.1 アカウントとリポジトリの作成</h3>
+<ol><li><a href="https://github.com/">github.com</a> でアカウントを作り、<strong>2要素認証</strong>（パスワードに加えてスマホなどで本人確認する仕組み）を設定します。GitHub ではコードを公開・更新する利用者に2要素認証が求められます。</li><li>右上の「+」→「New repository」で作ります。名前、公開（Public）か非公開（Private）かを選びます。</li><li>手元にすでにファイルがある場合は、README などを追加せずに空で作ると、次の手順がそのまま使えます。</li></ol>
+<h3>7.2 手元のリポジトリを GitHub に送る</h3>
+<pre><code>git remote add origin https://github.com/ユーザー名/リポジトリ名.git
+git branch -M main
+git push -u origin main      # -u で「今後は git push だけで送れる」ように紐づける
+git remote -v                # 登録したリモートの確認</code></pre>
+<h3>7.3 認証の方法（HTTPS と SSH）</h3>
+<p>HTTPS と SSH は、どちらもリモートと安全に通信する方法（通信を暗号化する仕組み）です。GitHub は2021年から、コマンドでの操作にアカウントのパスワードを使えなくなりました。次のどちらかを使います。</p>
+<table><thead><tr><th>方法</th><th>準備</th><th>向いている人</th></tr></thead><tbody>
+<tr><td>HTTPS ＋ Git Credential Manager</td><td>Git for Windows に同梱。初回の push でブラウザが開き、ログインするだけ</td><td><strong>入門者。Windows ならこれが一番かんたん</strong></td></tr>
+<tr><td>HTTPS ＋ 個人アクセストークン</td><td>GitHub の Settings → Developer settings で発行し、パスワードの代わりに入力</td><td>自動処理や、ブラウザを使えない環境</td></tr>
+<tr><td>SSH 鍵</td><td>鍵を作って公開鍵を GitHub に登録</td><td>複数のサービスを使う人、毎回の入力を避けたい人</td></tr>
+</tbody></table>
+<p>SSH 鍵の作り方です。</p>
+<pre><code>ssh-keygen -t ed25519 -C "you@example.com"   # 鍵を作る（保存場所は Enter で既定のまま）
+cat ~/.ssh/id_ed25519.pub                    # 公開鍵を表示 → GitHub の Settings → SSH and GPG keys に貼る
+ssh -T git@github.com                        # 接続テスト。"Hi ユーザー名!" と出れば成功</code></pre>
+<p>SSH を使う場合、リモートの URL は <code>git@github.com:ユーザー名/リポジトリ名.git</code> の形になります。</p>
+<div class="note"><strong>注意</strong>：<code>id_ed25519</code>（<code>.pub</code> の付かないほう）は秘密鍵です。誰にも渡さず、GitHub に貼るのは <code>.pub</code> のほうだけです。</div>
+<h3>7.4 push と pull の基本</h3>
+<pre><code>git pull          # リモートの最新を受け取って取り込む（作業の始めに実行）
+git push          # 自分のコミットを送る
+git fetch         # 受け取るだけで取り込まない（中身を見てから取り込みたいとき）</code></pre>
+<p>push が <code>rejected</code>（拒否）されたら、相手が先に送った変更があるという意味です。<code>git pull</code> で取り込んでから、もう一度 <code>git push</code> します。</p>
+<h3>7.5 gh コマンド（GitHub CLI）</h3>
+<p><code>gh</code> は GitHub をコマンドで操作する公式ツールです（<a href="https://cli.github.com/">cli.github.com</a>）。Windows では <code>winget install --id GitHub.cli</code> で入ります。</p>
+<pre><code>gh auth login                       # ブラウザでログイン（Git の認証も設定される）
+gh repo create my-notes --private --source=. --push   # 今のフォルダから非公開リポジトリを作って送る
+gh issue list                       # Issue の一覧
+gh pr create --fill                 # 今のブランチからプルリクエストを作る
+gh pr checkout 12                   # 12番のプルリクエストを手元で試す</code></pre>
+<h2 id="s8">8. チーム開発の進め方：プルリクエスト<span class="lv lv3">実践</span></h2>
+<h3>8.1 GitHub Flow（もっとも一般的な進め方）</h3>
+<div class="fig"><svg viewBox="0 0 900 140" role="img" aria-label="GitHub Flowの6ステップ">
+<defs><marker id="ar2" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#59636e"/></marker></defs>
+<rect x="10" y="25" width="125" height="90" rx="10" fill="#f3f6fa" stroke="#d0d7de"/><text x="72" y="55" text-anchor="middle" font-size="20" font-weight="700" fill="#0b5cad">①</text><text x="72" y="82" text-anchor="middle" font-size="13">main から</text><text x="72" y="101" text-anchor="middle" font-size="13">ブランチ作成</text><line x1="137" y1="70" x2="157" y2="70" stroke="#59636e" stroke-width="2" marker-end="url(#ar2)"/><rect x="160" y="25" width="125" height="90" rx="10" fill="#f3f6fa" stroke="#d0d7de"/><text x="222" y="55" text-anchor="middle" font-size="20" font-weight="700" fill="#0b5cad">②</text><text x="222" y="82" text-anchor="middle" font-size="13">コミットを</text><text x="222" y="101" text-anchor="middle" font-size="13">重ねる</text><line x1="287" y1="70" x2="307" y2="70" stroke="#59636e" stroke-width="2" marker-end="url(#ar2)"/><rect x="310" y="25" width="125" height="90" rx="10" fill="#fff8e6" stroke="#d0d7de"/><text x="372" y="55" text-anchor="middle" font-size="20" font-weight="700" fill="#0b5cad">③</text><text x="372" y="82" text-anchor="middle" font-size="13">push して</text><text x="372" y="101" text-anchor="middle" font-size="13">PR を作る</text><line x1="437" y1="70" x2="457" y2="70" stroke="#59636e" stroke-width="2" marker-end="url(#ar2)"/><rect x="460" y="25" width="125" height="90" rx="10" fill="#fff8e6" stroke="#d0d7de"/><text x="522" y="55" text-anchor="middle" font-size="20" font-weight="700" fill="#0b5cad">④</text><text x="522" y="82" text-anchor="middle" font-size="13">レビュー</text><text x="522" y="101" text-anchor="middle" font-size="13">と修正</text><line x1="587" y1="70" x2="607" y2="70" stroke="#59636e" stroke-width="2" marker-end="url(#ar2)"/><rect x="610" y="25" width="125" height="90" rx="10" fill="#f3f6fa" stroke="#d0d7de"/><text x="672" y="55" text-anchor="middle" font-size="20" font-weight="700" fill="#0b5cad">⑤</text><text x="672" y="82" text-anchor="middle" font-size="13">main に</text><text x="672" y="101" text-anchor="middle" font-size="13">マージ</text><line x1="737" y1="70" x2="757" y2="70" stroke="#59636e" stroke-width="2" marker-end="url(#ar2)"/><rect x="760" y="25" width="125" height="90" rx="10" fill="#f3f6fa" stroke="#d0d7de"/><text x="822" y="55" text-anchor="middle" font-size="20" font-weight="700" fill="#0b5cad">⑥</text><text x="822" y="82" text-anchor="middle" font-size="13">ブランチ</text><text x="822" y="101" text-anchor="middle" font-size="13">を削除</text></svg></div>
+<pre><code>git switch main                             # ① main に移って
+git pull                                    # ① 最新にする
+git switch -c fix/typo-login                # ① 目的がわかる名前でブランチを作る
+git add .                                   # ②
+git commit -m "ログイン画面の誤字を修正"     # ②
+git push -u origin fix/typo-login           # ③ GitHub に送る
+gh pr create --fill                         # ③ PR を作る（画面の「Compare &amp; pull request」でも可）</code></pre>
+<p>④ レビュアー（確認する人）がコメントし、指摘があれば同じブランチにコミットを追加して push すると、PR に自動で反映されます。⑤ 承認されたら画面の「Merge pull request」で取り込み、⑥ ブランチを削除します。</p>
+<h3>8.2 良いプルリクエストの書き方</h3>
+<ul><li><strong>小さく分ける</strong>：変更が数百行を超えるとレビューが難しくなります。1つの PR は1つの目的に絞ります。</li><li><strong>説明欄に3点を書く</strong>：何を変えたか、なぜ変えたか、どう確認したか。</li><li><strong>Issue とつなぐ</strong>：説明欄に <code>Closes #15</code> と書くと、マージ時に15番の Issue が自動で閉じます。</li><li><strong>下書き（Draft）PR</strong>：作業途中でも「Draft」で出しておくと、早めに方向性を相談できます。</li></ul>
+<h3>8.3 マージの3つの方法</h3>
+<table><thead><tr><th>ボタン</th><th>動き</th><th>向いている場面</th></tr></thead><tbody>
+<tr><td>Create a merge commit</td><td>すべてのコミットを残し、合流の記録を作る</td><td>履歴を細かく残したい</td></tr>
+<tr><td>Squash and merge</td><td>PR のコミットを1つにまとめて取り込む</td><td><strong>小さな PR が多いチーム。履歴が読みやすい</strong></td></tr>
+<tr><td>Rebase and merge</td><td>コミットを一直線に並べ替えて取り込む</td><td>一直線の履歴にこだわるチーム</td></tr>
+</tbody></table>
+<h3>8.4 main を守る設定（ブランチ保護）</h3>
+<p>リポジトリの Settings → Rules（または Branches）で、<code>main</code> に次のルールを付けられます。</p>
+<ul><li>直接 push を禁止し、PR を必須にする</li><li>承認（Approve）が1人以上ないとマージできないようにする</li><li>自動テスト（9章の Actions）が通らないとマージできないようにする</li></ul>
+<p>非公開リポジトリでこれらを使うには、無料プランでは足りず、有料プラン（Pro・Team など）が必要な場合があります。</p>
+<h3>8.5 他人のプロジェクトに協力する（フォーク）</h3>
+<p>書き込み権限がないリポジトリには、フォーク → 自分のコピーで変更 → 元のリポジトリへ PR、の順で提案します。元のリポジトリの更新は次で取り込みます。<code>upstream</code>（上流）は、元のリポジトリに付ける呼び名です。</p>
+<pre><code>git remote add upstream https://github.com/元の持ち主/リポジトリ名.git
+git fetch upstream
+git merge upstream/main</code></pre>
+<h2 id="s9">9. GitHubの便利な機能<span class="lv lv3">実践</span></h2>
+<h3>9.1 機能の一覧</h3>
+<table><thead><tr><th>機能</th><th>できること</th></tr></thead><tbody>
+<tr><td>Issues</td><td>やること・不具合の管理。ラベル、担当者、期限（マイルストーン）を付けられる</td></tr>
+<tr><td>Projects</td><td>Issue を看板（カンバン）や表で管理する</td></tr>
+<tr><td>Actions</td><td>push や PR をきっかけに、テストや公開などを自動で実行する（CI/CD：自動テストと自動公開）</td></tr>
+<tr><td>Pages</td><td>リポジトリの HTML をそのまま Web サイトとして公開する</td></tr>
+<tr><td>Releases</td><td>版（v1.0 など）ごとに、説明とファイルを配布する</td></tr>
+<tr><td>Dependabot</td><td>使っている部品（ライブラリ）の古い版や弱点を見つけて、更新の PR を自動で作る</td></tr>
+<tr><td>Secret scanning / Push protection</td><td>パスワードや API キーの混入を検知し、push を止める</td></tr>
+<tr><td>Codespaces</td><td>ブラウザ上で動く開発環境</td></tr>
+<tr><td>Copilot</td><td>AI がコードの続きや修正を提案する</td></tr>
+</tbody></table>
+<h3>9.2 GitHub Actions の例</h3>
+<p>リポジトリに <code>.github/workflows/test.yml</code>（YAML という、字下げで構造を表す設定ファイルの形式）を置くと、push と PR のたびにテストが動きます。</p>
+<pre><code>name: test
+on: [push, pull_request]          # いつ動かすか
+jobs:
+  test:
+    runs-on: ubuntu-latest        # どの環境で動かすか
+    steps:
+      - uses: actions/checkout@v5 # リポジトリの中身を取り出す
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: pytest               # テストを実行</code></pre>
+<ul><li>結果は PR の画面に ✓ か ✗ で表示されます。</li><li>パスワードなどは YAML に直接書かず、Settings → Secrets and variables → Actions に登録して <code>${{ secrets.名前 }}</code> で使います。</li><li>公開リポジトリでは、GitHub が用意する標準の実行環境を無料で使えます。非公開リポジトリでは、無料プランに月ごとの無料枠があります（11章の比較表を参照）。</li></ul>
+<h3>9.3 GitHub Pages で HTML を公開する</h3>
+<ol><li>リポジトリに <code>index.html</code> を置いて push します。</li><li>Settings → Pages で「Deploy from a branch」を選び、<code>main</code> と <code>/ (root)</code> を指定して保存します。</li><li>数分後、<code>https://ユーザー名.github.io/リポジトリ名/</code> で見られます。</li></ol>
+<p>無料プランで Pages を使えるのは<strong>公開リポジトリだけ</strong>です。公開した内容は誰でも見られるので、個人情報や社内の情報を含めないよう、公開前に必ず中身を確認します。</p>
+<h2 id="s10">10. GitBucket：自分のサーバーで動かすGit置き場<span class="lv lv3">実践</span></h2>
+<h3>10.1 GitBucket とは</h3>
+<p>GitBucket は、GitHub によく似た画面と機能を、自分の PC や社内サーバーで動かせる無料のソフトです（Apache License 2.0 の、自由に使えるオープンソース）。日本の開発者が中心となって作り、Scala（Java の仲間のプログラミング言語）で書かれています。「導入のかんたんさ」と「GitHub との API 互換」（GitHub 向けの連携ツールが使いやすいこと）を重視しています。2026年12月時点の最新版は <strong>4.48.0</strong>（2026-09-20 公開）です。</p>
+<p><strong>向いている場面</strong></p>
+<ul><li>社外のクラウドにコードを置けない会社や部署</li><li>インターネットにつながらない閉じた環境</li><li>少人数のチームで、費用をかけずに GitHub に近い使い方をしたいとき</li><li>Git やプルリクエストを練習する場所を手元に作りたいとき</li></ul>
+<h3>10.2 主な機能</h3>
+<table><thead><tr><th>機能</th><th>内容</th></tr></thead><tbody>
+<tr><td>リポジトリ</td><td>公開・非公開。HTTP/HTTPS と SSH で push / pull できる</td></tr>
+<tr><td>画面</td><td>ファイル閲覧、ブラウザ上でのファイル編集、差分表示</td></tr>
+<tr><td>Issues・プルリクエスト・Wiki</td><td>リポジトリごとに使える</td></tr>
+<tr><td>通知</td><td>活動の一覧（タイムライン）とメール通知</td></tr>
+<tr><td>ユーザー管理</td><td>アカウントとグループ。LDAP（社内の利用者名簿）との連携、OpenID Connect（外部ログイン）にも対応</td></tr>
+<tr><td>Git LFS</td><td>大きなファイルを別に保存する仕組みに対応</td></tr>
+<tr><td>Web フック・API</td><td>GitHub に近い API。Jenkins（自動テストのソフト）や Slack と連携できる</td></tr>
+<tr><td>プラグイン</td><td>追加機能。公式に Gist（コード断片の共有）、絵文字、Pages、通知などがある</td></tr>
+</tbody></table>
+<div class="note"><strong>注意</strong>：GitHub Actions のような自動実行の仕組みは内蔵していません。自動テストが必要な場合は、Jenkins などの外部ツールと Web フックで連携します。</div>
+<h3>10.3 インストールと起動（いちばんかんたんな方法）</h3>
+<p>必要なのは <strong>Java 17</strong>（Java を動かすための実行環境）だけです。Eclipse Temurin などの無料の配布版を入れておきます。</p>
+<pre><code>java -version                   # Java 17 以上が入っているか確認
+# GitHub の gitbucket/gitbucket の Releases ページから gitbucket.war を入手
+java -jar gitbucket.war         # 起動（止めるときは Ctrl + C）</code></pre>
+<ol><li>ブラウザで <code>http://localhost:8080/</code> を開きます（ほかの PC からは <code>http://サーバー名:8080/</code>）。</li><li>ユーザー名 <strong>root</strong>、パスワード <strong>root</strong> でログインします。</li><li><strong>すぐに root のパスワードを変更</strong>し、自分用の一般ユーザーを作ります。</li><li>右上の「+」からリポジトリを作り、表示された URL を <code>git remote add origin</code> に使えば、7章と同じ手順で push できます。</li></ol>
+<h3>10.4 よく使う起動の設定</h3>
+<table><thead><tr><th>設定</th><th>書き方</th><th>意味</th></tr></thead><tbody>
+<tr><td>ポート番号</td><td><code>--port=9000</code></td><td>既定は 8080</td></tr>
+<tr><td>データの置き場所</td><td><code>--gitbucket.home=D:/gitbucket-data</code> または環境変数 <code>GITBUCKET_HOME</code></td><td>既定はホームフォルダの <code>.gitbucket</code></td></tr>
+<tr><td>URL の途中のパス</td><td><code>--prefix=/gitbucket</code></td><td><code>http://サーバー/gitbucket/</code> で公開したいとき</td></tr>
+<tr><td>外部データベース</td><td>下の例を参照（<code>-D</code> の指定は <code>-jar</code> より前に書く）</td><td>既定は内蔵の H2（ファイルで動く小さなデータベース）。利用者が多いなら PostgreSQL（本格的な無料のデータベース）などに切り替える</td></tr>
+</tbody></table>
+<p>起動例：</p>
+<pre><code>java -jar gitbucket.war --port=9000 --gitbucket.home=D:/gitbucket-data
+
+# PostgreSQL を使う例（-D で始まる指定は Java への指定なので -jar の前）
+java -Dgitbucket.db.url=jdbc:postgresql://localhost/gitbucket -Dgitbucket.db.user=ユーザー名 -Dgitbucket.db.password=パスワード -jar gitbucket.war</code></pre>
+<p>Docker（ソフトを箱ごと動かす仕組み）を使う場合は、公式イメージ <code>gitbucket/gitbucket</code> があります。</p>
+<pre><code>docker run -d -p 8080:8080 -p 29418:29418 -v ./gitbucket-data:/gitbucket gitbucket/gitbucket   # 29418 は SSH 用</code></pre>
+<h3>10.5 SSH で使う</h3>
+<p>管理画面の <strong>Administration → System Settings → SSH access</strong> で SSH を有効にし、待ち受けるポート（Docker の例では 29418）とサーバーの URL を設定します。各ユーザーは、自分のアカウント設定に公開鍵（7.3 で作った <code>.pub</code>）を登録します。</p>
+<h3>10.6 運用で気をつけること</h3>
+<ul><li><strong>バックアップ</strong>：内蔵の H2 を使う場合、データの置き場所（<code>.gitbucket</code> フォルダ）に、リポジトリ・データベース・設定・プラグインがすべて入っています。<strong>GitBucket を止めてから</strong>このフォルダをコピーします（動かしたままだとデータベースが壊れた状態で保存されることがあります）。PostgreSQL などを使う場合は、フォルダに加えてデータベースも別に保存します（<code>pg_dump</code> などのコマンド）。戻すときに備え、使っていた版の <code>gitbucket.war</code> も残しておきます。</li><li><strong>更新の前に必ずバックアップ</strong>：4.47.0 と 4.48.0 はデータベースの大きな作り替えを含みます。一部のプラグインが動かなくなる場合もあるので、更新前にバックアップを取り、更新内容（Releases の説明）を読みます。</li><li><strong>外に公開しない</strong>：社内だけで使う場合も、初期パスワードの変更と HTTPS 化（通信の暗号化）を行います。インターネットに直接公開するのは避け、社内ネットワークや VPN（社外から安全に社内へつなぐ仕組み）の中で使います。</li><li><strong>自動起動</strong>：常に使うなら、Windows のサービスや Linux の systemd（サービスを自動で起動・管理する仕組み）に登録して、サーバー起動時に自動で立ち上がるようにします。</li><li><strong>保守は自分たちの責任</strong>：クラウドサービスと違い、障害対応・更新・容量の管理は自分たちで行います。</li></ul>
+<h2 id="s11">11. GitHub・GitBucket・Bitbucketの比較<span class="lv lv3">実践</span></h2>
+<h3>11.1 比較表</h3>
+<table><thead><tr><th>項目</th><th>GitHub</th><th>GitBucket</th><th>Bitbucket</th></tr></thead><tbody>
+<tr><td>提供元</td><td>GitHub（Microsoft 傘下）</td><td>オープンソース（有志）</td><td>Atlassian</td></tr>
+<tr><td>形態</td><td>クラウド（自社サーバー版は GitHub Enterprise Server）</td><td>自分のサーバーに入れて使う</td><td>クラウド（自社サーバー版は Bitbucket Data Center。新規契約の可否は要確認）</td></tr>
+<tr><td>費用</td><td>無料プランあり。Team は1人あたり月 $4</td><td>無料（サーバー代と管理の手間はかかる）</td><td>5人まで無料。Standard は1人あたり月 $3.65</td></tr>
+<tr><td>無料プランの人数</td><td>制限なし</td><td>制限なし</td><td>5人まで</td></tr>
+<tr><td>非公開リポジトリ</td><td>無料で無制限</td><td>無制限</td><td>無料で無制限</td></tr>
+<tr><td>自動実行（CI/CD）</td><td>Actions。非公開では無料枠が月 $12 分（標準の Linux 環境で約2,000分）。公開は無料</td><td>内蔵なし（Jenkins などと連携）</td><td>Pipelines。無料プランは月50分</td></tr>
+<tr><td>プルリクエスト・レビュー</td><td>あり（機能が最も豊富）</td><td>あり（基本的な機能）</td><td>あり</td></tr>
+<tr><td>Issue 管理・Wiki</td><td>Issues・Projects・Wiki</td><td>Issues・Wiki</td><td>内蔵の Issues と Wiki は2026年8月に廃止。Jira・Confluence と連携して使う</td></tr>
+<tr><td>Web サイト公開</td><td>Pages（無料は公開リポジトリのみ）</td><td>Pages プラグイン</td><td>なし</td></tr>
+<tr><td>AI 支援</td><td>Copilot</td><td>なし</td><td>Atlassian の AI 機能（有料プラン中心）</td></tr>
+<tr><td>データの置き場所</td><td>GitHub 社のサーバー（Enterprise Server なら自社）</td><td>完全に自社</td><td>Atlassian 社のサーバー（Data Center なら自社）</td></tr>
+<tr><td>利用者の多さ・情報量</td><td>最も多い。解説や連携ツールが豊富</td><td>少なめ。日本語の情報は比較的ある</td><td>中程度。Jira 利用企業に多い</td></tr>
+<tr><td>向いている人</td><td>個人、オープンソース、多くのチーム</td><td>社外にデータを出せない少人数のチーム、練習用</td><td>Jira・Confluence を使っている会社</td></tr>
+</tbody></table>
+<p>料金と無料枠は 2026年12月時点の各社の公式ページによります。Atlassian は2026年3月30日に Data Center 製品の新規顧客への販売を終え、多くの製品を2029年3月に終了します。Bitbucket Data Center はこの終了の対象外とされていますが、新しく導入する場合は契約できるかを Atlassian に確認してください。変わることがあるので、契約前に公式ページで確認してください。GitHub の Actions は「分」ではなく「金額分の利用」で数える方式になっており、Windows や Mac の環境は Linux より早く無料枠を使います。</p>
+<h3>11.2 選び方の目安</h3>
+<table><thead><tr><th>こんなとき</th><th>おすすめ</th></tr></thead><tbody>
+<tr><td>初めて Git を使う、個人の学習や作品の公開</td><td><strong>GitHub</strong></td></tr>
+<tr><td>会社の規則でコードを社外に置けない、費用をかけたくない</td><td><strong>GitBucket</strong></td></tr>
+<tr><td>社外に置けないが、大人数で手厚いサポートもほしい</td><td>GitHub Enterprise Server（有料）</td></tr>
+<tr><td>課題管理に Jira を使っている</td><td><strong>Bitbucket</strong></td></tr>
+<tr><td>公開の HTML 資料をかんたんに Web で見せたい</td><td>GitHub（Pages）</td></tr>
+</tbody></table>
+<p>どれを選んでも Git のコマンドは同じです。あとから乗り換えるときは、ブランチやタグごと複製して送れば、履歴をそのまま移せます。</p>
+<pre><code>git clone --mirror https://古い置き場所/リポジトリ名.git
+cd リポジトリ名.git
+git push --mirror https://新しい置き場所/リポジトリ名.git</code></pre>
+<div class="note"><strong>注意</strong>：<code>git push --mirror</code> は、送り先のブランチやタグを上書き・削除します。送り先は<strong>必ず空のリポジトリ</strong>にしてください。Git LFS の大きなファイル、Issue、PR は別の移行作業が必要です。</div>
+<h2 id="s12">12. 取り消し・やり直しの方法<span class="lv lv3">実践</span></h2>
+<h3>12.1 状況別の早見表</h3>
+<table><thead><tr><th>やりたいこと</th><th>コマンド</th><th>安全さ</th></tr></thead><tbody>
+<tr><td>編集をやめて、<code>add</code> した時点（<code>add</code> していなければ最後のコミット）に戻す</td><td><code>git restore ファイル名</code></td><td>編集内容は消える</td></tr>
+<tr><td><code>add</code> を取り消す（編集内容は残す）</td><td><code>git restore --staged ファイル名</code></td><td>安全</td></tr>
+<tr><td>直前のコミットのメッセージを直す・入れ忘れを足す</td><td><code>git commit --amend</code></td><td>push 前なら安全</td></tr>
+<tr><td>直前のコミットを取り消す（変更はファイルに残す）</td><td><code>git reset --soft HEAD~1</code></td><td>push 前なら安全</td></tr>
+<tr><td>push 済みのコミットを打ち消す</td><td><code>git revert コミットID</code></td><td><strong>安全。共有ブランチではこれ</strong></td></tr>
+<tr><td>作業を一時的にしまう（新しく作ったファイルも含める）</td><td><code>git stash -u</code> → 戻すときは <code>git stash pop</code></td><td>安全</td></tr>
+<tr><td>消したと思ったコミットを探す</td><td><code>git reflog</code></td><td>安全（見るだけ）</td></tr>
+</tbody></table>
+<h3>12.2 reset と revert の違い</h3>
+<ul><li><strong><code>git reset</code></strong>：履歴そのものを巻き戻します。push 済みの履歴に使うと、他の人の手元と食い違います。</li><li><strong><code>git revert</code></strong>：「打ち消すコミット」を新しく追加します。履歴は消えないので、共有しているブランチでも安全です。</li></ul>
+<div class="note"><strong>注意</strong>：<code>git reset --hard</code> と <code>git push --force</code> は、変更や他の人のコミットを消してしまうことがあります。特に <code>git reset --hard</code> で消えたコミット前の変更は <code>git reflog</code> でも戻せないので、迷ったら先に <code>git stash -u</code> でしまっておきます。使う前に <code>git status</code> と <code>git log</code> で状態を確認し、共有ブランチでは使わないでください。どうしても強制的に送る必要があるときは、他人の変更を上書きしないか確認してくれる <code>git push --force-with-lease</code> を使います。</div>
+<h2 id="s13">13. よくある失敗と直し方<span class="lv lv3">実践</span></h2>
+<table><thead><tr><th>症状</th><th>原因</th><th>直し方</th></tr></thead><tbody>
+<tr><td><code>fatal: not a git repository</code></td><td>Git で管理していないフォルダにいる</td><td><code>cd</code> で正しいフォルダに移るか、<code>git init</code> する</td></tr>
+<tr><td>push が <code>rejected</code> になる</td><td>リモートに自分の持っていないコミットがある</td><td><code>git pull</code> で取り込んでから <code>git push</code></td></tr>
+<tr><td><code>Authentication failed</code></td><td>パスワードで認証しようとしている</td><td>Git Credential Manager か SSH 鍵を使う（7.3）</td></tr>
+<tr><td><code>Permission denied (publickey)</code></td><td>SSH の公開鍵が未登録、または別の鍵を使っている</td><td><code>ssh -T git@github.com</code> で確認し、<code>.pub</code> を登録し直す</td></tr>
+<tr><td><code>CONFLICT</code> と出てマージが止まる</td><td>同じ箇所を別々に変更した</td><td>6.3 の手順で直す。やめるなら <code>git merge --abort</code></td></tr>
+<tr><td>間違えて <code>main</code> に直接コミットした</td><td>ブランチを作り忘れた</td><td>push 前なら <code>git switch -c 新ブランチ</code> で今の状態をブランチに移し、続けて <code>git branch -f main origin/main</code> で <code>main</code> だけをリモートの状態に戻す（作業中のファイルは消えない）</td></tr>
+<tr><td>パスワードや API キーをコミットして push した</td><td><code>.gitignore</code> の設定漏れ</td><td><strong>まずそのパスワードやキーを無効化・再発行する</strong>。履歴から消すだけでは不十分（<a href="gitignore.html">.gitignore入門ガイド</a> 5章参照）</td></tr>
+<tr><td>ファイルの改行がすべて変更扱いになる</td><td>改行コードの違い</td><td><code>core.autocrlf</code> を設定し、<code>.gitattributes</code> で統一する</td></tr>
+<tr><td>GitBucket の画面が開かない</td><td>起動していない、ポートが違う、ファイアウォール</td><td>起動した画面のログを確認し、<code>http://localhost:8080/</code> で試す。他の PC からならファイアウォールでポートを開ける</td></tr>
+<tr><td>GitBucket を更新したら動かない</td><td>データベースの作り替えやプラグインの非対応</td><td>バックアップから戻し、Releases の説明とプラグインの対応版を確認してからやり直す</td></tr>
+</tbody></table>
+<h2 id="s14">14. チェックリスト・出典<span class="lv lv1">入門</span></h2>
+<h3>14.1 始める前のチェックリスト</h3>
+<ul class="check"><li><code>git --version</code> で Git が入っていることを確認した</li><li><code>user.name</code>・<code>user.email</code>・<code>init.defaultBranch</code> を設定した</li><li>公開してよいメールアドレスか確認した（不安なら noreply アドレス）</li><li>最初のコミットの前に <code>.gitignore</code> を作った</li><li>GitHub アカウントに2要素認証を設定した</li><li>認証の方法（Git Credential Manager または SSH 鍵）を決めた</li></ul>
+<h3>14.2 チームで使うときのチェックリスト</h3>
+<ul class="check"><li><code>main</code> にブランチ保護を設定した（PR 必須、承認1人以上）</li><li>ブランチの名前の付け方を決めた（例：<code>feature/〇〇</code>、<code>fix/〇〇</code>）</li><li>PR の説明に「何を・なぜ・どう確認したか」を書く決まりにした</li><li>マージの方法（Squash など）をそろえた</li><li>秘密情報は Secrets に登録し、リポジトリに書かない</li></ul>
+<h3>14.3 GitBucket を運用するときのチェックリスト</h3>
+<ul class="check"><li>Java 17 以上を入れた</li><li>root の初期パスワードを変更した</li><li>データの置き場所を決め、定期バックアップを設定した</li><li>社内ネットワークの中だけで使えるようにした（HTTPS 化も検討）</li><li>更新前にバックアップを取り、更新内容を読む手順を決めた</li></ul>
+<h3>14.4 動作確認の範囲</h3>
+<ul><li><strong>確認したもの</strong>（Git 2.56.1 for Windows）：<code>init</code>・<code>add</code>・<code>commit</code>・<code>switch -c</code>・<code>merge</code>（コンフリクトと <code>merge --abort</code> を含む）・<code>branch -d</code>・<code>restore</code>・<code>restore --staged</code>・<code>reset --soft</code>・<code>revert</code>・<code>stash</code>・<code>reflog</code>・<code>log --graph</code></li><li><strong>確認していないもの</strong>：GitHub・GitBucket・Bitbucket との通信（push・pull・SSH）、<code>gh</code> コマンド、GitHub Actions、GitBucket の起動と Docker。これらは各公式ドキュメントの記載にもとづいています。</li></ul>
+<h3>14.5 出典（2026-12-25 確認）</h3>
+<ul class="sources"><li>Git 公式ドキュメント：<a href="https://git-scm.com/doc">https://git-scm.com/doc</a></li><li>Pro Git（日本語版の無料の解説書）：<a href="https://git-scm.com/book/ja/v2">https://git-scm.com/book/ja/v2</a></li><li>GitHub Docs「GitHub のプラン」：<a href="https://docs.github.com/ja/get-started/learning-about-github/githubs-plans">https://docs.github.com/ja/get-started/learning-about-github/githubs-plans</a></li><li>GitHub 料金ページ：<a href="https://github.com/pricing">https://github.com/pricing</a></li><li>GitHub Actions の課金：<a href="https://docs.github.com/en/billing/concepts/product-billing/github-actions">https://docs.github.com/en/billing/concepts/product-billing/github-actions</a></li><li>GitHub CLI：<a href="https://cli.github.com/">https://cli.github.com/</a></li><li>GitBucket（README・Releases）：<a href="https://github.com/gitbucket/gitbucket">https://github.com/gitbucket/gitbucket</a></li><li>GitBucket Wiki（起動の設定、Docker、SSH）：<a href="https://github.com/gitbucket/gitbucket/wiki">https://github.com/gitbucket/gitbucket/wiki</a></li><li>Bitbucket 料金ページ：<a href="https://www.atlassian.com/software/bitbucket/pricing">https://www.atlassian.com/software/bitbucket/pricing</a></li><li>Bitbucket Cloud のプラン：<a href="https://support.atlassian.com/bitbucket-cloud/docs/manage-your-plan-and-billing/">https://support.atlassian.com/bitbucket-cloud/docs/manage-your-plan-and-billing/</a></li><li>Bitbucket の Issues と Wiki の廃止：<a href="https://community.atlassian.com/forums/Bitbucket-articles/Announcing-sunset-of-Bitbucket-Issues-and-Wikis/ba-p/3193882">https://community.atlassian.com/forums/Bitbucket-articles/Announcing-sunset-of-Bitbucket-Issues-and-Wikis/ba-p/3193882</a></li><li>Atlassian Data Center の提供終了：<a href="https://www.atlassian.com/licensing/data-center-end-of-life">https://www.atlassian.com/licensing/data-center-end-of-life</a></li></ul>
+</main>
+</body>
+</html>
