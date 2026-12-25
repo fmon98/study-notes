@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PX4入門〜実践ガイド：シミュレーターの初飛行から実機・自動飛行・ROS 2連携まで</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; font-family:Consolas,"MS Gothic",monospace; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; font-family:inherit; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; list-style:none; padding-left:6px; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  .lv { display:inline-block; font-size:0.62em; font-weight:700; padding:1px 9px; border-radius:10px; margin-left:8px; vertical-align:middle; color:#fff; }
+  .lv1 { background:#1a7f37; } .lv2 { background:#c77700; } .lv3 { background:#0b5cad; }
+  .legend { color:var(--muted); font-size:0.93em; }
+  .fig { margin:14px 0 20px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .fig svg { width:100%; height:auto; display:block; font-family:"Yu Gothic UI","Meiryo",sans-serif; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre, .fig { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+  .check { list-style:none; padding-left:6px; }
+  .check li::before { content:'☐ '; color:var(--accent); }
+  @media print { pre.long { break-inside:auto; } }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>PX4入門〜実践ガイド：シミュレーターの初飛行から実機・自動飛行・ROS 2連携まで</h1>
+<p class="date">作成日：2026-12-25（2026年12月時点の情報。対象は PX4 v1.18.0）　対象：入門〜実践</p>
+<p class="legend">各章のタイトルにレベルを付けています。<strong><span class="lv lv1">入門</span></strong> 全体像をつかむ／<strong><span class="lv lv2">基礎</span></strong> シミュレーターで動かし、仕組みを知る／<strong><span class="lv lv3">実践</span></strong> 実機や自作プログラムで使いこなす。急ぐ場合は、1章・2章を読み、6章と7章でシミュレーターを飛ばしてください。実機を飛ばす人は、その前に5章（法律）と12章（フェイルセーフ）を必ず読んでください。</p>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">1. 結論（3行まとめ）</a></li>
+<li><a href="#s2">2. PX4とは：できることと他のソフトとの違い<span class="lv lv1">入門</span></a></li>
+<li><a href="#s3">3. 機体の種類と部品<span class="lv lv1">入門</span></a></li>
+<li><a href="#s4">4. まず覚える用語<span class="lv lv1">入門</span></a></li>
+<li><a href="#s5">5. 日本で飛ばすための法律と電波<span class="lv lv1">入門</span></a></li>
+<li><a href="#s6">6. 開発環境の準備：Windows＋WSL2<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s7">7. シミュレーターで初飛行<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s8">8. QGroundControlと飛行モード<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s9">9. PX4の中身：uORB・EKF2・制御の流れ<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s10">10. 実機の組み立てと初期設定<span class="lv lv3">実践</span></a></li>
+<li><a href="#s11">11. 飛びを良くする：自動調整とPID<span class="lv lv3">実践</span></a></li>
+<li><a href="#s12">12. フェイルセーフ：異常時の安全動作<span class="lv lv3">実践</span></a></li>
+<li><a href="#s13">13. ミッション飛行とジオフェンス<span class="lv lv3">実践</span></a></li>
+<li><a href="#s14">14. MAVSDK-Pythonで自動飛行<span class="lv lv3">実践</span></a></li>
+<li><a href="#s15">15. ROS 2と連携する<span class="lv lv3">実践</span></a></li>
+<li><a href="#s16">16. PX4に自作モジュールを足す<span class="lv lv3">実践</span></a></li>
+<li><a href="#s17">17. ログ解析とよくある失敗<span class="lv lv3">実践</span></a></li>
+<li><a href="#s18">18. 学習ロードマップ・チェックリスト・出典<span class="lv lv1">入門</span></a></li>
+</ol>
+</nav>
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary"><ul><li><strong>PX4</strong> は、ドローンなどの無人機を安定して飛ばし、自動で動かすための無料のソフト（オートパイロット：自動操縦ソフト）です。ソースコードが公開され、<strong>BSD ライセンス</strong>（改造した部分を公開しなくても製品に使える条件）です。2026年12月時点の最新の安定版は <strong>v1.18.0</strong>（2026-11-24 公開）です。</li><li><strong>最初は実機を買わず、PC のシミュレーターで飛ばす</strong> のが安全で早道です。Windows なら WSL2（Windows の中で Linux を動かす仕組み）に入れます。自作プログラムも、同じ接続方法のままシミュレーターで試してから実機に移せます。</li><li>実機では <strong>法律の確認、フェイルセーフの設定、プロペラを外した点検</strong> が先です。PX4 の初期設定では、<strong>電池が減っても警告だけ</strong> で、自動では帰りません（12章）。</li></ul></div>
+<h2 id="s2">2. PX4とは：できることと他のソフトとの違い<span class="lv lv1">入門</span></h2>
+<h3>2.1 何をするソフトか</h3>
+<p>ドローンは、放っておくとすぐに傾いて落ちます。PX4 は、センサーで機体の傾きや位置を読み取り、モーターの回転を細かく変え続けて、機体を安定させます。その上で、次のことができます。</p>
+<table><thead><tr><th>できること</th><th>例</th></tr></thead><tbody><tr><td>操縦の補助</td><td>スティックを離すとその場で止まる（Position モード）</td></tr><tr><td>自動飛行</td><td>地図で決めた経路を飛ぶ、自動で離着陸する、出発点に帰る</td></tr><tr><td>異常時の対応</td><td>操縦の電波が切れたら帰還する、範囲の外に出たら止まる</td></tr><tr><td>外部プログラムとの連携</td><td>Python や ROS 2（ロボット用のソフトをつなぐ仕組み）から動かす</td></tr><tr><td>いろいろな機体</td><td>マルチコプター、固定翼、VTOL、ローバー（地上車）、水中機など</td></tr></tbody></table>
+<h3>2.2 PX4を取り巻くソフトと機器</h3>
+<p>PX4 だけでは完結しません。次の部品と組み合わせて使います。</p>
+<div class="fig"><svg viewBox="0 0 900 330" role="img" aria-label="PX4と周りの機器のつながり"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#59636e"/></marker></defs><rect x="10" y="10" width="880" height="92" rx="9" fill="#fafbfc" stroke="#d0d7de"/><text x="24" y="32" font-size="13" text-anchor="start" fill="#59636e">地上</text><rect x="10" y="150" width="880" height="170" rx="9" fill="#fafbfc" stroke="#d0d7de"/><text x="24" y="172" font-size="13" text-anchor="start" fill="#59636e">機体</text><rect x="180" y="32" width="190" height="52" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="275.0" y="55.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">送信機（プロポ）</text><text x="275.0" y="73.0" font-size="11.5" text-anchor="middle" fill="#59636e">手で操縦する</text><rect x="470" y="32" width="220" height="52" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="580.0" y="55.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">QGroundControl</text><text x="580.0" y="73.0" font-size="11.5" text-anchor="middle" fill="#59636e">設定・監視・経路作り</text><rect x="40" y="190" width="150" height="54" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="115.0" y="214.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">センサー</text><text x="115.0" y="232.0" font-size="11.5" text-anchor="middle" fill="#59636e">ジャイロ・GNSS など</text><rect x="290" y="182" width="270" height="70" rx="7" fill="#fff8e6" stroke="#d4a017" stroke-width="1.5"/><text x="425.0" y="214.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">フライトコントローラー</text><text x="425.0" y="232.0" font-size="11.5" text-anchor="middle" fill="#59636e">PX4 が動く</text><rect x="630" y="190" width="100" height="54" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="680.0" y="222.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">ESC</text><rect x="775" y="190" width="100" height="54" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="825.0" y="222.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">モーター</text><rect x="290" y="272" width="270" height="42" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="425.0" y="298.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">搭載コンピューター（MAVSDK・ROS 2）</text><path d="M300 84V180" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#a)"/><text x="290" y="130" font-size="12" text-anchor="end" fill="#59636e">電波</text><path d="M520 86V180" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/><text x="532" y="130" font-size="12" text-anchor="start" fill="#59636e">MAVLink（テレメトリー無線）</text><path d="M190 217H288" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#a)"/><path d="M560 217H628" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#a)"/><path d="M730 217H773" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#a)"/><path d="M425 271V254" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/></svg></div>
+<table><thead><tr><th>名前</th><th>役割</th></tr></thead><tbody><tr><td>PX4</td><td>機体に載せる自動操縦ソフト</td></tr><tr><td>Pixhawk（ピックスホーク）</td><td>PX4 を動かす基板の公開規格と、その製品群</td></tr><tr><td>QGroundControl（QGC）</td><td>PC やタブレットで使う地上局ソフト（設定・監視・経路作り）</td></tr><tr><td>MAVLink（マブリンク）</td><td>機体と地上局などがやり取りする通信の決まり</td></tr><tr><td>MAVSDK</td><td>プログラムから MAVLink で機体を動かすための部品集</td></tr></tbody></table>
+<h3>2.3 ArduPilotとの違い</h3>
+<p>同じ目的の有名なソフトに <strong>ArduPilot</strong> があります。どちらも実績があり、多くの Pixhawk 系の基板で動きます。</p>
+<table><thead><tr><th>項目</th><th>PX4</th><th>ArduPilot</th></tr></thead><tbody><tr><td>ライセンス</td><td>BSD 3-Clause。改造した部分を公開しなくても製品に入れられる</td><td>GPL v3。改造したものを配る場合は、受け取った人にソースコードも渡す義務がある</td></tr><tr><td>支えている団体</td><td>Dronecode（Linux Foundation 系の団体）</td><td>ArduPilot の開発コミュニティ</td></tr><tr><td>ROS 2 との連携</td><td>内部のデータを ROS 2 のトピックとして直接やり取りできる</td><td>対応あり（DDS など）</td></tr><tr><td>向いている人</td><td>研究、ROS 2 との連携、自社製品への組み込み</td><td>対応機体や機能の幅、趣味や現場での実績を重視する人</td></tr></tbody></table>
+<div class="note"><strong>ポイント</strong>：迷ったら「自社製品に入れる、または ROS 2 が中心なら PX4」「使いたい機体や機能が ArduPilot にだけあるなら ArduPilot」と考えると決めやすいです。ライセンスの扱いを製品で判断するときは、専門家に確認してください。</div>
+<h3>2.4 v1.18の主な変更点</h3>
+<p>古い記事を読むときに、特に影響が大きいものを選びました。</p>
+<table><thead><tr><th>変更</th><th>内容</th><th>影響</th></tr></thead><tbody><tr><td>操縦の割り込みの判定</td><td>自動飛行中にスティックで操縦を取り戻す条件が、「倒した量」から「<strong>動かした速さ</strong>」に変わった。新しい設定は <code>MAN_OVERRIDE_SPD</code></td><td><code>COM_RC_OVERRIDE</code> と <code>COM_RC_STICK_OV</code> は廃止。ゆっくり倒すと切り替わらないことがあるので、必ず事前に試す</td></tr><tr><td>MAVLink の署名</td><td>標準の方式に合わせた（なりすましの命令を防ぐ仕組み）</td><td>以前から使っていた場合は鍵を入れ直す</td></tr><tr><td>異常時の対応の追加</td><td>Remote ID、GNSS、パラシュートの異常に対する動作を選べる</td><td>12章</td></tr><tr><td>新しい ROS 2 への対応</td><td>ROS 2 Lyrical などで使う DDS v3 に対応（専用のビルドが必要）</td><td>15章</td></tr><tr><td>ソフトの部品表（SBOM）</td><td>ファームウェアに何が入っているかの一覧を自動で作る</td><td>製品にするときの管理に使える</td></tr></tbody></table>
+<div class="note"><strong>注意</strong>：v1.17 で保存した設定ファイルを v1.18 にそのまま読み込むと、名前が変わった項目が反映されません。公式の変換ツール <code>Tools/migrate_param_file.py</code> を使い、読み込んだ後に送信機の各スティックの向きも確かめてください。</div>
+<h2 id="s3">3. 機体の種類と部品<span class="lv lv1">入門</span></h2>
+<h3>3.1 機体の種類</h3>
+<table><thead><tr><th>種類</th><th>長所</th><th>短所</th><th>初心者向けか</th></tr></thead><tbody><tr><td>マルチコプター（4枚羽根など）</td><td>その場で止まれる。組み立てやすい</td><td>飛べる時間が短い</td><td>◎ 最初はこれ</td></tr><tr><td>固定翼（飛行機型）</td><td>速く、長く飛べる</td><td>止まれない。離着陸が難しい</td><td>△</td></tr><tr><td>VTOL（垂直に離着陸する飛行機型）</td><td>両方の長所を持つ</td><td>高価で、組み立てと調整が難しい</td><td>×</td></tr><tr><td>ローバー（地上車）</td><td>落ちない。重い物を運べる</td><td>飛べない</td><td>○ 自動運転の練習に向く</td></tr></tbody></table>
+<p>この資料は、4枚羽根のマルチコプター（クアッドコプター）を例に説明します。</p>
+<h3>3.2 主な部品</h3>
+<table><thead><tr><th>部品</th><th>役割</th><th>ポイント</th></tr></thead><tbody><tr><td>フライトコントローラー（FC）</td><td>PX4 が動く基板。ジャイロ、加速度、気圧などのセンサーを内蔵</td><td>Pixhawk 6C や 6X など、公式の対応表にある製品を選ぶ</td></tr><tr><td>GNSS・コンパス</td><td>位置と向きを知る。GNSS は GPS などの衛星測位の総称</td><td>電線やモーターから離して付ける</td></tr><tr><td>ESC</td><td>FC の指示どおりにモーターを回す部品</td><td>DShot（デジタル信号の方式）対応なら設定が楽</td></tr><tr><td>モーター・プロペラ</td><td>浮く力を作る</td><td>隣どうしで回転方向が逆</td></tr><tr><td>電池・パワーモジュール</td><td>電気を送り、電圧と電流を測る</td><td>測れないと電池残量の警告が働かない</td></tr><tr><td>送信機・受信機（RC）</td><td>手で操縦する</td><td>自動飛行だけなら必須ではないが、新しい機体の試験には欠かせない</td></tr><tr><td>テレメトリー無線</td><td>QGC と機体をつなぐ</td><td><strong>日本で使える周波数か必ず確認</strong>（5章）</td></tr><tr><td>搭載コンピューター</td><td>画像認識などの重い処理をする（Raspberry Pi、Jetson など）</td><td>必要になってから足す</td></tr><tr><td>SD カード</td><td>飛行の記録とミッションの保存</td><td>Pixhawk では32GB まで</td></tr></tbody></table>
+<div class="note"><strong>ポイント</strong>：最初の実機は、部品をばらばらに集めるより、公式の開発キット <strong>Holybro X500 v2</strong>（Pixhawk 6C 付き）が無難です。組み立て手順が PX4 公式にあり、シミュレーターの標準機体 <code>x500</code> とも形が近いからです。送信機と受信機は付いていないので、技適（5章）のある製品を別に用意します。</div>
+<h2 id="s4">4. まず覚える用語<span class="lv lv1">入門</span></h2>
+<table><thead><tr><th>用語</th><th>意味</th></tr></thead><tbody><tr><td>アーム（Arm）</td><td>モーターが回せる状態にすること。<strong>この状態の機体には近づかない</strong></td></tr><tr><td>ディスアーム（Disarm）</td><td>モーターが回らない状態に戻すこと</td></tr><tr><td>ファームウェア</td><td>基板に書き込むソフト。PX4 本体のこと</td></tr><tr><td>パラメータ</td><td>PX4 の設定値。<code>MPC_XY_VEL_MAX</code> のような名前が付いている</td></tr><tr><td>セットポイント</td><td>目標値。「高さ5 m」「時速10 km」など</td></tr><tr><td>ロール・ピッチ・ヨー</td><td>左右の傾き・前後の傾き・水平の向き</td></tr><tr><td>ホーム</td><td>帰還先の位置。通常は離陸した場所</td></tr><tr><td>RTL（Return）</td><td>ホームに自動で帰る動作</td></tr><tr><td>SITL</td><td>PC の中だけで PX4 を動かすシミュレーション</td></tr><tr><td>HITL</td><td>本物の基板をつないで行うシミュレーション</td></tr><tr><td>NED 座標</td><td>北・東・<strong>下</strong> をプラスとする座標。高さ5 m は <code>z = -5</code></td></tr><tr><td>オフボード（Offboard）</td><td>外部のプログラムが目標値を送り続けて動かすモード</td></tr><tr><td>フェイルセーフ</td><td>異常が起きたときに自動で行う安全動作</td></tr><tr><td>ULog</td><td>PX4 の飛行記録ファイル（拡張子 <code>.ulg</code>）</td></tr></tbody></table>
+<div class="note"><strong>注意</strong>：NED 座標では、上がるほど <code>z</code> がマイナスになります。プログラムで <code>z = 5</code> と書くと「地面の下5 m」の意味になります。初心者がいちばん間違えやすい点です。</div>
+<h2 id="s5">5. 日本で飛ばすための法律と電波<span class="lv lv1">入門</span></h2>
+<p>シミュレーターだけなら、この章の手続きは要りません。<strong>実機を屋外で飛ばす前に必ず確認</strong> してください。規則はよく変わるので、最後は公式サイトで確かめます。</p>
+<h3>5.1 航空法：機体登録とリモートID</h3>
+<ul><li><strong>100g以上</strong>（本体と電池の合計）の機体を屋外で飛ばすには、国への <strong>機体登録</strong> が必要です。自作機も同じです。登録の有効期間は3年です。</li><li>登録記号を機体に表示し、<strong>リモートID</strong>（機体の情報を電波で発信する機能）を載せます。2022年6月19日までに事前登録した機体や、補助者を置いて区域を示した飛行、ひもでつないだ飛行などには免除があります。</li><li>手続きは国の <strong>DIPS 2.0</strong>（ドローン情報基盤システム）で行います。</li></ul>
+<div class="note"><strong>注意</strong>：PX4 が対応する Remote ID 機器（Open Drone ID）は、米国の規則に合わせたものです。日本の制度に適合するとは限りません。日本では、国土交通省の一覧に載っている機器を使ってください。</div>
+<h3>5.2 航空法：許可や承認が必要な飛行（特定飛行）</h3>
+<table><thead><tr><th>分け方</th><th>当てはまる場合</th></tr></thead><tbody><tr><td>場所</td><td>空港などの周辺、高さ <strong>150m以上</strong>、<strong>人口集中地区</strong>（人や家が密集する地域）の上空、緊急用務空域（災害時などに指定。原則飛べない）</td></tr><tr><td>飛ばし方</td><td><strong>夜間</strong>、<strong>目視外</strong>（自分の目で直接見ない）、人や物から <strong>30m未満</strong>、催し物の上空、危険物の輸送、物の投下</td></tr></tbody></table>
+<table><thead><tr><th>区分</th><th>内容</th><th>許可・承認</th></tr></thead><tbody><tr><td>カテゴリーI</td><td>特定飛行に当たらない</td><td>不要</td></tr><tr><td>カテゴリーII</td><td>特定飛行だが、飛行経路の下に第三者が入らないよう対策する</td><td>原則必要（国の資格と機体認証などで、一部は不要になる）</td></tr><tr><td>カテゴリーIII</td><td>第三者の上空を飛ぶ</td><td>必要（条件が最も厳しい）</td></tr></tbody></table>
+<p>特定飛行をする場合は、事前の <strong>飛行計画の通報</strong> と <strong>飛行日誌</strong> も義務です。事故が起きたら、すぐに飛行を止め、けが人を助け、国に報告します。特定飛行でなくても、飲酒しての操縦は禁止で、飛行前の点検も必要です。</p>
+<div class="note"><strong>注意</strong>：プログラムで自動飛行させるときも、これらの規則は同じです。FPV ゴーグルや PC の画面だけを見て飛ばすと「目視外」になります。</div>
+<h3>5.3 小型無人機等飛行禁止法（2026年7月に改正）</h3>
+<p>国会、首相官邸、大使館、原子力発電所、主な空港などの重要施設の周りは、別の法律で飛行が禁止されています。<strong>2026年7月14日の改正で、範囲がおおむね300mから1,000mに広がりました。</strong></p>
+<table><thead><tr><th>場所</th><th>違反した場合</th></tr></thead><tbody><tr><td>施設の敷地の上空（レッドゾーン）</td><td>1年以下の拘禁刑、または50万円以下の罰金</td></tr><tr><td>周囲おおむね1,000mの上空（イエローゾーン）</td><td>6か月以下の拘禁刑、または50万円以下の罰金</td></tr></tbody></table>
+<p>国土交通省は、対象空港の周辺について「重さや大きさにかかわらず」禁止と説明しています。航空法の許可があっても、この法律の確認は別に必要です。改正前に書かれた「300m」の記事は古い情報です。</p>
+<h3>5.4 電波法：海外製の無線機に注意</h3>
+<table><thead><tr><th>周波数帯</th><th>使い道</th><th>免許</th></tr></thead><tbody><tr><td>2.4GHz帯（小電力）</td><td>操縦、画像、データ</td><td>不要。ただし <strong>技適</strong>（国内の技術基準に合う印）が必要</td></tr><tr><td>920MHz帯（20mW）</td><td>操縦</td><td>不要。ただし技適が必要</td></tr><tr><td>169MHz帯、2.4GHz帯（最大1W）、5.7GHz帯（最大1W）</td><td>操縦、画像、データ</td><td>無線局の免許と、第三級陸上特殊無線技士以上の資格が必要</td></tr></tbody></table>
+<div class="note"><strong>注意</strong>：PX4 の海外の記事やキットでよく使われる <strong>433MHz・915MHz のテレメトリー無線</strong> は、上の表にありません。技適のない製品を国内で使うと電波法違反になるおそれがあります。買う前に、日本向けで技適付きかを販売店に確認してください。</div>
+<h3>5.5 飛ばす前の確認の順番</h3>
+<ol><li>機体を登録し、リモートIDを載せる。</li><li>無線機がすべて技適付き（または免許済み）か確かめる。</li><li>飛ばす場所を、国土地理院の地図と DIPS 2.0 で調べる（人口集中地区、空港、重要施設）。</li><li>土地の管理者の許可と、自治体の条例（公園での禁止など）を確かめる。</li><li>特定飛行に当たるなら、許可・承認の申請と飛行計画の通報をする。</li><li>保険（対人・対物）に入る。</li></ol>
+<div class="note"><strong>ポイント</strong>：DIPS 2.0 は、2026年12月28日18時ごろから2027年1月4日10時ごろまで、飛行計画の通報、許可・承認の申請、事故の報告を除いて停止する予定です。機体登録はこの期間を避けてください。</div>
+<h2 id="s6">6. 開発環境の準備：Windows＋WSL2<span class="lv lv2">基礎</span></h2>
+<h3>6.1 方法を選ぶ</h3>
+<table><thead><tr><th>方法</th><th>向いている人</th><th>用意するもの</th></tr></thead><tbody><tr><td>A. Docker で完成品を動かす</td><td>とにかく早く試したい。PX4 は改造しない</td><td>Docker</td></tr><tr><td>B. WSL2 で一から作る</td><td>改造、3D 画面のシミュレーター、ROS 2 まで学びたい</td><td>Windows 10/11、Ubuntu</td></tr></tbody></table>
+<p><strong>この資料では B を使います。</strong> A は次の1行だけで、画面のない軽いシミュレーター（SIH）が動きます。Windows 側の QGroundControl を開いておくと、自動でつながります。</p>
+<pre><code>docker run --rm -it -p 14550:14550/udp px4io/px4-sitl:v1.18.0</code></pre>
+<h3>6.2 Ubuntuのバージョンを選ぶ</h3>
+<table><thead><tr><th>Ubuntu</th><th>PX4 v1.18 での扱い</th></tr></thead><tbody><tr><td>24.04</td><td>◎ 公式の自動テストと配布版の作成に使われている。<strong>おすすめ</strong></td></tr><tr><td>22.04</td><td>○ 対応。ROS 2 Humble を使う場合はこちら</td></tr><tr><td>26.04</td><td>× まだ対応していない</td></tr></tbody></table>
+<div class="note"><strong>注意</strong>：同じサイトの <a href="ros2.html">ROS 2 の資料</a> は Ubuntu 26.04 を使っています。PX4 用には、<strong>別に Ubuntu 24.04 を入れてください</strong>。WSL2 では、複数の Ubuntu を並べて使えます。</div>
+<h3>6.3 手順</h3>
+<p><strong>手順1</strong>：コマンドプロンプトを「管理者として実行」で開き、Ubuntu 24.04 を入れます。ユーザー名とパスワードを聞かれるので、決めて控えておきます。</p>
+<pre><code>wsl --install -d Ubuntu-24.04</code></pre>
+<p><strong>手順2</strong>：Ubuntu の画面で、PX4 のソースコードを取ります。版を v1.18.0 に固定すると、この資料と同じ状態になります。</p>
+<pre><code>cd ~
+git clone -b v1.18.0 --recursive https://github.com/PX4/PX4-Autopilot.git</code></pre>
+<p><strong>手順3</strong>：必要な道具をまとめて入れる公式スクリプトを動かします。シミュレーターの Gazebo（ガゼボ）も一緒に入ります。</p>
+<pre><code>bash ./PX4-Autopilot/Tools/setup/ubuntu.sh</code></pre>
+<p><strong>手順4</strong>：WSL を再起動します。<code>wsl</code> で始まる2行は、Windows 側のコマンドプロンプトで実行します。</p>
+<pre><code>exit
+wsl --shutdown
+wsl -d Ubuntu-24.04</code></pre>
+<p><strong>手順5</strong>：ビルド（実行できる形に変換すること）して確かめます。</p>
+<pre><code>cd ~/PX4-Autopilot
+make px4_sitl</code></pre>
+<div class="note"><strong>注意</strong>：ソースコードは必ず <code>~</code>（Linux 側のホーム）に置いてください。<code>/mnt/c/...</code>（Windows 側）に置くと、とても遅くなり、権限のエラーも起きます。公式スクリプトは、何も入れていない新しい Ubuntu で使う前提です。</div>
+<h3>6.4 うまくいかないとき</h3>
+<table><thead><tr><th>症状</th><th>直し方</th></tr></thead><tbody><tr><td>ビルドが途中で失敗する</td><td><code>git submodule update --recursive</code> の後に <code>make distclean</code> を実行し、もう一度ビルドする</td></tr><tr><td><code>Failed to import jinja2</code> などが出る</td><td><code>pip3 install --user -r Tools/setup/requirements.txt</code>（Ubuntu 24.04 で拒否されたら <code>--break-system-packages</code> が必要になる場合がある）</td></tr><tr><td><code>unknown target 'gz_x500'</code> と出る</td><td><code>make distclean</code> の後にもう一度実行する</td></tr><tr><td>3D 画面が出ない、とても重い</td><td>Windows の GPU ドライバーを更新する。または画面なしで動かす（7.4）</td></tr></tbody></table>
+<h2 id="s7">7. シミュレーターで初飛行<span class="lv lv2">基礎</span></h2>
+<h3>7.1 起動する</h3>
+<pre><code>cd ~/PX4-Autopilot
+make px4_sitl gz_x500</code></pre>
+<p>Gazebo の画面にドローンが現れ、端末に <code>pxh&gt;</code> と表示されます。これが <strong>PX4 の操作画面（コンソール）</strong> です。</p>
+<h3>7.2 QGroundControlをつなぐ</h3>
+<p>シミュレーターの x500 は、地上局とつながっていないとアームできない設定です。先に QGC をつなぎます。</p>
+<table><thead><tr><th>QGC を動かす場所</th><th>手順</th></tr></thead><tbody><tr><td>WSL の中（かんたん）</td><td>QGC の Linux 版（<code>.AppImage</code>）をダウンロードし、<code>chmod +x</code> で実行できるようにして起動する。自動でつながる</td></tr><tr><td>Windows 側</td><td>WSL で <code>ip addr | grep eth0</code> を実行して IP アドレスを調べる。QGC の Application Settings → Comm Links で、その IP アドレスのポート <code>18570</code> を UDP で追加する</td></tr></tbody></table>
+<p>Windows 側でつなぐ方法は、WSL を再起動するたびに IP アドレスが変わるので、設定し直しが必要です。</p>
+<h3>7.3 飛ばす</h3>
+<p>QGC の左上が緑の「Ready to Fly」になったら、<code>pxh&gt;</code> に入力します。</p>
+<pre><code>commander takeoff
+commander land</code></pre>
+<p>よく使うコマンドです。</p>
+<table><thead><tr><th>コマンド</th><th>意味</th></tr></thead><tbody><tr><td><code>commander takeoff</code> / <code>commander land</code></td><td>離陸 / 着陸</td></tr><tr><td><code>commander mode auto:rtl</code></td><td>ホームに帰る</td></tr><tr><td><code>commander check</code></td><td>飛べる状態かを点検する</td></tr><tr><td><code>commander status</code></td><td>今の状態を見る</td></tr><tr><td><code>listener vehicle_local_position</code></td><td>位置のデータを見る（9章）</td></tr><tr><td><code>param show MPC_XY*</code></td><td>設定値を見る</td></tr><tr><td><code>param set MPC_XY_CRUISE 3</code></td><td>設定値を変える（自動飛行の速さを秒速3 mに）</td></tr><tr><td><code>shutdown</code></td><td>シミュレーターを終わる</td></tr></tbody></table>
+<h3>7.4 条件を変えて試す</h3>
+<table><thead><tr><th>やりたいこと</th><th>コマンド</th></tr></thead><tbody><tr><td>画面なしで軽く動かす</td><td><code>HEADLESS=1 make px4_sitl gz_x500</code></td></tr><tr><td>風のある世界で飛ばす</td><td><code>make px4_sitl gz_x500_windy</code></td></tr><tr><td>2倍の速さで動かす</td><td><code>PX4_SIM_SPEED_FACTOR=2 make px4_sitl gz_x500</code></td></tr><tr><td>深度カメラ付きの機体</td><td><code>make px4_sitl gz_x500_depth</code></td></tr><tr><td>固定翼 / VTOL</td><td><code>make px4_sitl gz_rc_cessna</code> / <code>make px4_sitl gz_standard_vtol</code></td></tr><tr><td>いちばん軽いシミュレーター（SIH）</td><td><code>make px4_sitl_sih sihsim_quadx</code></td></tr></tbody></table>
+<p>出発地点を東京駅の近くに変える例です。</p>
+<pre><code>export PX4_HOME_LAT=35.6812
+export PX4_HOME_LON=139.7671
+export PX4_HOME_ALT=5
+make px4_sitl gz_x500</code></pre>
+<div class="note"><strong>ポイント</strong>：古い記事の <code>make px4_sitl gazebo</code> や <code>jmavsim</code> は、以前のシミュレーターです。今の標準は <code>gz_</code> で始まる Gazebo です。古い Gazebo Classic は、開発の中心メンバーによる保守が終わる方向です。</div>
+<h2 id="s8">8. QGroundControlと飛行モード<span class="lv lv2">基礎</span></h2>
+<h3>8.1 QGroundControlの主な画面</h3>
+<table><thead><tr><th>画面</th><th>できること</th></tr></thead><tbody><tr><td>Fly View</td><td>地図と機体の状態を見る。離陸、着陸、帰還の指示。左上に飛べない理由も出る</td></tr><tr><td>Plan View</td><td>地図で経路（ミッション）と飛行範囲を作り、機体に送る</td></tr><tr><td>Vehicle Setup</td><td>ファームウェアの書き込み、機体の種類、センサー、送信機、電池、安全設定、PID 調整</td></tr><tr><td>Parameters</td><td>すべての設定値を検索して変える</td></tr><tr><td>Analyze</td><td>ログの取り出し、MAVLink の中身の確認、コンソール</td></tr></tbody></table>
+<h3>8.2 飛行モード（マルチコプター）</h3>
+<p>飛行モードは、<strong>どこまで PX4 が助けるか</strong> の段階です。</p>
+<table><thead><tr><th>モード</th><th>スティックを離すと</th><th>GNSS</th><th>使う場面</th></tr></thead><tbody><tr><td>Position</td><td>その場で止まる。風にも耐える</td><td>必要</td><td><strong>最初はこれ</strong></td></tr><tr><td>Altitude</td><td>水平に戻り、高さを保つ。横には流れる</td><td>不要</td><td>GNSS が使えないとき</td></tr><tr><td>Stabilized</td><td>水平に戻るだけ。高さも変わる</td><td>不要</td><td>練習を積んだ人、機体の点検</td></tr><tr><td>Acro</td><td>回転が止まるだけで、傾いたまま</td><td>不要</td><td>曲技飛行。初心者は使わない</td></tr></tbody></table>
+<table><thead><tr><th>自動のモード</th><th>動き</th></tr></thead><tbody><tr><td>Takeoff / Land</td><td>離陸して止まる / その場に着陸する</td></tr><tr><td>Hold</td><td>その場で止まり続ける</td></tr><tr><td>Return</td><td>安全な高さに上がり、ホームに帰って着陸する</td></tr><tr><td>Mission</td><td>決めた経路を飛ぶ（13章）</td></tr><tr><td>Orbit / Follow Me</td><td>1点の周りを回る / 人などを追いかける</td></tr><tr><td>Offboard</td><td>外部プログラムの指示で動く（14章・15章）</td></tr></tbody></table>
+<div class="note"><strong>ポイント</strong>：送信機のスイッチには、最低でも <strong>Position、Return、緊急停止（Kill）</strong> を割り当てます。困ったら Position に切り替えて手を離す、と体で覚えておくと安全です。Kill を入れるとモーターがすぐ止まり、<strong>飛行中なら落ちます</strong>。</div>
+<h2 id="s9">9. PX4の中身：uORB・EKF2・制御の流れ<span class="lv lv2">基礎</span></h2>
+<h3>9.1 小さなプログラムの集まり</h3>
+<p>PX4 は1つの大きなプログラムではなく、<strong>モジュール</strong> という小さなプログラムの集まりです。モジュールどうしは <strong>uORB</strong>（ユーオーブ）という掲示板のような仕組みでデータを渡します。データを出す側（publish）と読む側（subscribe）は、相手を知らなくても動きます。ROS 2 のトピックと同じ考え方です。</p>
+<div class="fig"><svg viewBox="0 0 900 250" role="img" aria-label="PX4の制御の流れ"><defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#59636e"/></marker></defs><rect x="10" y="40" width="105" height="56" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="62.5" y="65.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">目標</text><text x="62.5" y="83.0" font-size="11.5" text-anchor="middle" fill="#59636e">操縦・ミッション</text><rect x="150" y="40" width="95" height="56" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="197.5" y="65.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">位置の制御</text><text x="197.5" y="83.0" font-size="11.5" text-anchor="middle" fill="#59636e">P</text><rect x="280" y="40" width="95" height="56" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="327.5" y="65.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">速度の制御</text><text x="327.5" y="83.0" font-size="11.5" text-anchor="middle" fill="#59636e">PID</text><rect x="410" y="40" width="95" height="56" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="457.5" y="65.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">姿勢の制御</text><text x="457.5" y="83.0" font-size="11.5" text-anchor="middle" fill="#59636e">P</text><rect x="540" y="40" width="95" height="56" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="587.5" y="65.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">角速度の制御</text><text x="587.5" y="83.0" font-size="11.5" text-anchor="middle" fill="#59636e">PID</text><rect x="670" y="40" width="115" height="56" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="727.5" y="73.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">力の割り当て</text><rect x="820" y="40" width="72" height="56" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="856.0" y="73.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">モーター</text><path d="M115 68H148" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#b)"/><path d="M245 68H278" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#b)"/><path d="M375 68H408" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#b)"/><path d="M505 68H538" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#b)"/><path d="M635 68H668" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#b)"/><path d="M785 68H818" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#b)"/><rect x="270" y="180" width="250" height="54" rx="7" fill="#fff8e6" stroke="#d4a017" stroke-width="1.5"/><text x="395.0" y="204.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">EKF2（状態の推定）</text><text x="395.0" y="222.0" font-size="11.5" text-anchor="middle" fill="#59636e">位置・速度・姿勢を計算</text><rect x="40" y="180" width="130" height="54" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="105.0" y="212.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">センサー</text><path d="M170 207H268" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#b)"/><path d="M197 140V98" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#b)"/><path d="M327 140V98" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#b)"/><path d="M457 140V98" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#b)"/><path d="M395 180V140M197 140H457" fill="none" stroke="#59636e" stroke-width="1.6"/><path d="M105 180V160H587V98" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#b)"/><text x="470" y="132" font-size="12" text-anchor="start" fill="#59636e">今の状態</text><text x="597" y="150" font-size="12" text-anchor="start" fill="#59636e">ジャイロの角速度</text></svg></div>
+<table><thead><tr><th>役割</th><th>モジュール</th><th>内容</th></tr></thead><tbody><tr><td>状態の推定</td><td><code>ekf2</code></td><td>複数のセンサーをまとめ、位置・速度・姿勢を計算する</td></tr><tr><td>全体の管理</td><td><code>commander</code></td><td>アーム、モードの切り替え、フェイルセーフ</td></tr><tr><td>経路の管理</td><td><code>navigator</code></td><td>ミッション、帰還、着陸の目標を作る</td></tr><tr><td>位置と速度の制御</td><td><code>mc_pos_control</code></td><td>目標の位置から、必要な傾きと力を決める</td></tr><tr><td>姿勢の制御</td><td><code>mc_att_control</code></td><td>目標の傾きから、回す速さを決める</td></tr><tr><td>角速度の制御</td><td><code>mc_rate_control</code></td><td>目標の回る速さになるよう、力を決める</td></tr><tr><td>力の割り当て</td><td><code>control_allocator</code></td><td>必要な力を、各モーターに振り分ける</td></tr><tr><td>通信</td><td><code>mavlink</code>、<code>uxrce_dds_client</code></td><td>QGC や MAVSDK と話す、ROS 2 と話す</td></tr><tr><td>記録</td><td><code>logger</code></td><td>ログを SD カードに書く</td></tr></tbody></table>
+<p>モジュール名の <code>mc_</code> はマルチコプター用の印です。固定翼用は <code>fw_</code> で始まります。</p>
+<h3>9.2 EKF2：センサーの良いところ取り</h3>
+<p>どのセンサーにも弱点があります。ジャイロは速いが少しずつずれ、GNSS はずれないが遅くて粗い、といった具合です。<strong>EKF</strong>（拡張カルマンフィルター）は、「動きの予測」と「センサーの測定」を、それぞれの信頼度に応じて混ぜ、もっともらしい状態を計算します。</p>
+<p>PX4 で「飛べない」「位置が飛ぶ」という問題の多くは、EKF2 に入るデータの質（振動、コンパスの乱れ、GNSS の受信の悪さ）が原因です。PID を触る前に、まずここを疑います。</p>
+<h3>9.3 制御は入れ子になっている</h3>
+<p>外側から内側へ、位置 → 速度 → 姿勢 → 角速度の順に目標を渡します（カスケード制御：制御を入れ子につなぐ方法）。いちばん内側の <strong>角速度の制御が土台</strong> です。ここが悪いと、外側をいくら調整しても良くなりません。そのため、調整は内側から行います（11章）。</p>
+<h3>9.4 動いているデータを見る</h3>
+<p>シミュレーターの <code>pxh&gt;</code> で試してください。</p>
+<pre><code>uorb top
+listener vehicle_local_position
+listener vehicle_status</code></pre>
+<p><code>uorb top</code> は、どのデータが1秒に何回流れているかを表示します。<code>vehicle_local_position</code> の <code>z</code> は、離陸するとマイナスになります（NED 座標）。</p>
+<h3>9.5 ソースコードの場所</h3>
+<table><thead><tr><th>フォルダ</th><th>中身</th></tr></thead><tbody><tr><td><code>src/modules/</code></td><td>上の表のモジュール</td></tr><tr><td><code>src/drivers/</code></td><td>センサーなどの部品を動かすプログラム</td></tr><tr><td><code>src/examples/</code></td><td>学習用の例（16章）</td></tr><tr><td><code>msg/</code></td><td>uORB のデータの形の定義</td></tr><tr><td><code>boards/</code></td><td>基板ごとの設定。何を組み込むかもここで決める</td></tr><tr><td><code>ROMFS/px4fmu_common/</code></td><td>起動時の設定と、機体ごとの初期値</td></tr></tbody></table>
+<h2 id="s10">10. 実機の組み立てと初期設定<span class="lv lv3">実践</span></h2>
+<div class="note"><strong>注意</strong>：この章の作業は、すべて <strong>プロペラを外して</strong> 行います。プロペラを付けるのは、最後の飛行直前だけです。</div>
+<h3>10.1 組み立ての要点</h3>
+<ul><li>FC は機体の重心の近くに、矢印を前に向けて付けます。振動を減らすため、付属のクッション材を使います。</li><li>GNSS・コンパスは、電線、ESC、電池からできるだけ離します。支柱で高くするのが一般的です。</li><li>配線の前に、必ず FC の電源を切ります。</li></ul>
+<table><thead><tr><th>つなぐ部品</th><th>Pixhawk 6X などの端子</th></tr></thead><tbody><tr><td>GNSS・コンパス（安全スイッチ、ブザー付き）</td><td><code>GPS1</code></td></tr><tr><td>2台目の GNSS</td><td><code>GPS2</code></td></tr><tr><td>テレメトリー無線、搭載コンピューター</td><td><code>TELEM1</code>〜<code>TELEM3</code></td></tr><tr><td>パワーモジュール</td><td><code>POWER1</code> / <code>POWER2</code></td></tr><tr><td>受信機</td><td><code>RC IN</code>、<code>DSM</code>、<code>SBUS</code> など（製品ごとに違う）</td></tr><tr><td>ESC の信号線</td><td>PWM の出力端子（製品ごとに違う）</td></tr></tbody></table>
+<h3>10.2 QGCでの初期設定の順番</h3>
+<p>PC に FC を USB でつなぎ、QGC の <strong>Vehicle Setup</strong> で上から進めます。PID の調整だけは必ず最後です。</p>
+<ol><li><strong>Firmware</strong>：PX4 の安定版を書き込む。</li><li><strong>Airframe</strong>：機体の種類を選ぶ。キットなら同じ名前のもの、なければ近い形を選ぶ。</li><li><strong>Actuators</strong>：モーターの位置と番号、回転方向を合わせる。1つずつ回して確かめる。</li><li><strong>Sensors</strong>：FC の向き、コンパス、ジャイロ、加速度、水平を校正する。コンパスの校正は、鉄骨や車から離れた場所で行い、できれば USB ではなくテレメトリー無線でつなぐ。</li><li><strong>Radio</strong>：送信機のスティックの範囲を覚えさせる。</li><li><strong>Flight Modes</strong>：スイッチにモード、Return、Kill を割り当てる。</li><li><strong>Power</strong>：電池のセル数（直列の数）と電圧を設定する。</li><li><strong>Safety</strong>：フェイルセーフを設定する（12章）。</li></ol>
+<p>自分でビルドしたファームウェアは、USB でつないで次のように書き込めます。v1.18 からは、WSL の中からも直接書き込めます。基板に合う名前を選んでください。</p>
+<pre><code>make px4_fmu-v6c_default upload</code></pre>
+<table><thead><tr><th>基板</th><th>ビルドの名前</th></tr></thead><tbody><tr><td>Pixhawk 6C / 6C Mini</td><td><code>px4_fmu-v6c_default</code></td></tr><tr><td>Pixhawk 6X</td><td><code>px4_fmu-v6x_default</code></td></tr><tr><td>Pixhawk 6X-RT</td><td><code>px4_fmu-v6xrt_default</code></td></tr></tbody></table>
+<h3>10.3 初飛行の手順</h3>
+<ol><li>周囲100mに人も壊れて困る物もない、開けた場所を選ぶ（PX4 公式の目安）。経験者に付き添ってもらう。</li><li>プロペラの向きと締め付け、電池の固定、ネジの緩みを確かめる。</li><li>電池をつなぎ、QGC が「Ready to Fly」になるまで待つ。ならなければ、左上を押して理由を読む。</li><li>機体から離れ、<strong>Kill スイッチの位置を指で確かめてから</strong> アームする。</li><li>Position モードで1〜2mまで上げ、30秒ほど止まるか見る。揺れる、流れる、変な音がするなら、すぐ降ろす。</li><li>前後左右に少しずつ動かし、スティックと動きが合うか確かめる。</li><li>着陸し、モーターの熱さを確かめる。ログを見る（17章）。</li></ol>
+<h2 id="s11">11. 飛びを良くする：自動調整とPID<span class="lv lv3">実践</span></h2>
+<h3>11.1 まず自動調整（オートチューン）</h3>
+<p>公式は、ほとんどの人に自動調整をすすめています。飛行中に機体が自分で小刻みに動き、最適な値を約40秒で計算します。</p>
+<p><strong>事前の確認</strong>：Altitude モードで1mに浮かせ、左 → 右 → 中央と、3秒ほどで軽く傾けます。<strong>2回以内の揺れで収まれば</strong> 自動調整に進めます。少しずつ約20度まで大きくし、前後も同じように試します。</p>
+<p><strong>手順</strong></p>
+<ol><li>風の弱い日に、広い場所で、Altitude モードで高さ4〜20mに浮かせる。</li><li>QGC の Vehicle Setup → PID Tuning で「Autotune enabled」を有効にし、Autotune を押す。</li><li>機体がロール、ピッチ、ヨーの順に細かく動く。<strong>スティックには触らない</strong>（触ると中止になる）。</li><li>終わったら手動で着陸し、ディスアームする。ここで新しい値が反映される。</li><li>もう一度慎重に離陸し、安定しているか確かめる。</li></ol>
+<div class="note"><strong>注意</strong>：強く揺れ出したら、モードを切り替えて中止し、すぐ着陸してください。</div>
+<h3>11.2 揺れるときの直し方</h3>
+<table><thead><tr><th>揺れ方</th><th>原因</th><th>直し方</th></tr></thead><tbody><tr><td>ゆっくり（1秒に1回以下）</td><td>姿勢の制御が、角速度の制御に対して速すぎる</td><td><code>MC_ROLL_P</code> と <code>MC_PITCH_P</code> を1.0ずつ下げる</td></tr><tr><td>速い（1秒に1回より多い）</td><td>角速度の制御が強すぎる</td><td><code>MC_ROLLRATE_K</code> などを0.02ずつ下げる</td></tr></tbody></table>
+<h3>11.3 手動で調整する場合</h3>
+<p><strong>PID制御</strong> とは、目標とのずれを3つの見方で直す方法です。</p>
+<table><thead><tr><th>項目</th><th>見るもの</th><th>大きくすると</th><th>大きすぎると</th></tr></thead><tbody><tr><td>P（比例）</td><td>今のずれ</td><td>反応が速くなる</td><td>行き過ぎる、揺れる</td></tr><tr><td>I（積分）</td><td>たまったずれ</td><td>風などで残るずれが消える</td><td>ゆっくり揺れる</td></tr><tr><td>D（微分）</td><td>ずれの変わる速さ</td><td>行き過ぎと揺れを抑える</td><td>雑音を拾い、モーターが熱くなる</td></tr></tbody></table>
+<ul><li>順番は <strong>角速度 → 姿勢 → 速度・位置</strong> です。角速度がよく合えば、残りはほとんど触らずに済みます。</li><li>QGC の PID Tuning の画面で、目標（Setpoint）と実際（Response）の線が重なるように、スライダーを動かします。値は動かした瞬間に機体へ保存されます。</li><li>前もって、<code>MC_AIRMODE</code>（低い出力でも姿勢の制御を保つ機能）を無効にします。終わったら、元の設定に戻します。</li><li>Kill スイッチを必ず割り当てておきます。</li></ul>
+<h3>11.4 速さの上限など、よく変える設定</h3>
+<table><thead><tr><th>パラメータ</th><th>意味</th><th>初期値</th></tr></thead><tbody><tr><td><code>MPC_XY_VEL_MAX</code></td><td>水平の最高速度</td><td>12 m/s</td></tr><tr><td><code>MPC_XY_CRUISE</code></td><td>自動飛行の速さ</td><td>5 m/s</td></tr><tr><td><code>MPC_VEL_MANUAL</code></td><td>手動（Position）の最高速度</td><td>10 m/s</td></tr><tr><td><code>MPC_TILTMAX_AIR</code></td><td>最大の傾き</td><td>45度</td></tr><tr><td><code>MPC_LAND_SPEED</code></td><td>着陸の速さ</td><td>0.7 m/s</td></tr><tr><td><code>MIS_TAKEOFF_ALT</code></td><td>自動離陸の高さ</td><td>2.5 m</td></tr></tbody></table>
+<div class="note"><strong>ポイント</strong>：慣れないうちは、<code>MPC_VEL_MANUAL</code> を3 m/s ほどに下げておくと、操縦ミスをしても余裕ができます。初期値は機体の種類によって上書きされることがあるので、QGC で実際の値を見てください。</div>
+<h2 id="s12">12. フェイルセーフ：異常時の安全動作<span class="lv lv3">実践</span></h2>
+<h3>12.1 初期設定のままでは足りない</h3>
+<p>v1.18.0 のソースコードで確かめた初期値です。<strong>★は、飛ばす前に見直したい項目</strong> です。</p>
+<table><thead><tr><th>起きること</th><th>パラメータ</th><th>初期値</th><th>おすすめ</th></tr></thead><tbody><tr><td>★ 電池が減った</td><td><code>COM_LOW_BAT_ACT</code></td><td>0（<strong>警告だけ</strong>）</td><td>3（残りの距離も考えて帰還し、危険な残量ならその場に着陸）</td></tr><tr><td>電池の警告・危険・緊急の残量</td><td><code>BAT_LOW_THR</code>、<code>BAT_CRIT_THR</code>、<code>BAT_EMERGEN_THR</code></td><td>15%・7%・5%</td><td>小さな機体や古い電池では高めにする</td></tr><tr><td>送信機の電波が切れた</td><td><code>NAV_RCL_ACT</code></td><td>2（帰還）。0.5秒で判定</td><td>そのままでよい</td></tr><tr><td>★ 地上局との通信が切れた</td><td><code>NAV_DLL_ACT</code></td><td>0（<strong>何もしない</strong>）</td><td>送信機を使わず QGC だけで飛ばすなら、2（帰還）</td></tr><tr><td>★ 範囲の外に出た</td><td><code>GF_MAX_HOR_DIST</code>、<code>GF_MAX_VER_DIST</code></td><td>0（<strong>範囲の設定なし</strong>）</td><td>飛ばす場所に合わせる。例：水平100m、高さ50m</td></tr><tr><td>範囲の外に出たときの動作</td><td><code>GF_ACTION</code></td><td>2（その場で止まる）</td><td>そのままでよい</td></tr><tr><td>外部プログラムの指示が切れた</td><td><code>COM_OBL_RC_ACT</code></td><td>0（Position モード）。1秒で判定</td><td>目的に合わせて、5（その場で止まる）や4（着陸）</td></tr><tr><td>帰るときの高さ</td><td><code>RTL_RETURN_ALT</code></td><td>60 m</td><td>周りの木や建物より高く、150m未満にする</td></tr></tbody></table>
+<div class="note"><strong>注意</strong>：距離を考えた帰還（<code>COM_LOW_BAT_ACT</code> = 3）は、残りの飛行時間が計算できるときだけ働きます。電池の容量 <code>BAT1_CAPACITY</code> も設定してください。</div>
+<h3>12.2 動き方の決まり</h3>
+<ul><li>多くの場合、異常を見つけると、まず <strong>5秒間その場で止まり</strong>（<code>COM_FAIL_ACT_T</code>）、その後に決めた動作をします。この間は、スティックを動かしても操縦は戻りません。<strong>モードを切り替えて</strong> 取り戻します。</li><li>複数の異常が重なると、より厳しい動作が選ばれます。例えば「帰還」と「着陸」なら、着陸です。</li><li>位置が分からなくなると、マルチコプターは Altitude モードに切り替わります。<strong>横に流れるので、手で操縦する準備</strong> が要ります。</li></ul>
+<h3>12.3 緊急時のスイッチ</h3>
+<table><thead><tr><th>スイッチ</th><th>動き</th><th>使う場面</th></tr></thead><tbody><tr><td>Return</td><td>ホームに帰る</td><td>機体を見失いそう、操縦に自信がなくなった</td></tr><tr><td>Kill</td><td>モーターをすぐ止める。5秒以内に戻すと再び回る</td><td>人に当たりそうなとき。<strong>落ちることを覚悟して使う</strong></td></tr></tbody></table>
+<h3>12.4 シミュレーターで必ず試す</h3>
+<p>実機で初めて体験するのは危険です。離陸させてから、<code>pxh&gt;</code> で GNSS の故障を起こしてみましょう。</p>
+<pre><code>param set SYS_FAILURE_EN 1
+failure gps off
+failure gps ok</code></pre>
+<p>電池切れは、次の設定で試せます。シミュレーターの電池は、ふだんは50%より減りません。</p>
+<pre><code>param set COM_LOW_BAT_ACT 3
+param set SIM_BAT_MIN_PCT 0</code></pre>
+<div class="note"><strong>ポイント</strong>：公式サイトの「Failsafe State Machine Simulation」では、設定と異常の組み合わせを選ぶと、どの動作になるかをブラウザだけで確かめられます。</div>
+<h2 id="s13">13. ミッション飛行とジオフェンス<span class="lv lv3">実践</span></h2>
+<h3>13.1 ミッションを作って飛ばす</h3>
+<ol><li>QGC の Plan View を開き、Takeoff（離陸）を置く。</li><li>地図をクリックして、ウェイポイント（通過点）を足す。右側で高さと速さを決める。</li><li>最後に Return または Land を置く。</li><li><strong>Upload</strong> で機体に送る。</li><li>Fly View に戻り、スライダーで開始する。</li></ol>
+<p>広い範囲をくまなく撮影する場合は、Pattern の <strong>Survey</strong> を使うと、往復の経路を自動で作れます。</p>
+<p>送ったときと始める直前に、PX4 が「遠すぎないか」「飛行範囲とぶつからないか」などを点検します。問題があると始まりません。</p>
+<h3>13.2 ジオフェンス（飛行できる範囲）</h3>
+<ul><li><strong>簡単な範囲</strong>：ホームを中心とした円筒。12章の <code>GF_MAX_HOR_DIST</code> と <code>GF_MAX_VER_DIST</code> で決めます。</li><li><strong>細かい範囲</strong>：QGC の Plan View の Fence で、多角形や円の「入ってよい範囲」「入ってはいけない範囲」を描きます。</li></ul>
+<div class="note"><strong>注意</strong>：ジオフェンスは、<strong>はみ出してから</strong> 働きます。止まるまでの距離は、速さの2乗 ÷（2 × 減速の強さ）で決まります。初期値の秒速12 m（<code>MPC_XY_VEL_MAX</code>）と減速5 m/s²（<code>MPC_ACC_HOR_MAX</code>）なら、約14 m です。法律上入れない場所には、風の影響なども考えて、これより大きな余裕を取ってください。</div>
+<h3>13.3 始める前の確認</h3>
+<ul><li>経路の高さは、途中の木や建物、斜面より十分に高いか。</li><li><strong>帰還の経路</strong>（今いる場所からホームへの直線）にも障害物がないか。</li><li>電池は、経路の全体と帰りの分に足りるか。</li><li>まず同じミッションを、シミュレーターで最後まで飛ばしたか。</li></ul>
+<h2 id="s14">14. MAVSDK-Pythonで自動飛行<span class="lv lv3">実践</span></h2>
+<h3>14.1 v4で中身が変わったので注意</h3>
+<p><strong>MAVSDK</strong> は、Python や C++ から機体を動かすための部品集です。<code>pip</code> で入れる <code>mavsdk</code> は、<strong>v4 で別の作りに変わり、書き方が違います</strong>。ネット上の多くの記事は v3 以前の書き方で、そのままでは動きません。</p>
+<table><thead><tr><th>項目</th><th>v3 以前（多くの記事）</th><th>v4 以降（この資料）</th></tr></thead><tbody><tr><td>入れ方</td><td><code>pip install "mavsdk&lt;4"</code></td><td><code>pip install mavsdk</code></td></tr><tr><td>接続</td><td><code>drone = System()</code> と <code>drone.connect()</code></td><td><code>Mavsdk(...)</code> と <code>add_any_connection()</code></td></tr><tr><td>離陸</td><td><code>drone.action.takeoff()</code></td><td><code>ActionAsync(drone).takeoff()</code></td></tr><tr><td>状態の受け取り</td><td><code>drone.telemetry.position()</code></td><td><code>TelemetryAsync(drone).subscribe_position()</code></td></tr></tbody></table>
+<p>古い書き方のまま更新も受けたい場合は、名前の変わった <code>mavsdk-grpc</code> を入れ、<code>from mavsdk_grpc import System</code> とします。</p>
+<h3>14.2 準備</h3>
+<p>WSL の中に、このプログラム専用の Python 環境を作ります。</p>
+<pre><code>sudo apt install python3-venv
+python3 -m venv ~/mavsdk-env
+source ~/mavsdk-env/bin/activate
+pip install mavsdk</code></pre>
+<p>別の端末で <code>make px4_sitl gz_x500</code> を動かしておきます。</p>
+<h3>14.3 離陸して着陸する</h3>
+<p><code>takeoff_land.py</code> として保存し、<code>python takeoff_land.py</code> で動かします。</p>
+<pre class="long"><code>import asyncio
+
+from mavsdk.asyncio import ComponentType, Configuration, Mavsdk
+from mavsdk.asyncio.plugins.action import ActionAsync, ActionError
+from mavsdk.asyncio.plugins.telemetry import LandedState, TelemetryAsync
+
+
+async def wait_until_ready(telemetry):
+    """位置とホームが決まるまで待つ"""
+    while True:
+        health = await telemetry.health()
+        if health.is_global_position_ok and health.is_home_position_ok:
+            return
+        await asyncio.sleep(1)
+
+
+async def main():
+    config = Configuration.create_with_component_type(ComponentType.GROUND_STATION)
+    mavsdk = Mavsdk(config)
+    await mavsdk.add_any_connection("udpin://0.0.0.0:14540")
+
+    drone = await mavsdk.first_autopilot(10.0)
+    if drone is None:
+        raise SystemExit("機体が見つかりません。シミュレーターは動いていますか？")
+
+    action = ActionAsync(drone)
+    telemetry = TelemetryAsync(drone)
+
+    print("準備を待っています")
+    await wait_until_ready(telemetry)
+
+    try:
+        await action.arm()
+        await action.takeoff()
+    except ActionError as error:
+        raise SystemExit(f"機体に断られました：{error.result.name}")
+
+    await asyncio.sleep(10)
+
+    position = await telemetry.position()
+    print(f"今の高さ：{position.relative_altitude_m:.1f} m")
+
+    await action.land()
+    async for state in telemetry.subscribe_landed_state():
+        if state == LandedState.ON_GROUND:
+            break
+    print("着陸しました")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())</code></pre>
+<h3>14.4 四角く飛ぶミッションを送る</h3>
+<p>今いる場所を基準に、4つの通過点を作ります。緯度の0.0001度は約11 mです。次の部品を 14.3 のファイルに足し、<code>main()</code> の <code>await wait_until_ready(telemetry)</code> より後ろを <code>await fly_square(drone, action, telemetry)</code> の1行に置き換えます。</p>
+<pre class="long"><code>from mavsdk.asyncio.plugins.mission import MissionAsync, MissionItem, MissionPlan
+
+NAN = float("nan")  # 「指定しない」という意味
+
+
+def waypoint(lat, lon):
+    return MissionItem(
+        latitude_deg=lat,
+        longitude_deg=lon,
+        relative_altitude_m=10.0,
+        speed_m_s=3.0,
+        is_fly_through=False,
+        gimbal_pitch_deg=NAN,
+        gimbal_yaw_deg=NAN,
+        camera_action=MissionItem.CameraAction.NONE,
+        loiter_time_s=2.0,
+        camera_photo_interval_s=1.0,
+        acceptance_radius_m=1.0,
+        yaw_deg=NAN,
+        camera_photo_distance_m=NAN,
+        vehicle_action=MissionItem.VehicleAction.NONE,
+    )
+
+
+async def fly_square(drone, action, telemetry):
+    home = await telemetry.position()
+    lat, lon, d = home.latitude_deg, home.longitude_deg, 0.0001
+
+    plan = MissionPlan([
+        waypoint(lat + d, lon),
+        waypoint(lat + d, lon + d),
+        waypoint(lat, lon + d),
+        waypoint(lat, lon),
+    ])
+
+    mission = MissionAsync(drone)
+    await mission.set_return_to_launch_after_mission(True)
+    await mission.upload_mission(plan)
+
+    await action.arm()
+    await mission.start_mission()
+
+    async for progress in mission.subscribe_mission_progress():
+        print(f"{progress.current} / {progress.total}")
+        if progress.total &gt; 0 and progress.current == progress.total:
+            break</code></pre>
+<h3>14.5 位置を細かく指示する（オフボード）</h3>
+<p>オフボードは、プログラムが目標を送り続けて動かすモードです。MAVSDK は、最後に指定した目標を自動で1秒に20回送り続けます。<strong>始める前に、必ず最初の目標を入れます。</strong> 14.4 と同じように、<code>main()</code> から <code>await fly_offboard(drone, action)</code> で呼び出します。</p>
+<pre><code>from mavsdk.asyncio.plugins.offboard import OffboardAsync, OffboardError, PositionNedYaw
+
+
+async def fly_offboard(drone, action):
+    offboard = OffboardAsync(drone)
+    await action.arm()
+
+    # 引数は 北, 東, 下（m）, 向き（度）。高さ5 m は下 = -5
+    await offboard.set_position_ned(PositionNedYaw(0.0, 0.0, -5.0, 0.0))
+    try:
+        await offboard.start()
+    except OffboardError as error:
+        await action.disarm()
+        raise SystemExit(f"開始できません：{error.result.name}")
+
+    await asyncio.sleep(10)
+    await offboard.set_position_ned(PositionNedYaw(5.0, 0.0, -5.0, 90.0))
+    await asyncio.sleep(10)
+
+    await offboard.stop()
+    await action.land()</code></pre>
+<div class="note"><strong>注意</strong>：実機では、送信機を持った人が <strong>いつでも Position モードに切り替えられる状態</strong> で試してください。プログラムが止まったときの動作（<code>COM_OBL_RC_ACT</code>）も、先にシミュレーターで確かめます。プログラムを途中で止めるだけで試せます。</div>
+<h3>14.6 実機につなぐとき</h3>
+<p>プログラムの中身はほとんど同じで、接続先だけを変えます。</p>
+<table><thead><tr><th>つなぎ方</th><th>接続先の書き方の例</th></tr></thead><tbody><tr><td>シミュレーター</td><td><code>udpin://0.0.0.0:14540</code></td></tr><tr><td>USB やシリアル（1対1の配線）</td><td><code>serial:///dev/ttyUSB0:57600</code></td></tr></tbody></table>
+<p>速さ（最後の数字）は、つないだ端子の設定に合わせます。</p>
+<h2 id="s15">15. ROS 2と連携する<span class="lv lv3">実践</span></h2>
+<p>ROS 2 の基本（ノード、トピック、QoS）は、同じサイトの <a href="ros2.html">ROS 2 の資料</a> を先に読んでください。</p>
+<h3>15.1 つながる仕組み</h3>
+<p>PX4 の中の <code>uxrce_dds_client</code> と、PC や搭載コンピューターで動く <strong>Micro XRCE-DDS Agent</strong> が話し、uORB のデータを ROS 2 のトピックとして見せます。</p>
+<table><thead><tr><th>トピックの名前</th><th>向き</th><th>例</th></tr></thead><tbody><tr><td><code>/fmu/out/...</code></td><td>PX4 → ROS 2</td><td>位置、状態、電池</td></tr><tr><td><code>/fmu/in/...</code></td><td>ROS 2 → PX4</td><td>目標の位置、命令</td></tr></tbody></table>
+<h3>15.2 どのROS 2を使うか</h3>
+<table><thead><tr><th>ROS 2</th><th>Ubuntu</th><th>Agent</th><th>PX4 側の特別なビルド</th></tr></thead><tbody><tr><td>Humble</td><td>22.04</td><td>v2.4.2</td><td>不要</td></tr><tr><td><strong>Jazzy</strong>（この資料）</td><td>24.04</td><td>v2.4.3</td><td>不要</td></tr><tr><td>Lyrical</td><td>26.04</td><td>v3.0.1</td><td>必要（<code>UXRCE_DDS_CLIENT_USE_DDS_V3</code> を有効にする）</td></tr></tbody></table>
+<p>公式の ROS 2 ガイドの本文は「Ubuntu 22.04 と Humble」をすすめていますが、対応表には Jazzy も載っています。この資料では、6章の Ubuntu 24.04 をそのまま使える Jazzy を選びました。うまく動かない場合は、公式どおりの Humble で試してください。</p>
+<h3>15.3 準備</h3>
+<p>ROS 2 Jazzy を入れた後、Agent を作って入れます。</p>
+<pre><code>cd ~
+git clone -b v2.4.3 https://github.com/eProsima/Micro-XRCE-DDS-Agent.git
+cd Micro-XRCE-DDS-Agent
+mkdir build &amp;&amp; cd build
+cmake ..
+make
+sudo make install
+sudo ldconfig /usr/local/lib/</code></pre>
+<p>次に、PX4 のデータの形を定義した <code>px4_msgs</code> を用意します。<strong>PX4 と同じ版</strong> を選ぶのが大切です。</p>
+<pre><code>mkdir -p ~/px4_ws/src &amp;&amp; cd ~/px4_ws/src
+git clone -b v1.18.0 https://github.com/PX4/px4_msgs.git
+cd ~/px4_ws
+source /opt/ros/jazzy/setup.bash
+colcon build</code></pre>
+<h3>15.4 データを見る</h3>
+<p>端末を3つ使います。</p>
+<pre><code># 端末1：Agent
+MicroXRCEAgent udp4 -p 8888
+
+# 端末2：シミュレーター
+cd ~/PX4-Autopilot &amp;&amp; make px4_sitl gz_x500
+
+# 端末3：ROS 2
+source /opt/ros/jazzy/setup.bash
+source ~/px4_ws/install/local_setup.bash
+ros2 topic list
+ros2 topic echo /fmu/out/vehicle_status_v4 --qos-reliability best_effort</code></pre>
+<h3>15.5 はまりやすい3つの違い</h3>
+<table><thead><tr><th>違い</th><th>内容</th><th>対策</th></tr></thead><tbody><tr><td>トピック名の版番号</td><td>データの形に版があり、0以外なら名前の最後に <code>_v番号</code> が付く。v1.18 では <code>vehicle_status_v4</code>、<code>vehicle_local_position_v1</code> など</td><td><code>ros2 topic list</code> で実際の名前を見る。プログラムでは版から名前を作る（15.6）</td></tr><tr><td>QoS（通信品質の設定）</td><td>PX4 は「届かなくてもよい」設定で送る。ROS 2 の初期設定で受けると <strong>何も届かない</strong></td><td>受け取る側を <code>qos_profile_sensor_data</code> にする</td></tr><tr><td>座標の向き</td><td>PX4 は北・東・下（NED）。ROS 2 は東・北・上（ENU）</td><td>自分で変換する。位置なら x と y を入れ替え、z の符号を逆にする</td></tr></tbody></table>
+<div class="note"><strong>注意</strong>：公式の例題集 <code>px4_ros_com</code> の Python 版（main、2026-12-25 確認）は、トピック名に版番号が付いていません。v1.18 で動かすと位置や状態を受け取れないので、名前を直してください。</div>
+<h3>15.6 離陸して着陸するノード</h3>
+<p>高さ5 mまで上がり、5秒止まってから着陸します。<code>offboard_demo.py</code> として保存します。</p>
+<pre class="long"><code>import rclpy
+from px4_msgs.msg import (
+    OffboardControlMode,
+    TrajectorySetpoint,
+    VehicleCommand,
+    VehicleLocalPosition,
+    VehicleStatus,
+)
+from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
+
+TARGET_Z = -5.0  # NED座標なので、高さ5 m は -5
+
+
+def out_topic(name, msg_type):
+    """データの版に合わせたトピック名を作る"""
+    version = getattr(msg_type, "MESSAGE_VERSION", 0)
+    suffix = f"_v{version}" if version else ""
+    return f"/fmu/out/{name}{suffix}"
+
+
+class OffboardDemo(Node):
+    def __init__(self):
+        super().__init__("offboard_demo")
+        self.mode_pub = self.create_publisher(
+            OffboardControlMode, "/fmu/in/offboard_control_mode", 10)
+        self.setpoint_pub = self.create_publisher(
+            TrajectorySetpoint, "/fmu/in/trajectory_setpoint", 10)
+        self.command_pub = self.create_publisher(
+            VehicleCommand, "/fmu/in/vehicle_command", 10)
+
+        self.create_subscription(
+            VehicleLocalPosition,
+            out_topic("vehicle_local_position", VehicleLocalPosition),
+            self.on_position, qos_profile_sensor_data)
+        self.create_subscription(
+            VehicleStatus, out_topic("vehicle_status", VehicleStatus),
+            self.on_status, qos_profile_sensor_data)
+
+        self.z = None
+        self.status = None
+        self.ticks = 0
+        self.hover_ticks = 0
+        self.landing = False
+        self.create_timer(0.1, self.on_timer)  # 1秒に10回
+
+    def on_position(self, msg):
+        self.z = msg.z if msg.z_valid else None
+
+    def on_status(self, msg):
+        self.status = msg
+
+    def now_us(self):
+        return self.get_clock().now().nanoseconds // 1000
+
+    def send_command(self, command, param1=0.0, param2=0.0):
+        msg = VehicleCommand()
+        msg.timestamp = self.now_us()
+        msg.command = command
+        msg.param1 = param1
+        msg.param2 = param2
+        msg.target_system = 1
+        msg.target_component = 1
+        msg.source_system = 1
+        msg.source_component = 1
+        msg.from_external = True
+        self.command_pub.publish(msg)
+
+    def on_timer(self):
+        if self.landing or self.status is None or self.z is None:
+            return
+
+        # 「動いています」の合図と、目標の位置を送り続ける
+        mode = OffboardControlMode()
+        mode.timestamp = self.now_us()
+        mode.position = True
+        self.mode_pub.publish(mode)
+
+        setpoint = TrajectorySetpoint()
+        setpoint.timestamp = self.now_us()
+        setpoint.position = [0.0, 0.0, TARGET_Z]
+        setpoint.yaw = 0.0
+        self.setpoint_pub.publish(setpoint)
+
+        self.ticks += 1
+        offboard = self.status.nav_state == VehicleStatus.NAVIGATION_STATE_OFFBOARD
+        armed = self.status.arming_state == VehicleStatus.ARMING_STATE_ARMED
+
+        # 合図を1秒送ってから、1秒ごとにモード切り替えとアームを頼む
+        if not (offboard and armed):
+            if self.ticks % 10 == 0:
+                self.send_command(VehicleCommand.VEHICLE_CMD_DO_SET_MODE, 1.0, 6.0)
+                self.send_command(
+                    VehicleCommand.VEHICLE_CMD_COMPONENT_ARM_DISARM, 1.0)
+            return
+
+        if self.z &lt; TARGET_Z + 0.3:
+            self.hover_ticks += 1
+        if self.hover_ticks &gt;= 50:
+            self.get_logger().info("着陸します")
+            self.send_command(VehicleCommand.VEHICLE_CMD_NAV_LAND)
+            self.landing = True
+
+
+def main():
+    rclpy.init()
+    node = OffboardDemo()
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.destroy_node()
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+<p>QGC をつないだ状態で動かします。つながっていないと、アームを断られます。止めるときは Ctrl+C を押します。</p>
+<pre><code>source /opt/ros/jazzy/setup.bash
+source ~/px4_ws/install/local_setup.bash
+python3 offboard_demo.py</code></pre>
+<div class="note"><strong>注意</strong>：この例は、断られてもアームを頼み続けます。また、途中で操縦者がモードを変えても、オフボードに戻そうとします。<strong>シミュレーター専用</strong> です。実機で使うプログラムでは、操縦者がモードを変えたら命令をやめるようにしてください。</div>
+<h3>15.7 より安全な方法：PX4 ROS 2 Interface Library</h3>
+<p>公式は、ROS 2 から直接オフボードで動かすより安全な方法として、<strong>PX4 ROS 2 Interface Library</strong> をすすめています。自作の動きを「新しい飛行モード」として PX4 に登録する方法です。QGC のモード一覧に名前が出て、操縦者がいつでも切り替えられます。C++ が中心で、Python にも一部対応しています。まだ試験的な機能なので、版ごとに書き方が変わることがあります。</p>
+<h3>15.8 MAVSDKとROS 2のどちらを使うか</h3>
+<table><thead><tr><th>目的</th><th>おすすめ</th></tr></thead><tbody><tr><td>決まった場所を巡回する、離着陸を自動にする</td><td>MAVSDK</td></tr><tr><td>カメラや LiDAR で周りを見て、その場で動きを決める</td><td>ROS 2</td></tr><tr><td>手早く試したい、Python だけで済ませたい</td><td>MAVSDK</td></tr><tr><td>既にある ROS 2 のロボットの仕組みに組み込む</td><td>ROS 2</td></tr></tbody></table>
+<h2 id="s16">16. PX4に自作モジュールを足す<span class="lv lv3">実践</span></h2>
+<h3>16.1 本当に必要かを先に考える</h3>
+<p>多くのことは、MAVSDK や ROS 2 で外からできます。PX4 の中に足すのは、<strong>通信が切れても動かしたい</strong>、<strong>とても速い周期が必要</strong>、<strong>新しいセンサーをつなぐ</strong> といった場合です。PX4 本体を変えると、新しい版が出るたびに合わせ直す手間がかかります。</p>
+<h3>16.2 高さを見張るモジュール</h3>
+<p>高さ2 mを超えたら警告を出す例です。<code>~/PX4-Autopilot/src/examples/alt_watch/</code> というフォルダを作り、3つのファイルを置きます。</p>
+<p><strong>alt_watch.cpp</strong></p>
+<pre><code>#include &lt;px4_platform_common/log.h&gt;
+#include &lt;px4_platform_common/time.h&gt;
+#include &lt;uORB/Subscription.hpp&gt;
+#include &lt;uORB/topics/vehicle_local_position.h&gt;
+
+extern "C" __EXPORT int alt_watch_main(int argc, char *argv[])
+{
+	uORB::Subscription position_sub{ORB_ID(vehicle_local_position)};
+
+	// 0.5秒ごとに60回（約30秒）調べる
+	for (int i = 0; i &lt; 60; i++) {
+		vehicle_local_position_s position;
+
+		if (position_sub.update(&amp;position) &amp;&amp; position.z_valid) {
+			const float altitude = -position.z;  // 下がプラスなので符号を逆にする
+
+			if (altitude &gt; 2.0f) {
+				PX4_WARN("too high: %.1f m", (double)altitude);
+
+			} else {
+				PX4_INFO("altitude: %.1f m", (double)altitude);
+			}
+		}
+
+		px4_usleep(500000);
+	}
+
+	return 0;
+}</code></pre>
+<p><strong>CMakeLists.txt</strong></p>
+<pre><code>px4_add_module(
+	MODULE examples__alt_watch
+	MAIN alt_watch
+	SRCS
+		alt_watch.cpp
+	)</code></pre>
+<p><strong>Kconfig</strong></p>
+<pre><code>menuconfig EXAMPLES_ALT_WATCH
+	bool "alt_watch"
+	default n
+	---help---
+		Enable support for alt_watch</code></pre>
+<p>最後に、シミュレーターに組み込む設定を1行足します。場所は <code>boards/px4/sitl/default.px4board</code> です。</p>
+<pre><code>CONFIG_EXAMPLES_ALT_WATCH=y</code></pre>
+<h3>16.3 動かす</h3>
+<pre><code>make px4_sitl gz_x500</code></pre>
+<p><code>pxh&gt;</code> で入力します。最後の <code>&amp;</code> は、裏で動かす印です。</p>
+<pre><code>alt_watch &amp;
+commander takeoff</code></pre>
+<p>高さが上がると、表示が警告に変わります。</p>
+<h3>16.4 決まりごと</h3>
+<table><thead><tr><th>項目</th><th>決まり</th></tr></thead><tbody><tr><td>関数名</td><td><code>モジュール名_main</code> にする</td></tr><tr><td>MODULE 名</td><td><code>src</code> からのフォルダを <code>__</code> でつなぐ（例：<code>examples__alt_watch</code>）</td></tr><tr><td>設定の名前</td><td>フォルダ名を大文字にして <code>_</code> でつなぐ（例：<code>EXAMPLES_ALT_WATCH</code>）</td></tr><tr><td>表示</td><td><code>printf</code> ではなく <code>PX4_INFO</code>、<code>PX4_WARN</code>、<code>PX4_ERR</code> を使う。警告とエラーはログにも残る</td></tr><tr><td>常に動かすもの</td><td><code>src/templates/template_module</code> を写して始める</td></tr></tbody></table>
+<div class="note"><strong>ポイント</strong>：実機に載せる前に、必ずシミュレーターで試します。制御に関わる <code>actuator_</code> や <code>vehicle_..._setpoint</code> のデータを自作モジュールから出すと、本来の制御とぶつかって墜落の原因になります。最初は「読むだけ」のモジュールから始めてください。</div>
+<h2 id="s17">17. ログ解析とよくある失敗<span class="lv lv3">実践</span></h2>
+<h3>17.1 ログを見る手順</h3>
+<ol><li>QGC の Analyze → Log Download で、機体から <code>.ulg</code> ファイルを取り出す。シミュレーターのログは <code>~/PX4-Autopilot/build/px4_sitl_default/rootfs/fs/microsd/log/</code> にある。</li><li><strong>Flight Review</strong>（<code>logs.px4.io</code>）に送り、グラフを見る。</li><li>さらに細かく見たい場合は、PlotJuggler や Foxglove を PC で使う。</li></ol>
+<div class="note"><strong>注意</strong>：Flight Review は公開のサイトです。ログには <strong>飛ばした場所</strong> が入っています。自宅や仕事の現場のログは、PlotJuggler など PC の中だけで見る道具を使ってください。</div>
+<h3>17.2 見る順番</h3>
+<table><thead><tr><th>順番</th><th>グラフ</th><th>良い状態</th><th>悪いときに疑うこと</th></tr></thead><tbody><tr><td>1</td><td>Raw Acceleration（振動）</td><td>線が細い。浮いているときに z の線が x・y の線と触れない</td><td>プロペラの傷や曲がり、ネジの緩み、FC の固定</td></tr><tr><td>2</td><td>Actuator Controls FFT（振動の周波数）</td><td>山が20Hzより下に1つだけ</td><td>着陸脚などのがたつき</td></tr><tr><td>3</td><td>角速度と姿勢の追従</td><td>推定（赤）が目標（緑）に重なる</td><td>PID の調整（11章）</td></tr><tr><td>4</td><td>モーターの出力</td><td>4つがほぼ同じで、上限に張り付かない</td><td>重心のずれ、積みすぎ</td></tr><tr><td>5</td><td>電池の電圧</td><td>なだらかに下がる</td><td>電池の劣化、接触不良</td></tr></tbody></table>
+<p>ログが空中で突然終わっていたら、電源が切れたか、PX4 が異常終了しています。SD カードの一番上に <code>fault_日付.log</code> があれば、異常終了です。</p>
+<h3>17.3 よくある失敗と直し方</h3>
+<table><thead><tr><th>症状</th><th>原因</th><th>直し方</th></tr></thead><tbody><tr><td>アームできない</td><td>飛行前の点検に失敗している</td><td>QGC の左上を押して理由を読む。または <code>commander check</code></td></tr><tr><td><code>No connection to the ground control station</code> と出る</td><td>シミュレーターの x500 は地上局が必要な設定</td><td>QGC をつなぐ。試験だけなら <code>param set NAV_DLL_ACT 0</code></td></tr><tr><td>アームしてもすぐ解除される</td><td>約10秒以内に離陸しないと自動で解除される</td><td>アームしたらすぐ離陸する</td></tr><tr><td>離陸した瞬間にひっくり返る</td><td>モーターの番号、回転方向、プロペラの向きの間違い、FC の向きの設定の間違い</td><td>プロペラを外し、Actuators で1つずつ確かめる</td></tr><tr><td>円を描いて流れる</td><td>コンパスの乱れ、校正の失敗</td><td>電線から離し、屋外で校正し直す</td></tr><tr><td>高さがふらつく</td><td>振動、気圧センサーに風が当たっている</td><td>振動を減らし、センサーをスポンジで覆う</td></tr><tr><td>自動飛行中にスティックを倒しても戻らない</td><td>v1.18 は動かす速さで判定する。フェイルセーフの待ち時間中</td><td>モードのスイッチで切り替える</td></tr><tr><td>Python の <code>from mavsdk import System</code> が失敗する</td><td><code>mavsdk</code> が v4 になった</td><td>14.1 の表で書き直すか、<code>mavsdk&lt;4</code> を入れる</td></tr><tr><td>ROS 2 でトピックは見えるのに届かない</td><td>QoS の違い、<code>px4_msgs</code> の版の違い</td><td><code>qos_profile_sensor_data</code> を使い、PX4 と同じ版にする</td></tr><tr><td>ROS 2 のトピックが1つも出ない</td><td>Agent が動いていない、版が合わない</td><td><code>MicroXRCEAgent udp4 -p 8888</code> を動かし、15.2 の表を確かめる</td></tr><tr><td>オフボードに切り替わらない</td><td>切り替える前に目標を送っていない</td><td>先に1秒ほど送り続けてから切り替える（毎秒2回以上）</td></tr><tr><td>プログラムで機体が地面に向かう</td><td><code>z</code> の符号の間違い</td><td>上はマイナス</td></tr></tbody></table>
+<h2 id="s18">18. 学習ロードマップ・チェックリスト・出典<span class="lv lv1">入門</span></h2>
+<h3>18.1 学習ロードマップ</h3>
+<table><thead><tr><th>段階</th><th>目安</th><th>やること</th><th>できたら次へ</th></tr></thead><tbody><tr><td>1</td><td>1〜2日</td><td>1〜4章を読む。6章の環境を作る</td><td><code>commander takeoff</code> で飛んだ</td></tr><tr><td>2</td><td>1週間</td><td>7〜9章。QGC で飛ばし、モードの違いを試す。12.4 で故障を起こす</td><td>帰還と着陸の動きを説明できる</td></tr><tr><td>3</td><td>1〜2週間</td><td>13章・14章。経路を作り、Python で四角く飛ばす</td><td>自分で考えた経路を飛んだ</td></tr><tr><td>4</td><td>2〜4週間</td><td>15章または16章。ROS 2 か自作モジュールに進む</td><td>自作のプログラムがシミュレーターで動いた</td></tr><tr><td>5</td><td>1か月〜</td><td>5章の手続きをし、10〜12章で実機を飛ばす</td><td>ログを見て、振動と追従を判断できる</td></tr></tbody></table>
+<p>実機が要らない人は、段階4までで十分に学べます。期間は、週に数時間を使う場合の大まかな目安です。</p>
+<h3>18.2 実機を飛ばす前のチェックリスト</h3>
+<ul class="check"><li>機体登録、登録記号の表示、リモートIDが済んでいる</li><li>無線機はすべて技適付き、または免許がある</li><li>飛ばす場所を調べた（人口集中地区、空港、重要施設の1,000m、条例、土地の許可）</li><li>必要な許可・承認と、飛行計画の通報が済んでいる</li><li>保険に入っている</li><li><code>COM_LOW_BAT_ACT</code>、<code>GF_MAX_HOR_DIST</code>、<code>GF_MAX_VER_DIST</code> を初期値から変えた</li><li><code>RTL_RETURN_ALT</code> は、周りの障害物より高く、150m未満になっている</li><li>Position、Return、Kill のスイッチを、プロペラを外して試した</li><li>モーターの番号と回転方向を、プロペラを外して確かめた</li><li>プロペラに傷がなく、向きと締め付けが正しい</li><li>同じ設定とプログラムを、シミュレーターで試した</li><li>周りに人がいない。補助者と、中止の合図を決めた</li></ul>
+<h3>18.3 次に学ぶとよいこと</h3>
+<ul><li><strong>複数の機体</strong>：Gazebo や SIH で、2機以上を同時に動かす。</li><li><strong>GNSS のない場所での飛行</strong>：オプティカルフロー（下向きカメラで動きを測る部品）やカメラによる位置の推定。</li><li><strong>HITL と自動テスト</strong>：本物の基板をつないだ試験を、開発の流れに組み込む。</li><li><strong>関連する資料</strong>：同じサイトの <a href="ros2.html">ROS 2</a>、<a href="physical-ai.html">フィジカル AI</a>、<a href="unreal-engine.html">Unreal Engine</a>、<a href="docker.html">Docker</a>。</li></ul>
+<h3>18.4 この資料の確認範囲</h3>
+<ul><li>PX4 の手順、設定値、コードの部品名は、v1.18.0 の公式ドキュメントとソースコード、MAVSDK v4.7.0 の公式ドキュメントとソースコードと照合しました。</li><li><strong>コマンドとプログラムは、実際に動かして確かめたものではありません。</strong> 14.4、14.5、15.6、16.2 は、公式の例をもとに書き直したものです。必ずシミュレーターで試してください。</li><li>組み立て、調整、部品選び、17.3 の一部（ひっくり返る、流れる、高さがふらつく）には、一般的な経験則を含みます。</li><li>法律は、2026-12-25 に国土交通省と警察庁のサイトで確認した内容の要約です。電波の表は、総務省の PDF によります。総務省のドローンのページは自動では開けず、最新の変更は確かめられていません。飛ばす前に、必ず公式サイトを見てください。</li></ul>
+<h3>18.5 出典（2026-12-25 確認）</h3>
+<ul class="sources"><li>PX4 公式ドキュメント：<a href="https://docs.px4.io/main/en/">https://docs.px4.io/main/en/</a></li><li>PX4 v1.18 リリースノート：<a href="https://docs.px4.io/main/en/releases/1.18">https://docs.px4.io/main/en/releases/1.18</a></li><li>PX4 v1.18.0 の配布ページ：<a href="https://github.com/PX4/PX4-Autopilot/releases/tag/v1.18.0">https://github.com/PX4/PX4-Autopilot/releases/tag/v1.18.0</a></li><li>PX4 のソースコード：<a href="https://github.com/PX4/PX4-Autopilot">https://github.com/PX4/PX4-Autopilot</a></li><li>Windows（WSL2）の開発環境：<a href="https://docs.px4.io/main/en/dev_setup/dev_env_windows_wsl.html">https://docs.px4.io/main/en/dev_setup/dev_env_windows_wsl.html</a></li><li>Ubuntu の開発環境：<a href="https://docs.px4.io/main/en/dev_setup/dev_env_linux_ubuntu.html">https://docs.px4.io/main/en/dev_setup/dev_env_linux_ubuntu.html</a></li><li>Gazebo シミュレーション：<a href="https://docs.px4.io/main/en/sim_gazebo_gz/">https://docs.px4.io/main/en/sim_gazebo_gz/</a></li><li>基本の考え方：<a href="https://docs.px4.io/main/en/getting_started/px4_basic_concepts.html">https://docs.px4.io/main/en/getting_started/px4_basic_concepts.html</a></li><li>初期設定：<a href="https://docs.px4.io/main/en/config/">https://docs.px4.io/main/en/config/</a></li><li>自動調整（マルチコプター）：<a href="https://docs.px4.io/main/en/config/autotune_mc.html">https://docs.px4.io/main/en/config/autotune_mc.html</a></li><li>安全設定（フェイルセーフ）：<a href="https://docs.px4.io/main/en/config/safety.html">https://docs.px4.io/main/en/config/safety.html</a></li><li>フェイルセーフのシミュレーション：<a href="https://docs.px4.io/main/en/config/safety_simulation.html">https://docs.px4.io/main/en/config/safety_simulation.html</a></li><li>構造の説明：<a href="https://docs.px4.io/main/en/concept/architecture.html">https://docs.px4.io/main/en/concept/architecture.html</a></li><li>最初のアプリ（Hello Sky）：<a href="https://docs.px4.io/main/en/modules/hello_sky.html">https://docs.px4.io/main/en/modules/hello_sky.html</a></li><li>ROS 2 ガイド：<a href="https://docs.px4.io/main/en/ros2/user_guide.html">https://docs.px4.io/main/en/ros2/user_guide.html</a></li><li>uXRCE-DDS（版の対応表）：<a href="https://docs.px4.io/main/en/middleware/uxrce_dds.html">https://docs.px4.io/main/en/middleware/uxrce_dds.html</a></li><li>PX4 ROS 2 Interface Library：<a href="https://docs.px4.io/main/en/ros2/px4_ros2_interface_lib.html">https://docs.px4.io/main/en/ros2/px4_ros2_interface_lib.html</a></li><li>ログ解析：<a href="https://docs.px4.io/main/en/log/flight_review.html">https://docs.px4.io/main/en/log/flight_review.html</a></li><li>MAVSDK Python の始め方：<a href="https://mavsdk.mavlink.io/main/en/python/quickstart.html">https://mavsdk.mavlink.io/main/en/python/quickstart.html</a></li><li>MAVSDK v4 への移行：<a href="https://mavsdk.mavlink.io/main/en/python/migration.html">https://mavsdk.mavlink.io/main/en/python/migration.html</a></li><li>QGroundControl の説明書：<a href="https://docs.qgroundcontrol.com/master/en/">https://docs.qgroundcontrol.com/master/en/</a></li><li>ArduPilot のライセンス：<a href="https://github.com/ArduPilot/ardupilot/blob/master/COPYING.txt">https://github.com/ArduPilot/ardupilot/blob/master/COPYING.txt</a></li><li>国土交通省 無人航空機の飛行ルール：<a href="https://www.mlit.go.jp/koku/koku_tk10_000003.html">https://www.mlit.go.jp/koku/koku_tk10_000003.html</a></li><li>国土交通省 飛行禁止空域と飛行の方法：<a href="https://www.mlit.go.jp/koku/koku_fr10_000041.html">https://www.mlit.go.jp/koku/koku_fr10_000041.html</a></li><li>国土交通省 許可・承認の手続き：<a href="https://www.mlit.go.jp/koku/koku_fr10_000042.html">https://www.mlit.go.jp/koku/koku_fr10_000042.html</a></li><li>国土交通省 飛行計画と飛行日誌：<a href="https://www.mlit.go.jp/koku/operation.html">https://www.mlit.go.jp/koku/operation.html</a></li><li>国土交通省 事故の報告：<a href="https://www.mlit.go.jp/koku/accident_report.html">https://www.mlit.go.jp/koku/accident_report.html</a></li><li>国土交通省 機体登録：<a href="https://www.mlit.go.jp/koku/drone/">https://www.mlit.go.jp/koku/drone/</a></li><li>警察庁 小型無人機等飛行禁止法：<a href="https://www.npa.go.jp/bureau/security/kogatamujinki/index.html">https://www.npa.go.jp/bureau/security/kogatamujinki/index.html</a></li><li>総務省 ドローン等に用いられる無線設備：<a href="https://www.soumu.go.jp/main_content/000528447.pdf">https://www.soumu.go.jp/main_content/000528447.pdf</a></li></ul>
+</main>
+</body>
+</html>
