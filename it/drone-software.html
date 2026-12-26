@@ -1,0 +1,1017 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ドローンソフトウェア開発入門〜実践ガイド：飛ぶ仕組みから自動飛行・AI・複数機・テストまで</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; font-family:Consolas,"MS Gothic",monospace; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; font-family:inherit; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; list-style:none; padding-left:6px; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  .lv { display:inline-block; font-size:0.62em; font-weight:700; padding:1px 9px; border-radius:10px; margin-left:8px; vertical-align:middle; color:#fff; }
+  .lv1 { background:#1a7f37; } .lv2 { background:#c77700; } .lv3 { background:#0b5cad; }
+  .legend { color:var(--muted); font-size:0.93em; }
+  .fig { margin:14px 0 20px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .fig svg { width:100%; height:auto; display:block; font-family:"Yu Gothic UI","Meiryo",sans-serif; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre, .fig { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+  .check { list-style:none; padding-left:6px; }
+  .check li::before { content:'☐ '; color:var(--accent); }
+  @media print { pre.long { break-inside:auto; } }
+  @media print { p:has(+ ul.check) { break-after:avoid; } table.small { break-inside:avoid; } ul.sources { font-size:8pt; line-height:1.4; } ul.sources li { margin:0; } }
+  .fig figcaption { margin-top:6px; color:var(--muted); font-size:0.9em; }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>ドローンソフトウェア開発入門〜実践ガイド：飛ぶ仕組みから自動飛行・AI・複数機・テストまで</h1>
+<p class="date">作成日：2026-12-26（2026年12月時点の情報。コードは Python 3.15 の標準機能だけで動作）　対象：入門〜実践</p>
+<p class="legend">各章のタイトルにレベルを付けています。<strong><span class="lv lv1">入門</span></strong> 全体像をつかむ／<strong><span class="lv lv2">基礎</span></strong> 仕組みを小さなプログラムで動かす／<strong><span class="lv lv3">実践</span></strong> 自動飛行・AI・複数機・テストに使う。急ぐ場合は、1〜3章で全体をつかみ、11章で開発の土台を選んでから、目的に近い章へ進んでください。PX4 の具体的な操作は、同じサイトの「<a href="px4.html">PX4入門〜実践ガイド</a>」にまとめてあるので、このガイドでは繰り返しません。</p>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">1. 結論（3行まとめ）</a></li>
+<li><a href="#s2">2. 全体像：ドローンのソフトは4つの場所で動く<span class="lv lv1">入門</span></a></li>
+<li><a href="#s3">3. 開発の種類と必要なスキル<span class="lv lv1">入門</span></a></li>
+<li><a href="#s4">4. まず覚える用語<span class="lv lv1">入門</span></a></li>
+<li><a href="#s5">5. 日本の法律：開発者が押さえる点<span class="lv lv1">入門</span></a></li>
+<li><a href="#s6">6. 準備：学ぶための環境<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s7">7. 飛ぶ仕組みと座標<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s8">8. センサーと状態推定<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s9">9. PID制御を自分で作る<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s10">10. MAVLink：機体と話す<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s11">11. 開発の土台を選ぶ<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s12">12. シミュレーターを選ぶ<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s13">13. 自動飛行アプリを作る<span class="lv lv3">実践</span></a></li>
+<li><a href="#s14">14. 経路計画と障害物の回避<span class="lv lv3">実践</span></a></li>
+<li><a href="#s15">15. カメラとAIを使う<span class="lv lv3">実践</span></a></li>
+<li><a href="#s16">16. GPSが使えない場所で飛ぶ<span class="lv lv3">実践</span></a></li>
+<li><a href="#s17">17. 地上局・クラウド・複数機<span class="lv lv3">実践</span></a></li>
+<li><a href="#s18">18. テスト・安全設計・セキュリティ<span class="lv lv3">実践</span></a></li>
+<li><a href="#s19">19. ログ解析とよくある失敗<span class="lv lv3">実践</span></a></li>
+<li><a href="#s20">20. 学習ロードマップ・チェックリスト・出典<span class="lv lv1">入門</span></a></li>
+</ol>
+</nav>
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary"><ul><li><strong>最初は、飛行の制御を自分で作らず、できあいの自動操縦ソフトの上にアプリを作ります。</strong> 自由に改造するなら PX4 か ArduPilot、業務で早く使うなら DJI の機体と SDK（開発用の部品集）が出発点です（11章）。</li><li><strong>開発の大半は、機体なしで PC だけでできます。</strong> シミュレーターで試し、本物の基板をつないだ試験を経て、最後に実機で飛ばします。この順番が、いちばん安くて安全です（12・18章）。</li><li><strong>難しいのは「飛ばす」ことより「異常のときに安全に終わる」ことです。</strong> 電池切れ、通信切れ、位置がわからない場合の動きを、任務の機能より先に決めてください（13・18章）。</li></ul></div>
+<h2 id="s2">2. 全体像：ドローンのソフトは4つの場所で動く<span class="lv lv1">入門</span></h2>
+<h3>2.1 4つの場所</h3>
+<figure class="fig"><svg viewBox="0 0 940 330" role="img" aria-label="ドローンのソフトの全体像"><defs><marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#444"/></marker></defs><rect x="560" y="14" width="366" height="302" rx="12" fill="#fafbfc" stroke="#7d848e" stroke-width="1.5" stroke-dasharray="6 5"/><text x="576.0" y="38.0" font-size="15" fill="#191919" text-anchor="start" font-weight="700">機体</text><rect x="14" y="105" width="190" height="96" rx="8" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="109.0" y="132.0" font-size="16" fill="#191919" text-anchor="middle" font-weight="700">クラウド</text><text x="109.0" y="155.0" font-size="13" fill="#444" text-anchor="middle" font-weight="400">機体の管理</text><text x="109.0" y="174.0" font-size="13" fill="#444" text-anchor="middle" font-weight="400">写真の保存と解析</text><rect x="296" y="105" width="176" height="96" rx="8" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="384.0" y="132.0" font-size="16" fill="#191919" text-anchor="middle" font-weight="700">地上局</text><text x="384.0" y="155.0" font-size="13" fill="#444" text-anchor="middle" font-weight="400">状態の表示・任務の作成</text><text x="384.0" y="174.0" font-size="13" fill="#444" text-anchor="middle" font-weight="400">緊急時の操作</text><rect x="596" y="54" width="296" height="78" rx="8" fill="#eaf3ff" stroke="#0b5cad" stroke-width="1.5"/><text x="744.0" y="81.0" font-size="16" fill="#191919" text-anchor="middle" font-weight="700">機上コンピューター</text><text x="744.0" y="104.0" font-size="13" fill="#444" text-anchor="middle" font-weight="400">カメラのAI・経路の判断</text><rect x="596" y="190" width="296" height="78" rx="8" fill="#fff1e8" stroke="#0b5cad" stroke-width="1.5"/><text x="744.0" y="217.0" font-size="16" fill="#191919" text-anchor="middle" font-weight="700">フライトコントローラー</text><text x="744.0" y="240.0" font-size="13" fill="#444" text-anchor="middle" font-weight="400">姿勢と位置の制御（止まると墜落）</text><line x1="208" y1="153" x2="292" y2="153" stroke="#444" stroke-width="2" marker-start="url(#m)" marker-end="url(#m)"/><text x="250.0" y="140.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">任務・状態</text><text x="250.0" y="175.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">ネット回線</text><path d="M476 153 H534 V229 H592" fill="none" stroke="#444" stroke-width="2" marker-start="url(#m)" marker-end="url(#m)"/><text x="505.0" y="250.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">無線・MAVLink</text><line x1="744" y1="136" x2="744" y2="186" stroke="#444" stroke-width="2" marker-start="url(#m)" marker-end="url(#m)"/><text x="756.0" y="166.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">目標値・状態</text><text x="744.0" y="298.0" font-size="13" fill="#444" text-anchor="middle" font-weight="400">センサー・モーターにつながる</text></svg><figcaption>図：4つの場所と、やり取りするデータ</figcaption></figure>
+<table class="small"><thead><tr><th>場所</th><th>役割</th><th>主な言語・道具</th><th>止まるとどうなるか</th></tr></thead><tbody><tr><td>フライトコントローラー（飛行を制御する小さな基板）</td><td>姿勢を保つ。1秒に数百回以上の計算をする</td><td>C++、PX4、ArduPilot</td><td><strong>墜落する</strong></td></tr><tr><td>機上コンピューター（機体に載せる小型 PC）</td><td>カメラの AI、障害物の回避、経路の判断</td><td>Python、C++、ROS 2</td><td>任務は止まるが、飛び続けられるように作る</td></tr><tr><td>地上局（操縦者の PC やタブレット）</td><td>状態の表示、任務の作成、緊急時の操作</td><td>QGroundControl、Mission Planner、スマホアプリ</td><td>通信切れとして、機体側で対処する</td></tr><tr><td>クラウド（インターネット上のサーバー）</td><td>複数の機体の管理、写真の保存と解析</td><td>Web API、データベース</td><td>記録が遅れるだけで済むように作る</td></tr></tbody></table>
+<div class="note"><strong>ポイント</strong>：<strong>外側が止まっても、内側だけで安全に終われる</strong> ように作るのが基本です。クラウドや AI が止まったら墜落する、という作りにしてはいけません。</div>
+<h3>2.2 1つの任務でのデータの流れ</h3>
+<p>「畑の写真を撮って戻る」任務では、次のように動きます。</p>
+<ol><li>地上局で飛ぶ範囲を決め、通る点（ウェイポイント）の一覧を機体へ送る。</li><li>フライトコントローラーが、点から点へ飛ぶ。</li><li>機上コンピューターが、決めた位置で写真を撮り、位置と時刻を付けて保存する。</li><li>飛行中は、位置・電池・異常を地上局へ送り続ける（これを <strong>テレメトリー</strong> といいます）。</li><li>着陸後に写真をクラウドへ送り、1枚の大きな地図に合成する。</li></ol>
+<h2 id="s3">3. 開発の種類と必要なスキル<span class="lv lv1">入門</span></h2>
+<table class="small"><thead><tr><th>種類</th><th>作る物の例</th><th>必要なスキル</th><th>難しさ</th><th>読む章</th></tr></thead><tbody><tr><td>飛行アプリ</td><td>決めた経路の撮影、自動巡回</td><td>Python、通信の基礎</td><td>やさしい</td><td>10・13章</td></tr><tr><td>スマホ・送信機のアプリ</td><td>点検用の操作画面</td><td>Kotlin・Java（Android）</td><td>ふつう</td><td>11章</td></tr><tr><td>データ処理</td><td>地図の合成、傷の検出</td><td>Python、画像処理</td><td>ふつう</td><td>15章</td></tr><tr><td>地上局・クラウド</td><td>複数機の管理画面</td><td>Web 開発、データベース</td><td>ふつう</td><td>17章</td></tr><tr><td>自律飛行</td><td>障害物の回避、屋内飛行</td><td>C++、ROS 2、数学</td><td>難しい</td><td>14・16章</td></tr><tr><td>飛行制御</td><td>新しい機体の制御、調整</td><td>C++、制御工学、組み込み</td><td>難しい</td><td>7〜9章</td></tr></tbody></table>
+<p><strong>迷ったら「飛行アプリ」から始めてください。</strong> 目に見える結果が早く出て、通信・座標・安全設計という、どの種類にも共通する基本が身に付きます。</p>
+<h2 id="s4">4. まず覚える用語<span class="lv lv1">入門</span></h2>
+<table><thead><tr><th>用語</th><th>意味</th></tr></thead><tbody><tr><td>UAV・UAS</td><td>無人の航空機・それを飛ばす仕組み全体（地上局や通信を含む）</td></tr><tr><td>姿勢</td><td>機体の傾きと向き。ロール（左右の傾き）、ピッチ（前後の傾き）、ヨー（水平の向き）の3つ</td></tr><tr><td>IMU</td><td>加速度と回転の速さを測る部品（慣性計測装置）</td></tr><tr><td>GNSS</td><td>衛星で位置を知る仕組みの総称。GPS はその1つ</td></tr><tr><td>RTK</td><td>地上の基準点の情報を使い、GNSS の誤差を数cmまで減らす方法</td></tr><tr><td>状態推定</td><td>複数のセンサーから、今の位置・速度・姿勢を計算すること</td></tr><tr><td>目標値（セットポイント）</td><td>「高さ5 m」のように、制御で目指す値</td></tr><tr><td>テレメトリー</td><td>機体の状態を、離れた場所へ送ること</td></tr><tr><td>ウェイポイント</td><td>経路の途中で通る点</td></tr><tr><td>MAVLink（マブリンク）</td><td>機体と地上局などがやり取りするための、共通の通信規格</td></tr><tr><td>SITL・HITL</td><td>自動操縦ソフトを PC だけで動かす試験・本物の基板で動かす試験</td></tr><tr><td>フェイルセーフ</td><td>異常のときに、自動で安全側の動きをすること</td></tr><tr><td>ジオフェンス</td><td>機体が出てはいけない範囲を区切る、仮想の柵</td></tr><tr><td>BVLOS（目視外）</td><td>操縦者が、自分の目で機体を直接見ていない飛行</td></tr></tbody></table>
+<h2 id="s5">5. 日本の法律：開発者が押さえる点<span class="lv lv1">入門</span></h2>
+<p>シミュレーターだけなら、手続きは要りません。機体登録、リモートID、電波法を含む詳しい説明は 同じサイトの <a href="px4.html">PX4 のガイド</a> の5章にあります。ここでは、<strong>ソフトの設計に関わる点</strong> に絞ります。</p>
+<h3>5.1 飛行のレベルと、ソフトに求められること</h3>
+<table class="small"><thead><tr><th>呼び名</th><th>飛ばし方</th><th>ソフトへの影響</th></tr></thead><tbody><tr><td>レベル1</td><td>目視内で、手で操縦する</td><td>特別な機能は不要</td></tr><tr><td>レベル2</td><td>目視内で、自動で飛ばす</td><td>すぐに手動へ切り替えられること</td></tr><tr><td>レベル3</td><td>人がいない地帯で、目視外を補助者なしで飛ばす</td><td>機体の状態の監視、異常時の自動対応</td></tr><tr><td>レベル3.5</td><td>レベル3のうち、補助者や看板の代わりに <strong>機上カメラ</strong> で人がいないことを確かめる</td><td>映像を途切れにくく送ること、一時停止と経路の変更</td></tr><tr><td>レベル4</td><td>人がいる地帯で、目視外を補助者なしで飛ばす（第三者の上空）</td><td>国の機体認証に見合う、安全性の証明</td></tr></tbody></table>
+<p>レベル3.5 には、カメラのほかに、操縦者の国家資格（無人航空機操縦者技能証明）と、保険への加入も必要です。</p>
+<h3>5.2 2026年の主な変更</h3>
+<ul><li><strong>重要施設の周りの飛行禁止範囲が、約300mから約1,000mに広がりました</strong>（小型無人機等飛行禁止法。7月14日施行）。地図の機能を作るときは、古い「300m」のデータを使わないでください。</li><li><strong>人口集中地区のうち、都市計画法の「工業専用地域」は、許可が必要な区域から外れました</strong>（6月30日の公表）。工場の点検に関係します。ほかの規則（夜間、目視外など）は残ります。</li><li><strong>多数機同時運航のガイドラインが改訂され、1人が飛ばす機数の上限（5機）がなくなりました</strong>（6月2日）。ただし、機数を段階的に増やし、安全対策の効果を検証することが前提です。対象はレベル3と3.5で、レベル1・2のドローンショーは対象外です。</li><li><strong>補助者なしの目視外飛行で、住宅などの密集地を通る場合の審査の扱いが明確になりました</strong>（9月29日）。</li></ul>
+<div class="note"><strong>注意</strong>：プログラムで飛ばす場合も、責任は飛ばす人にあります。100g以上の機体は登録が必要で、100g未満でも重要施設周辺の規制は受けます。規則は変わるので、飛ばす前に国土交通省と警察庁のサイトを確認してください。</div>
+<h2 id="s6">6. 準備：学ぶための環境<span class="lv lv2">基礎</span></h2>
+<h3>6.1 段階ごとに必要な物</h3>
+<table class="small"><thead><tr><th>段階</th><th>必要な物</th><th>費用の目安</th></tr></thead><tbody><tr><td>このガイドのコードを動かす</td><td>PC と Python 3.10 以上だけ</td><td>0円</td></tr><tr><td>シミュレーターで飛ばす</td><td>Windows なら WSL2（Windows の中で Linux を動かす機能）</td><td>0円</td></tr><tr><td>カメラの AI や写実的な映像を試す</td><td>NVIDIA の GPU を積んだ PC</td><td>PC による</td></tr><tr><td>実機で飛ばす</td><td>機体、送信機、予備の電池、登録と保険</td><td>機体による</td></tr></tbody></table>
+<h3>6.2 このガイドのコードの使い方</h3>
+<ul><li>番号の付いたコード（<code>d01</code>〜<code>d11</code>）は、<strong>追加のインストールなし</strong> で動きます。1つのフォルダに、1行目に書いた名前で保存してください。</li><li>実行は <code>python d01_altitude_pid.py</code> のようにします。文字化けする場合は <code>python -X utf8 d01_altitude_pid.py</code> とします。</li><li>コードの後の「実行結果」は、実際に動かして得たものです。</li></ul>
+<div class="note"><strong>注意</strong>：これらは仕組みを学ぶための小さなプログラムです。<strong>実機の制御や、安全に関わる判断にそのまま使わないでください。</strong></div>
+<h2 id="s7">7. 飛ぶ仕組みと座標<span class="lv lv2">基礎</span></h2>
+<h3>7.1 4つのモーターで動きを作る</h3>
+<p>プロペラが4つの機体（クアッドコプター）は、回す速さの配分だけで動きを作ります。</p>
+<table class="small"><thead><tr><th>動き</th><th>モーターの回し方</th></tr></thead><tbody><tr><td>上がる・下がる</td><td>4つを同じだけ速くする・遅くする</td></tr><tr><td>右へ動く</td><td>左の2つを速くして右へ傾ける。傾いた分だけ、推力が右を向く</td></tr><tr><td>前へ動く</td><td>後ろの2つを速くして前へ傾ける</td></tr><tr><td>水平に向きを変える</td><td>右回りの2つと左回りの2つに差を付け、回転の反動で回る</td></tr></tbody></table>
+<p>「上げたい・傾けたい・回したい」という要求を、各モーターの強さに直す計算を <strong>ミキサー</strong>（制御配分）といいます。<strong>横へ動くには、必ず傾く必要がある</strong> ことが、ドローンの制御の核心です。</p>
+<h3>7.2 座標の決まり：最初につまずく所</h3>
+<table class="small"><thead><tr><th>座標</th><th>軸の向き（プラスの方向）</th><th>使う場面</th></tr></thead><tbody><tr><td>WGS84</td><td>緯度・経度・高度</td><td>GNSS、地図</td></tr><tr><td>NED</td><td>北・東・<strong>下</strong></td><td>PX4、ArduPilot、MAVLink</td></tr><tr><td>ENU</td><td>東・北・上</td><td>ROS 2</td></tr><tr><td>FRD</td><td>機体の前・右・下</td><td>機体から見た速度</td></tr></tbody></table>
+<p>高度にも種類があります。<strong>海抜</strong>（海面から）、<strong>離陸地点からの高さ</strong>、<strong>地面からの高さ</strong> は、山や斜面では大きく違います。変数名を <code>alt</code> だけにせず、<code>alt_msl</code>（海抜）や <code>alt_rel</code>（離陸地点から）のように書き分けてください。航空法の「150m」は、真下の地面や水面からの高さで判断します。</p>
+<h3>7.3 動かす：座標を変換する</h3>
+<pre class="long"><code># d04_coordinates.py  緯度経度と、離陸地点からの北・東（m）を変換する
+import math
+
+EARTH_R = 6378137.0   # 地球の半径（赤道）[m]
+
+
+def to_north_east(home, point):
+    """離陸地点 home から見た point の位置を (北[m], 東[m]) で返す。近距離用"""
+    d_lat = math.radians(point[0] - home[0])
+    d_lon = math.radians(point[1] - home[1])
+    return d_lat * EARTH_R, d_lon * EARTH_R * math.cos(math.radians(home[0]))
+
+
+def to_lat_lon(home, north, east):
+    """to_north_east の逆"""
+    lat = home[0] + math.degrees(north / EARTH_R)
+    lon = home[1] + math.degrees(east / (EARTH_R * math.cos(math.radians(home[0]))))
+    return lat, lon
+
+
+def body_to_ned(forward, right, yaw_deg):
+    """機体から見た前・右の速度を、北・東の速度に直す（yaw は北が0度、右回り）"""
+    c, s = math.cos(math.radians(yaw_deg)), math.sin(math.radians(yaw_deg))
+    return forward * c - right * s, forward * s + right * c
+
+
+if __name__ == "__main__":
+    home = (35.0, 139.0)
+    goal = to_lat_lon(home, 100, 50)
+    print("北100m・東50m の地点:", tuple(round(v, 7) for v in goal))
+    print("戻すと:", tuple(round(v, 3) for v in to_north_east(home, goal)))
+    n, e = to_north_east(home, (35.0001, 139.0001))
+    print(f"0.0001度の違い: 北 {n:.1f} m、東 {e:.1f} m")
+    n, e = body_to_ned(2.0, 0.0, 90)
+    print(f"東向きで前へ 2 m/s: 北 {n:.1f}、東 {e:.1f} m/s")</code></pre>
+<p>実行結果：</p>
+<pre><code>北100m・東50m の地点: (35.0008983, 139.0005483)
+戻すと: (100.0, 50.0)
+0.0001度の違い: 北 11.1 m、東 9.1 m
+東向きで前へ 2 m/s: 北 0.0、東 2.0 m/s</code></pre>
+<p>緯度と経度では、同じ 0.0001 度でも距離が違います。緯度経度のまま引き算して距離を出すと、東西の向きで誤ります。<strong>いったん m に直してから計算する</strong> のが安全です。この簡単な式は、数km以内の近い範囲で使います。</p>
+<h2 id="s8">8. センサーと状態推定<span class="lv lv2">基礎</span></h2>
+<h3>8.1 センサーは、どれも一長一短</h3>
+<table class="small"><thead><tr><th>センサー</th><th>わかること</th><th>弱点</th></tr></thead><tbody><tr><td>ジャイロ（IMU の一部）</td><td>回転の速さ。反応がとても速い</td><td>足し続けると、ずれがたまる</td></tr><tr><td>加速度計（IMU の一部）</td><td>加速度、重力の向き</td><td>振動に弱い</td></tr><tr><td>気圧計</td><td>高さ</td><td>風や、機体の気流でふらつく</td></tr><tr><td>磁気センサー</td><td>北の向き</td><td>モーターの電流や鉄骨で狂う</td></tr><tr><td>GNSS</td><td>緯度、経度、高度、速度</td><td>建物の近くや屋内で使えない。遅れがある</td></tr><tr><td>距離センサー</td><td>地面や壁までの距離</td><td>測れる範囲が短い。水面やガラスに弱い</td></tr><tr><td>カメラ</td><td>動き、物の種類</td><td>暗い所、模様のない所に弱い</td></tr></tbody></table>
+<h3>8.2 混ぜると強くなる</h3>
+<p><strong>カルマンフィルター</strong> は、速く反応するがずれていくセンサーと、ばらつくが長い目で正しいセンサーを混ぜる計算です。「予測して、観測で直す」を繰り返します。PX4 と ArduPilot は、これを位置・速度・姿勢・センサーのずれまで広げた <strong>EKF</strong>（拡張カルマンフィルター）を使っています。</p>
+<pre class="long"><code># d02_kalman_altitude.py  気圧計と加速度計を混ぜて、高さを推定する（カルマンフィルター）
+import math
+import random
+
+DT = 0.02          # 50Hz
+BARO_SD = 0.5      # 気圧計のばらつき [m]
+ACC_SD = 0.3       # 加速度計のばらつき [m/s^2]
+ACC_BIAS = 0.05    # 加速度計のずれ [m/s^2]（いつも少し大きめに出る）
+
+
+def run(seconds=60.0, seed=1):
+    rnd = random.Random(seed)
+    dr_h = dr_v = 0.0                  # 加速度を足し続けるだけの方法
+    h = v = 0.0                        # カルマンフィルターの推定値（高さ、速度）
+    p00, p01, p11 = 1.0, 0.0, 1.0      # 推定の自信のなさ（共分散）
+    q, r = 0.5 ** 2, BARO_SD ** 2      # q: 加速度計を疑う度合い、r: 気圧計を疑う度合い
+    rows = []
+    for i in range(int(seconds / DT)):
+        t = i * DT
+        true_h = 5 - 5 * math.cos(0.2 * t)
+        true_a = 5 * 0.2 ** 2 * math.cos(0.2 * t)
+        acc = true_a + ACC_BIAS + rnd.gauss(0, ACC_SD)
+        baro = true_h + rnd.gauss(0, BARO_SD)
+
+        dr_v += acc * DT
+        dr_h += dr_v * DT
+
+        # 1) 予測：加速度計で、少し先の高さと速度を計算する
+        h += v * DT + 0.5 * acc * DT ** 2
+        v += acc * DT
+        p00 += 2 * DT * p01 + DT ** 2 * p11 + 0.25 * DT ** 4 * q
+        p01 += DT * p11 + 0.5 * DT ** 3 * q
+        p11 += DT ** 2 * q
+        # 2) 修正：気圧計とのずれを、自信の比率に応じて取り込む
+        k0, k1 = p00 / (p00 + r), p01 / (p00 + r)
+        gap = baro - h
+        h += k0 * gap
+        v += k1 * gap
+        p11 -= k1 * p01
+        p01 *= 1 - k0
+        p00 *= 1 - k0
+        rows.append((t, true_h, baro, dr_h, h))
+    return rows
+
+
+def rmse(rows, col):
+    """真の高さとの平均的なずれ（二乗平均平方根）"""
+    return math.sqrt(sum((r[col] - r[1]) ** 2 for r in rows) / len(rows))
+
+
+if __name__ == "__main__":
+    rows = run()
+    print(f"気圧計だけ          : 平均的なずれ {rmse(rows, 2):6.2f} m")
+    print(f"加速度を足すだけ    : 平均的なずれ {rmse(rows, 3):6.2f} m"
+          f"（60秒後のずれ {rows[-1][3] - rows[-1][1]:.0f} m）")
+    print(f"カルマンフィルター  : 平均的なずれ {rmse(rows, 4):6.2f} m")</code></pre>
+<p>実行結果：</p>
+<pre><code>気圧計だけ          : 平均的なずれ   0.50 m
+加速度を足すだけ    : 平均的なずれ  42.79 m（60秒後のずれ 95 m）
+カルマンフィルター  : 平均的なずれ   0.09 m</code></pre>
+<figure class="fig"><svg viewBox="0 0 900 340" role="img" aria-label="高さ（m）のグラフ"><line x1="56" x2="750" y1="275.2" y2="275.2" stroke="#e3e6ea"/><text x="48.0" y="279.2" font-size="12" fill="#666666" text-anchor="end" font-weight="400">0</text><line x1="56" x2="750" y1="223.1" y2="223.1" stroke="#e3e6ea"/><text x="48.0" y="227.1" font-size="12" fill="#666666" text-anchor="end" font-weight="400">5</text><line x1="56" x2="750" y1="171.0" y2="171.0" stroke="#e3e6ea"/><text x="48.0" y="175.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">10</text><line x1="56" x2="750" y1="118.9" y2="118.9" stroke="#e3e6ea"/><text x="48.0" y="122.9" font-size="12" fill="#666666" text-anchor="end" font-weight="400">15</text><line x1="56" x2="750" y1="66.8" y2="66.8" stroke="#e3e6ea"/><text x="48.0" y="70.8" font-size="12" fill="#666666" text-anchor="end" font-weight="400">20</text><text x="56.0" y="316.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">0</text><text x="229.5" y="316.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">5</text><text x="403.0" y="316.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">10</text><text x="576.5" y="316.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">15</text><text x="750.0" y="316.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">20</text><text x="26.0" y="20.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">高さ（m）</text><text x="403.0" y="334.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">時間（秒）</text><g fill="#257de0" opacity=".55"><circle cx="56.0" cy="267.6" r="2"/><circle cx="58.8" cy="274.5" r="2"/><circle cx="61.6" cy="262.7" r="2"/><circle cx="64.3" cy="269.8" r="2"/><circle cx="67.1" cy="269.4" r="2"/><circle cx="69.9" cy="275.5" r="2"/><circle cx="72.7" cy="281.7" r="2"/><circle cx="75.4" cy="274.0" r="2"/><circle cx="78.2" cy="270.8" r="2"/><circle cx="81.0" cy="272.4" r="2"/><circle cx="83.8" cy="280.9" r="2"/><circle cx="86.5" cy="267.8" r="2"/><circle cx="89.3" cy="280.1" r="2"/><circle cx="92.1" cy="274.2" r="2"/><circle cx="94.9" cy="273.2" r="2"/><circle cx="97.6" cy="263.7" r="2"/><circle cx="100.4" cy="268.8" r="2"/><circle cx="103.2" cy="278.8" r="2"/><circle cx="106.0" cy="266.0" r="2"/><circle cx="108.7" cy="266.2" r="2"/><circle cx="111.5" cy="278.5" r="2"/><circle cx="114.3" cy="270.7" r="2"/><circle cx="117.1" cy="277.4" r="2"/><circle cx="119.8" cy="273.0" r="2"/><circle cx="122.6" cy="263.9" r="2"/><circle cx="125.4" cy="261.7" r="2"/><circle cx="128.2" cy="267.7" r="2"/><circle cx="131.0" cy="268.9" r="2"/><circle cx="133.7" cy="277.1" r="2"/><circle cx="136.5" cy="272.7" r="2"/><circle cx="139.3" cy="278.8" r="2"/><circle cx="142.1" cy="266.9" r="2"/><circle cx="144.8" cy="269.2" r="2"/><circle cx="147.6" cy="268.5" r="2"/><circle cx="150.4" cy="258.1" r="2"/><circle cx="153.2" cy="267.0" r="2"/><circle cx="155.9" cy="273.9" r="2"/><circle cx="158.7" cy="273.4" r="2"/><circle cx="161.5" cy="266.4" r="2"/><circle cx="164.3" cy="256.1" r="2"/><circle cx="167.0" cy="263.8" r="2"/><circle cx="169.8" cy="255.4" r="2"/><circle cx="172.6" cy="264.9" r="2"/><circle cx="175.4" cy="265.4" r="2"/><circle cx="178.1" cy="273.5" r="2"/><circle cx="180.9" cy="269.8" r="2"/><circle cx="183.7" cy="266.3" r="2"/><circle cx="186.5" cy="261.9" r="2"/><circle cx="189.2" cy="256.4" r="2"/><circle cx="192.0" cy="267.7" r="2"/><circle cx="194.8" cy="265.8" r="2"/><circle cx="197.6" cy="251.3" r="2"/><circle cx="200.4" cy="265.1" r="2"/><circle cx="203.1" cy="250.9" r="2"/><circle cx="205.9" cy="249.7" r="2"/><circle cx="208.7" cy="257.0" r="2"/><circle cx="211.5" cy="256.5" r="2"/><circle cx="214.2" cy="255.6" r="2"/><circle cx="217.0" cy="254.2" r="2"/><circle cx="219.8" cy="247.3" r="2"/><circle cx="222.6" cy="254.0" r="2"/><circle cx="225.3" cy="246.3" r="2"/><circle cx="228.1" cy="246.9" r="2"/><circle cx="230.9" cy="248.9" r="2"/><circle cx="233.7" cy="247.7" r="2"/><circle cx="236.4" cy="249.9" r="2"/><circle cx="239.2" cy="253.1" r="2"/><circle cx="242.0" cy="252.3" r="2"/><circle cx="244.8" cy="251.1" r="2"/><circle cx="247.5" cy="253.0" r="2"/><circle cx="250.3" cy="251.0" r="2"/><circle cx="253.1" cy="245.9" r="2"/><circle cx="255.9" cy="240.8" r="2"/><circle cx="258.6" cy="244.1" r="2"/><circle cx="261.4" cy="236.1" r="2"/><circle cx="264.2" cy="251.6" r="2"/><circle cx="267.0" cy="244.5" r="2"/><circle cx="269.8" cy="242.9" r="2"/><circle cx="272.5" cy="231.3" r="2"/><circle cx="275.3" cy="237.2" r="2"/><circle cx="278.1" cy="239.6" r="2"/><circle cx="280.9" cy="237.1" r="2"/><circle cx="283.6" cy="241.0" r="2"/><circle cx="286.4" cy="231.0" r="2"/><circle cx="289.2" cy="235.3" r="2"/><circle cx="292.0" cy="243.5" r="2"/><circle cx="294.7" cy="232.5" r="2"/><circle cx="297.5" cy="242.4" r="2"/><circle cx="300.3" cy="235.6" r="2"/><circle cx="303.1" cy="227.2" r="2"/><circle cx="305.8" cy="220.4" r="2"/><circle cx="308.6" cy="218.1" r="2"/><circle cx="311.4" cy="229.0" r="2"/><circle cx="314.2" cy="231.9" r="2"/><circle cx="316.9" cy="219.9" r="2"/><circle cx="319.7" cy="230.4" r="2"/><circle cx="322.5" cy="228.7" r="2"/><circle cx="325.3" cy="221.5" r="2"/><circle cx="328.0" cy="223.3" r="2"/><circle cx="330.8" cy="220.9" r="2"/><circle cx="333.6" cy="216.8" r="2"/><circle cx="336.4" cy="223.4" r="2"/><circle cx="339.2" cy="226.1" r="2"/><circle cx="341.9" cy="220.2" r="2"/><circle cx="344.7" cy="224.3" r="2"/><circle cx="347.5" cy="206.7" r="2"/><circle cx="350.3" cy="219.8" r="2"/><circle cx="353.0" cy="222.0" r="2"/><circle cx="355.8" cy="219.6" r="2"/><circle cx="358.6" cy="219.7" r="2"/><circle cx="361.4" cy="225.0" r="2"/><circle cx="364.1" cy="216.9" r="2"/><circle cx="366.9" cy="204.6" r="2"/><circle cx="369.7" cy="208.8" r="2"/><circle cx="372.5" cy="205.8" r="2"/><circle cx="375.2" cy="209.3" r="2"/><circle cx="378.0" cy="214.3" r="2"/><circle cx="380.8" cy="207.0" r="2"/><circle cx="383.6" cy="218.0" r="2"/><circle cx="386.3" cy="207.8" r="2"/><circle cx="389.1" cy="212.4" r="2"/><circle cx="391.9" cy="205.9" r="2"/><circle cx="394.7" cy="198.3" r="2"/><circle cx="397.4" cy="207.6" r="2"/><circle cx="400.2" cy="195.7" r="2"/><circle cx="403.0" cy="200.0" r="2"/><circle cx="405.8" cy="196.3" r="2"/><circle cx="408.6" cy="193.9" r="2"/><circle cx="411.3" cy="206.1" r="2"/><circle cx="414.1" cy="195.3" r="2"/><circle cx="416.9" cy="191.3" r="2"/><circle cx="419.7" cy="195.1" r="2"/><circle cx="422.4" cy="193.7" r="2"/><circle cx="425.2" cy="192.8" r="2"/><circle cx="428.0" cy="197.8" r="2"/><circle cx="430.8" cy="201.2" r="2"/><circle cx="433.5" cy="194.6" r="2"/><circle cx="436.3" cy="192.9" r="2"/><circle cx="439.1" cy="191.2" r="2"/><circle cx="441.9" cy="199.2" r="2"/><circle cx="444.6" cy="193.3" r="2"/><circle cx="447.4" cy="186.3" r="2"/><circle cx="450.2" cy="188.8" r="2"/><circle cx="453.0" cy="195.8" r="2"/><circle cx="455.7" cy="186.3" r="2"/><circle cx="458.5" cy="172.8" r="2"/><circle cx="461.3" cy="180.3" r="2"/><circle cx="464.1" cy="180.1" r="2"/><circle cx="466.8" cy="191.0" r="2"/><circle cx="469.6" cy="178.6" r="2"/><circle cx="472.4" cy="178.1" r="2"/><circle cx="475.2" cy="189.8" r="2"/><circle cx="478.0" cy="185.3" r="2"/><circle cx="480.7" cy="181.5" r="2"/><circle cx="483.5" cy="193.7" r="2"/><circle cx="486.3" cy="181.6" r="2"/><circle cx="489.1" cy="193.5" r="2"/><circle cx="491.8" cy="184.3" r="2"/><circle cx="494.6" cy="175.4" r="2"/><circle cx="497.4" cy="179.0" r="2"/><circle cx="500.2" cy="173.7" r="2"/><circle cx="502.9" cy="170.0" r="2"/><circle cx="505.7" cy="183.4" r="2"/><circle cx="508.5" cy="175.3" r="2"/><circle cx="511.3" cy="180.9" r="2"/><circle cx="514.0" cy="182.5" r="2"/><circle cx="516.8" cy="174.1" r="2"/><circle cx="519.6" cy="171.4" r="2"/><circle cx="522.4" cy="180.2" r="2"/><circle cx="525.1" cy="177.9" r="2"/><circle cx="527.9" cy="167.7" r="2"/><circle cx="530.7" cy="174.8" r="2"/><circle cx="533.5" cy="167.5" r="2"/><circle cx="536.2" cy="172.6" r="2"/><circle cx="539.0" cy="164.8" r="2"/><circle cx="541.8" cy="171.4" r="2"/><circle cx="544.6" cy="165.5" r="2"/><circle cx="547.4" cy="170.8" r="2"/><circle cx="550.1" cy="163.3" r="2"/><circle cx="552.9" cy="175.6" r="2"/><circle cx="555.7" cy="178.2" r="2"/><circle cx="558.5" cy="179.2" r="2"/><circle cx="561.2" cy="174.7" r="2"/><circle cx="564.0" cy="172.6" r="2"/><circle cx="566.8" cy="166.3" r="2"/><circle cx="569.6" cy="178.9" r="2"/><circle cx="572.3" cy="161.0" r="2"/><circle cx="575.1" cy="165.7" r="2"/><circle cx="577.9" cy="160.6" r="2"/><circle cx="580.7" cy="163.4" r="2"/><circle cx="583.4" cy="171.9" r="2"/><circle cx="586.2" cy="166.6" r="2"/><circle cx="589.0" cy="171.3" r="2"/><circle cx="591.8" cy="169.7" r="2"/><circle cx="594.5" cy="167.9" r="2"/><circle cx="597.3" cy="170.7" r="2"/><circle cx="600.1" cy="168.6" r="2"/><circle cx="602.9" cy="171.0" r="2"/><circle cx="605.6" cy="176.7" r="2"/><circle cx="608.4" cy="169.4" r="2"/><circle cx="611.2" cy="174.7" r="2"/><circle cx="614.0" cy="175.6" r="2"/><circle cx="616.8" cy="169.9" r="2"/><circle cx="619.5" cy="158.0" r="2"/><circle cx="622.3" cy="166.2" r="2"/><circle cx="625.1" cy="176.0" r="2"/><circle cx="627.9" cy="182.3" r="2"/><circle cx="630.6" cy="167.0" r="2"/><circle cx="633.4" cy="173.1" r="2"/><circle cx="636.2" cy="180.7" r="2"/><circle cx="639.0" cy="172.4" r="2"/><circle cx="641.7" cy="174.0" r="2"/><circle cx="644.5" cy="168.5" r="2"/><circle cx="647.3" cy="174.8" r="2"/><circle cx="650.1" cy="169.9" r="2"/><circle cx="652.8" cy="172.1" r="2"/><circle cx="655.6" cy="171.2" r="2"/><circle cx="658.4" cy="168.4" r="2"/><circle cx="661.2" cy="179.5" r="2"/><circle cx="663.9" cy="182.4" r="2"/><circle cx="666.7" cy="180.4" r="2"/><circle cx="669.5" cy="174.7" r="2"/><circle cx="672.3" cy="177.3" r="2"/><circle cx="675.0" cy="170.5" r="2"/><circle cx="677.8" cy="170.1" r="2"/><circle cx="680.6" cy="183.9" r="2"/><circle cx="683.4" cy="175.9" r="2"/><circle cx="686.2" cy="174.3" r="2"/><circle cx="688.9" cy="169.5" r="2"/><circle cx="691.7" cy="181.7" r="2"/><circle cx="694.5" cy="177.5" r="2"/><circle cx="697.3" cy="177.3" r="2"/><circle cx="700.0" cy="173.5" r="2"/><circle cx="702.8" cy="179.3" r="2"/><circle cx="705.6" cy="187.4" r="2"/><circle cx="708.4" cy="177.7" r="2"/><circle cx="711.1" cy="176.7" r="2"/><circle cx="713.9" cy="183.2" r="2"/><circle cx="716.7" cy="177.8" r="2"/><circle cx="719.5" cy="194.7" r="2"/><circle cx="722.2" cy="186.6" r="2"/><circle cx="725.0" cy="187.0" r="2"/><circle cx="727.8" cy="191.4" r="2"/><circle cx="730.6" cy="196.1" r="2"/><circle cx="733.3" cy="186.7" r="2"/><circle cx="736.1" cy="186.2" r="2"/><circle cx="738.9" cy="184.9" r="2"/><circle cx="741.7" cy="186.7" r="2"/><circle cx="744.4" cy="184.2" r="2"/><circle cx="747.2" cy="187.3" r="2"/><circle cx="750.0" cy="181.7" r="2"/><title>気圧計</title></g><polyline fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round"  points="56.0,275.2 62.9,275.1 69.9,274.9 76.8,274.6 83.8,274.1 90.7,273.6 97.6,273.1 104.6,272.4 111.5,271.5 118.5,270.6 125.4,269.5 132.3,268.4 139.3,267.1 146.2,265.6 153.2,264.1 160.1,262.3 167.0,260.5 174.0,258.6 180.9,256.5 187.9,254.4 194.8,252.3 201.7,250.0 208.7,247.7 215.6,245.3 222.6,242.7 229.5,240.2 236.4,237.6 243.4,234.9 250.3,232.3 257.3,229.6 264.2,226.9 271.1,224.1 278.1,221.3 285.0,218.5 292.0,215.6 298.9,212.7 305.8,209.8 312.8,206.9 319.7,203.9 326.7,200.9 333.6,197.8 340.5,194.8 347.5,191.6 354.4,188.5 361.4,185.3 368.3,182.1 375.2,179.0 382.2,175.9 389.1,172.8 396.1,169.8 403.0,166.9 409.9,164.0 416.9,161.1 423.8,158.3 430.8,155.4 437.7,152.6 444.6,149.9 451.6,147.1 458.5,144.4 465.5,141.7 472.4,139.0 479.3,136.4 486.3,133.7 493.2,131.1 500.2,128.5 507.1,125.9 514.0,123.5 521.0,121.1 527.9,118.8 534.9,116.6 541.8,114.4 548.7,112.2 555.7,110.1 562.6,108.1 569.6,106.1 576.5,104.2 583.4,102.4 590.4,100.6 597.3,98.9 604.3,97.2 611.2,95.6 618.1,94.1 625.1,92.7 632.0,91.2 639.0,89.9 645.9,88.6 652.8,87.3 659.8,86.0 666.7,84.8 673.7,83.6 680.6,82.4 687.5,81.2 694.5,80.1 701.4,79.0 708.4,78.0 715.3,77.1 722.2,76.3 729.2,75.6 736.1,74.8 743.1,74.1 750.0,73.4"><title>加速度を足すだけ</title></polyline><polyline fill="none" stroke="#191919" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5 4" points="56.0,275.2 62.9,275.1 69.9,275.0 76.8,274.8 83.8,274.5 90.7,274.1 97.6,273.7 104.6,273.1 111.5,272.5 118.5,271.8 125.4,271.1 132.3,270.2 139.3,269.3 146.2,268.3 153.2,267.2 160.1,266.1 167.0,264.9 174.0,263.6 180.9,262.2 187.9,260.8 194.8,259.4 201.7,257.8 208.7,256.3 215.6,254.6 222.6,253.0 229.5,251.2 236.4,249.4 243.4,247.6 250.3,245.8 257.3,243.9 264.2,242.0 271.1,240.0 278.1,238.0 285.0,236.0 292.0,234.0 298.9,231.9 305.8,229.9 312.8,227.8 319.7,225.7 326.7,223.6 333.6,221.6 340.5,219.5 347.5,217.4 354.4,215.3 361.4,213.3 368.3,211.2 375.2,209.2 382.2,207.2 389.1,205.3 396.1,203.3 403.0,201.4 409.9,199.5 416.9,197.7 423.8,195.9 430.8,194.1 437.7,192.4 444.6,190.8 451.6,189.2 458.5,187.6 465.5,186.1 472.4,184.7 479.3,183.3 486.3,182.0 493.2,180.7 500.2,179.6 507.1,178.5 514.0,177.4 521.0,176.5 527.9,175.6 534.9,174.7 541.8,174.0 548.7,173.4 555.7,172.8 562.6,172.3 569.6,171.9 576.5,171.5 583.4,171.3 590.4,171.1 597.3,171.0 604.3,171.0 611.2,171.1 618.1,171.3 625.1,171.5 632.0,171.8 639.0,172.2 645.9,172.7 652.8,173.3 659.8,174.0 666.7,174.7 673.7,175.5 680.6,176.4 687.5,177.3 694.5,178.4 701.4,179.5 708.4,180.6 715.3,181.9 722.2,183.2 729.2,184.6 736.1,186.0 743.1,187.5 750.0,189.0"><title>真の高さ</title></polyline><polyline fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round"  points="56.0,269.1 59.5,276.5 62.9,274.2 66.4,273.3 69.9,274.2 73.3,275.1 76.8,275.5 80.3,275.6 83.8,275.5 87.2,275.1 90.7,276.0 94.2,275.7 97.6,275.1 101.1,274.5 104.6,273.5 108.0,273.0 111.5,271.9 115.0,270.8 118.5,270.0 121.9,270.8 125.4,269.3 128.9,269.2 132.3,268.7 135.8,268.9 139.3,268.5 142.8,268.1 146.2,267.2 149.7,266.1 153.2,265.1 156.6,264.9 160.1,264.1 163.6,263.6 167.0,262.8 170.5,261.9 174.0,261.8 177.4,261.0 180.9,261.1 184.4,260.6 187.9,259.9 191.3,259.3 194.8,258.7 198.3,257.7 201.7,257.5 205.2,256.6 208.7,255.4 212.2,255.1 215.6,254.0 219.1,253.1 222.6,252.0 226.0,250.9 229.5,250.5 233.0,249.6 236.4,249.0 239.9,248.7 243.4,247.8 246.8,247.6 250.3,247.1 253.8,246.0 257.3,245.2 260.7,244.0 264.2,242.6 267.7,241.6 271.1,240.6 274.6,239.2 278.1,238.5 281.6,236.9 285.0,236.3 288.5,235.5 292.0,234.3 295.4,233.3 298.9,232.8 302.4,231.5 305.8,230.1 309.3,229.0 312.8,227.8 316.2,226.8 319.7,225.9 323.2,225.0 326.7,223.7 330.1,221.8 333.6,221.2 337.1,220.6 340.5,219.5 344.0,218.4 347.5,217.1 350.9,216.8 354.4,215.7 357.9,214.5 361.4,214.0 364.8,212.6 368.3,211.6 371.8,210.4 375.2,208.9 378.7,208.4 382.2,207.1 385.6,206.2 389.1,205.4 392.6,204.2 396.1,202.7 399.5,202.1 403.0,200.8 406.5,199.6 409.9,198.3 413.4,197.6 416.9,196.7 420.4,196.1 423.8,194.8 427.3,193.6 430.8,193.2 434.2,192.9 437.7,192.1 441.2,191.3 444.6,190.9 448.1,189.6 451.6,188.7 455.1,187.9 458.5,186.6 462.0,185.8 465.5,184.9 468.9,184.7 472.4,184.0 475.9,183.2 479.3,182.7 482.8,182.0 486.3,181.8 489.8,181.9 493.2,181.6 496.7,180.5 500.2,179.4 503.6,178.3 507.1,178.0 510.6,177.0 514.0,176.8 517.5,176.6 521.0,175.2 524.5,174.5 527.9,173.7 531.4,173.2 534.9,173.1 538.3,172.5 541.8,172.1 545.3,171.6 548.7,171.2 552.2,171.2 555.7,171.2 559.1,170.8 562.6,170.9 566.1,170.4 569.6,170.9 573.0,170.2 576.5,170.1 580.0,169.9 583.4,170.0 586.9,169.4 590.4,169.4 593.9,169.1 597.3,169.3 600.8,169.9 604.3,170.4 607.7,170.6 611.2,170.8 614.7,170.8 618.1,171.0 621.6,171.1 625.1,171.0 628.5,171.1 632.0,171.0 635.5,171.3 639.0,171.6 642.4,172.0 645.9,172.0 649.4,172.5 652.8,172.8 656.3,173.2 659.8,173.2 663.2,173.4 666.7,174.2 670.2,174.4 673.7,174.6 677.1,174.9 680.6,175.3 684.1,176.1 687.5,176.4 691.0,176.4 694.5,177.0 698.0,177.3 701.4,178.0 704.9,178.1 708.4,179.2 711.8,179.4 715.3,179.9 718.8,180.6 722.2,181.4 725.7,182.3 729.2,183.5 732.6,184.5 736.1,185.4 739.6,185.8 743.1,186.6 746.5,187.3 750.0,187.8"><title>混ぜた推定</title></polyline><circle cx="127" cy="16" r="4" fill="#257de0"/><text x="144.0" y="20.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400">気圧計</text><line x1="207" x2="229" y1="16" y2="16" stroke="#f47230" stroke-width="2" /><text x="235.0" y="20.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400">加速度を足すだけ</text><line x1="363" x2="385" y1="16" y2="16" stroke="#191919" stroke-width="2" stroke-dasharray="5 4"/><text x="391.0" y="20.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400">真の高さ</text><line x1="467" x2="489" y1="16" y2="16" stroke="#00b894" stroke-width="2" /><text x="495.0" y="20.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400">混ぜた推定</text><text x="758.0" y="77.4" font-size="12" fill="#191919" text-anchor="start" font-weight="400">加速度だけ：ずれる</text><text x="758.0" y="191.8" font-size="12" fill="#191919" text-anchor="start" font-weight="400">混ぜた推定</text></svg><figcaption>図：高さの推定（最初の20秒）。気圧計の値は大きくばらつき、混ぜた推定は真の高さに沿う</figcaption></figure>
+<p>加速度計のずれは 0.05 m/s² とわずかですが、足し続けると60秒で約95mもの誤差になります。気圧計と混ぜると、どちらか一方より正確になります。</p>
+<ul><li><code>q</code> を大きくすると気圧計を信じ、反応は速いがふらつきます。小さくすると滑らかですが、加速度計のずれに引っ張られます。</li><li>実際の EKF は、予測から大きく外れた観測を捨てます。GNSS の値が急に跳んだときに、機体が飛び跳ねるのを防ぐためです。</li></ul>
+<div class="note"><strong>ポイント</strong>：不調の原因は、制御ではなく <strong>状態推定の誤り</strong> であることがよくあります。「間違った位置を信じて、正しく制御している」状態です。ログでは、まず推定が正しいかを見てください（19章）。</div>
+<h2 id="s9">9. PID制御を自分で作る<span class="lv lv2">基礎</span></h2>
+<h3>9.1 考え方</h3>
+<p>PID 制御は、目標との差から、出す力を決める方法です。</p>
+<table class="small"><thead><tr><th>部分</th><th>見るもの</th><th>働き</th><th>強すぎると</th></tr></thead><tbody><tr><td>P（比例）</td><td>今の差</td><td>差が大きいほど強く戻す</td><td>行き過ぎて揺れる</td></tr><tr><td>I（積分）</td><td>たまった差</td><td>残ったわずかな差をなくす</td><td>ゆっくり大きく揺れる</td></tr><tr><td>D（微分）</td><td>差の変わる速さ</td><td>ブレーキをかける</td><td>細かく震える。モーターが熱くなる</td></tr></tbody></table>
+<h3>9.2 動かす：高さを保つ</h3>
+<p>荷物を載せて、機体がプログラムの想定より5%重い場合を試します。</p>
+<pre class="long"><code># d01_altitude_pid.py  高さを保つPID制御を、P → PD → PID の順に試す
+G = 9.81          # 重力加速度 [m/s^2]
+MASS = 1.05       # 本当の重さ [kg]
+MASS_GUESS = 1.0  # プログラムが思い込んでいる重さ（荷物の分だけずれている）
+DT = 0.01         # 計算の間隔 [秒]（100Hz）
+T_MAX = 20.0      # 推力の上限 [N]
+
+
+def simulate(kp, ki, kd, target=5.0, seconds=20.0):
+    """高さの記録 [(時刻, 高さ), ...] を返す"""
+    h, v, integral = 0.0, 0.0, 0.0
+    log = []
+    for i in range(int(seconds / DT)):
+        error = target - h
+        thrust = MASS_GUESS * G + kp * error + ki * integral - kd * v
+        limited = max(0.0, min(T_MAX, thrust))
+        if limited == thrust:          # 上限に当たっている間は積分を止める
+            integral += error * DT
+        v += (limited / MASS - G) * DT
+        h += v * DT
+        if h &lt; 0.0:                    # 地面より下には行かない
+            h, v = 0.0, max(0.0, v)
+        log.append((i * DT, h))
+    return log
+
+
+if __name__ == "__main__":
+    for name, gains in {"P": (4, 0, 0), "PD": (4, 0, 4), "PID": (4, 1.5, 4)}.items():
+        log = simulate(*gains)
+        peak = max(h for _, h in log)
+        tail = [h for t, h in log if t &gt; 15]
+        print(f"{name:3s} 最高 {peak:5.2f} m  最後の5秒 {min(tail):5.2f}〜{max(tail):5.2f} m")</code></pre>
+<p>実行結果：</p>
+<pre><code>P   最高  9.62 m  最後の5秒  0.00〜 9.62 m
+PD  最高  4.88 m  最後の5秒  4.88〜 4.88 m
+PID 最高  5.93 m  最後の5秒  5.00〜 5.00 m</code></pre>
+<figure class="fig"><svg viewBox="0 0 900 340" role="img" aria-label="高さ（m）のグラフ"><line x1="56" x2="750" y1="296.0" y2="296.0" stroke="#e3e6ea"/><text x="48.0" y="300.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">0</text><line x1="56" x2="750" y1="246.0" y2="246.0" stroke="#e3e6ea"/><text x="48.0" y="250.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">2</text><line x1="56" x2="750" y1="196.0" y2="196.0" stroke="#e3e6ea"/><text x="48.0" y="200.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">4</text><line x1="56" x2="750" y1="146.0" y2="146.0" stroke="#e3e6ea"/><text x="48.0" y="150.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">6</text><line x1="56" x2="750" y1="96.0" y2="96.0" stroke="#e3e6ea"/><text x="48.0" y="100.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">8</text><line x1="56" x2="750" y1="46.0" y2="46.0" stroke="#e3e6ea"/><text x="48.0" y="50.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">10</text><text x="56.0" y="316.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">0</text><text x="287.3" y="316.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">5</text><text x="518.7" y="316.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">10</text><text x="750.0" y="316.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">15</text><text x="26.0" y="20.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">高さ（m）</text><text x="403.0" y="334.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">時間（秒）</text><polyline fill="none" stroke="#8a8f98" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4" points="56.0,171.0 750.0,171.0"><title>目標</title></polyline><polyline fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"  points="56.0,296.0 59.7,295.0 63.4,292.5 67.1,288.5 70.8,283.0 74.5,276.1 78.2,267.7 81.9,257.8 85.6,246.5 89.3,233.6 93.0,219.4 96.7,204.0 100.4,187.9 104.1,171.5 107.8,155.2 111.5,139.3 115.2,124.2 118.9,110.4 122.6,98.1 126.3,87.3 130.0,78.1 133.7,70.5 137.4,64.4 141.1,60.0 144.8,57.0 148.5,55.7 152.2,55.9 155.9,57.7 159.6,61.1 163.3,66.0 167.0,72.5 170.7,80.6 174.4,90.2 178.1,101.5 181.8,114.2 185.5,128.5 189.2,143.8 192.9,159.9 196.7,176.3 200.4,192.6 204.1,208.5 207.8,223.6 211.5,237.5 215.2,249.9 218.9,260.8 222.6,270.3 226.3,278.3 230.0,284.8 233.7,289.8 237.4,293.3 241.1,295.4 244.8,296.0 248.5,295.0 252.2,292.5 255.9,288.5 259.6,283.0 263.3,276.1 267.0,267.7 270.7,257.8 274.4,246.5 278.1,233.6 281.8,219.4 285.5,204.0 289.2,187.9 292.9,171.5 296.6,155.2 300.3,139.3 304.0,124.2 307.7,110.4 311.4,98.1 315.1,87.3 318.8,78.1 322.5,70.5 326.2,64.4 329.9,60.0 333.6,57.0 337.3,55.7 341.0,55.9 344.7,57.7 348.4,61.1 352.1,66.0 355.8,72.5 359.5,80.6 363.2,90.2 366.9,101.5 370.6,114.2 374.3,128.5 378.0,143.8 381.7,159.9 385.4,176.3 389.1,192.6 392.8,208.5 396.5,223.6 400.2,237.5 403.9,249.9 407.6,260.8 411.3,270.3 415.0,278.3 418.7,284.8 422.4,289.8 426.1,293.3 429.8,295.4 433.5,296.0 437.2,295.0 440.9,292.5 444.6,288.5 448.3,283.0 452.0,276.1 455.7,267.7 459.4,257.8 463.1,246.5 466.8,233.6 470.5,219.4 474.3,204.0 478.0,187.9 481.7,171.5 485.4,155.2 489.1,139.3 492.8,124.2 496.5,110.4 500.2,98.1 503.9,87.3 507.6,78.1 511.3,70.5 515.0,64.4 518.7,60.0 522.4,57.0 526.1,55.7 529.8,55.9 533.5,57.7 537.2,61.1 540.9,66.0 544.6,72.5 548.3,80.6 552.0,90.2 555.7,101.5 559.4,114.2 563.1,128.5 566.8,143.8 570.5,159.9 574.2,176.3 577.9,192.6 581.6,208.5 585.3,223.6 589.0,237.5 592.7,249.9 596.4,260.8 600.1,270.3 603.8,278.3 607.5,284.8 611.2,289.8 614.9,293.3 618.6,295.4 622.3,296.0 626.0,295.0 629.7,292.5 633.4,288.5 637.1,283.0 640.8,276.1 644.5,267.7 648.2,257.8 651.9,246.5 655.6,233.6 659.3,219.4 663.0,204.0 666.7,187.9 670.4,171.5 674.1,155.2 677.8,139.3 681.5,124.2 685.2,110.4 688.9,98.1 692.6,87.3 696.3,78.1 700.0,70.5 703.7,64.4 707.4,60.0 711.1,57.0 714.8,55.7 718.5,55.9 722.2,57.7 725.9,61.1 729.6,66.0 733.3,72.5 737.0,80.6 740.7,90.2 744.4,101.5 748.1,114.2"><title>Pだけ</title></polyline><polyline fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round"  points="56.0,296.0 59.7,295.0 63.4,292.5 67.1,288.5 70.8,283.2 74.5,277.0 78.2,270.2 81.9,263.2 85.6,256.2 89.3,249.3 93.0,242.6 96.7,236.3 100.4,230.3 104.1,224.7 107.8,219.5 111.5,214.8 115.2,210.4 118.9,206.5 122.6,202.9 126.3,199.6 130.0,196.7 133.7,194.1 137.4,191.7 141.1,189.6 144.8,187.7 148.5,186.1 152.2,184.6 155.9,183.3 159.6,182.1 163.3,181.1 167.0,180.2 170.7,179.4 174.4,178.7 178.1,178.1 181.8,177.6 185.5,177.1 189.2,176.7 192.9,176.4 196.7,176.1 200.4,175.8 204.1,175.6 207.8,175.4 211.5,175.2 215.2,175.0 218.9,174.9 222.6,174.8 226.3,174.7 230.0,174.6 233.7,174.5 237.4,174.5 241.1,174.4 244.8,174.4 248.5,174.3 252.2,174.3 255.9,174.2 259.6,174.2 263.3,174.2 267.0,174.2 270.7,174.2 274.4,174.1 278.1,174.1 281.8,174.1 285.5,174.1 289.2,174.1 292.9,174.1 296.6,174.1 300.3,174.1 304.0,174.1 307.7,174.1 311.4,174.1 315.1,174.1 318.8,174.1 322.5,174.1 326.2,174.1 329.9,174.1 333.6,174.1 337.3,174.1 341.0,174.1 344.7,174.1 348.4,174.1 352.1,174.1 355.8,174.1 359.5,174.1 363.2,174.1 366.9,174.1 370.6,174.1 374.3,174.1 378.0,174.1 381.7,174.1 385.4,174.1 389.1,174.1 392.8,174.1 396.5,174.1 400.2,174.1 403.9,174.1 407.6,174.1 411.3,174.1 415.0,174.1 418.7,174.1 422.4,174.1 426.1,174.1 429.8,174.1 433.5,174.1 437.2,174.1 440.9,174.1 444.6,174.1 448.3,174.1 452.0,174.1 455.7,174.1 459.4,174.1 463.1,174.1 466.8,174.1 470.5,174.1 474.3,174.1 478.0,174.1 481.7,174.1 485.4,174.1 489.1,174.1 492.8,174.1 496.5,174.1 500.2,174.1 503.9,174.1 507.6,174.1 511.3,174.1 515.0,174.1 518.7,174.1 522.4,174.1 526.1,174.1 529.8,174.1 533.5,174.1 537.2,174.1 540.9,174.1 544.6,174.1 548.3,174.1 552.0,174.1 555.7,174.1 559.4,174.1 563.1,174.1 566.8,174.1 570.5,174.1 574.2,174.1 577.9,174.1 581.6,174.1 585.3,174.1 589.0,174.1 592.7,174.1 596.4,174.1 600.1,174.1 603.8,174.1 607.5,174.1 611.2,174.1 614.9,174.1 618.6,174.1 622.3,174.1 626.0,174.1 629.7,174.1 633.4,174.1 637.1,174.1 640.8,174.1 644.5,174.1 648.2,174.1 651.9,174.1 655.6,174.1 659.3,174.1 663.0,174.1 666.7,174.1 670.4,174.1 674.1,174.1 677.8,174.1 681.5,174.1 685.2,174.1 688.9,174.1 692.6,174.1 696.3,174.1 700.0,174.1 703.7,174.1 707.4,174.1 711.1,174.1 714.8,174.1 718.5,174.1 722.2,174.1 725.9,174.1 729.6,174.1 733.3,174.1 737.0,174.1 740.7,174.1 744.4,174.1 748.1,174.1"><title>PD</title></polyline><polyline fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round"  points="56.0,296.0 59.7,295.0 63.4,292.5 67.1,288.5 70.8,283.2 74.5,276.9 78.2,269.9 81.9,262.5 85.6,254.9 89.3,247.3 93.0,239.8 96.7,232.4 100.4,225.3 104.1,218.5 107.8,212.0 111.5,205.9 115.2,200.1 118.9,194.7 122.6,189.6 126.3,184.9 130.0,180.6 133.7,176.6 137.4,173.0 141.1,169.7 144.8,166.6 148.5,163.9 152.2,161.5 155.9,159.3 159.6,157.3 163.3,155.6 167.0,154.1 170.7,152.7 174.4,151.6 178.1,150.7 181.8,149.9 185.5,149.2 189.2,148.7 192.9,148.3 196.7,148.0 200.4,147.8 204.1,147.8 207.8,147.8 211.5,147.8 215.2,148.0 218.9,148.2 222.6,148.5 226.3,148.8 230.0,149.2 233.7,149.6 237.4,150.0 241.1,150.5 244.8,151.0 248.5,151.5 252.2,152.0 255.9,152.5 259.6,153.1 263.3,153.7 267.0,154.2 270.7,154.8 274.4,155.4 278.1,155.9 281.8,156.5 285.5,157.0 289.2,157.6 292.9,158.1 296.6,158.7 300.3,159.2 304.0,159.7 307.7,160.2 311.4,160.7 315.1,161.2 318.8,161.6 322.5,162.1 326.2,162.5 329.9,162.9 333.6,163.4 337.3,163.8 341.0,164.1 344.7,164.5 348.4,164.9 352.1,165.2 355.8,165.5 359.5,165.9 363.2,166.2 366.9,166.4 370.6,166.7 374.3,167.0 378.0,167.2 381.7,167.5 385.4,167.7 389.1,167.9 392.8,168.1 396.5,168.3 400.2,168.5 403.9,168.7 407.6,168.9 411.3,169.0 415.0,169.2 418.7,169.3 422.4,169.5 426.1,169.6 429.8,169.7 433.5,169.8 437.2,169.9 440.9,170.0 444.6,170.1 448.3,170.2 452.0,170.3 455.7,170.4 459.4,170.4 463.1,170.5 466.8,170.6 470.5,170.6 474.3,170.7 478.0,170.7 481.7,170.8 485.4,170.8 489.1,170.8 492.8,170.9 496.5,170.9 500.2,170.9 503.9,171.0 507.6,171.0 511.3,171.0 515.0,171.0 518.7,171.0 522.4,171.1 526.1,171.1 529.8,171.1 533.5,171.1 537.2,171.1 540.9,171.1 544.6,171.1 548.3,171.1 552.0,171.1 555.7,171.1 559.4,171.1 563.1,171.1 566.8,171.1 570.5,171.1 574.2,171.1 577.9,171.1 581.6,171.1 585.3,171.1 589.0,171.1 592.7,171.1 596.4,171.1 600.1,171.1 603.8,171.1 607.5,171.1 611.2,171.1 614.9,171.1 618.6,171.1 622.3,171.1 626.0,171.1 629.7,171.1 633.4,171.1 637.1,171.1 640.8,171.1 644.5,171.1 648.2,171.1 651.9,171.1 655.6,171.1 659.3,171.1 663.0,171.1 666.7,171.1 670.4,171.1 674.1,171.1 677.8,171.1 681.5,171.1 685.2,171.1 688.9,171.1 692.6,171.1 696.3,171.1 700.0,171.1 703.7,171.0 707.4,171.0 711.1,171.0 714.8,171.0 718.5,171.0 722.2,171.0 725.9,171.0 729.6,171.0 733.3,171.0 737.0,171.0 740.7,171.0 744.4,171.0 748.1,171.0"><title>PID</title></polyline><line x1="116" x2="138" y1="16" y2="16" stroke="#8a8f98" stroke-width="2" stroke-dasharray="5 4"/><text x="144.0" y="20.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400">目標</text><line x1="194" x2="216" y1="16" y2="16" stroke="#257de0" stroke-width="2" /><text x="222.0" y="20.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400">Pだけ</text><line x1="285" x2="307" y1="16" y2="16" stroke="#f47230" stroke-width="2" /><text x="313.0" y="20.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400">PD</text><line x1="363" x2="385" y1="16" y2="16" stroke="#00b894" stroke-width="2" /><text x="391.0" y="20.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400">PID</text><text x="758.0" y="168.8" font-size="12" fill="#191919" text-anchor="start" font-weight="400">PID：5.00 m</text><text x="758.0" y="187.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400">PD：4.88 m</text><text x="758.0" y="118.2" font-size="12" fill="#191919" text-anchor="start" font-weight="400">P：揺れ続ける</text></svg><figcaption>図：目標5 mに対する高さの変化（最初の15秒）</figcaption></figure>
+<ul><li><strong>P だけ</strong> では、ブレーキがないので上下に揺れ続けます。</li><li><strong>PD</strong> は揺れませんが、重い分だけ 0.12m 下で止まります。</li><li><strong>PID</strong> は 5.00m に着きます。その代わり、途中で 0.93m 行き過ぎました。行き過ぎを減らすには、9.3 のように速度の目標を間に挟みます。</li></ul>
+<p>コードの「上限に当たっている間は積分を止める」は <strong>アンチワインドアップ</strong> といいます。これがないと、力を出し切っている間に I がたまり続け、大きく行き過ぎます。</p>
+<h3>9.3 入れ子の制御：横へ動く</h3>
+<p>本物のドローンは、位置 → 速度 → 傾き → 回転の速さ、の順に制御を重ねます。横から見た2次元の機体で再現します。</p>
+<pre class="long"><code># d03_quad2d.py  横から見た2次元のドローンを、入れ子の制御で動かす
+import math
+
+G, MASS, ARM, INERTIA, DT = 9.81, 1.0, 0.2, 0.02, 0.002   # ARM: 中心からモーターまで[m]
+MOTOR_MAX = 10.0                                         # モーター1つの最大推力[N]
+
+
+def clamp(value, limit):
+    return max(-limit, min(limit, value))
+
+
+def fly(goal_x, goal_z, seconds=12.0, mass=MASS):
+    x = z = vx = vz = tilt = rate = 0.0
+    log = []
+    for i in range(int(seconds / DT)):
+        # 1) 位置 → 目標の速度（速すぎないように上限を付ける）
+        want_vx = clamp(1.0 * (goal_x - x), 3.0)
+        want_vz = clamp(1.5 * (goal_z - z), 2.0)
+        # 2) 速度 → 目標の傾きと、全体の推力
+        want_tilt = clamp(2.0 * (want_vx - vx) / G, math.radians(25))
+        thrust = MASS * (G + 4.0 * (want_vz - vz)) / max(0.5, math.cos(tilt))
+        # 3) 傾き → 目標の回転の速さ → 回す力
+        want_rate = clamp(8.0 * (want_tilt - tilt), 4.0)
+        torque = INERTIA * 25.0 * (want_rate - rate)
+        # 4) ミキサー：推力と回す力を、左右のモーターに割り振る
+        left = max(0.0, min(MOTOR_MAX, thrust / 2 + torque / (2 * ARM)))
+        right = max(0.0, min(MOTOR_MAX, thrust / 2 - torque / (2 * ARM)))
+        # 機体の動き（物理法則）。tilt が正のとき、右（x の正）へ傾く
+        total = left + right
+        rate += (left - right) * ARM / INERTIA * DT
+        tilt += rate * DT
+        vx += total * math.sin(tilt) / mass * DT
+        vz += (total * math.cos(tilt) / mass - G) * DT
+        x += vx * DT
+        z += vz * DT
+        log.append((i * DT, x, z, math.degrees(tilt)))
+    return log
+
+
+if __name__ == "__main__":
+    log = fly(10.0, 5.0)
+    for t, x, z, tilt in log[::1000]:
+        print(f"{t:4.1f}秒  横 {x:5.2f} m  高さ {z:5.2f} m  傾き {tilt:6.1f} 度")
+    print(f"最大の傾き {max(abs(r[3]) for r in log):.1f} 度、"
+          f"横の行き過ぎ {max(r[1] for r in log) - 10:.2f} m")</code></pre>
+<p>実行結果：</p>
+<pre><code> 0.0秒  横  0.00 m  高さ  0.00 m  傾き    0.0 度
+ 2.0秒  横  4.63 m  高さ  3.49 m  傾き    0.2 度
+ 4.0秒  横  9.79 m  高さ  5.02 m  傾き  -11.7 度
+ 6.0秒  横 10.06 m  高さ  5.00 m  傾き    0.6 度
+ 8.0秒  横  9.99 m  高さ  5.00 m  傾き    0.0 度
+10.0秒  横 10.00 m  高さ  5.00 m  傾き   -0.0 度
+最大の傾き 24.1 度、横の行き過ぎ 0.18 m</code></pre>
+<p>4秒の時点で、傾きがマイナス（進む向きと逆）になっています。ブレーキをかけるために、機体が反対へ傾いているのです。</p>
+<p><strong>内側ほど速く動かす</strong> のが鉄則です。傾きの制御が位置の制御より遅いと、指示が追い付かず揺れます。調整も、内側（回転の速さ）から外側（位置）の順に行います。</p>
+<h3>9.4 実機がこのプログラムより難しい理由</h3>
+<ul><li>モーターは、指示してから力が出るまでに遅れがある。</li><li>電池が減ると、同じ指示でも推力が弱くなる。</li><li>風、地面の近くの気流、振動がある。</li><li>計算の間隔が乱れると、D の計算が荒れる。そのため、制御の処理は決まった間隔で動く専用の基板に任せる。</li></ul>
+<h2 id="s10">10. MAVLink：機体と話す<span class="lv lv2">基礎</span></h2>
+<h3>10.1 何のための規格か</h3>
+<p>MAVLink は、機体・地上局・機上コンピューターの間で使う、小さく軽い通信の決まりです。PX4 と ArduPilot の両方が使います。</p>
+<table class="small"><thead><tr><th>仕組み</th><th>内容</th><th>例</th></tr></thead><tbody><tr><td>ハートビート</td><td>「生きている」という定期的な合図。無線では1秒に1回が一般的</td><td><code>HEARTBEAT</code></td></tr><tr><td>状態の送信</td><td>届かなくても送り直さない。新しい値で上書きする</td><td><code>ATTITUDE</code>、<code>GLOBAL_POSITION_INT</code></td></tr><tr><td>命令</td><td>返事（ACK）を待ち、なければ送り直す</td><td><code>COMMAND_LONG</code> → <code>COMMAND_ACK</code></td></tr></tbody></table>
+<div class="note"><strong>注意</strong>：命令の「受け付けた」という返事は、<strong>「終わった」という意味ではありません。</strong> 離陸の命令なら、返事の後に高さの値を見て、本当に上がったかを確かめます。</div>
+<h3>10.2 中身を作って読む</h3>
+<p>ふだんはライブラリに任せますが、一度中身を見ておくと、通信の不調を調べやすくなります。</p>
+<pre class="long"><code># d05_mavlink.py  MAVLink 2 のデータを、ライブラリなしで作って読む（学習用）
+import hashlib
+import hmac
+import struct
+
+# 番号: (名前, データの並び, CRC_EXTRA, 項目名)。並びは「大きい型が先」の送信順
+MESSAGES = {
+    0: ("HEARTBEAT", "&lt;IBBBBB", 50,
+        ("custom_mode", "type", "autopilot", "base_mode", "system_status", "mavlink_version")),
+    30: ("ATTITUDE", "&lt;Iffffff", 39,
+         ("time_boot_ms", "roll", "pitch", "yaw", "rollspeed", "pitchspeed", "yawspeed")),
+    33: ("GLOBAL_POSITION_INT", "&lt;IiiiihhhH", 104,
+         ("time_boot_ms", "lat", "lon", "alt", "relative_alt", "vx", "vy", "vz", "hdg")),
+}
+
+
+def crc16(data):
+    """CRC-16/MCRF4XX（データが壊れていないかを調べる計算）"""
+    crc = 0xFFFF
+    for byte in data:
+        tmp = byte ^ (crc &amp; 0xFF)
+        tmp = (tmp ^ (tmp &lt;&lt; 4)) &amp; 0xFF
+        crc = ((crc &gt;&gt; 8) ^ (tmp &lt;&lt; 8) ^ (tmp &lt;&lt; 3) ^ (tmp &gt;&gt; 4)) &amp; 0xFFFF
+    return crc
+
+
+def signature(key, signed_part):
+    return hashlib.sha256(key + signed_part).digest()[:6]
+
+
+def encode(msg_id, values, seq=0, sysid=1, compid=1, key=None, timestamp=0):
+    _, fmt, extra, _ = MESSAGES[msg_id]
+    payload = struct.pack(fmt, *values)
+    payload = payload[:1] + payload[1:].rstrip(b"\x00")   # 末尾の0は送らない決まり
+    header = struct.pack("&lt;BBBBBB", len(payload), 1 if key else 0, 0, seq, sysid, compid)
+    body = header + msg_id.to_bytes(3, "little") + payload
+    frame = b"\xfd" + body + struct.pack("&lt;H", crc16(body + bytes([extra])))
+    if key:                                               # 署名（なりすまし対策）
+        frame += b"\x00" + timestamp.to_bytes(6, "little")
+        frame += signature(key, frame)
+    return frame
+
+
+def decode(frame, key=None):
+    if len(frame) &lt; 12 or frame[0] != 0xFD:
+        raise ValueError("MAVLink 2 ではない")
+    size, flags = frame[1], frame[2]
+    if len(frame) != 12 + size + (13 if flags &amp; 1 else 0):
+        raise ValueError("長さが合わない")
+    msg_id = int.from_bytes(frame[7:10], "little")
+    if msg_id not in MESSAGES:
+        raise ValueError(f"知らないメッセージ {msg_id}")
+    name, fmt, extra, fields = MESSAGES[msg_id]
+    end = 10 + size
+    if crc16(frame[1:end] + bytes([extra])) != struct.unpack("&lt;H", frame[end:end + 2])[0]:
+        raise ValueError("CRC が合わない（壊れている）")
+    if key:
+        if not flags &amp; 1:
+            raise ValueError("署名がない")
+        if not hmac.compare_digest(signature(key, frame[:-6]), frame[-6:]):
+            raise ValueError("署名が合わない")
+    payload = frame[10:end].ljust(struct.calcsize(fmt), b"\x00")   # 省かれた0を戻す
+    return name, dict(zip(fields, struct.unpack(fmt, payload)))
+
+
+if __name__ == "__main__":
+    print("CRC の確認:", hex(crc16(b"123456789")), "（正しければ 0x6f91）")
+    frame = encode(33, (1000, 350000000, 1390000000, 60000, 20000, 150, 0, -50, 9000))
+    print("送るデータ:", frame.hex(" "))
+    name, data = decode(frame)
+    print(name, "緯度", data["lat"] / 1e7, "高さ", data["relative_alt"] / 1000, "m",
+          "上昇", -data["vz"] / 100, "m/s")
+
+    broken = bytearray(frame)
+    broken[15] ^= 0x01                      # 1ビットだけ壊す
+    key = hashlib.sha256(b"study only").digest()
+    signed = encode(0, (0, 2, 3, 0, 4, 3), key=key, timestamp=1)
+    tests = {"壊れたデータ": (bytes(broken), None), "署名なし": (frame, key),
+             "正しい署名": (signed, key), "違う鍵": (signed, b"x" * 32)}
+    for label, (data, k) in tests.items():
+        try:
+            print(f"{label}: 受け取った（{decode(data, k)[0]}）")
+        except ValueError as err:
+            print(f"{label}: 捨てた（{err}）")</code></pre>
+<p>実行結果：</p>
+<pre><code>CRC の確認: 0x6f91 （正しければ 0x6f91）
+送るデータ: fd 1c 00 00 00 01 01 21 00 00 e8 03 00 00 80 93 dc 14 80 b7 d9 52 60 ea 00 00 20 4e 00 00 96 00 00 00 ce ff 28 23 07 e7
+GLOBAL_POSITION_INT 緯度 35.0 高さ 20.0 m 上昇 0.5 m/s
+壊れたデータ: 捨てた（CRC が合わない（壊れている））
+署名なし: 捨てた（署名がない）
+正しい署名: 受け取った（HEARTBEAT）
+違う鍵: 捨てた（署名が合わない）</code></pre>
+<table class="small"><thead><tr><th>位置</th><th>上の例の値</th><th>意味</th></tr></thead><tbody><tr><td>1バイト目</td><td><code>fd</code></td><td>MAVLink 2 の始まりの印</td></tr><tr><td>2バイト目</td><td><code>1c</code></td><td>中身の長さ（28バイト）</td></tr><tr><td>3・4バイト目</td><td><code>00 00</code></td><td>署名の有無などの印</td></tr><tr><td>5バイト目</td><td><code>00</code></td><td>通し番号。飛びがあれば、途中で失われたとわかる</td></tr><tr><td>6・7バイト目</td><td><code>01 01</code></td><td>送り主の機体の番号と、部品の番号</td></tr><tr><td>8〜10バイト目</td><td><code>21 00 00</code></td><td>メッセージの種類（33番）</td></tr><tr><td>最後の2バイト</td><td><code>07 e7</code></td><td>壊れていないかを調べる値（CRC）</td></tr></tbody></table>
+<ul><li>緯度は「度 × 1,000万」の整数、高さは mm、速度は cm/s で送ります。<strong>単位の取り違えは、よくある事故の原因です。</strong></li><li><code>CRC_EXTRA</code> は、送り手と受け手で項目の定義が違うときに、気づくための値です。</li></ul>
+<div class="note"><strong>注意</strong>：<strong>MAVLink の中身は暗号化されません。</strong> 署名は、なりすましを防ぎますが、盗み見は防げません。上のコードは署名の形だけを確かめます。本物の実装では、古いデータの再送を見破るために、時刻（timestamp）が増えているかも調べます。</div>
+<h3>10.3 小さな地上局を作る</h3>
+<p>偽の機体からデータを受け取り、通信切れを見つけます。<code>d05_mavlink.py</code> と同じフォルダに置いて動かします。</p>
+<pre class="long"><code># d06_ground_station.py  偽の機体から届くデータを受け取り、通信切れを見つける小さな地上局
+import socket
+import threading
+import time
+
+from d05_mavlink import decode, encode
+
+TIMEOUT = 1.5      # ハートビートが何秒届かなければ「切れた」とみなすか
+
+
+def fake_drone(port, stop_after):
+    """1秒に5回、位置とハートビートを送る。stop_after 秒で黙る（故障のまね）"""
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    start, seq = time.monotonic(), 0
+    while (t := time.monotonic() - start) &lt; stop_after:
+        height_mm = int(min(t * 2000, 5000))
+        for msg_id, values in ((0, (0, 2, 3, 128, 4, 3)),
+                               (33, (int(t * 1000), 350000000, 1390000000,
+                                     60000 + height_mm, height_mm, 0, 0, -200, 0))):
+            sock.sendto(encode(msg_id, values, seq=seq), ("127.0.0.1", port))
+            seq = (seq + 1) % 256
+        time.sleep(0.2)
+    sock.close()
+
+
+def monitor(seconds=5.0, stop_after=3.0):
+    """受け取った数と、出来事の一覧を返す"""
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sock.bind(("127.0.0.1", 0))        # 自分のPCの中だけ。空いている番号を自動で選ぶ
+    sock.settimeout(0.2)
+    threading.Thread(target=fake_drone, args=(sock.getsockname()[1], stop_after),
+                     daemon=True).start()
+    start, last_beat, connected, count, events = time.monotonic(), None, False, 0, []
+    height = 0.0
+    while (now := time.monotonic()) - start &lt; seconds:
+        try:
+            name, data = decode(sock.recv(300))
+            count += 1
+            if name == "HEARTBEAT":
+                last_beat = time.monotonic()
+                if not connected:
+                    connected = True
+                    events.append("接続した")
+            elif name == "GLOBAL_POSITION_INT":
+                height = data["relative_alt"] / 1000
+        except (socket.timeout, ValueError):
+            pass                        # 届かない・壊れている場合も、監視は続ける
+        if connected and time.monotonic() - last_beat &gt; TIMEOUT:
+            connected = False
+            events.append(f"通信が切れた（最後の高さ {height:.1f} m）")
+    sock.close()
+    return count, events
+
+
+if __name__ == "__main__":
+    count, events = monitor()
+    print("受け取った数:", "20件以上" if count &gt;= 20 else count)
+    for event in events:
+        print("・" + event)</code></pre>
+<p>実行結果：</p>
+<pre><code>受け取った数: 20件以上
+・接続した
+・通信が切れた（最後の高さ 5.0 m）</code></pre>
+<p>ポイントは2つです。<strong>通信切れは「何も届かない」ことなので、受信を待つだけのプログラムでは気づけません。</strong> 時間切れを付けて、定期的に調べます。また、画面には「最後に届いた値」が残るので、いつの値かも一緒に表示します。</p>
+<h2 id="s11">11. 開発の土台を選ぶ<span class="lv lv2">基礎</span></h2>
+<h3>11.1 自由に改造できる自動操縦ソフト</h3>
+<table class="small"><thead><tr><th>ソフト</th><th>最新の安定版（2026-12-26 時点）</th><th>ライセンス</th><th>向いている用途</th></tr></thead><tbody><tr><td>PX4</td><td>v1.18.0（11月24日）</td><td>BSD。改造した部分を公開しなくてよい</td><td>製品開発、研究、ROS 2 との連携</td></tr><tr><td>ArduPilot</td><td>Copter 4.7.3（11月19日）</td><td>GPLv3。配る場合は、改造した部分も公開が必要</td><td>多様な機体（飛行機・車・船）、実務</td></tr><tr><td>Betaflight</td><td>2026.12.2（12月10日）</td><td>GPLv3</td><td>手動のレースや曲技。自律飛行には向かない</td></tr><tr><td>INAV</td><td>9.1.0（7月9日。10.0 は候補版）</td><td>GPLv3</td><td>趣味の自動航行、飛行機</td></tr></tbody></table>
+<p>ArduPilot は <strong>Lua</strong>（軽いプログラミング言語）のスクリプトを SD カードに置くだけで、本体を改造せずに動きを足せます。C++ を書かずに試せるのが利点です。フラッシュ（保存領域）2MB以上の基板が必要で、F4 系の基板では使えません。</p>
+<h3>11.2 DJI の開発キット</h3>
+<table class="small"><thead><tr><th>名前</th><th>動く場所</th><th>できること</th><th>確認した最新版</th></tr></thead><tbody><tr><td>Mobile SDK V5</td><td>Android のスマホ、送信機</td><td>専用の操縦アプリを作る</td><td>5.21.0（12月）</td></tr><tr><td>Payload SDK</td><td>機体に載せる機器</td><td>独自のカメラやセンサーを付ける</td><td>3.18.0（11月5日）</td></tr><tr><td>Cloud API</td><td>自社のサーバー</td><td>専用アプリなしで、機体や自動離着陸機（Dock）をつなぐ</td><td>1.14.0（2025年4月）まで確認</td></tr></tbody></table>
+<p>使える機体は決まっています。Mobile SDK V5 の一覧にあるのは、Matrice 400・4・350 RTK・300 RTK、Mavic 3 の業務用、Mini 3・Mini 4 Pro などです。<strong>機体を買う前に、対応の一覧と、使いたい機能の両方を確認してください。</strong> 飛行制御の中身は変えられません。</p>
+<h3>11.3 小さな機体で学ぶ</h3>
+<table class="small"><thead><tr><th>機体</th><th>特徴</th><th>注意</th></tr></thead><tbody><tr><td>Crazyflie（Bitcraze）</td><td>手のひらサイズ。Python の <code>cflib</code> で動かす。部品を足せる。開発が続いている</td><td>位置を保つには、追加の部品（Flow deck など）が必要</td></tr><tr><td>Tello（Ryze）</td><td>Python の例が多く、とても簡単</td><td><strong>販売終了と報じられ、</strong> 新しく始める人には勧めにくい</td></tr></tbody></table>
+<p>Crazyflie を動かす最小の例です（公式の手順をもとにした見本で、実行はしていません）。</p>
+<pre><code>import cflib.crtp
+from cflib.crazyflie import Crazyflie
+from cflib.crazyflie.syncCrazyflie import SyncCrazyflie
+from cflib.positioning.motion_commander import MotionCommander
+
+cflib.crtp.init_drivers()
+with SyncCrazyflie("radio://0/80/2M/E7E7E7E7E7", cf=Crazyflie(rw_cache="./cache")) as scf:
+    with MotionCommander(scf, default_height=0.5) as mc:   # with に入ると離陸、出ると着陸
+        mc.forward(0.5)
+        mc.turn_left(180)</code></pre>
+<div class="note"><strong>注意</strong>：海外から買う場合は、無線の部品に <strong>技適</strong>（国内の技術基準に合う印）があるかを確認してください。</div>
+<h3>11.4 機体と話すライブラリ</h3>
+<table class="small"><thead><tr><th>ライブラリ</th><th>特徴</th><th>選ぶ目安</th></tr></thead><tbody><tr><td>MAVSDK</td><td>「離陸」「任務を送る」のような、わかりやすい命令</td><td>PX4 で飛行アプリを作る</td></tr><tr><td>pymavlink</td><td>MAVLink をそのまま扱う。細かいことができる</td><td>ArduPilot、通信の調査、ログの解析</td></tr><tr><td>ROS 2</td><td>センサー・AI・制御をつなぐ土台</td><td>自律飛行</td></tr><tr><td>DroneKit</td><td>昔の記事によく出てくる</td><td><strong>新しくは使わない。</strong> 更新がほぼ止まり、公式ページも管理者を募集中</td></tr></tbody></table>
+<h3>11.5 選び方</h3>
+<ol><li><strong>業務で、すぐに点検や測量をしたい</strong> → DJI の機体と SDK。</li><li><strong>製品に組み込む、または改造した部分を公開したくない</strong> → PX4。</li><li><strong>飛行機・船・車も扱う、または設定と Lua で柔軟に変えたい</strong> → ArduPilot。</li><li><strong>狭い室内で、アルゴリズムを学びたい</strong> → Crazyflie、またはシミュレーターだけ。</li></ol>
+<p>官公庁や重要インフラの仕事では、機体の製造国やデータの保存先に条件が付くことがあります。先に発注元へ確認してください。</p>
+<h2 id="s12">12. シミュレーターを選ぶ<span class="lv lv2">基礎</span></h2>
+<table class="small"><thead><tr><th>名前</th><th>得意なこと</th><th>必要な物・注意</th></tr></thead><tbody><tr><td>ArduPilot SITL</td><td>軽い。Mission Planner なら Windows でそのまま動く</td><td>映像はない</td></tr><tr><td>PX4 SIH</td><td>PX4 に内蔵の、いちばん軽い方式。自動テスト向き</td><td>映像はない</td></tr><tr><td>Gazebo</td><td>PX4・ROS 2 の標準的な選択。カメラや距離センサーも再現</td><td>Linux（WSL2）。長期サポート版は Harmonic（2029年5月まで）と Jetty（2031年5月まで）</td></tr><tr><td>Project AirSim</td><td>写実的な映像。Unreal Engine 5 を使う。MIT ライセンス</td><td>v1.1.0。性能の高い GPU</td></tr><tr><td>Isaac Sim ＋ Pegasus</td><td>写実的な映像と、AI の学習データ作り</td><td>NVIDIA の RTX GPU。Pegasus の表示では PX4 1.14.3 対応と古め</td></tr></tbody></table>
+<ul><li><strong>最初の1つは、使う自動操縦ソフトの標準のもの</strong>（ArduPilot なら SITL、PX4 なら SIH か Gazebo）にします。</li><li>写実的な映像は、カメラの AI を試す段階になってから用意します。</li><li>Microsoft の旧 <strong>AirSim</strong> を使う古い記事が多くありますが、今は後継の Project AirSim を選びます。大学による派生版の Cosys-AirSim もあります。</li></ul>
+<div class="note"><strong>注意</strong>：シミュレーターで成功しても、実機で成功するとは限りません。風、振動、通信の遅れ、センサーの故障を、わざと加えて試してください。</div>
+<h2 id="s13">13. 自動飛行アプリを作る<span class="lv lv3">実践</span></h2>
+<h3>13.1 先に「状態」と「異常時の動き」を決める</h3>
+<p>命令を上から順に並べただけのプログラムは、途中で異常が起きると対応できません。<strong>状態</strong>（待機・離陸・任務・帰還・着陸）を決め、毎回「異常はないか」を先に調べます。</p>
+<table class="small"><thead><tr><th>異常</th><th>動き</th><th>理由</th></tr></thead><tbody><tr><td>位置がわからない</td><td>その場で着陸</td><td>帰る方向がわからない</td></tr><tr><td>電池が15%以下</td><td>その場で着陸</td><td>帰る途中で落ちるおそれ</td></tr><tr><td>電池が30%以下</td><td>帰還</td><td>余裕のあるうちに戻る</td></tr><tr><td>通信が3秒切れた</td><td>帰還</td><td>操縦者が介入できない</td></tr></tbody></table>
+<p>上の行ほど重く、同時に起きたら上を優先します。数値は例です。機体の飛べる時間と帰りの距離から決めてください。</p>
+<pre class="long"><code># d09_mission.py  任務の流れと、異常時の判断を「状態」で書く
+from dataclasses import dataclass
+from enum import Enum
+
+
+class State(Enum):
+    IDLE = "待機"
+    TAKEOFF = "離陸"
+    MISSION = "任務"
+    RETURN = "帰還"
+    LAND = "着陸"
+    DONE = "終了"
+
+
+@dataclass
+class Status:
+    """機体から毎回届く情報"""
+    height: float = 0.0
+    battery: float = 100.0          # 残り [%]
+    link_age: float = 0.0           # 最後の通信からの秒数
+    position_ok: bool = True        # 位置を正しく推定できているか
+    waypoints_left: int = 3
+    home_distance: float = 0.0
+
+
+class Mission:
+    CRUISE_HEIGHT = 20.0
+    BATTERY_RETURN, BATTERY_LAND = 30.0, 15.0
+    LINK_TIMEOUT = 3.0
+
+    def __init__(self):
+        self.state, self.reason = State.IDLE, ""
+
+    def start(self, s):
+        """離陸前の点検。1つでもだめなら飛ばない"""
+        if self.state is State.IDLE and s.position_ok and s.battery &gt;= 80 \
+                and s.link_age &lt; self.LINK_TIMEOUT:
+            self._go(State.TAKEOFF, "点検に合格")
+            return True
+        return False
+
+    def update(self, s):
+        flying = self.state in (State.TAKEOFF, State.MISSION, State.RETURN)
+        # 1) 異常の判断を先に、重いものから順に行う
+        if flying and not s.position_ok:
+            self._go(State.LAND, "位置がわからない")      # 帰る方向がわからない
+        elif flying and s.battery &lt;= self.BATTERY_LAND:
+            self._go(State.LAND, "電池が残りわずか")
+        elif self.state in (State.TAKEOFF, State.MISSION) and s.battery &lt;= self.BATTERY_RETURN:
+            self._go(State.RETURN, "電池が少ない")
+        elif self.state in (State.TAKEOFF, State.MISSION) and s.link_age &gt; self.LINK_TIMEOUT:
+            self._go(State.RETURN, "通信が切れた")
+        # 2) 異常がなければ、任務を進める
+        elif self.state is State.TAKEOFF and s.height &gt;= self.CRUISE_HEIGHT - 0.5:
+            self._go(State.MISSION, "高さに着いた")
+        elif self.state is State.MISSION and s.waypoints_left == 0:
+            self._go(State.RETURN, "任務が終わった")
+        elif self.state is State.RETURN and s.home_distance &lt; 1.0:
+            self._go(State.LAND, "離陸地点に戻った")
+        elif self.state is State.LAND and s.height &lt; 0.1:
+            self._go(State.DONE, "着地した")
+        return self.state
+
+    def _go(self, state, reason):
+        self.state, self.reason = state, reason</code></pre>
+<h3>13.2 異常時の判断をテストする</h3>
+<p>実機で電池切れを試すのは危険ですが、判断の部分だけなら PC で何度でも試せます。</p>
+<pre class="long"><code># test_d09_mission.py  異常時の判断を自動で確かめる
+import unittest
+
+from d09_mission import Mission, State, Status
+
+
+def flying():
+    """任務の途中の状態を作る"""
+    m = Mission()
+    m.start(Status())
+    m.update(Status(height=20))
+    return m
+
+
+class TestMission(unittest.TestCase):
+    def test_normal_flight(self):
+        m = flying()
+        self.assertIs(m.state, State.MISSION)
+        self.assertIs(m.update(Status(height=20, waypoints_left=0, home_distance=50)), State.RETURN)
+        self.assertIs(m.update(Status(height=20, home_distance=0.5)), State.LAND)
+        self.assertIs(m.update(Status(height=0.0)), State.DONE)
+
+    def test_does_not_start_with_low_battery(self):
+        m = Mission()
+        self.assertFalse(m.start(Status(battery=79)))
+        self.assertIs(m.state, State.IDLE)
+
+    def test_link_loss_returns(self):
+        self.assertIs(flying().update(Status(height=20, link_age=3.1, home_distance=50)), State.RETURN)
+
+    def test_position_loss_lands_even_while_returning(self):
+        m = flying()
+        m.update(Status(height=20, battery=25, home_distance=50))
+        self.assertIs(m.state, State.RETURN)
+        self.assertIs(m.update(Status(height=20, battery=25, position_ok=False,
+                                      home_distance=50)), State.LAND)
+
+    def test_most_serious_problem_wins(self):
+        s = Status(height=20, battery=10, link_age=99, home_distance=50)
+        self.assertIs(flying().update(s), State.LAND)
+
+    def test_never_goes_back_to_mission(self):
+        m = flying()
+        m.update(Status(height=20, link_age=10, home_distance=50))
+        self.assertIs(m.update(Status(height=20, link_age=0, home_distance=50)), State.RETURN)
+
+
+if __name__ == "__main__":
+    unittest.main()</code></pre>
+<p>実行結果（<code>python -m unittest -v test_d09_mission</code>）：</p>
+<pre><code>test_does_not_start_with_low_battery (test_d09_mission.TestMission.test_does_not_start_with_low_battery) ... ok
+test_link_loss_returns (test_d09_mission.TestMission.test_link_loss_returns) ... ok
+test_most_serious_problem_wins (test_d09_mission.TestMission.test_most_serious_problem_wins) ... ok
+test_never_goes_back_to_mission (test_d09_mission.TestMission.test_never_goes_back_to_mission) ... ok
+test_normal_flight (test_d09_mission.TestMission.test_normal_flight) ... ok
+test_position_loss_lands_even_while_returning (test_d09_mission.TestMission.test_position_loss_lands_even_while_returning) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK</code></pre>
+<p>最後のテストに注目してください。通信が戻っても、任務は再開しません。<strong>自動で再開すると、「帰ってくる」と思って近づいた人に危険が及ぶ</strong> からです。再開は人が決めます。</p>
+<div class="note"><strong>注意</strong>：電池や通信の異常への対応は、<strong>自動操縦ソフトの側にも必ず設定</strong> します。アプリが止まったら、アプリの判断も止まるためです。アプリの判断は、その手前で働く「早めの対応」と考えてください。</div>
+<h3>13.3 ArduPilot のシミュレーターで飛ばす</h3>
+<p>PX4 と MAVSDK の例は 同じサイトの <a href="px4.html">PX4 のガイド</a> の14章にあるので、ここでは ArduPilot と pymavlink を使います。<strong>この節のコマンドとコードは、公式の資料と照合しましたが、実行はしていません。</strong></p>
+<p>WSL2 の Ubuntu で準備します。</p>
+<pre><code>git clone --recurse-submodules -b Copter-4.7.3 https://github.com/ArduPilot/ardupilot
+cd ardupilot
+Tools/environment_install/install-prereqs-ubuntu.sh -y
+. ~/.profile
+cd ArduCopter
+sim_vehicle.py --map --console</code></pre>
+<p>初回は組み立て（ビルド）に時間がかかります。地図と文字の画面が出たら、別の端末で次を動かします。位置の推定が整うまで、起動から1分ほど待ってください。</p>
+<pre class="long"><code># x01_ardupilot_guided.py  ArduPilot のシミュレーターで、離陸 → 前進 → 帰還（未実行の見本）
+import time
+
+from pymavlink import mavutil
+
+mav = mavutil.mavlink
+link = mavutil.mavlink_connection("udpin:127.0.0.1:14551")
+if link.wait_heartbeat(timeout=30) is None:
+    raise SystemExit("機体が見つからない")
+
+
+def command(cmd, *params, timeout=5):
+    """命令を送り、受け付けられたことを確かめる"""
+    params = list(params) + [0] * (7 - len(params))
+    link.mav.command_long_send(link.target_system, link.target_component, cmd, 0, *params)
+    end = time.time() + timeout
+    while time.time() &lt; end:
+        ack = link.recv_match(type="COMMAND_ACK", blocking=True, timeout=1)
+        if ack and ack.command == cmd:
+            if ack.result != mav.MAV_RESULT_ACCEPTED:
+                raise RuntimeError(f"命令 {cmd} が断られた（結果 {ack.result}）")
+            return
+    raise TimeoutError(f"命令 {cmd} の返事がない")
+
+
+def wait_height(target, timeout=60):
+    end = time.time() + timeout
+    while time.time() &lt; end:
+        pos = link.recv_match(type="GLOBAL_POSITION_INT", blocking=True, timeout=1)
+        if pos and pos.relative_alt / 1000 &gt;= target * 0.95:
+            return
+    raise TimeoutError("目標の高さに着かない")
+
+
+link.set_mode("GUIDED")                                   # プログラムから操縦するモード
+time.sleep(1)
+command(mav.MAV_CMD_COMPONENT_ARM_DISARM, 1)              # モーターを回せる状態にする
+try:
+    command(mav.MAV_CMD_NAV_TAKEOFF, 0, 0, 0, 0, 0, 0, 10)    # 高さ10mへ
+    wait_height(10)
+    for _ in range(50):                                   # 5秒間、機体の前へ 2 m/s
+        link.mav.set_position_target_local_ned_send(
+            0, link.target_system, link.target_component,
+            mav.MAV_FRAME_BODY_OFFSET_NED, 3527,          # 3527 = 速度だけを使う印
+            0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0)
+        time.sleep(0.1)
+finally:
+    link.set_mode("RTL")                                  # 途中で失敗しても、必ず帰還させる</code></pre>
+<ul><li>速度の命令は送り続けます。ArduPilot は、<strong>3秒届かないと機体を止めます。</strong> PX4 のオフボードも同じ考えで、1秒に2回以上の送信が必要です。</li><li>離陸の命令は、アームから10秒以内に送ります。過ぎると、自動でモーターが止まります。</li><li><code>finally</code> に帰還を書いておくと、途中でエラーになっても機体が置き去りになりません。ただし、プログラムごと止まった場合には働かないので、機体側のフェイルセーフが必要です。</li></ul>
+<h2 id="s14">14. 経路計画と障害物の回避<span class="lv lv3">実践</span></h2>
+<h3>14.1 2段階で考える</h3>
+<table class="small"><thead><tr><th>段階</th><th>すること</th><th>代表的な方法</th></tr></thead><tbody><tr><td>全体の経路（飛ぶ前）</td><td>地図を見て、目的地までの道を決める</td><td>A*、RRT*（ランダムに枝を伸ばして探す）</td></tr><tr><td>その場の回避（飛行中）</td><td>センサーで見つけた物を避ける、止まる</td><td>距離が近いほど遅くする、曲がる向きを選ぶ</td></tr></tbody></table>
+<h3>14.2 動かす：A* で道を探す</h3>
+<pre class="long"><code># d07_path_planning.py  障害物を避ける経路を A*（エースター）で探す
+import heapq
+import math
+
+# 1マス = 1m。# は障害物
+MAP = """
+....................
+....................
+.....####...........
+.....####...###.....
+.....####...###.....
+............###.....
+............###.....
+...######...###.....
+...######...........
+....................
+""".split()
+
+
+def inflate(grid, margin):
+    """障害物を margin マス太らせる（機体の大きさと誤差の分の余裕）"""
+    walls = {(x, y) for y, row in enumerate(grid) for x, c in enumerate(row) if c == "#"}
+    reach = range(-margin, margin + 1)
+    return {(x + dx, y + dy) for x, y in walls for dx in reach for dy in reach}
+
+
+def astar(size, blocked, start, goal):
+    width, height = size
+    if start in blocked or goal in blocked:
+        return None
+    queue, came, cost = [(0.0, start)], {start: None}, {start: 0.0}
+    while queue:
+        _, now = heapq.heappop(queue)
+        if now == goal:
+            path = []
+            while now is not None:
+                path.append(now)
+                now = came[now]
+            return path[::-1]
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                nxt = (now[0] + dx, now[1] + dy)
+                if nxt == now or nxt in blocked:
+                    continue
+                if not (0 &lt;= nxt[0] &lt; width and 0 &lt;= nxt[1] &lt; height):
+                    continue
+                if (now[0] + dx, now[1]) in blocked or (now[0], now[1] + dy) in blocked:
+                    continue            # 障害物の角を斜めにかすめない
+                new = cost[now] + math.hypot(dx, dy)
+                if new &lt; cost.get(nxt, math.inf):
+                    cost[nxt], came[nxt] = new, now
+                    heapq.heappush(queue, (new + math.dist(nxt, goal), nxt))
+    return None                         # 道がない
+
+
+def clear_line(a, b, blocked):
+    """a と b を直線で結んでも、障害物に当たらないか（0.05m ごとに調べる）"""
+    n = max(1, int(math.dist(a, b) / 0.05))
+    for i in range(n + 1):
+        x, y = a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n
+        if (math.floor(x + 0.5), math.floor(y + 0.5)) in blocked:
+            return False
+    return True
+
+
+def simplify(path, blocked):
+    """まっすぐ行ける所は途中の点を省き、曲がり角だけを残す"""
+    result, i = [path[0]], 0
+    while i &lt; len(path) - 1:
+        j = len(path) - 1
+        while j &gt; i + 1 and not clear_line(path[i], path[j], blocked):
+            j -= 1
+        result.append(path[j])
+        i = j
+    return result
+
+
+def length(path):
+    return sum(math.dist(a, b) for a, b in zip(path, path[1:]))
+
+
+if __name__ == "__main__":
+    size, start, goal = (len(MAP[0]), len(MAP)), (0, 5), (19, 5)
+    for margin in (0, 1, 2):
+        blocked = inflate(MAP, margin)
+        path = astar(size, blocked, start, goal)
+        if path is None:
+            print(f"余裕 {margin} m: 通れる道がない")
+            continue
+        short = simplify(path, blocked)
+        print(f"余裕 {margin} m: {length(short):.1f} m、経由点 {short}")</code></pre>
+<p>実行結果：</p>
+<pre><code>余裕 0 m: 20.7 m、経由点 [(0, 5), (9, 6), (12, 8), (15, 8), (19, 5)]
+余裕 1 m: 23.9 m、経由点 [(0, 5), (3, 0), (16, 1), (19, 5)]
+余裕 2 m: 通れる道がない</code></pre>
+<figure class="fig"><svg viewBox="0 0 840 460" role="img" aria-label="経路の比較"><rect x="20" y="44" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="60" y="44" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="100" y="44" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="140" y="44" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="180" y="44" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="220" y="44" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="260" y="44" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="300" y="44" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="340" y="44" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="380" y="44" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="420" y="44" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="460" y="44" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="500" y="44" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="540" y="44" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="580" y="44" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="620" y="44" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="660" y="44" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="700" y="44" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="740" y="44" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="780" y="44" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="20" y="84" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="60" y="84" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="100" y="84" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="140" y="84" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="180" y="84" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="220" y="84" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="260" y="84" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="300" y="84" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="340" y="84" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="380" y="84" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="420" y="84" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="460" y="84" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="500" y="84" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="540" y="84" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="580" y="84" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="620" y="84" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="660" y="84" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="700" y="84" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="740" y="84" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="780" y="84" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="20" y="124" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="60" y="124" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="100" y="124" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="140" y="124" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="180" y="124" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="220" y="124" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="260" y="124" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="300" y="124" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="340" y="124" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="380" y="124" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="420" y="124" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="460" y="124" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="500" y="124" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="540" y="124" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="580" y="124" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="620" y="124" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="660" y="124" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="700" y="124" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="740" y="124" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="780" y="124" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="20" y="164" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="60" y="164" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="100" y="164" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="140" y="164" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="180" y="164" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="220" y="164" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="260" y="164" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="300" y="164" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="340" y="164" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="380" y="164" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="420" y="164" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="460" y="164" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="500" y="164" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="540" y="164" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="580" y="164" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="620" y="164" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="660" y="164" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="700" y="164" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="740" y="164" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="780" y="164" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="20" y="204" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="60" y="204" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="100" y="204" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="140" y="204" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="180" y="204" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="220" y="204" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="260" y="204" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="300" y="204" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="340" y="204" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="380" y="204" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="420" y="204" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="460" y="204" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="500" y="204" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="540" y="204" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="580" y="204" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="620" y="204" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="660" y="204" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="700" y="204" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="740" y="204" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="780" y="204" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="20" y="244" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="60" y="244" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="100" y="244" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="140" y="244" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="180" y="244" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="220" y="244" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="260" y="244" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="300" y="244" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="340" y="244" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="380" y="244" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="420" y="244" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="460" y="244" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="500" y="244" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="540" y="244" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="580" y="244" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="620" y="244" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="660" y="244" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="700" y="244" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="740" y="244" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="780" y="244" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="20" y="284" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="60" y="284" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="100" y="284" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="140" y="284" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="180" y="284" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="220" y="284" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="260" y="284" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="300" y="284" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="340" y="284" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="380" y="284" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="420" y="284" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="460" y="284" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="500" y="284" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="540" y="284" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="580" y="284" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="620" y="284" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="660" y="284" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="700" y="284" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="740" y="284" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="780" y="284" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="20" y="324" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="60" y="324" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="100" y="324" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="140" y="324" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="180" y="324" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="220" y="324" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="260" y="324" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="300" y="324" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="340" y="324" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="380" y="324" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="420" y="324" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="460" y="324" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="500" y="324" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="540" y="324" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="580" y="324" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="620" y="324" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="660" y="324" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="700" y="324" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="740" y="324" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="780" y="324" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="20" y="364" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="60" y="364" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="100" y="364" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="140" y="364" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="180" y="364" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="220" y="364" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="260" y="364" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="300" y="364" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="340" y="364" width="40" height="40" fill="#7d848e" stroke="#e3e6ea" stroke-width=".7"/><rect x="380" y="364" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="420" y="364" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="460" y="364" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="500" y="364" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="540" y="364" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="580" y="364" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="620" y="364" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="660" y="364" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="700" y="364" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="740" y="364" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="780" y="364" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="20" y="404" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="60" y="404" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="100" y="404" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="140" y="404" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="180" y="404" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="220" y="404" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="260" y="404" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="300" y="404" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="340" y="404" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="380" y="404" width="40" height="40" fill="#e9ecef" stroke="#e3e6ea" stroke-width=".7"/><rect x="420" y="404" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="460" y="404" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="500" y="404" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="540" y="404" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="580" y="404" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="620" y="404" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="660" y="404" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="700" y="404" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="740" y="404" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><rect x="780" y="404" width="40" height="40" fill="#ffffff" stroke="#e3e6ea" stroke-width=".7"/><polyline fill="none" stroke="#f47230" stroke-width="3.5" stroke-linejoin="round" points="40.0,264.0 400.0,304.0 520.0,384.0 640.0,384.0 800.0,264.0"/><circle cx="400.0" cy="304.0" r="6" fill="#f47230" stroke="#fff" stroke-width="2"/><circle cx="520.0" cy="384.0" r="6" fill="#f47230" stroke="#fff" stroke-width="2"/><circle cx="640.0" cy="384.0" r="6" fill="#f47230" stroke="#fff" stroke-width="2"/><line x1="20" x2="48" y1="22" y2="22" stroke="#f47230" stroke-width="3.5"/><text x="56.0" y="27.0" font-size="15" fill="#191919" text-anchor="start" font-weight="400">余裕0 m（20.7 m）</text><polyline fill="none" stroke="#257de0" stroke-width="3.5" stroke-linejoin="round" points="40.0,264.0 160.0,64.0 680.0,104.0 800.0,264.0"/><circle cx="160.0" cy="64.0" r="6" fill="#257de0" stroke="#fff" stroke-width="2"/><circle cx="680.0" cy="104.0" r="6" fill="#257de0" stroke="#fff" stroke-width="2"/><line x1="250" x2="278" y1="22" y2="22" stroke="#257de0" stroke-width="3.5"/><text x="286.0" y="27.0" font-size="15" fill="#191919" text-anchor="start" font-weight="400">余裕1 m（23.9 m）</text><circle cx="40.0" cy="264.0" r="8" fill="#191919" stroke="#fff" stroke-width="2"/><text stroke="#fff" stroke-width="4" paint-order="stroke" x="40.0" y="291.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="700">出発</text><circle cx="800.0" cy="264.0" r="8" fill="#191919" stroke="#fff" stroke-width="2"/><text stroke="#fff" stroke-width="4" paint-order="stroke" x="818.0" y="291.0" font-size="14" fill="#191919" text-anchor="end" font-weight="700">目的地</text></svg><figcaption>図：余裕0 mと1 mの経路。灰色が障害物、薄い灰色が1 mの余裕</figcaption></figure>
+<ul><li>余裕を0mにすると最短ですが、壁のすれすれを通ります。実際には、<strong>機体の半径＋位置の誤差＋風で流される分</strong> の余裕を取ります。</li><li>余裕を2mにすると、道がなくなりました。このとき「余裕を減らして無理に通る」のではなく、<strong>飛ばない・人に知らせる</strong> のが正しい動きです。</li></ul>
+<h3>14.3 自動操縦ソフトの機能を使う</h3>
+<ul><li><strong>ArduPilot</strong>：柵や障害物を避ける経路計画（BendyRuler、Dijkstra）が入っています。</li><li><strong>PX4</strong>：<strong>衝突防止</strong>（Collision Prevention）で、障害物の手前で減速・停止します。位置モードで人が操縦するときの補助で、経路は探しません。センサーのない方向へは、初期設定では動けません。</li><li>自分で回り道を計算する場合は、ROS 2 で作り、速度や位置の目標を送ります。</li></ul>
+<div class="note"><strong>注意</strong>：<strong>止まれる距離で速さを決めます。</strong> 止まるまでの距離は、おおよそ「速さ × 反応の時間 ＋ 速さ² ÷（2 × 減速の強さ）」です。秒速10m、反応0.5秒、減速 3 m/s² なら約22mです。センサーが15m先までしか見えないなら、秒速10mで飛んではいけません。電線は細く、多くのセンサーで見つけにくい障害物です。</div>
+<h2 id="s15">15. カメラとAIを使う<span class="lv lv3">実践</span></h2>
+<h3>15.1 処理の流れ</h3>
+<ol><li><strong>写す</strong>：時刻、機体の位置、カメラの角度も一緒に記録する。</li><li><strong>見つける</strong>：AI で「画像のどこに何があるか」を出す。</li><li><strong>追う</strong>：前の画像と結び付けて、同じ物に同じ番号を付ける。</li><li><strong>位置に直す</strong>：画像の点を、地面の位置に変える。</li><li><strong>動く</strong>：目標を画面の中央に保つ、記録する、人に知らせる。</li></ol>
+<p>AI の選び方、学習、ライセンスは 同じサイトの <a href="image-processing.html">画像処理のガイド</a>、機体に載せる小型 GPU 機器は <a href="jetson.html">Jetson のガイド</a> を見てください。ここでは、ドローン特有の4を扱います。</p>
+<h3>15.2 動かす：画像の点を地面の位置に直す</h3>
+<pre class="long"><code># d08_camera_target.py  カメラに写った物の、地面での位置を求める
+import math
+
+
+def pixel_to_ground(u, v, width, height, hfov_deg, altitude, yaw_deg=0.0, pitch_deg=-90.0):
+    """画素 (u, v) が指す地面の点を、機体から見た (北[m], 東[m]) で返す。
+
+    pitch_deg はカメラの向き（-90 = 真下、0 = 水平）。地面は平らで、
+    カメラは左右に傾いていない（ジンバルで水平）ものとする。
+    """
+    focal = (width / 2) / math.tan(math.radians(hfov_deg) / 2)   # 焦点距離 [画素]
+    right = (u - width / 2) / focal
+    down = (v - height / 2) / focal
+    p = math.radians(pitch_deg)
+    ahead = math.cos(p) + down * math.sin(p)     # 視線の「前」の成分
+    drop = -math.sin(p) + down * math.cos(p)     # 視線の「下」の成分
+    if drop &lt;= 1e-6:
+        return None                              # 空を向いていて、地面に届かない
+    forward, side = altitude * ahead / drop, altitude * right / drop
+    y = math.radians(yaw_deg)
+    return (forward * math.cos(y) - side * math.sin(y),
+            forward * math.sin(y) + side * math.cos(y))
+
+
+if __name__ == "__main__":
+    cam = dict(width=1920, height=1080, hfov_deg=80)
+    show = lambda p: "地面に届かない" if p is None else f"北 {p[0]:6.2f} m、東 {p[1]:6.2f} m"
+    print("真下・画面の中央      :", show(pixel_to_ground(960, 540, altitude=30, **cam)))
+    print("真下・画面の右端      :", show(pixel_to_ground(1920, 540, altitude=30, **cam)))
+    print("同じ画素で東向き      :", show(pixel_to_ground(1920, 540, altitude=30, yaw_deg=90, **cam)))
+    print("斜め45度・中央        :", show(pixel_to_ground(960, 540, altitude=30, pitch_deg=-45, **cam)))
+    print("斜め45度・角度1度ずれ :", show(pixel_to_ground(960, 540, altitude=30, pitch_deg=-44, **cam)))
+    print("水平・中央            :", show(pixel_to_ground(960, 540, altitude=30, pitch_deg=0, **cam)))</code></pre>
+<p>実行結果：</p>
+<pre><code>真下・画面の中央      : 北   0.00 m、東   0.00 m
+真下・画面の右端      : 北   0.00 m、東  25.17 m
+同じ画素で東向き      : 北 -25.17 m、東   0.00 m
+斜め45度・中央        : 北  30.00 m、東   0.00 m
+斜め45度・角度1度ずれ : 北  31.07 m、東   0.00 m
+水平・中央            : 地面に届かない</code></pre>
+<ul><li>斜めに写すと、角度が <strong>1度ずれるだけで約1m</strong> 位置がずれます（高さ30mの場合）。正確な位置が要るなら、真下から写します。</li><li>この計算は、地面が平らな場合のものです。斜面や、背の高い物の上の点では誤差が出ます。</li><li>レンズのゆがみは、先に直しておきます（カメラ校正）。</li></ul>
+<h3>15.3 飛行中の AI で気を付けること</h3>
+<ul><li><strong>遅れを測る。</strong> 写してから結果が出るまで0.3秒かかるなら、秒速10mで3m進んでいます。<strong>写した瞬間の</strong> 位置と角度を使って計算してください。</li><li><strong>見失ったときの動きを決める。</strong> 数秒は予測で追い、その後は停止、最後は帰還、のように段階を付けます。</li><li><strong>AI の結果だけで、急な動きをさせない。</strong> 速さと範囲に上限を付け、ジオフェンスの内側に限ります。</li><li><strong>上空からの画像で学習・評価する。</strong> 地上で撮った写真の AI は、真上から見た小さな人や車を見落とします。</li><li><strong>人が写る。</strong> 追跡や顔の識別は、プライバシーと個人情報保護法の配慮が必要です。</li></ul>
+<h2 id="s16">16. GPSが使えない場所で飛ぶ<span class="lv lv3">実践</span></h2>
+<p>屋内、橋の下、トンネルでは GNSS が使えません。別の方法で位置を求め、自動操縦ソフトの状態推定に渡します。</p>
+<table class="small"><thead><tr><th>方法</th><th>仕組み</th><th>長所</th><th>短所</th></tr></thead><tbody><tr><td>オプティカルフロー</td><td>下向きカメラで地面の流れを見る</td><td>安い、軽い</td><td>位置はだんだんずれる。床に模様が必要</td></tr><tr><td>VIO</td><td>カメラと IMU から動きを計算する</td><td>追加の設備が不要</td><td>ずれがたまる。暗い所と速い動きに弱い</td></tr><tr><td>LiDAR SLAM</td><td>レーザーの距離で、地図を作りながら位置を知る</td><td>暗くても使える</td><td>高価、重い。長い一本道のトンネルに弱い</td></tr><tr><td>目印（AprilTag など）</td><td>位置のわかった印を見る</td><td>正確、簡単</td><td>印を貼る必要がある</td></tr><tr><td>モーションキャプチャー</td><td>部屋のカメラで機体を見る</td><td>とても正確</td><td>部屋の中だけ。高価</td></tr></tbody></table>
+<ul><li><strong>使えるソフト</strong>：OpenVINS（GPL-3.0）、Isaac ROS Visual SLAM（Apache-2.0。NVIDIA の GPU 向け）など。古い記事に多い ORB-SLAM3 も GPL-3.0 で、更新は2024年7月で止まっています。GPL のソフトを製品に入れる場合は、公開の義務を確認してください。</li><li><strong>PX4 へ渡す方法</strong>：MAVLink の <code>ODOMETRY</code> か、ROS 2 経由で送ります。PX4 の資料では、<strong>1秒に30〜50回</strong> が目安です。少なすぎると使われません。</li></ul>
+<p>始める手順は次の順が安全です。</p>
+<ol><li>機体を <strong>手で持って</strong> 歩き、推定した位置が実際の動きと合うか確かめる（プロペラは外す）。</li><li>前・右・上へ動かし、<strong>座標の向き</strong> が正しいか確かめる。間違ったまま飛ばすと、ずれを直そうとして逆へ加速する。</li><li>カメラを手で隠し、推定が失われたときに、正しく「異常」と判断するか確かめる。</li><li>ネットやひもで動ける範囲を区切り、低い高さで試す。</li></ol>
+<h2 id="s17">17. 地上局・クラウド・複数機<span class="lv lv3">実践</span></h2>
+<h3>17.1 地上局は、まず既製品を使う</h3>
+<p>QGroundControl（v5.1.5）や Mission Planner で足りるかを、先に確かめます。自分で作るのは、業務に合わせた簡単な画面が必要なときです。作る場合に必ず入れる物は次のとおりです。</p>
+<ul><li>通信が切れてからの秒数（最後の値が「今の値」に見えるのを防ぐ）</li><li>電池の残りと、<strong>帰るのに必要な量</strong></li><li>一時停止、帰還、着陸のボタン（どの画面からでも押せる）</li><li>危険な命令の前の確認と、「誰が・いつ・何を」命令したかの記録</li></ul>
+<h3>17.2 クラウドにつなぐ</h3>
+<table class="small"><thead><tr><th>流れるもの</th><th>向いている方式</th><th>理由</th></tr></thead><tbody><tr><td>位置・電池などの状態</td><td>MQTT（軽い配信の仕組み）</td><td>小さなデータを、多数の機体から送れる</td></tr><tr><td>任務の登録、結果の取得</td><td>HTTPS の API</td><td>1回ごとに結果を確かめられる</td></tr><tr><td>画面の自動更新</td><td>WebSocket</td><td>サーバーから画面へ、すぐ送れる</td></tr><tr><td>映像</td><td>WebRTC・RTSP</td><td>遅れが小さい</td></tr><tr><td>写真・ログ</td><td>着陸後にまとめて送る</td><td>飛行中の通信を圧迫しない</td></tr></tbody></table>
+<p>DJI の Cloud API も、MQTT・HTTPS・WebSocket の組み合わせです。</p>
+<ul><li><strong>クラウドから操縦桿のような細かい操作はしない。</strong> 遅れと切断があるためです。送るのは「この任務をする」「帰還する」のような、まとまった命令にします。</li><li>命令には番号と有効期限を付けます。通信が復活したときに、<strong>10分前の「離陸」が届いて動き出す</strong> 事故を防ぐためです。</li><li>携帯電話の回線を上空で使うには、通信会社の専用プランや手続きが必要です。地上用の SIM をそのまま載せないでください。</li></ul>
+<h3>17.3 複数機を飛ばす</h3>
+<table class="small"><thead><tr><th>方式</th><th>内容</th><th>向く用途</th></tr></thead><tbody><tr><td>集中型</td><td>地上の1台が、全部の機体へ指示する</td><td>ドローンショー、倉庫</td></tr><tr><td>分散型</td><td>機体どうしが情報を交換し、自分で決める</td><td>捜索、通信が不安定な場所</td></tr></tbody></table>
+<p>最初は <strong>場所・高さ・時刻のどれかを分けて、ぶつからない計画を作る</strong> のが確実です。次のコードは、このまま進むと近づきすぎる組を探します。</p>
+<pre class="long"><code># d10_separation.py  複数機が近づきすぎないかを、飛ばす前と飛行中に調べる
+from itertools import combinations
+import math
+
+
+def closest_approach(p1, v1, p2, v2, horizon=30.0):
+    """今の速度のまま進むと、何秒後に何mまで近づくか → (秒, 距離)"""
+    dp = [b - a for a, b in zip(p1, p2)]
+    dv = [b - a for a, b in zip(v1, v2)]
+    speed2 = sum(c * c for c in dv)
+    t = 0.0 if speed2 &lt; 1e-9 else -sum(p * v for p, v in zip(dp, dv)) / speed2
+    t = max(0.0, min(horizon, t))
+    return t, math.hypot(*(p + v * t for p, v in zip(dp, dv)))
+
+
+def find_conflicts(drones, minimum):
+    """minimum [m] より近づく組を、早い順に返す"""
+    found = []
+    for (n1, (p1, v1)), (n2, (p2, v2)) in combinations(drones.items(), 2):
+        t, d = closest_approach(p1, v1, p2, v2)
+        if d &lt; minimum:
+            found.append((t, d, n1, n2))
+    return sorted(found)
+
+
+if __name__ == "__main__":
+    # 名前: (位置[北, 東, 高さ], 速度[北, 東, 上])
+    drones = {
+        "1号": ((0, 0, 30), (5, 0, 0)),
+        "2号": ((50, -50, 30), (0, 5, 0)),
+        "3号": ((0, 20, 30), (5, 0, 0)),
+    }
+    for t, d, a, b in find_conflicts(drones, minimum=10):
+        print(f"危険: {a} と {b} が {t:.1f} 秒後に {d:.1f} m まで近づく")
+    drones["2号"] = ((50, -50, 45), (0, 5, 0))     # 高さを15m分ける
+    print("高さを分けた後:", find_conflicts(drones, minimum=10) or "問題なし")</code></pre>
+<p>実行結果：</p>
+<pre><code>危険: 1号 と 2号 が 10.0 秒後に 0.0 m まで近づく
+高さを分けた後: 問題なし</code></pre>
+<ul><li>機体ごとに番号（MAVLink の System ID）を変えます。同じ番号のままだと、<strong>1機への命令が全機に届くことがあります。</strong></li><li>通信が切れて一斉に帰還すると、離陸地点の上で衝突します。帰還の高さと着陸の場所を、機体ごとに変えます。</li><li>風と位置の誤差があるので、最小の間隔は、両方の機体の誤差を足した値より大きく取ります。</li><li>ショーの用途には、オープンソースの Skybrush があります。</li><li>1人で複数機を飛ばす場合は、5.2 のガイドライン（第二版）を確認してください。</li></ul>
+<h2 id="s18">18. テスト・安全設計・セキュリティ<span class="lv lv3">実践</span></h2>
+<h3>18.1 テストは段階を踏む</h3>
+<table class="small"><thead><tr><th>段階</th><th>何を動かすか</th><th>見つかる問題</th><th>頻度の目安</th></tr></thead><tbody><tr><td>1. 単体テスト</td><td>計算や判断の部分だけ</td><td>計算の誤り、異常時の判断漏れ</td><td>保存のたび</td></tr><tr><td>2. SITL</td><td>自動操縦ソフトと自作アプリを PC で</td><td>命令の順番、通信切れ、任務全体</td><td>変更のたび（自動）</td></tr><tr><td>3. HITL・SIH</td><td>本物の基板で</td><td>処理の遅れ、メモリー不足、配線の設定</td><td>版を上げる前</td></tr><tr><td>4. 地上試験</td><td>実機。<strong>プロペラは外す</strong></td><td>モーターの順番、センサーの向き</td><td>機体を触るたび</td></tr><tr><td>5. 飛行試験</td><td>実機。低く、近く、短く</td><td>風、振動、調整</td><td>最後に</td></tr></tbody></table>
+<p>PX4 の HITL は有志による保守で、今の版で動くとは限りません。基板の上で物理計算まで行う <strong>SIH</strong> が、代わりの選択肢です。</p>
+<p><strong>段階2までを CI</strong>（変更のたびに自動でテストする仕組み）<strong>に入れる</strong> と、「前は動いたのに」を防げます。正常な飛行だけでなく、次の異常を必ず入れてください。</p>
+<ul><li>GNSS が途中で消える、大きく跳ぶ</li><li>通信が10秒切れて、また戻る</li><li>電池が急に減る</li><li>強い横風</li><li>自作アプリが途中で止まる</li></ul>
+<h3>18.2 安全設計：危険から逆に考える</h3>
+<p>「何が起きると人や物に被害が出るか」を先に並べ、対策を付けます。</p>
+<table class="small"><thead><tr><th>起きてほしくないこと</th><th>原因の例</th><th>防ぐ対策</th><th>起きたときに被害を減らす対策</th></tr></thead><tbody><tr><td>人の上に落ちる</td><td>電池切れ、プロペラの破損</td><td>飛ぶ前の点検、残量の余裕</td><td>人のいない経路、パラシュート</td></tr><tr><td>遠くへ飛んでいく</td><td>位置の誤り、向きの設定ミス</td><td>推定の監視、地上での確認</td><td>ジオフェンス、モーターの緊急停止</td></tr><tr><td>他の航空機に近づく</td><td>高さの設定ミス</td><td>高さの上限、飛行計画の通報</td><td>人による監視と、すぐに下げる手順</td></tr><tr><td>勝手に動き出す</td><td>古い命令、操作ミス</td><td>命令の期限、二段階の確認</td><td>プロペラを外して作業する</td></tr></tbody></table>
+<ul><li><strong>手動への切り替えを、いつでもできるようにします。</strong> 自作のプログラムを通らない経路（送信機のスイッチ）で用意します。</li><li><strong>緊急停止（Kill）は最後の手段です。</strong> 空中で使うと、そのまま落ちます。</li><li><strong>AI や複雑な計算の外側に、単純な見張りを置きます。</strong> 「範囲の外に出たら帰還」のような簡単な判断は、テストしやすく信頼できます。</li><li>設定値もプログラムと同じように、Git（変更の履歴を残す仕組み）で管理し、どの版で飛んだかを記録します。</li></ul>
+<h3>18.3 セキュリティ</h3>
+<table class="small"><thead><tr><th>危険</th><th>対策</th></tr></thead><tbody><tr><td>命令のなりすまし</td><td>MAVLink 2 の署名を使う。鍵は機体ごとに変える</td></tr><tr><td>通信の盗み見</td><td>MAVLink は暗号化しないので、VPN や暗号化された無線で包む</td></tr><tr><td>GNSS の妨害・偽装</td><td>推定のずれを監視し、複数の測位方式やセンサーと見比べる</td></tr><tr><td>ソフトの書き換え</td><td>署名付きの更新だけを受け付ける。更新の前後で版を確認する</td></tr><tr><td>機体の紛失・盗難</td><td>保存データを暗号化する。クラウドの鍵を、後から無効にできるようにする</td></tr><tr><td>クラウドの乗っ取り</td><td>多要素認証（パスワード以外の確認も求める）。離陸などの権限を分ける</td></tr></tbody></table>
+<p>国内では、NEDO と経済産業省の <strong>「無人航空機分野 サイバーセキュリティガイドライン」</strong>（Ver.1.0、2022年3月）が、要件を「必須（Mandatory）」と「任意（Optional）」に分けて示しています。業務用に作る場合の点検表になります。より新しい版の有無は、確認できていません。</p>
+<h2 id="s19">19. ログ解析とよくある失敗<span class="lv lv3">実践</span></h2>
+<h3>19.1 見る順番</h3>
+<ol><li><strong>推定</strong>：位置・速度・姿勢の推定が、センサーと合っているか。</li><li><strong>振動</strong>：加速度計の値が荒れていないか。</li><li><strong>追従</strong>：目標と実際の値が重なっているか。内側（回転の速さ）から見る。</li><li><strong>電源とモーター</strong>：電圧が急に落ちていないか。モーターが上限に当たっていないか。</li><li><strong>出来事</strong>：モードの切り替え、警告、最後の命令。</li></ol>
+<p>PX4 は Flight Review や PlotJuggler、ArduPilot は Mission Planner などで見ます。</p>
+<h3>19.2 動かす：記録を自動で点検する</h3>
+<p>練習用の記録を作り、不調が始まった時刻を探します。</p>
+<pre class="long"><code># d11_log_check.py  飛行の記録（CSV）を読み、よくある不調を自動で探す
+import csv
+import io
+import math
+import random
+import statistics
+
+
+def make_sample():
+    """練習用の記録を作る。30秒から振動が増え、45秒に電圧が落ちる"""
+    rnd, out = random.Random(7), io.StringIO()
+    w = csv.writer(out)
+    w.writerow(["t", "acc_z", "roll_target", "roll", "voltage", "motor_max"])
+    for i in range(6000):
+        t = i * 0.01
+        noise = 6.0 if t &gt; 30 else 1.0
+        target = 10 * math.sin(t)
+        w.writerow([f"{t:.2f}", f"{-9.8 + rnd.gauss(0, noise):.3f}", f"{target:.2f}",
+                    f"{10 * math.sin(t - 0.1) + rnd.gauss(0, 0.3):.2f}",
+                    f"{16.4 - 0.02 * t - (1.6 if 45 &lt; t &lt; 47 else 0):.2f}",
+                    f"{0.62 + (0.35 if 45 &lt; t &lt; 47 else 0):.2f}"])
+    out.seek(0)
+    return out
+
+
+def check(file, cells=4, window=1.0):
+    rows = [{k: float(v) for k, v in r.items()} for r in csv.DictReader(file)]
+    findings = {}
+    groups = {}
+    for r in rows:
+        groups.setdefault(int(r["t"] // window), []).append(r)
+    for sec, g in groups.items():
+        if statistics.pstdev(r["acc_z"] for r in g) &gt; 3.0:
+            findings.setdefault("振動が大きい", sec)
+        if min(r["voltage"] for r in g) / cells &lt; 3.5:
+            findings.setdefault("電池の電圧が低い", sec)
+        if max(r["motor_max"] for r in g) &gt; 0.95:
+            findings.setdefault("モーターが上限に近い", sec)
+        error = math.sqrt(statistics.fmean((r["roll_target"] - r["roll"]) ** 2 for r in g))
+        if error &gt; 3.0:
+            findings.setdefault("傾きが目標に付いていかない", sec)
+    return sorted((sec, name) for name, sec in findings.items())
+
+
+if __name__ == "__main__":
+    for sec, name in check(make_sample()):
+        print(f"{sec:3d}秒から: {name}")</code></pre>
+<p>実行結果：</p>
+<pre><code> 30秒から: 振動が大きい
+ 45秒から: モーターが上限に近い
+ 45秒から: 電池の電圧が低い</code></pre>
+<p>45秒の「電圧が低い」と「モーターが上限」は同時です。電池が弱って推力が足りなくなった、と読めます。しきい値は、<strong>正常に飛んだときの記録</strong> を基準に、機体ごとに決めてください。</p>
+<h3>19.3 よくある失敗と直し方</h3>
+<table class="small"><thead><tr><th>症状</th><th>よくある原因</th><th>直し方</th></tr></thead><tbody><tr><td>高さ10mのつもりが、地面へ向かう</td><td>NED では下がプラス</td><td><code>z = -10</code> にする。変換は1か所にまとめる</td></tr><tr><td>東へ行くはずが北へ行く</td><td>北・東の順を逆にした（NED と ENU の混同）</td><td>変数名に座標の種類を入れる（<code>pos_ned</code>）</td></tr><tr><td>目標へ向かわず、らせんを描いて離れる</td><td>磁気センサーの向きや校正の誤り</td><td>校正をやり直す。電源の線から離す</td></tr><tr><td>命令を送ったのに動かない</td><td>モードが違う、アームしていない、返事を見ていない</td><td><code>COMMAND_ACK</code> と現在のモードを確かめる</td></tr><tr><td>数秒動いて止まる</td><td>目標を送り続けていない</td><td>1秒に10回程度の一定の間隔で送る</td></tr><tr><td>ときどき動きが飛ぶ</td><td>重い処理が、送信の処理を止めている</td><td>AI の処理と、送信の処理を分ける</td></tr><tr><td>追跡で左右に揺れる</td><td>カメラと AI の遅れ</td><td>遅れを測り、反応の強さ（P）を下げる</td></tr><tr><td>シミュレーターでは成功、実機で失敗</td><td>遅れ・振動・風を入れていない</td><td>遅れとノイズを加えて試し直す</td></tr><tr><td>前は飛べたのに飛べない</td><td>設定やソフトの版が変わった</td><td>設定値と版を Git で管理し、差を見る</td></tr></tbody></table>
+<h2 id="s20">20. 学習ロードマップ・チェックリスト・出典<span class="lv lv1">入門</span></h2>
+<h3>20.1 学習ロードマップ</h3>
+<table class="small"><thead><tr><th>段階</th><th>目安</th><th>やること</th><th>できたら次へ</th></tr></thead><tbody><tr><td>1</td><td>1週間</td><td>1〜4章を読む。<code>d01</code>〜<code>d04</code> を動かし、数値を変える</td><td>P・I・D の働きと、NED を説明できる</td></tr><tr><td>2</td><td>1〜2週間</td><td>10章で通信を学ぶ。11・12章で土台を選び、シミュレーターを入れる</td><td>シミュレーターで離陸した</td></tr><tr><td>3</td><td>2〜4週間</td><td>13章。状態と異常時の動きを持つアプリを作り、テストを書く</td><td>通信切れや電池切れを起こしても、安全に終わる</td></tr><tr><td>4</td><td>1〜2か月</td><td>14〜17章から、目的に近い1つに進む</td><td>自分の課題がシミュレーターで動いた</td></tr><tr><td>5</td><td>1か月〜</td><td>5章の手続きをし、18章の段階を踏んで実機で飛ばす</td><td>ログを見て、原因を説明できる</td></tr></tbody></table>
+<p>期間は、週に数時間を使う場合の大まかな目安です。</p>
+<p><strong>最初の課題の例</strong>：四角く飛んで写真を撮り、戻る／電池が減ったら、近い方の着陸地点を選ぶ／地上の目印を見つけて、その上に着陸する。</p>
+<h3>20.2 自作のソフトを実機で飛ばす前のチェックリスト</h3>
+<ul class="check"><li>同じ版のソフトと設定で、シミュレーターを最後まで通した</li><li>通信切れ・電池切れ・位置の喪失を、シミュレーターで起こして確かめた</li><li>自作アプリを途中で止めても、機体が安全に終わる</li><li>送信機のスイッチだけで、手動に切り替えられる</li><li>自動操縦ソフト側のフェイルセーフとジオフェンスを設定した</li><li>速さ・高さ・傾きに上限を付けた</li><li>帰還の高さが、周りの障害物より高い</li><li>プロペラを外して、モーターの順番とセンサーの向きを確かめた</li><li>ログと映像の記録が始まっている</li><li>機体登録、許可・承認、飛行計画、保険、電波の確認が済んでいる</li><li>人のいない場所で、中止の合図と役割を決めた</li></ul>
+<h3>20.3 次に学ぶとよいこと</h3>
+<p>同じサイトの次の資料が関連します。</p>
+<ul><li><strong><a href="px4.html">PX4</a></strong>：環境の構築、実機の設定、MAVSDK、ROS 2 連携、自作モジュール</li><li><strong><a href="ros2.html">ROS 2</a></strong>：自律飛行の土台になる、ロボット用のソフトの仕組み</li><li><strong><a href="image-processing.html">画像処理</a></strong>：画像の検査・計測・AI</li><li><strong><a href="jetson.html">Jetson</a></strong>：機体に載せて AI を動かす小型の機器</li><li><strong><a href="physical-ai.html">フィジカル AI</a></strong>：AI で機械を動かす考え方</li><li><strong><a href="unreal-engine.html">Unreal Engine</a></strong>：写実的なシミュレーター環境の作成</li></ul>
+<h3>20.4 この資料の確認範囲</h3>
+<ul><li><strong><code>d01</code>〜<code>d11</code> と <code>test_d09_mission.py</code> は、Windows 11 と Python 3.15 で実行し、</strong> 載せた結果はそのときの出力です。機体や環境は、プログラムで作った単純なものです。</li><li><code>d05</code> の <code>CRC_EXTRA</code> は、公式の定義ファイルから計算した値と一致することを確かめました。</li><li><strong><code>x01</code>（ArduPilot）と 13.3 のコマンド、Crazyflie のコードは実行していません。</strong> 公式の資料やソースコードと照合しただけです。必ずシミュレーターから試してください。</li><li>実機での飛行と、12章のシミュレーターどうしの比較は、行っていません。</li><li>版は、2026-12-26 に各公式ページと GitHub で確認しました。Tello の販売終了は報道によるもので、メーカーの発表は確認していません。</li><li>レベル1〜4の説明、センサーの長所と短所、よくある失敗、設計の助言には、一般的な知識や経験則を含みます。</li><li>法律の内容は要約です。飛ばす前に、必ず公式サイトを確認してください。</li></ul>
+<h3>20.5 出典（2026-12-26 確認）</h3>
+<ul class="sources"><li>国土交通省 無人航空機の飛行ルール：<a href="https://www.mlit.go.jp/koku/koku_tk10_000003.html">https://www.mlit.go.jp/koku/koku_tk10_000003.html</a></li><li>国土交通省 飛行禁止空域と飛行の方法：<a href="https://www.mlit.go.jp/koku/koku_fr10_000041.html">https://www.mlit.go.jp/koku/koku_fr10_000041.html</a></li><li>国土交通省 許可・承認の手続き：<a href="https://www.mlit.go.jp/koku/koku_fr10_000042.html">https://www.mlit.go.jp/koku/koku_fr10_000042.html</a></li><li>国土交通省 レベル3.5飛行の説明資料：<a href="https://www.mlit.go.jp/koku/content/001725836.pdf">https://www.mlit.go.jp/koku/content/001725836.pdf</a></li><li>国土交通省 多数機同時運航ガイドラインの改訂（2026年6月2日）：<a href="https://www.mlit.go.jp/report/press/kouku10_hh_000316.html">https://www.mlit.go.jp/report/press/kouku10_hh_000316.html</a></li><li>国土交通省 多数機同時運航ガイドライン第二版の概要：<a href="https://www.mlit.go.jp/koku/content/002004906.pdf">https://www.mlit.go.jp/koku/content/002004906.pdf</a></li><li>警察庁 小型無人機等飛行禁止法：<a href="https://www.npa.go.jp/bureau/security/kogatamujinki/index.html">https://www.npa.go.jp/bureau/security/kogatamujinki/index.html</a></li><li>NEDO 無人航空機分野 サイバーセキュリティガイドライン：<a href="https://www.nedo.go.jp/content/100944342.pdf">https://www.nedo.go.jp/content/100944342.pdf</a></li><li>MAVLink データの並び：<a href="https://mavlink.io/en/guide/serialization.html">https://mavlink.io/en/guide/serialization.html</a></li><li>MAVLink 署名：<a href="https://mavlink.io/en/guide/message_signing.html">https://mavlink.io/en/guide/message_signing.html</a></li><li>MAVLink ハートビート：<a href="https://mavlink.io/en/services/heartbeat.html">https://mavlink.io/en/services/heartbeat.html</a></li><li>MAVLink 命令：<a href="https://mavlink.io/en/services/command.html">https://mavlink.io/en/services/command.html</a></li><li>pymavlink の使い方：<a href="https://mavlink.io/en/mavgen_python/">https://mavlink.io/en/mavgen_python/</a></li><li>PX4 のソースコード：<a href="https://github.com/PX4/PX4-Autopilot">https://github.com/PX4/PX4-Autopilot</a></li><li>PX4 オフボード：<a href="https://docs.px4.io/main/en/flight_modes/offboard.html">https://docs.px4.io/main/en/flight_modes/offboard.html</a></li><li>PX4 衝突防止：<a href="https://docs.px4.io/main/en/computer_vision/collision_prevention.html">https://docs.px4.io/main/en/computer_vision/collision_prevention.html</a></li><li>PX4 外部の位置推定：<a href="https://docs.px4.io/main/en/ros/external_position_estimation.html">https://docs.px4.io/main/en/ros/external_position_estimation.html</a></li><li>PX4 HITL：<a href="https://docs.px4.io/main/en/simulation/hitl.html">https://docs.px4.io/main/en/simulation/hitl.html</a></li><li>PX4 SIH：<a href="https://docs.px4.io/main/en/sim_sih/">https://docs.px4.io/main/en/sim_sih/</a></li><li>ArduPilot の配布ページ：<a href="https://github.com/ArduPilot/ardupilot/releases">https://github.com/ArduPilot/ardupilot/releases</a></li><li>ArduPilot SITL の使い方：<a href="https://ardupilot.org/dev/docs/using-sitl-for-ardupilot-testing.html">https://ardupilot.org/dev/docs/using-sitl-for-ardupilot-testing.html</a></li><li>ArduPilot SITL の飛行手順：<a href="https://ardupilot.org/dev/docs/copter-sitl-mavproxy-tutorial.html">https://ardupilot.org/dev/docs/copter-sitl-mavproxy-tutorial.html</a></li><li>ArduPilot GUIDED モードの命令：<a href="https://ardupilot.org/dev/docs/copter-commands-in-guided-mode.html">https://ardupilot.org/dev/docs/copter-commands-in-guided-mode.html</a></li><li>ArduPilot Lua スクリプト：<a href="https://ardupilot.org/copter/docs/common-lua-scripts.html">https://ardupilot.org/copter/docs/common-lua-scripts.html</a></li><li>ArduPilot 障害物の回避：<a href="https://ardupilot.org/copter/docs/common-object-avoidance-landing-page.html">https://ardupilot.org/copter/docs/common-object-avoidance-landing-page.html</a></li><li>Betaflight の版：<a href="https://betaflight.com/releases">https://betaflight.com/releases</a></li><li>INAV の配布ページ：<a href="https://github.com/iNavFlight/inav/releases">https://github.com/iNavFlight/inav/releases</a></li><li>DJI Mobile SDK V5：<a href="https://github.com/dji-sdk/Mobile-SDK-Android-V5">https://github.com/dji-sdk/Mobile-SDK-Android-V5</a></li><li>DJI Payload SDK：<a href="https://github.com/dji-sdk/Payload-SDK">https://github.com/dji-sdk/Payload-SDK</a></li><li>DJI Cloud API：<a href="https://developer.dji.com/doc/cloud-api-tutorial/en/">https://developer.dji.com/doc/cloud-api-tutorial/en/</a></li><li>Crazyflie の Python の手順：<a href="https://www.bitcraze.io/documentation/repository/crazyflie-lib-python/master/user-guides/sbs_motion_commander/">https://www.bitcraze.io/documentation/repository/crazyflie-lib-python/master/user-guides/sbs_motion_commander/</a></li><li>DroneKit-Python：<a href="https://github.com/dronekit/dronekit-python">https://github.com/dronekit/dronekit-python</a></li><li>Tello の販売終了の報道：<a href="https://dronedj.com/2023/12/29/dji-education-tello-robomaster-shutdown/">https://dronedj.com/2023/12/29/dji-education-tello-robomaster-shutdown/</a></li><li>Gazebo の版とサポート期間：<a href="https://gazebosim.org/docs/latest/releases/">https://gazebosim.org/docs/latest/releases/</a></li><li>Project AirSim：<a href="https://github.com/iamaisim/ProjectAirSim">https://github.com/iamaisim/ProjectAirSim</a></li><li>Cosys-AirSim：<a href="https://github.com/Cosys-Lab/Cosys-AirSim">https://github.com/Cosys-Lab/Cosys-AirSim</a></li><li>Pegasus Simulator：<a href="https://github.com/PegasusSimulator/PegasusSimulator">https://github.com/PegasusSimulator/PegasusSimulator</a></li><li>OpenVINS：<a href="https://github.com/rpng/open_vins">https://github.com/rpng/open_vins</a></li><li>ORB-SLAM3：<a href="https://github.com/UZ-SLAMLab/ORB_SLAM3">https://github.com/UZ-SLAMLab/ORB_SLAM3</a></li><li>Isaac ROS Visual SLAM：<a href="https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_visual_slam">https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_visual_slam</a></li><li>Skybrush：<a href="https://skybrush.io/">https://skybrush.io/</a></li></ul>
+</main>
+</body>
+</html>
