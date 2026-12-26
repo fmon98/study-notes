@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jetson入門〜実践ガイド：最初の1台の選び方から画像認識・ローカルLLM・ロボットまで</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --accent:#0b5cad; --bg:#ffffff; --soft:#f3f6fa; --note:#fff8e6; --notebar:#d4a017; --high:#b42318; }
+  * { box-sizing:border-box; }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo","Segoe UI",sans-serif; line-height:1.75; font-size:15px; }
+  main { max-width:980px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:1.9em; border-bottom:3px solid var(--accent); padding-bottom:8px; margin-bottom:4px; }
+  .date { color:var(--muted); margin-top:0; }
+  h2 { font-size:1.4em; margin-top:2.2em; padding:6px 12px; background:var(--soft); border-left:5px solid var(--accent); }
+  h3 { font-size:1.15em; margin-top:1.6em; color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:0.93em; }
+  th, td { border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--soft); white-space:nowrap; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td:first-child { min-width:7em; font-weight:600; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; }
+  pre { background:#1f2430; color:#e6e9ef; padding:12px 16px; border-radius:6px; overflow-x:auto; font-size:0.88em; line-height:1.55; font-family:Consolas,"MS Gothic",monospace; }
+  pre code { background:none; padding:0; color:inherit; white-space:pre; font-family:inherit; }
+  .note { background:var(--note); border-left:4px solid var(--notebar); padding:8px 14px; margin:12px 0; font-size:0.93em; }
+  .summary { border:2px solid var(--accent); border-radius:8px; padding:6px 20px; background:#f7fbff; }
+  nav { background:var(--soft); border-radius:8px; padding:10px 20px; margin:20px 0; }
+  nav ol { margin:4px 0; columns:2; list-style:none; padding-left:6px; }
+  a { color:var(--accent); }
+  .sources li { word-break:break-all; font-size:0.9em; }
+  .lv { display:inline-block; font-size:0.62em; font-weight:700; padding:1px 9px; border-radius:10px; margin-left:8px; vertical-align:middle; color:#fff; }
+  .lv1 { background:#1a7f37; } .lv2 { background:#c77700; } .lv3 { background:#0b5cad; }
+  .legend { color:var(--muted); font-size:0.93em; }
+  .fig { margin:14px 0 20px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .fig svg { width:100%; height:auto; display:block; font-family:"Yu Gothic UI","Meiryo",sans-serif; }
+  @media (max-width:640px) { main { padding:16px; } nav ol { columns:1; } table { font-size:0.85em; } th, td:first-child { white-space:normal; } }
+  @media print { body { font-size:10.5pt; } main { max-width:none; padding:0; } h2, h3 { break-after:avoid; } tr, .note, .summary, pre, .fig { break-inside:avoid; } nav { display:none; } td, th { word-break:break-word; } pre { white-space:pre-wrap; } pre code { white-space:pre-wrap; } }
+  .check { list-style:none; padding-left:6px; }
+  .check li::before { content:'☐ '; color:var(--accent); }
+  @media print { pre.long { break-inside:auto; } }
+  @media print { p:has(+ ul.check) { break-after:avoid; } table.small { break-inside:avoid; } ul.sources { font-size:8pt; line-height:1.4; } ul.sources li { margin:0; } }
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:.9em;margin:0 0 4px"><a href="../index.html">← トップ（目次）へ戻る</a></div>
+<h1>Jetson入門〜実践ガイド：最初の1台の選び方から画像認識・ローカルLLM・ロボットまで</h1>
+<p class="date">作成日：2026-12-26（2026年12月時点の情報。対象は JetPack 7.2.1、主に Jetson Orin Nano Super 開発者キット）　対象：入門〜実践</p>
+<p class="legend">各章のタイトルにレベルを付けています。<strong><span class="lv lv1">入門</span></strong> 全体像をつかむ／<strong><span class="lv lv2">基礎</span></strong> 動く状態にして、基本操作を覚える／<strong><span class="lv lv3">実践</span></strong> AI・映像・ロボットに使う。急ぐ場合は、1章と3章で機種を決め、6章と7章で動く状態にしてから、9章（画像認識）か10章（文章生成AI）へ進んでください。</p>
+<nav>
+<strong>目次</strong>
+<ol>
+<li><a href="#s1">1. 結論（3行まとめ）</a></li>
+<li><a href="#s2">2. Jetsonとは：Raspberry PiやPCとの違い<span class="lv lv1">入門</span></a></li>
+<li><a href="#s3">3. 機種の選び方と価格<span class="lv lv1">入門</span></a></li>
+<li><a href="#s4">4. まず覚える用語<span class="lv lv1">入門</span></a></li>
+<li><a href="#s5">5. 買う物と準備<span class="lv lv1">入門</span></a></li>
+<li><a href="#s6">6. 初期設定：JetPackの書き込みから初回起動まで<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s7">7. 基本操作：版の固定・遠隔操作・電力・監視<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s8">8. DockerでAI環境を作る<span class="lv lv2">基礎</span></a></li>
+<li><a href="#s9">9. カメラと画像認識：YOLOとTensorRT<span class="lv lv3">実践</span></a></li>
+<li><a href="#s10">10. ローカルLLM（文章生成AI）を動かす<span class="lv lv3">実践</span></a></li>
+<li><a href="#s11">11. 映像解析：DeepStream<span class="lv lv3">実践</span></a></li>
+<li><a href="#s12">12. ROS 2・Isaac ROSでロボットに使う<span class="lv lv3">実践</span></a></li>
+<li><a href="#s13">13. GPIOなどで電子部品とつなぐ<span class="lv lv3">実践</span></a></li>
+<li><a href="#s14">14. 高速化とメモリ節約<span class="lv lv3">実践</span></a></li>
+<li><a href="#s15">15. 製品・現場で使う：自動起動・更新・安全対策・放熱<span class="lv lv3">実践</span></a></li>
+<li><a href="#s16">16. よくある失敗と直し方<span class="lv lv3">実践</span></a></li>
+<li><a href="#s17">17. 学習ロードマップ・チェックリスト・出典<span class="lv lv1">入門</span></a></li>
+</ol>
+</nav>
+<h2 id="s1">1. 結論（3行まとめ）</h2>
+<div class="summary"><ul><li><strong>Jetson（ジェットソン）</strong> は、NVIDIA の GPU（同じ計算を大量に並べて行う部品）を載せた、手のひらサイズの AI 用コンピューターです。インターネットにつながず、カメラやロボットのそばで AI を動かしたいときに選びます。</li><li><strong>最初の1台は Jetson Orin Nano Super 開発者キット</strong> が基本です。ただし2026年7月に $249 から <strong>$399</strong> へ値上がりし、後継の <strong>Orin Nano 2</strong> が2027年前半に出る予定です。急がない人は、待つのも良い選択です。</li><li><strong>ソフトは JetPack 7.2.1 で固定する</strong> のがおすすめです。最新は 7.2.2 ですが、画像認識や映像解析、ロボット用の主要なソフトの確認済みの版は、まだ 7.2.1 が中心です（7章に固定の方法）。</li></ul></div>
+<h2 id="s2">2. Jetsonとは：Raspberry PiやPCとの違い<span class="lv lv1">入門</span></h2>
+<h3>2.1 何をするコンピューターか</h3>
+<p>AI の処理には、学習（モデルを育てる）と<strong>推論</strong>（育てたモデルを使う）があります。Jetson は主に推論を、現場の機器の中で行うためのコンピューターです。このように、データが生まれる場所の近くで AI を動かすことを<strong>エッジ AI</strong> と呼びます。</p>
+<table class="small"><thead><tr><th>使いみち</th><th>例</th></tr></thead><tbody><tr><td>画像認識</td><td>カメラで人や車、製品の傷を見つける</td></tr><tr><td>映像解析</td><td>複数の防犯カメラの映像を、まとめて処理する</td></tr><tr><td>文章生成AI</td><td>社外にデータを出さず、手元で質問に答えさせる</td></tr><tr><td>ロボット・ドローン</td><td>周りを見て、自分の位置を知り、障害物を避ける</td></tr></tbody></table>
+<h3>2.2 全体のつながり</h3>
+<div class="fig"><svg viewBox="0 0 900 372" role="img" aria-label="Jetsonのハードとソフトの重なり"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#59636e"/></marker></defs><rect x="8" y="8" width="884" height="74" rx="9" fill="#fafbfc" stroke="#d0d7de"/><text x="22" y="50" font-size="13" text-anchor="start" fill="#59636e">作りたい物</text><rect x="128.0" y="19" width="178.5" height="52" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="217.25" y="50.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">画像認識アプリ</text><rect x="318.5" y="19" width="178.5" height="52" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="407.75" y="50.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">文章生成AI</text><rect x="509.0" y="19" width="178.5" height="52" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="598.25" y="50.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">映像解析</text><rect x="699.5" y="19" width="178.5" height="52" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="788.75" y="50.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">ロボット</text><line x1="503" y1="101" x2="503" y2="84" stroke="#59636e" stroke-width="1.6" marker-end="url(#a)"/><rect x="8" y="102" width="884" height="74" rx="9" fill="#fafbfc" stroke="#d0d7de"/><text x="22" y="144" font-size="13" text-anchor="start" fill="#59636e">AI用ソフト</text><rect x="128.0" y="113" width="178.5" height="52" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="217.25" y="136.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">YOLO・PyTorch</text><text x="217.25" y="154.0" font-size="11.5" text-anchor="middle" fill="#59636e">9章</text><rect x="318.5" y="113" width="178.5" height="52" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="407.75" y="136.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">Ollama・llama.cpp</text><text x="407.75" y="154.0" font-size="11.5" text-anchor="middle" fill="#59636e">10章</text><rect x="509.0" y="113" width="178.5" height="52" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="598.25" y="136.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">DeepStream</text><text x="598.25" y="154.0" font-size="11.5" text-anchor="middle" fill="#59636e">11章</text><rect x="699.5" y="113" width="178.5" height="52" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="788.75" y="136.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">Isaac ROS</text><text x="788.75" y="154.0" font-size="11.5" text-anchor="middle" fill="#59636e">12章</text><line x1="503" y1="195" x2="503" y2="178" stroke="#59636e" stroke-width="1.6" marker-end="url(#a)"/><rect x="8" y="196" width="884" height="74" rx="9" fill="#fafbfc" stroke="#d0d7de"/><text x="22" y="238" font-size="13" text-anchor="start" fill="#59636e">JetPack</text><rect x="128.0" y="207" width="242.0" height="52" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="249.0" y="230.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">TensorRT</text><text x="249.0" y="248.0" font-size="11.5" text-anchor="middle" fill="#59636e">推論を速くする</text><rect x="382.0" y="207" width="242.0" height="52" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="503.0" y="230.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">CUDA・cuDNN</text><text x="503.0" y="248.0" font-size="11.5" text-anchor="middle" fill="#59636e">GPUで計算する</text><rect x="636.0" y="207" width="242.0" height="52" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="757.0" y="230.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">Jetson Linux</text><text x="757.0" y="248.0" font-size="11.5" text-anchor="middle" fill="#59636e">Ubuntu 24.04</text><line x1="503" y1="289" x2="503" y2="272" stroke="#59636e" stroke-width="1.6" marker-end="url(#a)"/><rect x="8" y="290" width="884" height="74" rx="9" fill="#fafbfc" stroke="#d0d7de"/><text x="22" y="332" font-size="13" text-anchor="start" fill="#59636e">ハード</text><rect x="128.0" y="301" width="369.0" height="52" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="312.5" y="324.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">Jetsonモジュール</text><text x="312.5" y="342.0" font-size="11.5" text-anchor="middle" fill="#59636e">CPU＋GPU＋共有メモリー</text><rect x="509.0" y="301" width="369.0" height="52" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="693.5" y="324.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">キャリアボード</text><text x="693.5" y="342.0" font-size="11.5" text-anchor="middle" fill="#59636e">端子と電源</text></svg></div>
+<p>下の段がそろって、初めて上の段が動きます。Jetson でのつまずきの多くは、<strong>段と段の版（バージョン）が合っていない</strong> ことが原因です。</p>
+<h3>2.3 Raspberry PiやPCとの違い</h3>
+<table class="small"><thead><tr><th>項目</th><th>Raspberry Pi</th><th>Jetson</th><th>GPU 付きの PC</th></tr></thead><tbody><tr><td>得意なこと</td><td>電子工作、軽い処理、学習用</td><td>カメラと AI を組み合わせた処理</td><td>AI の学習、大きなモデル</td></tr><tr><td>GPU で CUDA を使えるか</td><td>使えない</td><td>使える</td><td>NVIDIA の GPU なら使える</td></tr><tr><td>消費電力の目安</td><td>小さい</td><td>Orin Nano で 7〜25W</td><td>数百W になることもある</td></tr><tr><td>メモリー</td><td>CPU 用</td><td><strong>CPU と GPU で共有</strong></td><td>CPU 用と GPU 用が別</td></tr><tr><td>置き場所</td><td>どこでも</td><td>機器やロボットの中</td><td>机の上、サーバー室</td></tr></tbody></table>
+<div class="note"><strong>ポイント</strong>：AI を使わないなら Raspberry Pi、AI を机の上で動かすだけなら GPU 付きの PC のほうが、安くて簡単なことが多いです。「小さい・省電力・カメラや機器につなぐ・AI を動かす」がそろうときに、Jetson の価値が出ます。</div>
+<h3>2.4 モジュールと開発者キットの違い</h3>
+<table class="small"><thead><tr><th>種類</th><th>中身</th><th>使う場面</th></tr></thead><tbody><tr><td>開発者キット</td><td>モジュール＋キャリアボード（端子が付いた土台の基板）＋電源</td><td>学習、試作</td></tr><tr><td>モジュール</td><td>計算をする小さな基板だけ</td><td>自社製品への組み込み</td></tr></tbody></table>
+<p><strong>開発者キットは、製品や本番の機器には使えません。</strong> NVIDIA が、開発と試験のための物と明記しています。製品にするときは、量産用のモジュールと、量産用のキャリアボードを組み合わせます（15章）。</p>
+<h2 id="s3">3. 機種の選び方と価格<span class="lv lv1">入門</span></h2>
+<h3>3.1 結論：目的別のおすすめ</h3>
+<table class="small"><thead><tr><th>目的</th><th>おすすめ</th><th>理由</th></tr></thead><tbody><tr><td>初めて学ぶ、カメラ1〜数台の画像認識</td><td><strong>Orin Nano Super 開発者キット</strong></td><td>一番安く、情報も多い</td></tr><tr><td>急がない、これから長く使う</td><td><strong>Orin Nano 2 を待つ</strong></td><td>推論性能が2倍と発表されている。2027年前半の予定</td></tr><tr><td>複数カメラ、メモリーが8GBでは足りない</td><td>Orin NX 16GB</td><td>Orin Nano の開発者キットの基板に載せて試せる</td></tr><tr><td>大きめの文章生成AI、本格的なロボット</td><td>AGX Orin 64GB</td><td>メモリーが64GBある</td></tr><tr><td>人型ロボット、最先端の大きなモデル</td><td>AGX Thor 128GB</td><td>現在の最上位</td></tr></tbody></table>
+<h3>3.2 主な機種の比較</h3>
+<table class="small"><thead><tr><th>機種</th><th>AI性能</th><th>メモリー</th><th>消費電力</th><th>価格（米国）</th></tr></thead><tbody><tr><td>Orin Nano Super 開発者キット</td><td>67 TOPS</td><td>8GB</td><td>7〜25W</td><td>$399</td></tr><tr><td>Orin NX 8GB（モジュール）</td><td>117 TOPS</td><td>8GB</td><td>10〜40W</td><td>$649</td></tr><tr><td>Orin NX 16GB（モジュール）</td><td>157 TOPS</td><td>16GB</td><td>10〜40W</td><td>$999</td></tr><tr><td>AGX Orin 32GB（モジュール）</td><td>241 TOPS</td><td>32GB</td><td>15〜60W</td><td>$1,799</td></tr><tr><td>AGX Orin 64GB 開発者キット</td><td>275 TOPS</td><td>64GB</td><td>15〜60W</td><td>$3,499</td></tr><tr><td>Thor T4000（モジュール）</td><td>1,200 TFLOPS</td><td>64GB</td><td>40〜70W</td><td>$2,999</td></tr><tr><td>AGX Thor 開発者キット</td><td>2,070 TFLOPS</td><td>128GB</td><td>40〜130W</td><td>$5,499</td></tr></tbody></table>
+<ul><li>モジュールの価格は、1,000個以上をまとめて買うときの1個の価格です。1個だけ買うと、もっと高くなります。</li><li><strong>TOPS</strong>（1秒間に何兆回計算できるか）と <strong>TFLOPS</strong> は、測り方も数字の細かさも違います。Orin と Thor の数字を、そのまま比べることはできません。どちらも、条件が良いときの最大値です。</li></ul>
+<div class="note"><strong>ポイント</strong>：文章生成AIを動かすなら、性能の数字より <strong>メモリーの量</strong> を先に見てください。入り切らないモデルは、どれだけ速い GPU でも動きません。</div>
+<h3>3.3 2026年の値上げと、日本での価格</h3>
+<p>NVIDIA は2026年7月に、Jetson 全体の価格を最大で約2倍に上げました。古い記事の「$249」は、今の価格ではありません。</p>
+<table class="small"><thead><tr><th>製品</th><th>値上げ前</th><th>値上げ後</th></tr></thead><tbody><tr><td>Orin Nano Super 開発者キット</td><td>$249</td><td>$399</td></tr><tr><td>AGX Orin 開発者キット</td><td>$1,999</td><td>$3,499</td></tr><tr><td>AGX Thor 開発者キット</td><td>$3,499</td><td>$5,499</td></tr></tbody></table>
+<p>日本の店の価格は、米国の価格より高く、変動も大きいです。2026年7月には、秋月電子通商の Orin Nano Super が 52,800円から 98,000円（ともに税込）に変わったという、個人の記録があります。<strong>今の価格は、買う直前に複数の店で確かめてください。</strong></p>
+<h3>3.4 これから出る機種（発表済み・まだ買えない）</h3>
+<table class="small"><thead><tr><th>機種</th><th>発表された内容</th><th>時期</th></tr></thead><tbody><tr><td><strong>Orin Nano 2</strong></td><td>78 TOPS、メモリー8GB、8コア CPU。Orin Nano Super の2倍の推論性能。同じ性能なら電力は40%減。大きさは同じ</td><td>2027年前半（モジュールと開発者キット）</td></tr><tr><td>Thor T3000</td><td>865 TFLOPS、メモリー32GB</td><td>2027年1〜3月</td></tr><tr><td>Thor T2000</td><td>400 TFLOPS、メモリー16GB</td><td>2027年1〜3月</td></tr></tbody></table>
+<p>Orin Nano 2 の価格は、公式には発表されていません。メモリーは8GB のままなので、<strong>動かせるモデルの大きさは、ほぼ変わらない</strong> と見ておくのが安全です。</p>
+<h3>3.5 中古や旧機種を買うときの注意</h3>
+<table class="small"><thead><tr><th>機種</th><th>使える JetPack</th><th>判断</th></tr></thead><tbody><tr><td>Orin 系（Nano、NX、AGX）</td><td>5・6・7</td><td>買ってよい</td></tr><tr><td>Xavier 系（NX、AGX）</td><td>5 まで</td><td>避ける。JetPack 5 は2026年10月で更新が終わった</td></tr><tr><td>Jetson Nano（初代）、TX2</td><td>4 まで</td><td><strong>避ける</strong>。JetPack 4 は2024年11月に終了。新しい AI ソフトが動かない</td></tr></tbody></table>
+<p>「Jetson Nano」と「Jetson <strong>Orin</strong> Nano」は、名前が似ていますが別の機種です。通販で安い物を見つけたら、まず名前を確かめてください。</p>
+<h2 id="s4">4. まず覚える用語<span class="lv lv1">入門</span></h2>
+<table><thead><tr><th>用語</th><th>意味</th></tr></thead><tbody><tr><td>JetPack（ジェットパック）</td><td>Jetson 用の OS と AI 用ソフトの一式</td></tr><tr><td>Jetson Linux（L4T）</td><td>JetPack の中の OS の部分。Ubuntu 24.04 が元。JetPack 7.2.1 では 39.2.1</td></tr><tr><td>BSP</td><td>基板を動かすための基本ソフトの一式。Jetson Linux とほぼ同じ意味で使われる</td></tr><tr><td>フラッシュ</td><td>OS を書き込むこと</td></tr><tr><td>UEFI／QSPI</td><td>電源を入れて最初に動くソフトと、それを入れておく小さな記憶部品</td></tr><tr><td>CUDA（クーダ）</td><td>NVIDIA の GPU で計算するための土台のソフト</td></tr><tr><td>TensorRT</td><td>学習済みのモデルを、その GPU 専用に変換して速くするソフト</td></tr><tr><td>量子化</td><td>数字の細かさを落として、モデルを小さく速くすること。FP32 → FP16 → INT8 → INT4 の順に小さくなる</td></tr><tr><td>NVMe SSD</td><td>高速な記憶装置。microSD より、ずっと速い</td></tr><tr><td>コンテナ（Docker）</td><td>アプリと必要な部品をまとめて、他と混ざらないように動かす仕組み</td></tr><tr><td>SSH</td><td>別の PC から、文字の画面で操作する仕組み</td></tr><tr><td>ヘッドレス</td><td>画面をつながずに使うこと</td></tr><tr><td>サーマルスロットリング</td><td>熱くなりすぎたとき、自動で速度を落として守る動作</td></tr></tbody></table>
+<h2 id="s5">5. 買う物と準備<span class="lv lv1">入門</span></h2>
+<h3>5.1 買う物</h3>
+<table><thead><tr><th>物</th><th>条件</th><th>必要度</th></tr></thead><tbody><tr><td>Orin Nano Super 開発者キット</td><td>19V の電源は付属</td><td>必須</td></tr><tr><td>NVMe SSD</td><td>M.2 Key M、長さ2280。500GB 以上が安心</td><td><strong>強くおすすめ</strong></td></tr><tr><td>USB メモリー</td><td>16GB 以上。中身は消える</td><td>必須（OS を入れるため）</td></tr><tr><td>画面とケーブル</td><td><strong>DisplayPort</strong> 入力。HDMI の画面なら DisplayPort→HDMI 変換を使う</td><td>必須（最初だけ）</td></tr><tr><td>USB のキーボードとマウス</td><td>普通の物でよい</td><td>必須（最初だけ）</td></tr><tr><td>LAN ケーブル</td><td>普通の物でよい</td><td>おすすめ</td></tr><tr><td>USB カメラ</td><td>普通の Web カメラでよい</td><td>9章で使う</td></tr><tr><td>microSD カード</td><td>64GB 以上、UHS-1 以上</td><td>SSD を使うなら不要</td></tr></tbody></table>
+<p>記憶装置は<strong>付属していません</strong>。microSD でも動きますが、AI のモデルやコンテナは1つで数GB〜十数GB になるため、最初から SSD に OS を入れるのがおすすめです。後から引っ越す手間もなくなります。</p>
+<h3>5.2 間違えやすい点</h3>
+<ul><li><strong>USB-C からは画面が出ません。</strong> 画面の出力は DisplayPort の1つだけです。</li><li><strong>HDMI の端子はありません。</strong></li><li>書き込みに使う PC は、Windows・Mac・Linux のどれでも構いません。空き容量が25GB 以上必要です。</li><li>電源をつなぐと、自動で起動します。電源ボタンはありません。</li></ul>
+<div class="note"><strong>注意</strong>：無線 LAN の部品が付属していますが、日本の技適（国内で電波を出してよいという認証）の状況は、この資料では確認できていません。販売店の説明か、総務省の検索ページで型番を確かめるまでは、<strong>有線 LAN を使う</strong> のが確実です。</div>
+<h2 id="s6">6. 初期設定：JetPackの書き込みから初回起動まで<span class="lv lv2">基礎</span></h2>
+<h3>6.1 方法を選ぶ</h3>
+<table class="small"><thead><tr><th>方法</th><th>必要な PC</th><th>向いている人</th></tr></thead><tbody><tr><td><strong>A. USB メモリーから入れる（Jetson ISO）</strong></td><td>Windows・Mac・Linux</td><td>ほとんどの人。<strong>この資料で使う方法</strong></td></tr><tr><td>B. SDK Manager</td><td>Ubuntu 20.04 か 22.04 の PC</td><td>起動しなくなったときの復旧</td></tr><tr><td>C. コマンドで書き込む</td><td>Ubuntu の PC</td><td>量産、自動化</td></tr></tbody></table>
+<div class="note"><strong>注意</strong>：古い記事にある「microSD カードにイメージを書き込んで、差すだけ」の方法は、<strong>JetPack 7.2 から無くなりました</strong>。ISO を microSD に書いても起動しません。ISO は USB メモリーに書き、そこから SSD か microSD へ入れます。</div>
+<h3>6.2 手順の全体像</h3>
+<div class="fig"><svg viewBox="0 0 900 250" role="img" aria-label="JetPackを入れる手順の流れ"><defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#59636e"/></marker></defs><rect x="10" y="20" width="200" height="60" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="110.0" y="47.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">① 版を確認</text><text x="110.0" y="65.0" font-size="11.5" text-anchor="middle" fill="#59636e">ファームウェア</text><line x1="210" y1="50" x2="268" y2="50" stroke="#59636e" stroke-width="1.6" marker-end="url(#b)"/><text x="239" y="40" font-size="11" text-anchor="middle" fill="#59636e">36.x以上</text><rect x="270" y="20" width="190" height="60" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="365.0" y="47.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">② USBを作る</text><text x="365.0" y="65.0" font-size="11.5" text-anchor="middle" fill="#59636e">PCでISOを書く</text><line x1="460" y1="50" x2="498" y2="50" stroke="#59636e" stroke-width="1.6" marker-end="url(#b)"/><rect x="500" y="20" width="180" height="60" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="590.0" y="47.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">③ USBから起動</text><text x="590.0" y="65.0" font-size="11.5" text-anchor="middle" fill="#59636e">Boot Managerで選ぶ</text><line x1="680" y1="50" x2="708" y2="50" stroke="#59636e" stroke-width="1.6" marker-end="url(#b)"/><rect x="710" y="20" width="180" height="60" rx="7" fill="#fff5f4" stroke="#b42318" stroke-width="1.5"/><text x="800.0" y="47.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">④ 30秒以内にY</text><text x="800.0" y="65.0" font-size="11.5" text-anchor="middle" fill="#59636e">一番の失敗ポイント</text><line x1="800" y1="80" x2="800" y2="158" stroke="#59636e" stroke-width="1.6" marker-end="url(#b)"/><rect x="710" y="160" width="180" height="60" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="800.0" y="187.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">⑤ SSDに入れる</text><text x="800.0" y="205.0" font-size="11.5" text-anchor="middle" fill="#59636e">選んだ先の中身は消える</text><line x1="710" y1="190" x2="682" y2="190" stroke="#59636e" stroke-width="1.6" marker-end="url(#b)"/><rect x="500" y="160" width="180" height="60" rx="7" fill="#f3f6fa" stroke="#0b5cad" stroke-width="1.5"/><text x="590.0" y="187.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">⑥ 初回の設定</text><text x="590.0" y="205.0" font-size="11.5" text-anchor="middle" fill="#59636e">ユーザー名など</text><line x1="110" y1="80" x2="110" y2="158" stroke="#59636e" stroke-width="1.6" marker-end="url(#b)"/><text x="120" y="124" font-size="11" text-anchor="start" fill="#59636e">36.0より古い</text><rect x="10" y="160" width="200" height="60" rx="7" fill="#fffaf2" stroke="#c77700" stroke-width="1.5"/><text x="110.0" y="187.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2328">JetPack 6へ更新</text><text x="110.0" y="205.0" font-size="11.5" text-anchor="middle" fill="#59636e">6.4の手順</text><path d="M210 190H365V82" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#b)"/></svg></div>
+<h3>6.3 手順</h3>
+<p><strong>手順1</strong>：電源を抜いた状態で、SSD を基板の裏の M.2 スロット（長さ2280用）に差し、ネジで留めます。画面、キーボード、マウスもつなぎます。</p>
+<p><strong>手順2</strong>：電源をつなぎ、NVIDIA のロゴが出たら <code>Esc</code> を何度か押します。UEFI の設定画面が開くので、上のほうにある firmware version を見ます。<strong>36.x 以上なら手順3へ</strong>、36.0 より古ければ 6.4 へ進みます。</p>
+<p><strong>手順3</strong>：PC で、NVIDIA の JetPack 7.2.1 のページから ISO をダウンロードします。書き込みソフトの balenaEtcher（バレナエッチャー）で、USB メモリーに書きます。ファイルをコピーするだけでは起動できません。</p>
+<p><strong>手順4</strong>：USB メモリーを Jetson に差して、電源を入れます。ロゴが出たら <code>Esc</code> を押し、<code>Boot Manager</code> から USB メモリーを選びます。</p>
+<p><strong>手順5</strong>：ファームウェアの更新を確認する英語の表示が出たら、<strong>30秒以内に <code>Y</code> を押します</strong>。見逃すと、そのまま先へ進み、後で失敗します。そのときは、最初からやり直して <code>Y</code> を押してください。更新は2回に分けて行われ、途中で再起動することがあります。<strong>電源は抜かないでください。</strong></p>
+<p><strong>手順6</strong>：メニューで <code>Install Jetson ISO r39.2.1</code> を選び、入れる先に NVMe SSD を選びます。</p>
+<div class="note"><strong>注意</strong>：選んだ記憶装置の中身は、<strong>すべて消えて元に戻せません</strong>。microSD と SSD の両方を差している場合は、名前と容量をよく見て選んでください。</div>
+<p><strong>手順7</strong>：終わったら USB メモリーを抜いて再起動し、使用許諾、言語、時刻、ネットワーク、ユーザー名、パスワードを設定します。Ubuntu のデスクトップが出れば完了です。</p>
+<p><strong>手順8</strong>：端末（ターミナル）を開いて、版を確かめます。<code>R39</code> と <code>REVISION: 2.1</code> に当たる表示があれば、JetPack 7.2.1 の OS です。</p>
+<pre><code>cat /etc/nv_tegra_release</code></pre>
+<p><strong>この時点では、まだ <code>sudo apt upgrade</code> をしないでください。</strong> 先に 7.1 で版を固定します。</p>
+<h3>6.4 ファームウェアが古いとき</h3>
+<p>以前に作られた Orin Nano 開発者キットは、出荷時のファームウェアが古く、そのままでは JetPack 7 が起動しません。microSD カードだけで更新できます。</p>
+<ol start="1"><li>JetPack 5.1.3 の microSD 用イメージ（ファイル名が <code>JP513-orin-nano-sd-card-image_b29.zip</code> の、更新された版）を microSD に書いて起動し、初回の設定をして、インターネットにつなぎます。</li><li>再起動して、ファームウェアの更新が終わるのを待ちます。</li><li>次のコマンドで更新用の部品を入れて、もう一度再起動します。</li></ol>
+<pre><code>sudo apt update
+sudo apt install nvidia-l4t-jetson-orin-nano-qspi-updater
+sudo reboot</code></pre>
+<ol start="4"><li>更新が終わったら電源を切ります。<strong>この後、JetPack 5.1.3 の microSD では起動しなくなりますが、正常です。</strong> UEFI の画面で 36.x 以上になったことを確かめ、6.3 の手順3へ進みます。</li><li>版が上がらないときや、起動しないときは、JetPack 6.2.x の microSD 用イメージでいったん起動するか、SDK Manager を使います。</li></ol>
+<h2 id="s7">7. 基本操作：版の固定・遠隔操作・電力・監視<span class="lv lv2">基礎</span></h2>
+<h3>7.1 最初にJetPack 7.2.1で固定する</h3>
+<p>2026年12月時点の最新は JetPack 7.2.2（2026年11月）です。それでも 7.2.1 をすすめる理由は、次のとおりです。</p>
+<table class="small"><thead><tr><th>ソフト</th><th>確認済みの環境（公式の説明）</th></tr></thead><tbody><tr><td>Isaac ROS 5.2（12章）</td><td>JetPack 7.2.1</td></tr><tr><td>DeepStream 9.2（11章）</td><td>JetPack 7.2.1、TensorRT 10.16</td></tr><tr><td>Ultralytics YOLO（9章）</td><td>TensorRT は <strong>11 未満</strong>。JetPack 7.2.2 は TensorRT 11.4.1 に上がる</td></tr><tr><td>Gemma 4 の手順（10章）</td><td>JetPack 7.2.1</td></tr></tbody></table>
+<p>何も考えずに <code>apt upgrade</code> をすると、7.2.2 の部品に変わります。先に、次の設定ファイルを作ります。</p>
+<pre><code>sudo tee /etc/apt/preferences.d/jetpack-721 &gt; /dev/null &lt;&lt;'EOF'
+Package: nvidia-jetpack* nvidia-cuda nvidia-cuda-dev nvidia-cudnn nvidia-cudnn-dev nvidia-cupva nvidia-tensorrt* nvidia-opencv* nvidia-vpi* nvidia-container nvidia-nsight-systems
+Pin: version 7.2.1-*
+Pin-Priority: 990
+
+Package: tensorrt* libnvinfer* libnvonnxparsers* python3-libnvinfer*
+Pin: version 10.16.2.10-*
+Pin-Priority: 990
+
+Package: libnvvpi4 vpi4-* python3.12-vpi4
+Pin: version 4.1.4
+Pin-Priority: 990
+
+Package: nvidia-l4t-*
+Pin: version 39.2.1-*
+Pin-Priority: 990
+
+Package: nvidia-l4t-kernel* nvidia-l4t-display-kernel
+Pin: version 6.8.12-tegra-39.2.1-*
+Pin-Priority: 990
+EOF</code></pre>
+<p>次に、AI 用のソフト一式を入れます。<code>apt policy</code> の結果で、<code>Candidate</code>（入る予定の版）が、上から順に <code>7.2.1</code>、<code>10.16.2</code>、<code>39.2.1</code> で始まることを、<strong>入れる前に</strong> 確かめてください。違っていたら、設定ファイルの書き間違いを直してから進みます。</p>
+<pre><code>sudo apt update
+apt policy nvidia-jetpack tensorrt nvidia-l4t-core
+sudo apt install nvidia-jetpack
+sudo apt upgrade
+sudo reboot</code></pre>
+<div class="note"><strong>注意</strong>：固定している間は、NVIDIA の部品の安全上の修正も入りません。Ubuntu の部分の修正は入ります。使うソフトが 7.2.2 以降に対応したら、<code>/etc/apt/preferences.d/jetpack-721</code> を別の場所へ移し、<code>sudo apt update</code> と <code>sudo apt dist-upgrade</code> で上げてください。すでに 7.2.2 へ上げた人は、この設定では戻りません。戻すなら、6章の手順で入れ直します。</div>
+<h3>7.2 別のPCから操作する（SSH）</h3>
+<p>設定が終われば、画面やキーボードは外せます。USB-C のケーブルで PC と Jetson をつなぐと、Jetson の住所（IP アドレス）は <strong>192.168.55.1</strong> に決まっています。</p>
+<pre><code># PC 側（Windows の PowerShell でも同じ）
+ssh ユーザー名@192.168.55.1</code></pre>
+<p>LAN につないだ後は、Jetson で <code>hostname -I</code> を実行すると、LAN での IP アドレスが分かります。VS Code を使う人は、拡張機能の Remote - SSH を入れると、PC の画面で Jetson の中のファイルを編集し、そのまま実行できます。</p>
+<h3>7.3 電力モード</h3>
+<p>Orin Nano Super には、電力と速さの組み合わせが用意されています。</p>
+<table class="small"><thead><tr><th>番号</th><th>名前</th><th>使う CPU</th><th>GPU の最大</th><th>向いている場面</th></tr></thead><tbody><tr><td>0</td><td>15W</td><td>6コア</td><td>612 MHz</td><td>電池で動かす、熱を抑える</td></tr><tr><td>1</td><td>25W（最初の設定）</td><td>6コア</td><td>918 MHz</td><td><strong>普段はこれ</strong></td></tr><tr><td>2</td><td>MAXN SUPER</td><td>6コア</td><td>1,020 MHz</td><td>短時間の測定、最大の速さを試す</td></tr></tbody></table>
+<pre><code>sudo nvpmodel -q        # 今のモードを見る
+sudo nvpmodel -m 2      # MAXN SUPER にする（番号は機種で違う）
+sudo jetson_clocks      # 速度を最大に固定する（再起動で元に戻る）</code></pre>
+<p>MAXN SUPER は、<strong>電力の上限を決めない試験用のモード</strong> です。電力の枠を超えると、かえって自動で速度が落ちることがあり、NVIDIA は長時間の重い処理にはすすめていません。長く動かすなら 25W を基本にしてください。</p>
+<h3>7.4 状態を見る</h3>
+<p>普通の PC で使う <code>nvidia-smi</code> は、Jetson では主な確認手段ではありません。次の2つを使います。</p>
+<pre><code>sudo tegrastats         # 最初から入っている。Ctrl+C で止める</code></pre>
+<table class="small"><thead><tr><th>表示</th><th>意味</th><th>見るポイント</th></tr></thead><tbody><tr><td><code>RAM 5200/7600MB</code></td><td>使用中／全体のメモリー</td><td>全体に近いと、急に止まる原因になる</td></tr><tr><td><code>SWAP</code></td><td>メモリーの代わりに使った記憶装置の量</td><td>増え続けるなら、モデルが大きすぎる</td></tr><tr><td><code>GR3D_FREQ 95%</code></td><td>GPU の使用率</td><td>0% のままなら、GPU が使われていない</td></tr><tr><td><code>gpu@65C</code> のような表示</td><td>温度</td><td>99℃ で自動的に速度が落ちる</td></tr></tbody></table>
+<p>見やすい画面が欲しい人は、<code>jtop</code> を入れます。Ubuntu 24.04 では、最後の指定が必要です。</p>
+<pre><code>sudo apt install python3-pip python3-setuptools -y
+sudo pip3 install --break-system-packages -U jetson-stats
+sudo reboot
+jtop</code></pre>
+<h3>7.5 正しい電源の切り方</h3>
+<pre><code>sudo shutdown -h now</code></pre>
+<p>完全に止まってから電源を抜きます。いきなり抜くと、記憶装置の中身が壊れることがあります。</p>
+<h2 id="s8">8. DockerでAI環境を作る<span class="lv lv2">基礎</span></h2>
+<h3>8.1 なぜDockerを使うのか</h3>
+<p>AI のソフトは、CUDA、PyTorch、Python の版の組み合わせがそろわないと動きません。Docker（ドッカー）を使うと、<strong>動く組み合わせが丸ごと入った箱</strong>（コンテナ）を持ってくるだけで済み、失敗しても箱を捨てれば元に戻ります。Docker の基本は、同じサイトの <a href="docker.html">Docker の資料</a> にあります。</p>
+<h3>8.2 入れ方</h3>
+<p>先に <code>docker --version</code> で、すでに入っていないか確かめます。無ければ、次を実行します。</p>
+<pre><code>sudo apt update
+sudo apt install -y nvidia-container curl jq
+curl https://get.docker.com | sh
+sudo nvidia-ctk runtime configure --runtime=docker
+
+# GPU を使う設定を、標準にする
+sudo jq '. + {"default-runtime": "nvidia"}' /etc/docker/daemon.json | sudo tee /etc/docker/daemon.json.tmp
+sudo mv /etc/docker/daemon.json.tmp /etc/docker/daemon.json
+sudo systemctl daemon-reload
+sudo systemctl restart docker
+
+# sudo なしで使えるようにする
+sudo usermod -aG docker $USER
+newgrp docker</code></pre>
+<div class="note"><strong>注意</strong>：<code>docker</code> グループに入れた人は、Jetson の管理者とほぼ同じことができます。共用の機器では、入れる人を絞ってください。</div>
+<h3>8.3 GPUが見えるか確かめる</h3>
+<pre><code>docker run --rm -it nvcr.io/nvidia/pytorch:25.08-py3 python3 -c "import torch; print(torch.__version__, torch.cuda.is_available())"</code></pre>
+<p>最後に <code>True</code> と出れば成功です。大きなイメージなので、最初は時間がかかります。</p>
+<h3>8.4 コンテナ選びの決まり</h3>
+<ul><li><strong>Jetson 用か、ARM64 用と書かれた物を選ぶ。</strong> 普通の PC 用（x86_64）は動きません。</li><li><strong>JetPack の世代を合わせる。</strong> 名前に <code>r36</code> や <code>jetpack6</code> と付く物は、JetPack 6 用です。</li><li>消えて困るファイルは、<code>-v</code> で Jetson 側のフォルダにつないで保存します。</li><li>使わないイメージは、<code>docker system df</code> で量を見て、整理します。</li></ul>
+<h2 id="s9">9. カメラと画像認識：YOLOとTensorRT<span class="lv lv3">実践</span></h2>
+<h3>9.1 何を作るか</h3>
+<p>カメラに映った物の種類と場所を、その場で見つけるプログラムを作ります。<strong>YOLO</strong>（ヨーロー）は、写真を1回見るだけで物を見つける、速さで有名なモデルです。ここでは Ultralytics 社の YOLO26 を使います。</p>
+<h3>9.2 準備</h3>
+<p>JetPack 7.2 では、PC と同じように <code>pip</code> で GPU 対応の PyTorch が入ります。以前必要だった、Jetson 専用のファイルを探す作業は要りません。</p>
+<pre><code>sudo apt install -y python3-pip python3-venv
+python3 -m venv --system-site-packages ~/yolo-venv
+source ~/yolo-venv/bin/activate
+pip install -U pip
+pip install ultralytics
+
+python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
+python -c "import tensorrt; print(tensorrt.__version__)"</code></pre>
+<ul><li><code>--system-site-packages</code> は、JetPack に入っている TensorRT を使うために必要です。</li><li>1つ目の確認で <code>True</code>、2つ目で <code>10.16</code> から始まる版が出れば準備完了です。<strong>11 と出たら</strong>、7.1 の固定ができていません。</li></ul>
+<h3>9.3 TensorRTに変換して速くする</h3>
+<pre><code>yolo export model=yolo26n.pt format=engine quantize=16
+yolo predict model=yolo26n.engine source='https://ultralytics.com/images/bus.jpg'</code></pre>
+<p><code>quantize=16</code> は FP16（数字の細かさを半分にする）の指定です。変換には数分以上かかることがあります。Orin Nano Super で測られた、1枚あたりの推論時間は次のとおりです。</p>
+<table class="small"><thead><tr><th>形式</th><th>YOLO26n（最小）</th><th>YOLO26s（小）</th><th>YOLO26n の精度（mAP50-95）</th></tr></thead><tbody><tr><td>PyTorch（変換なし）</td><td>15.60 ms</td><td>22.83 ms</td><td>0.479</td></tr><tr><td>TensorRT FP32</td><td>7.53 ms</td><td>13.60 ms</td><td>0.477</td></tr><tr><td><strong>TensorRT FP16</strong></td><td><strong>4.57 ms</strong></td><td><strong>7.17 ms</strong></td><td><strong>0.480</strong></td></tr><tr><td>TensorRT INT8</td><td>3.80 ms</td><td>5.25 ms</td><td>0.449</td></tr></tbody></table>
+<p>FP16 は、<strong>精度をほぼ落とさずに3倍以上速く</strong> なっています。INT8 はさらに速い代わりに、精度が落ちます。まず FP16 を選んでください。この数字は Ultralytics 社が JetPack 6.1 で測ったもので、推論だけの時間です。カメラの読み込みや表示の時間は、別にかかります。</p>
+<div class="note"><strong>注意</strong>：TensorRT に変換したファイル（<code>.engine</code>）は、<strong>変換した機種と TensorRT の版の専用</strong> です。PC で作って Jetson に持ってくることはできません。使う Jetson の上で変換し、JetPack を上げたら作り直します。</div>
+<h3>9.4 USBカメラで人を数える</h3>
+<p><code>count.py</code> という名前で保存します。人の数が変わったときだけ表示します。</p>
+<pre><code>from ultralytics import YOLO
+
+model = YOLO("yolo26n.engine", task="detect")
+last = None
+
+# source=0 は1台目の USB カメラ。stream=True で1枚ずつ処理し、メモリーを使いすぎない
+for r in model(source=0, stream=True, conf=0.5, verbose=False):
+    people = sum(1 for c in r.boxes.cls if r.names[int(c)] == "person")
+    if people != last:
+        print(f"人数: {people}  推論: {r.speed['inference']:.1f} ms")
+        last = people</code></pre>
+<pre><code>source ~/yolo-venv/bin/activate
+python count.py</code></pre>
+<p>カメラが開かないときは、<code>ls /dev/video*</code> で番号を確かめ、<code>source=0</code> の数字を変えます。</p>
+<h3>9.5 基板に直接つなぐカメラ（CSI）</h3>
+<p>CSI は、基板に直接つなぐカメラ用の端子です。遅れが少なく、ロボットに向いています。</p>
+<ul><li>Orin Nano の端子は <strong>22ピン</strong> です。Raspberry Pi カメラ v2 をつなぐには、15ピン→22ピンの変換ケーブルが必要です。金色の接点は、端子の下側に向けます。</li><li>つないだら <code>sudo /opt/nvidia/jetson-io/jetson-io.py</code> を開き、<code>Configure Jetson 22pin CSI Connector</code> でカメラを選んで、保存して再起動します。</li><li><code>v4l2-ctl --list-devices</code>（<code>sudo apt install v4l-utils</code> で入る）で認識を確かめます。</li></ul>
+<p>対応するカメラは限られます。買う前に、JetPack 7.2 への対応を、カメラの販売元に確かめてください。最初は USB カメラが簡単です。</p>
+<h3>9.6 仕事で使うときのライセンス</h3>
+<p>Ultralytics の YOLO は <strong>AGPL-3.0</strong> という条件で配られています。自社の製品に入れて、プログラムを公開しない場合は、有料の Enterprise ライセンスが必要だと、同社が説明しています。社内での試作の段階で、扱いを確かめておいてください。</p>
+<h2 id="s10">10. ローカルLLM（文章生成AI）を動かす<span class="lv lv3">実践</span></h2>
+<h3>10.1 8GBで動く大きさを知る</h3>
+<p><strong>LLM</strong> は、文章を作る AI のモデルです。Orin Nano のメモリー8GB は、OS と GPU で分け合うため、モデルに使えるのは実際には <strong>5〜6GB ほど</strong> です。</p>
+<table class="small"><thead><tr><th>機種</th><th>動かす目安（4ビットに量子化した場合）</th></tr></thead><tbody><tr><td>Orin Nano 8GB</td><td>10億〜40億パラメーター（1B〜4B）が快適。8B は、かなり工夫が要る</td></tr><tr><td>Orin NX 16GB</td><td>8B 前後</td></tr><tr><td>AGX Orin 64GB</td><td>30B 前後</td></tr></tbody></table>
+<p>NVIDIA の Jetson AI Lab で、Orin Nano 8GB に対応と書かれている主なモデルは、Gemma 4 E2B と E4B、Qwen3 4B、Llama 3.2 3B、Ministral 3 3B、Nemotron3 Nano 4B などです。</p>
+<h3>10.2 一番簡単な方法：Ollama</h3>
+<p>Ollama（オラマ）は、命令1つでモデルを取り寄せて動かすソフトです。詳しい使い方は、同じサイトの <a href="ollama.html">Ollama の資料</a> にあります。</p>
+<pre><code>curl -fsSL https://ollama.com/install.sh | sh
+ollama run qwen3:4b</code></pre>
+<p><code>qwen3:4b</code> は約2.5GB です。<code>/bye</code> で終わります。動いている間に別の端末で <code>sudo tegrastats</code> を開き、<code>GR3D_FREQ</code> が上がれば、GPU が使われています。<code>ollama ps</code> でも、GPU で動いている割合が分かります。</p>
+<h3>10.3 公式の手順：llama.cppでGemma 4</h3>
+<p>llama.cpp は、少ないメモリーで LLM を動かすソフトです。NVIDIA が、JetPack 7.2.1 用のコンテナと手順を公開しています。画像も読める Gemma 4 E2B を動かします。</p>
+<pre><code>docker run --rm -it --pull always --runtime nvidia --network host \
+  -v "$HOME/.cache/huggingface:/root/.cache/huggingface" \
+  ghcr.io/nvidia-ai-iot/llama_cpp:latest-jetson-orin \
+  llama-server \
+    -hf google/gemma-4-E2B-it-qat-q4_0-gguf \
+    --hf-file gemma-4-E2B_q4_0-it.gguf \
+    --host 127.0.0.1 --port 8000 \
+    --ctx-size 36864 --parallel 1 \
+    --n-gpu-layers 999 --jinja \
+    --lazy-mode on --load-mode mmap --cache-ram 0</code></pre>
+<p>公式の手順は <code>--host 0.0.0.0</code> ですが、これは<strong>同じネットワークの誰でも、パスワードなしで使える</strong> 設定です。ここでは、Jetson の中からだけ使えるように変えています。PC のブラウザーで見るには、PC 側で次を実行し、開いたまま <code>http://localhost:8000</code> を開きます。</p>
+<pre><code>ssh -L 8000:127.0.0.1:8000 ユーザー名@192.168.55.1</code></pre>
+<p>メモリーが足りないときは、<code>--ctx-size</code>（一度に覚えておける文章の長さ）を <code>8192</code> などに減らします。</p>
+<h3>10.4 自分のプログラムから使う</h3>
+<p>OpenAI のサービスと同じ形式で呼び出せます。Jetson の別の端末で実行します。</p>
+<pre><code>curl http://localhost:8000/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "google/gemma-4-E2B-it-qat-q4_0-gguf",
+    "messages": [{"role": "user", "content": "Jetsonを一文で説明して"}],
+    "max_tokens": 200
+  }'</code></pre>
+<h3>10.5 どのソフトを選ぶか</h3>
+<table class="small"><thead><tr><th>ソフト</th><th>向いている場面</th></tr></thead><tbody><tr><td>Ollama</td><td>まず試す、モデルを次々に入れ替える</td></tr><tr><td>llama.cpp</td><td>メモリーが少ない Orin Nano で、細かく調整する</td></tr><tr><td>vLLM</td><td>AGX Orin や Thor で、多くの利用者に速く返す</td></tr><tr><td>TensorRT Edge-LLM</td><td>製品に組み込む、最大の速さを狙う（変換に別の GPU 付きの PC が必要）</td></tr></tbody></table>
+<div class="note"><strong>ポイント</strong>：小さなモデルは、事実を間違えることが多いです。「要約」「分類」「決まった形への書き換え」のように、答えの材料を渡す使い方から始めてください。</div>
+<h2 id="s11">11. 映像解析：DeepStream<span class="lv lv3">実践</span></h2>
+<h3>11.1 YOLOのプログラムとの使い分け</h3>
+<p><strong>DeepStream</strong>（ディープストリーム）は、映像の読み込み、解凍、推論、追跡、表示までを、GPU の中で一気に流す NVIDIA の仕組みです。</p>
+<table class="small"><thead><tr><th>状況</th><th>選ぶ物</th></tr></thead><tbody><tr><td>カメラ1台、まず試す</td><td>9章の Python プログラム</td></tr><tr><td>カメラが複数、24時間動かす</td><td>DeepStream</td></tr><tr><td>ネットワークカメラ（RTSP）の映像を使う</td><td>DeepStream</td></tr></tbody></table>
+<h3>11.2 コンテナで試す</h3>
+<p>DeepStream 9.2 は JetPack 7.2.1 に対応し、Orin Nano も対象です。CUDA と TensorRT はコンテナの中に入っています。まず、見本の入ったコンテナを開きます。</p>
+<pre><code>docker pull ghcr.io/nvidia/deepstream:9.2-samples-multiarch
+docker run -it --rm --network=host --gpus all ghcr.io/nvidia/deepstream:9.2-samples-multiarch</code></pre>
+<p>コンテナの中で、見本の設定ファイルがある場所を見ます。</p>
+<pre><code>cd /opt/nvidia/deepstream/deepstream-9.2/samples/configs/deepstream-app
+ls
+deepstream-app -c source30_1080p_dec_infer-resnet_tiled_display.txt</code></pre>
+<p>この見本は、映像30本を同時に処理する設定で、Orin Nano には重すぎます。<strong>設定ファイルを写して、<code>num-sources</code> を <code>4</code> などに減らしてから</strong> 試してください（コンテナを閉じると変更は消えるので、残したいときは 8.4 の <code>-v</code> を使います）。画面をつないでいないときは、<code>[sink0]</code> の <code>type</code> を <code>1</code>（表示しない）にします。映像ファイルの読み込みで失敗するときは、コンテナの中で <code>/opt/nvidia/deepstream/deepstream/user_additional_install.sh</code> を実行して、足りない部品を足します。</p>
+<h3>11.3 設定ファイルの読み方</h3>
+<table class="small"><thead><tr><th>区分</th><th>決めること</th></tr></thead><tbody><tr><td><code>[source0]</code></td><td>映像の入口。<code>uri</code> にファイルやカメラの場所を書く</td></tr><tr><td><code>[streammux]</code></td><td>複数の映像を、何枚ずつまとめるか</td></tr><tr><td><code>[primary-gie]</code></td><td>使う AI モデル</td></tr><tr><td><code>[tracker]</code></td><td>同じ物を追いかける番号を付けるか</td></tr><tr><td><code>[sink0]</code></td><td>結果の出口（画面、ファイル、配信）</td></tr></tbody></table>
+<p>自分で育てた YOLO を使うときは、公開されている <code>DeepStream-Yolo</code> という部品を使う方法を、Ultralytics が案内しています。</p>
+<div class="note"><strong>注意</strong>：Orin Nano には、<strong>映像を圧縮する専用の回路（NVENC）がありません</strong>。解凍する回路はあります。結果の映像を録画・配信すると CPU の負担が大きいため、必要な場面だけ静止画で残すか、録画が主目的なら Orin NX 以上を選びます。</div>
+<h2 id="s12">12. ROS 2・Isaac ROSでロボットに使う<span class="lv lv3">実践</span></h2>
+<h3>12.1 2つの関係</h3>
+<table class="small"><thead><tr><th>名前</th><th>役割</th></tr></thead><tbody><tr><td>ROS 2（ロス・ツー）</td><td>ロボットのソフトの部品をつなぐ、世界標準の仕組み</td></tr><tr><td>Isaac ROS（アイザック・ロス）</td><td>ROS 2 の部品のうち、重い処理を GPU で速くした NVIDIA 製の部品集</td></tr></tbody></table>
+<p>普通の ROS 2 だけでも、Jetson でロボットは動かせます。カメラからの位置の推定、障害物の地図作り、物の検出などが <strong>重くて間に合わないとき</strong> に、Isaac ROS を足します。ROS 2 の基本は、同じサイトの <a href="ros2.html">ROS 2 の資料</a> にあります。</p>
+<h3>12.2 版の組み合わせ</h3>
+<table class="small"><thead><tr><th>項目</th><th>Isaac ROS 5.2（2026-12-18 公開）の条件</th></tr></thead><tbody><tr><td>機種</td><td>Jetson Orin、Jetson Thor</td></tr><tr><td>JetPack</td><td><strong>7.2.1</strong></td></tr><tr><td>ROS 2</td><td><strong>Lyrical</strong>（リリカル）</td></tr><tr><td>記憶装置</td><td>NVMe SSD 128GB 以上</td></tr><tr><td>環境の分け方</td><td>Docker がおすすめ</td></tr></tbody></table>
+<p>ROS 2 は、版が違うと部品が動きません。少し前の記事にある Humble や Jazzy の手順とは、混ぜないでください。Isaac ROS 4.6 までは Jazzy、5.0 からは Lyrical です。</p>
+<div class="note"><strong>注意</strong>：公式の対応表は「Jetson Orin」ですが、準備の手順は AGX Orin 向けに書かれています。メモリー8GB の Orin Nano では、複数の機能を同時に動かすのは難しいと考え、軽い部品を1つずつ試してください。</div>
+<h3>12.3 準備</h3>
+<p>8章の Docker の設定が終わった状態で始めます。まず、作業フォルダと、Isaac ROS の配布元を登録します。</p>
+<pre><code>mkdir -p ~/workspaces/isaac_ros-dev/src
+echo 'export ISAAC_ROS_WS="${ISAAC_ROS_WS:-${HOME}/workspaces/isaac_ros-dev/}"' &gt;&gt; ~/.bashrc
+source ~/.bashrc
+
+k="/usr/share/keyrings/nvidia-isaac-ros.gpg"
+curl -fsSL https://isaac.download.nvidia.com/isaac-ros/repos.key | sudo gpg --dearmor | sudo tee -a $k &gt; /dev/null
+f="/etc/apt/sources.list.d/nvidia-isaac-ros.list"
+s="deb [signed-by=$k] https://isaac.download.nvidia.com/isaac-ros/release-5.2 noble-jetpack main"
+sudo touch $f
+grep -qxF "$s" $f || echo "$s" | sudo tee -a $f
+sudo apt-get update</code></pre>
+<p>次に、管理用の道具を入れて、Docker を使う設定にします。</p>
+<pre><code>sudo apt-get install isaac-ros-cli
+sudo isaac-ros init docker
+isaac-ros activate</code></pre>
+<p><code>isaac-ros activate</code> で、Isaac ROS の環境の中に入ります。</p>
+<h3>12.4 最初の部品：AprilTagの検出</h3>
+<p>AprilTag（エイプリルタグ）は、QR コードに似た目印です。ロボットが自分の位置を知るために使います。環境の中で、部品を入れます。</p>
+<pre><code>sudo apt-get update
+sudo apt-get install -y ros-lyrical-isaac-ros-apriltag ros-lyrical-isaac-ros-examples</code></pre>
+<p>見本のデータの取り方と起動の命令は長いので、公式の isaac_ros_apriltag のページにある Quickstart のとおりに進めてください。検出の結果は、別の端末で <code>isaac-ros activate</code> をした後、<code>ros2 topic echo /tag_detections</code> で見られます。</p>
+<h3>12.5 ロボットの体への命令は分ける</h3>
+<p>Jetson は「見る・考える」が得意ですが、モーターを1000分の1秒単位で正確に動かすのは苦手です。モーターの制御は、専用のマイコン（小さな制御用コンピューター）に任せ、Jetson からは「右へ、この速さで」のような命令だけを送る形が基本です。ドローンの場合は、同じサイトの <a href="px4.html">PX4 の資料</a> が参考になります。</p>
+<h2 id="s13">13. GPIOなどで電子部品とつなぐ<span class="lv lv3">実践</span></h2>
+<h3>13.1 先に知っておく電気の注意</h3>
+<p>基板には、Raspberry Pi と似た並びの40本のピンがあります。<strong>GPIO</strong>（プログラムで電気を入り切りできる端子）や、センサーをつなぐ I2C・SPI などが使えます。</p>
+<table class="small"><thead><tr><th>注意</th><th>理由</th></tr></thead><tbody><tr><td><strong>5V の信号を入れない</strong></td><td>信号は 3.3V。超えると、本体が壊れることがある</td></tr><tr><td>LED やモーターを直接つながない</td><td>流せる電流がとても小さい。トランジスターなどを間に入れる</td></tr><tr><td>電源を切ってから配線する</td><td>つなぎ間違いによる故障を防ぐ</td></tr><tr><td>ピンの番号を公式の図で確かめる</td><td>Raspberry Pi と、細かい役割が違うピンがある</td></tr></tbody></table>
+<p>ピンの配置と電気の限界は、NVIDIA の「Jetson Orin Nano Developer Kit Carrier Board Specification」に載っています。</p>
+<h3>13.2 ピンの役割を決める</h3>
+<p>Orin Nano では、使う前にピンの役割を決める必要があります。次の画面で40ピンのヘッダーを選び、使うピンを GPIO にして、保存して再起動します。</p>
+<pre><code>sudo /opt/nvidia/jetson-io/jetson-io.py</code></pre>
+<h3>13.3 Pythonで入り切りする</h3>
+<p>Raspberry Pi の <code>RPi.GPIO</code> と同じ書き方ができる、<code>Jetson.GPIO</code> を使います。</p>
+<pre><code>python3 -m venv ~/gpio-venv
+source ~/gpio-venv/bin/activate
+pip install Jetson.GPIO
+
+# 管理者でなくても GPIO を使えるようにする
+sudo groupadd -f -r gpio
+sudo usermod -a -G gpio $USER
+sudo cp ~/gpio-venv/lib/python3.12/site-packages/Jetson/GPIO/99-gpio.rules /etc/udev/rules.d/
+sudo reboot</code></pre>
+<p>ボタン（18番ピン）を押している間だけ、12番ピンを入れるプログラムです。ボタンは 18番と GND の間につなぎ、18番と 3.3V の間に抵抗（10kΩ など）を入れます。12番の先は、トランジスターを通して LED につなぎます。</p>
+<pre><code>import time
+import Jetson.GPIO as GPIO
+
+BUTTON, LED = 18, 12              # 基板のピン番号
+
+GPIO.setmode(GPIO.BOARD)
+GPIO.setup(BUTTON, GPIO.IN)
+GPIO.setup(LED, GPIO.OUT, initial=GPIO.LOW)
+
+try:
+    while True:
+        pressed = GPIO.input(BUTTON) == GPIO.LOW   # 押すと LOW になる
+        GPIO.output(LED, GPIO.HIGH if pressed else GPIO.LOW)
+        time.sleep(0.02)
+finally:
+    GPIO.cleanup()                # 必ず元の状態に戻す</code></pre>
+<p>9章の人数のプログラムと組み合わせれば、「人が来たらランプをつける」装置になります。</p>
+<h2 id="s14">14. 高速化とメモリ節約<span class="lv lv3">実践</span></h2>
+<h3>14.1 効果の大きい順に行う</h3>
+<table class="small"><thead><tr><th>順番</th><th>やること</th><th>効果の目安</th></tr></thead><tbody><tr><td>1</td><td>モデルを小さい物に替える</td><td>一番大きい</td></tr><tr><td>2</td><td>量子化する（画像は FP16、文章は4ビット）</td><td>Qwen3 4B で約5.6GB の節約。YOLO26n は3倍以上速い</td></tr><tr><td>3</td><td>デスクトップ画面を止める</td><td>最大865MB の節約</td></tr><tr><td>4</td><td>電力モードを確かめる（7.3）</td><td>15W のままなら大きく変わる</td></tr><tr><td>5</td><td>SSD にスワップを作る</td><td>急な停止を防ぐ。速くはならない</td></tr></tbody></table>
+<h3>14.2 デスクトップ画面を止める</h3>
+<p>SSH で使えることを確かめてから行います。次の起動から、文字だけの画面になります。</p>
+<pre><code>sudo systemctl set-default multi-user.target
+sudo reboot</code></pre>
+<p>戻すときは、<code>multi-user.target</code> を <code>graphical.target</code> に変えて、同じ操作をします。</p>
+<h3>14.3 スワップを作る</h3>
+<p>スワップは、メモリーが足りないときに、記憶装置を代わりに使う仕組みです。SSD に16GB 分を作ります。</p>
+<pre><code>sudo systemctl disable nvzramconfig
+sudo fallocate -l 16G /16GB.swap
+sudo chmod 600 /16GB.swap
+sudo mkswap /16GB.swap
+sudo swapon /16GB.swap
+echo '/16GB.swap none swap sw 0 0' | sudo tee -a /etc/fstab</code></pre>
+<p>GPU が使うデータは、スワップでは補えないことが多いです。microSD に作ると、とても遅く、カードの寿命も縮みます。SSD のときだけ使ってください。</p>
+<h3>14.4 遅いときの調べ方</h3>
+<table class="small"><thead><tr><th><code>tegrastats</code> の様子</th><th>考えられる原因</th><th>対策</th></tr></thead><tbody><tr><td>GPU が 0% に近い</td><td>CPU 版のソフトが動いている</td><td><code>torch.cuda.is_available()</code> を確かめ、環境を作り直す</td></tr><tr><td>GPU が 95% 以上</td><td>GPU の限界</td><td>モデルを小さくする、画像の大きさを下げる、FP16 にする</td></tr><tr><td>GPU が上がったり下がったり</td><td>カメラや CPU の処理待ち</td><td>読み込みと推論を分ける、DeepStream を使う</td></tr><tr><td>メモリーがほぼ満杯</td><td>モデルが大きすぎる</td><td>14.1 の1〜3</td></tr><tr><td>温度が 90℃ 台</td><td>熱で速度が落ちる直前</td><td>風通し、ファン、25W モード</td></tr></tbody></table>
+<p><strong>1つ変えたら1回測る</strong> のが基本です。まとめて変えると、何が効いたのか分からなくなります。</p>
+<h2 id="s15">15. 製品・現場で使う：自動起動・更新・安全対策・放熱<span class="lv lv3">実践</span></h2>
+<h3>15.1 開発者キットのまま売らない</h3>
+<table class="small"><thead><tr><th>項目</th><th>開発者キット</th><th>モジュール</th></tr></thead><tbody><tr><td>用途</td><td>開発と試験だけ</td><td>製品、本番</td></tr><tr><td>保証</td><td>1年（開発用に限る）</td><td>3年</td></tr><tr><td>供給</td><td>保証なし。予告なく終わることがある</td><td>Orin 系は2032年1月まで（AGX Orin Industrial は2033年7月まで）</td></tr><tr><td>部品の変更</td><td>知らせなし</td><td>事前に通知される</td></tr></tbody></table>
+<p>製品にするときは、Advantech、Connect Tech、Seeed などの会社の量産用キャリアボードや、完成品の箱型コンピューターを使うと早いです。</p>
+<h3>15.2 電源を入れたら自動で動くようにする</h3>
+<p><strong>Docker の場合</strong>は、起動の命令に <code>--restart unless-stopped</code> を付けます。落ちたときも、電源を入れ直したときも、自分で止めない限り、また動きます。このとき <code>--rm</code> は外します。</p>
+<pre><code>docker run -d --restart unless-stopped --name myapp --runtime nvidia イメージ名</code></pre>
+<p><strong>Python のプログラムの場合</strong>は、Linux の自動起動の仕組み（systemd）に登録します。<code>/etc/systemd/system/count.service</code> を、次の内容で作ります。ユーザー名と場所は、自分の物に変えてください。</p>
+<pre><code>[Unit]
+Description=People counter
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ユーザー名
+WorkingDirectory=/home/ユーザー名
+ExecStart=/home/ユーザー名/yolo-venv/bin/python -u count.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+<pre><code>sudo systemctl daemon-reload
+sudo systemctl enable --now count.service
+journalctl -u count.service -f      # 動作の記録を見る</code></pre>
+<h3>15.3 安全対策</h3>
+<table class="small"><thead><tr><th>やること</th><th>方法</th></tr></thead><tbody><tr><td>パスワードでの SSH をやめる</td><td>鍵を使う方式にする。<strong>鍵で入れることを確かめてから</strong>、<code>PasswordAuthentication no</code> にする</td></tr><tr><td>使わない入口を閉じる</td><td><code>0.0.0.0</code> で待つソフトを減らす。<code>ss -tlnp</code> で、開いている番号を見る</td></tr><tr><td>インターネットに直接さらさない</td><td>外から使うときは VPN（安全な専用の通り道）を通す</td></tr><tr><td>盗まれたときに備える</td><td>ディスク暗号化、Secure Boot（正しいソフト以外を起動させない仕組み）</td></tr></tbody></table>
+<p>Secure Boot では、基板に<strong>一度しか書けない鍵</strong> を書き込みます。間違えると、元に戻せません。練習用の機器で手順を固めてから、量産用に行ってください。</p>
+<h3>15.4 更新のしかた</h3>
+<table class="small"><thead><tr><th>方法</th><th>内容</th><th>向いている場面</th></tr></thead><tbody><tr><td><code>apt</code> での更新</td><td>部品ごとに新しくする</td><td>開発機、台数が少ないとき</td></tr><tr><td>イメージ単位の更新（OTA）</td><td>OS 全体を、まとめて書き換える</td><td>現場の多くの機器</td></tr></tbody></table>
+<ul><li>本番の機器では、<code>apt upgrade</code> を自動で行わないでください。版が変わって、突然動かなくなることがあります。</li><li>同じ機種を1台、試験用に手元に残し、そこで確かめてから広げます。</li><li>NVIDIA は、違うリリースの部品を混ぜて入れないように注意しています。</li></ul>
+<h3>15.5 熱と設置</h3>
+<ul><li>Orin Nano は <strong>99℃ で自動的に速度が落ち</strong>、約105℃ で止まります。余裕を持って、80℃ 以下で使うのを目安にします。</li><li>箱に入れるなら、空気の入口と出口を作ります。夏の一番暑い時間の温度で、数時間動かして確かめます。</li><li>電源の線は、抜けないように固定します。突然の電源断が起きる場所では、小型の無停電電源を使います。</li></ul>
+<h2 id="s16">16. よくある失敗と直し方<span class="lv lv3">実践</span></h2>
+<table><thead><tr><th>症状</th><th>主な原因</th><th>直し方</th></tr></thead><tbody><tr><td>USB メモリーから起動しない</td><td>コピーしただけで、起動用に書いていない</td><td>Etcher で書き直す。<code>Esc</code> → <code>Boot Manager</code> で USB を選ぶ</td></tr><tr><td>画面が黒いまま</td><td>ファームウェアが古い、変換器が合わない</td><td>6.4 の更新をする。DisplayPort に直接つなぐ</td></tr><tr><td>インストールが途中で失敗する</td><td>30秒の <code>Y</code> を見逃した</td><td>最初からやり直し、<code>Y</code> を押す</td></tr><tr><td>入れる先に SSD が出ない</td><td>差し込みが浅い</td><td>電源を切って差し直し、ネジで留める</td></tr><tr><td><code>externally-managed-environment</code> と出る</td><td>Ubuntu 24.04 では、<code>pip</code> を直接使えない</td><td><code>python3 -m venv</code> で専用の環境を作る</td></tr><tr><td><code>torch.cuda.is_available()</code> が <code>False</code></td><td>CPU 版が入った、環境が混ざった</td><td>専用の環境を作り直す。または Docker を使う</td></tr><tr><td><code>no kernel image is available</code> と出る</td><td>そのソフトが、Orin の GPU に対応していない</td><td>新しい版に替える（<code>pip install -U</code>）</td></tr><tr><td>YOLO の変換で TensorRT の版のエラー</td><td>JetPack 7.2.2 に上がり、TensorRT が11になった</td><td>7.1 の固定をして、7.2.1 を入れ直す</td></tr><tr><td><code>exec format error</code> と出る</td><td>PC 用（x86_64）のコンテナを使った</td><td>ARM64 か Jetson 用を選ぶ</td></tr><tr><td>突然プログラムが消える、再起動する</td><td>メモリー不足</td><td>14.1 を行う。モデルを小さくする</td></tr><tr><td>Docker で <code>permission denied</code></td><td><code>docker</code> グループに入っていない</td><td>8.2 の最後の2行を実行し、入り直す</td></tr><tr><td>GPIO が反応しない</td><td>ピンの役割が決まっていない</td><td>13.2 を行い、再起動する</td></tr><tr><td>起動しなくなった</td><td>更新の失敗、設定の間違い</td><td>SDK Manager で書き直す（データは消える）</td></tr></tbody></table>
+<p><strong>書き直しが必要になる前に</strong>、大事なファイルは、普段から別の PC や Git に保存しておきます。</p>
+<p>聞くときは、NVIDIA の Jetson フォーラムが一番確実です。<code>cat /etc/nv_tegra_release</code> の結果、機種名、実行した命令、エラーの全文を付けると、答えが早くなります。</p>
+<h2 id="s17">17. 学習ロードマップ・チェックリスト・出典<span class="lv lv1">入門</span></h2>
+<h3>17.1 学習ロードマップ</h3>
+<table class="small"><thead><tr><th>段階</th><th>目安</th><th>やること</th><th>できたら次へ</th></tr></thead><tbody><tr><td>1</td><td>1週目</td><td>機種を決めて買う（3・5章）</td><td>必要な物がそろった</td></tr><tr><td>2</td><td>1〜2週目</td><td>OS を入れ、版を固定し、SSH でつなぐ（6・7章）</td><td>PC から操作でき、<code>jtop</code> が見られる</td></tr><tr><td>3</td><td>3週目</td><td>Docker で GPU を使う（8章）</td><td><code>True</code> が出る</td></tr><tr><td>4</td><td>4〜5週目</td><td>YOLO を TensorRT で動かす（9章）</td><td>USB カメラで人を数えられる</td></tr><tr><td>5</td><td>6週目</td><td>LLM を動かす（10章）</td><td>自分のプログラムから質問できる</td></tr><tr><td>6</td><td>7週目〜</td><td>映像解析、ロボット、電子工作から1つ選ぶ（11〜13章）</td><td>作りたい物の試作ができた</td></tr><tr><td>7</td><td>その後</td><td>高速化と、現場での運用（14・15章）</td><td>1週間、止まらずに動く</td></tr></tbody></table>
+<p>期間は、週に数時間を使う場合の大まかな目安です。</p>
+<p><strong>買う前に試したい人へ</strong>：Python、Docker、YOLO、Ollama の基本は、普通の PC でも学べます。先に PC で動かしておくと、Jetson では「版を合わせること」と「メモリーを節約すること」に集中できます。</p>
+<h3>17.2 チェックリスト</h3>
+<p><strong>買う前</strong></p>
+<ul class="check"><li>AI を、機器の中で動かす必要がある（PC や Raspberry Pi では足りない）</li><li>動かしたいモデルが、メモリーの量に収まる</li><li>Orin Nano 2（2027年前半の予定）を待たない理由がある</li><li>「Orin」が付く機種名を確かめた</li><li>今の価格を、複数の店で確かめた</li><li>DisplayPort の画面か、変換器がある</li></ul>
+<p><strong>動かす前</strong></p>
+<ul class="check"><li>ファームウェアが 36.x 以上になっている</li><li>JetPack 7.2.1 で版を固定した</li><li><code>apt policy tensorrt</code> の候補が <code>10.16</code> で始まる</li><li>SSD に OS が入っている</li></ul>
+<p><strong>現場に置く前</strong></p>
+<ul class="check"><li>量産用のモジュールとキャリアボードを使っている</li><li>電源を抜き差ししても、自動で動き出す</li><li>一番暑い条件で、数時間動かして温度を確かめた</li><li>SSH は鍵だけにし、使わない入口を閉じた</li><li>使っているソフトのライセンスを確かめた</li><li>試験用の1台で、更新の手順を確かめた</li></ul>
+<h3>17.3 次に学ぶとよいこと</h3>
+<ul><li><strong>Jetson AI Lab</strong>：NVIDIA の公式の手順集。新しいモデルの動かし方が、早く載る。</li><li><strong>Jetson Agent Skills</strong>：Claude などの AI に、Jetson の診断や設定の手順を教える部品集。NVIDIA が公開している。</li><li><strong>自分のデータでの学習</strong>：モデルの学習は PC かクラウドで行い、できたモデルを Jetson に持ってくる。</li><li><strong>関連する資料</strong>：同じサイトの <a href="docker.html">Docker</a>、<a href="ollama.html">Ollama</a>、<a href="ros2.html">ROS 2</a>、<a href="physical-ai.html">フィジカル AI</a>、<a href="px4.html">PX4</a>。</li></ul>
+<h3>17.4 この資料の確認範囲</h3>
+<ul><li>手順、版、仕様は、2026-12-26 に NVIDIA などの公式の資料で照合しました。</li><li><strong>実機では動かしていません。</strong> コマンドとプログラムは、公式の例と資料をもとにしたものです。</li><li>7.1 の版の固定は、公式の手順ではなく、この資料で作ったものです。NVIDIA が公開しているパッケージの一覧に対して計算し、<code>nvidia-jetpack</code> が必要とする NVIDIA の部品で、7.2.1 側の版が選ばれることを確かめました。実機での確認はしていないので、必ず <code>apt policy</code> の結果を見てから入れてください。</li><li>9.4 と 13.3 のプログラム、10.3 の待ち受けの変更、15.2 の自動起動の設定は、公式の書き方をもとに、この資料で作ったものです。</li><li>日本での価格は、個人のブログの記録だけです。販売店のページは自動では開けず、今の価格は確かめられていません。</li><li>無線 LAN の部品の技適は、確認できていません。</li><li>10.1 の「使えるのは5〜6GB」、GPIO に流せる電流、15.5 の「80℃ 以下」、14.4 と16章の一部には、一般的な経験則を含みます。</li></ul>
+<h3>17.5 出典（2026-12-26 確認）</h3>
+<ul class="sources"><li>JetPack 7.2.2（最新版）：<a href="https://developer.nvidia.com/embedded/jetpack/downloads">https://developer.nvidia.com/embedded/jetpack/downloads</a></li><li>JetPack 7.2.1：<a href="https://developer.nvidia.com/embedded/jetpack/downloads/archive-7.2.1">https://developer.nvidia.com/embedded/jetpack/downloads/archive-7.2.1</a></li><li>JetPack 5 の終了のお知らせ：<a href="https://forums.developer.nvidia.com/t/announcing-end-of-life-for-nvidia-jetpack-5-with-the-release-of-jetpack-5-1-8/387451">https://forums.developer.nvidia.com/t/announcing-end-of-life-for-nvidia-jetpack-5-with-the-release-of-jetpack-5-1-8/387451</a></li><li>Orin Nano 開発者キット 最初の手順：<a href="https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/latest/quick_start.html">https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/latest/quick_start.html</a></li><li>Orin Nano 開発者キット ファームウェアの更新：<a href="https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/latest/update_firmware.html">https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/latest/update_firmware.html</a></li><li>Orin Nano 開発者キット 端子の説明：<a href="https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/latest/hardware_layout.html">https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/latest/hardware_layout.html</a></li><li>Orin Nano 開発者キット Docker の設定：<a href="https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/latest/setup_docker.html">https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/latest/setup_docker.html</a></li><li>Orin Nano 開発者キット 操作の手引き：<a href="https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/latest/howto.html">https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/latest/howto.html</a></li><li>Orin Nano 開発者キット 困ったとき：<a href="https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/latest/troubleshoot.html">https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/latest/troubleshoot.html</a></li><li>Orin 系の仕様：<a href="https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/">https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/</a></li><li>Thor 系の仕様：<a href="https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-thor/">https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-thor/</a></li><li>Jetson の FAQ（価格、開発者キットとモジュールの違い）：<a href="https://developer.nvidia.com/embedded/faq">https://developer.nvidia.com/embedded/faq</a></li><li>製品の供給期間：<a href="https://developer.nvidia.com/embedded/lifecycle">https://developer.nvidia.com/embedded/lifecycle</a></li><li>Orin Nano 2 の発表：<a href="https://nvidianews.nvidia.com/news/nvidia-announces-jetson-orin-nano-2-robotics-computer-to-redefine-entry-level-edge-ai">https://nvidianews.nvidia.com/news/nvidia-announces-jetson-orin-nano-2-robotics-computer-to-redefine-entry-level-edge-ai</a></li><li>T3000・T2000 の発表：<a href="https://blogs.nvidia.com/blog/jetson-thor-robotics-edge-ai-agent/">https://blogs.nvidia.com/blog/jetson-thor-robotics-edge-ai-agent/</a></li><li>値上げの報道（CNX Software）：<a href="https://www.cnx-software.com/2026/07/22/nvidia-increases-the-price-of-jetson-modules-and-devkits-by-up-to-101/">https://www.cnx-software.com/2026/07/22/nvidia-increases-the-price-of-jetson-modules-and-devkits-by-up-to-101/</a></li><li>秋月電子通商での価格の記録（個人の記事）：<a href="https://qiita.com/hyperfinitism/items/9555803ac9ff54911bb8">https://qiita.com/hyperfinitism/items/9555803ac9ff54911bb8</a></li><li>電力モードと温度：<a href="https://docs.nvidia.com/jetson/archives/r39.2.2/DeveloperGuide/SD/PlatformPowerAndPerformance/JetsonOrinNanoSeriesJetsonOrinNxSeriesAndJetsonAgxOrinSeries.html">https://docs.nvidia.com/jetson/archives/r39.2.2/DeveloperGuide/SD/PlatformPowerAndPerformance/JetsonOrinNanoSeriesJetsonOrinNxSeriesAndJetsonAgxOrinSeries.html</a></li><li>tegrastats：<a href="https://docs.nvidia.com/jetson/archives/r39.2.2/DeveloperGuide/AT/JetsonLinuxDevelopmentTools/TegrastatsUtility.html">https://docs.nvidia.com/jetson/archives/r39.2.2/DeveloperGuide/AT/JetsonLinuxDevelopmentTools/TegrastatsUtility.html</a></li><li>拡張ヘッダーの設定（Jetson-IO）：<a href="https://docs.nvidia.com/jetson/archives/r39.2.2/DeveloperGuide/HR/ConfiguringTheJetsonExpansionHeaders.html">https://docs.nvidia.com/jetson/archives/r39.2.2/DeveloperGuide/HR/ConfiguringTheJetsonExpansionHeaders.html</a></li><li>更新の仕組み：<a href="https://docs.nvidia.com/jetson/archives/r39.2.2/DeveloperGuide/SD/SoftwarePackagesAndTheUpdateMechanism.html">https://docs.nvidia.com/jetson/archives/r39.2.2/DeveloperGuide/SD/SoftwarePackagesAndTheUpdateMechanism.html</a></li><li>セキュリティ機能：<a href="https://docs.nvidia.com/jetson/archives/r39.2.2/DeveloperGuide/SD/Security.html">https://docs.nvidia.com/jetson/archives/r39.2.2/DeveloperGuide/SD/Security.html</a></li><li>NVIDIA のパッケージ一覧（r39.2）：<a href="https://repo.download.nvidia.com/jetson/common/dists/r39.2/main/binary-arm64/Packages">https://repo.download.nvidia.com/jetson/common/dists/r39.2/main/binary-arm64/Packages</a></li><li>apt の版の固定の説明：<a href="https://manpages.ubuntu.com/manpages/noble/man5/apt_preferences.5.html">https://manpages.ubuntu.com/manpages/noble/man5/apt_preferences.5.html</a></li><li>jetson-stats（jtop）：<a href="https://github.com/rbonghi/jetson_stats">https://github.com/rbonghi/jetson_stats</a></li><li>Ultralytics の Jetson 向けの手順と測定値：<a href="https://docs.ultralytics.com/guides/nvidia-jetson">https://docs.ultralytics.com/guides/nvidia-jetson</a></li><li>Ultralytics の TensorRT の説明：<a href="https://docs.ultralytics.com/integrations/tensorrt">https://docs.ultralytics.com/integrations/tensorrt</a></li><li>Jetson AI Lab 対応モデル：<a href="https://www.jetson-ai-lab.com/models/">https://www.jetson-ai-lab.com/models/</a></li><li>Jetson AI Lab Gemma 4：<a href="https://www.jetson-ai-lab.com/tutorials/gemma4-on-jetson/">https://www.jetson-ai-lab.com/tutorials/gemma4-on-jetson/</a></li><li>Jetson AI Lab LLM の始め方：<a href="https://www.jetson-ai-lab.com/tutorials/genai-on-jetson-llms-vlms/">https://www.jetson-ai-lab.com/tutorials/genai-on-jetson-llms-vlms/</a></li><li>Jetson AI Lab メモリーの節約：<a href="https://www.jetson-ai-lab.com/tutorials/ram-optimization/">https://www.jetson-ai-lab.com/tutorials/ram-optimization/</a></li><li>NVIDIA ブログ メモリーの節約：<a href="https://developer.nvidia.com/blog/maximizing-memory-efficiency-to-run-bigger-models-on-nvidia-jetson/">https://developer.nvidia.com/blog/maximizing-memory-efficiency-to-run-bigger-models-on-nvidia-jetson/</a></li><li>Ollama の Qwen3：<a href="https://ollama.com/library/qwen3">https://ollama.com/library/qwen3</a></li><li>DeepStream 9.2 の入れ方と対応表：<a href="https://docs.nvidia.com/deepstream/text/DS_Installation">https://docs.nvidia.com/deepstream/text/DS_Installation</a></li><li>DeepStream 9.2 のコンテナ：<a href="https://docs.nvidia.com/deepstream/text/DS_docker_containers">https://docs.nvidia.com/deepstream/text/DS_docker_containers</a></li><li>Ultralytics の DeepStream の手順：<a href="https://docs.ultralytics.com/guides/deepstream-nvidia-jetson">https://docs.ultralytics.com/guides/deepstream-nvidia-jetson</a></li><li>Isaac ROS の条件：<a href="https://nvidia-isaac-ros.github.io/getting_started/requirements.html">https://nvidia-isaac-ros.github.io/getting_started/requirements.html</a></li><li>Isaac ROS の更新履歴：<a href="https://nvidia-isaac-ros.github.io/releases/index.html">https://nvidia-isaac-ros.github.io/releases/index.html</a></li><li>Isaac ROS AprilTag：<a href="https://nvidia-isaac-ros.github.io/repositories_and_packages/isaac_ros_apriltag/isaac_ros_apriltag/index.html">https://nvidia-isaac-ros.github.io/repositories_and_packages/isaac_ros_apriltag/isaac_ros_apriltag/index.html</a></li><li>Jetson.GPIO：<a href="https://github.com/NVIDIA/jetson-gpio">https://github.com/NVIDIA/jetson-gpio</a></li><li>Docker の自動再起動：<a href="https://docs.docker.com/engine/containers/start-containers-automatically/">https://docs.docker.com/engine/containers/start-containers-automatically/</a></li></ul>
+</main>
+</body>
+</html>
